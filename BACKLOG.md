@@ -1,9 +1,10 @@
 # Resume here
 
-**Next experiment — divide drainage.** Trace a rain pulse from opposite sides of the new ridge. Verify separate outlets and account for the water that reaches the farm valley.
+**Next experiment — farm valley storage.** Route western spill into a lowland farm cistern. Test capacity, overflow and drawdown without moving water uphill to the caldera paddies.
 
 - [x] T-shaped mountain chain, hillside city on eastern bench, western depot and squash fields. 14 walking stops and both passes.
-- [ ] P0 · Model east and west catchments. Test rain shadow, local storage and overflow separately.
+- [x] Test equal rainfall and reversing crosswinds on two terrain traces. Check local storage and overflow separately.
+- [ ] P0 · Give the bean field a gravity-fed supply and measure deliveries with a dry and full cistern.
 - [x] Initial northern chain at 4.00 times its highland footprint. Verify southward drainage, lake storage, windward rain and fog.
 - [x] Raise East City on level pads and flood the caldera below the rim.
 - [ ] P1 · Route real catchment spill to irrigation. Compare seasonal lake levels.

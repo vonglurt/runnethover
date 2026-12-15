@@ -21,6 +21,7 @@ test:
 	node freight.test.mjs
 	node terrain.test.mjs
 	node irrigation.test.mjs
+	node drainage.test.mjs
 run: build
 	@target/debug/god-mode $(MODE)
 compare: build

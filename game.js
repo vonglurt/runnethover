@@ -1,3 +1,4 @@
+import {drainageView} from './drainage-view.js'
 import {cityShift,crest} from './divide.js'
 import {mountainWeather} from './mountain-view.js'
 import {mines} from './mines.js'
@@ -558,6 +559,7 @@ for(let i=0;i<17;i++)box(fixed,0xc98548,-34,.085,109.8-i*.48,2.4,.17,.455)
 for(const x of [-35,-33])for(const z of [103,106,109])box(fixed,wood,x,.12,z,.18,1.6,.18)
 const hiker=group(land,0,0,0),strideHiker=resident(hiker,0,parts)
 trailSigns(fixed,parts)
+const drainage=drainageView(land,parts)
 const industry=mines(land,fixed,parts)
 // Batch repeated scenery by material and geometry.
 fixed.updateMatrixWorld(true)
@@ -592,7 +594,7 @@ function frame(dt){
  const a=innerWidth/innerHeight,h=Math.max(24,35/a)*zoom
  Object.assign(camera,{left:-a*h,right:a*h,top:h,bottom:-h})
  const elevation=190+Math.min(zoom,2)*90
- let distance=area===34?87:250
+ let distance=area===35?125:area===34?87:250
  // Shorten the horizontal camera offset when a nearby ridge blocks the walker.
  if(area===31||(area===34&&zoom<2)){
   for(let d=.75;d<=62;d+=.5){
@@ -604,7 +606,7 @@ function frame(dt){
  camera.lookAt(center);camera.updateProjectionMatrix();camera.updateMatrixWorld()
  for(const {el,pos,id} of marks){
  const v=pos.clone().project(camera)
- el.hidden=area===34||area===33||area===8||area===32||area===31||area===30||area===29||area===28||area===27||area===26||area===25||area===24||area===23||area===22?true:id>=14?(id<20?(area!==7||zoom<.83):zoom<1.5):zoom>2.1?!(id>=6&&id<=9):zoom<.53||id===6||(id>9&&zoom<.85&&area!==9)||(id<6&&zoom>1.47)
+ el.hidden=area===35||area===34||area===33||area===8||area===32||area===31||area===30||area===29||area===28||area===27||area===26||area===25||area===24||area===23||area===22?true:id>=14?(id<20?(area!==7||zoom<.83):zoom<1.5):zoom>2.1?!(id>=6&&id<=9):zoom<.53||id===6||(id>9&&zoom<.85&&area!==9)||(id<6&&zoom>1.47)
  el.style.left=(1+v.x)*50+'%';el.style.top=(1-v.y)*50+'%'
  }
 }
@@ -692,6 +694,7 @@ function visitMine(i){
  goalAngle=angle=site?0:.27
 }
 function reset(){
+ drainage.reset()
  climate.reset()
  industry.reset()
  walk=hike.journey()
@@ -757,14 +760,22 @@ function refresh(){
  }
  function go(i){button(places[i][0],()=>focus(i))}
  document.body.classList.toggle('inside',area===30||area===29||area===28||area>=24&&area<=26)
- document.body.classList.toggle('hiking',area===31||area===32||area===33||area===34)
- $('title').textContent=area===34?'The Great Divide':area===33?'Mountain weather':area===32?'Foundry':area===31?hike.stops[walk.route?hike.destination(walk):walk.at][0]:area===30?'Runoff · '+plot.tick+' / 40':area===29?'Shared pasture':area===28?'Willow trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt'):area===27?stops[stopIndex][0]:area===26?'Fern · '+horse.phase:area===25?'Residents · '+exercise:area===24?'Bakehouse · '+['Pantry','Kitchen','Dinette'][stage]:area===23?'Shape earth':area===22?'Terrain survey':places[area][0]
+ $('tip').style.whiteSpace=area===35?'pre-line':''
+ document.body.classList.toggle('hiking',area===35||area===31||area===32||area===33||area===34)
+ $('title').textContent=area===35?'Divide · Rain test':area===34?'The Great Divide':area===33?'Mountain weather':area===32?'Foundry':area===31?hike.stops[walk.route?hike.destination(walk):walk.at][0]:area===30?'Runoff · '+plot.tick+' / 40':area===29?'Shared pasture':area===28?'Willow trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt'):area===27?stops[stopIndex][0]:area===26?'Fern · '+horse.phase:area===25?'Residents · '+exercise:area===24?'Bakehouse · '+['Pantry','Kitchen','Dinette'][stage]:area===23?'Shape earth':area===22?'Terrain survey':places[area][0]
  let tip=''
  switch(area){
+ case 35:
+  tip=drainage.panel((label,fn)=>button(label,()=>{fn();prev=''}),divideView)
+  break
  case 34:
   tip='Wind pass connects Old Town and East City. Mill gap opens south to the farms.'
   button('Wind pass',()=>{dest.set(crest(4),5,4);goalZoom=.99})
   button('Mill gap',()=>{dest.set(-20,3,20);goalZoom=.92})
+  button('Rain test',()=>{
+   area=35;dest.set(43,12,29);center.copy(dest)
+   goalAngle=angle=0;goalZoom=zoom=1.52
+  })
   button('Whole island',divideView)
   go(6);go(7);go(9)
   break
@@ -980,7 +991,7 @@ function refresh(){
  while(panel.children.length>used)panel.lastChild.remove()
  $('tip').textContent=msg||tip
 }
-$('transport').onclick=()=>focus(9);$('home').onclick=()=>focus(0);$('reset').onclick=reset
+$('transport').onclick=()=>focus(9);$('home').onclick=()=>focus(0);$('reset').onclick=()=>{reset();refresh()}
 function scale(s){goalZoom=clamp(goalZoom*s,.115,5.6)}
 $('plus').onclick=()=>scale(.72);$('minus').onclick=()=>scale(1.38)
 $('spin').onclick=()=>goalAngle+=pi/4
@@ -1058,7 +1069,7 @@ canvas.onpointerup=e=>{
 window.onkeydown=e=>{
  if($('walkMap').open||$('atlas').open||$('lanternStudy').open)return
  if(e.key==='Escape'){cancel();focus(0)}
- if(e.key==='r')reset()
+ if(e.key==='r'){reset();refresh()}
  if(e.key==='q')goalAngle-=pi/6
  if(e.key==='e')goalAngle+=pi/6
 }
@@ -1132,6 +1143,7 @@ renderer.setAnimationLoop(()=>{
   while(flowClock>=.13&&plot.running){flow(plot);flowClock-=.13}
  }
  if(area===26)horseTick(horse,dt)
+ drainage.tick(area===35,time)
  climate.tick(dt)
  animateTown(time);if(follow>=0)dest.copy(carts[follow].position);frame(dt);refresh()
  if(area===33){

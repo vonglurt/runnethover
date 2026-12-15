@@ -1,0 +1,60 @@
+import {height} from './terrain.js'
+import {crest} from './divide.js'
+
+// Trace the steepest neighbouring drop. Search a level bench for the
+// nearest lower outlet before treating it as a closed depression.
+const outlet=p=>p.x<=15||p.x>=72
+function descent(start){
+ const queue=[start],seen=new Set([start.x+','+start.z])
+ for(const p of queue){
+  if(outlet(p))return p
+  const next=[]
+  for(const [dx,dz] of [[0,1],[-1,0],[1,0],[0,-1]]){
+   const x=p.x+dx,z=p.z+dz,key=x+','+z
+   if(x<14||x>122||z<22||z>49||seen.has(key))continue
+   seen.add(key)
+   const y=height(x,z)
+   if(y<=p.y)next.push({x,y,z,prev:p})
+  }
+  next.sort((a,b)=>a.y-b.y)
+  if(next[0]?.y<p.y)return next[0]
+  queue.push(...next)
+ }
+ return null
+}
+export function trace(x,z){
+ let p={x,z,y:height(x,z)}
+ while(!outlet(p)&&p.y>=0){
+  const lower=descent(p)
+  if(!lower)break
+  p=lower
+ }
+ const path=[]
+ for(;p;p=p.prev)path.push({x:p.x,y:p.y,z:p.z})
+ return path.reverse()
+}
+
+// This crosswind experiment has its own budget, separate from the northern lakes.
+export function catchments(){
+ const z=26,top=Math.round(crest(z))
+ return [-1,1].map(side=>{
+  const x=top+side*6,path=trace(x,z)
+  const rise=height(x,z)-height(x+side*8,z)
+  return {side,path,rise,soil:0,held:0,spill:0,input:0,last:0}
+ })
+}
+export function pulse(basins,wind=0){
+ // With crosswind, shift a fraction of a fixed cloud budget to the rising side.
+ const up=basins.find(b=>b.side===wind)
+ const shift=up?Math.min(6,Math.round(up.rise/8)):0
+ for(const b of basins){
+  b.last=8+(b===up?shift:-shift)
+  b.input+=b.last
+  const soaked=Math.min(2-b.soil,b.last)
+  b.soil+=soaked
+  const runoff=b.last-soaked
+  const retained=Math.min(3-b.held,runoff)
+  b.held+=retained
+  b.spill+=runoff-retained
+ }
+}

@@ -2,6 +2,8 @@
 
 ## Play Pearlight Isle
 
+Choose **Divide → Rain test**. Release equal rain or select a wind direction. The green trace ends in the farm valley and the blue trace reaches the eastern plain. The budget accumulates with each pulse. Choose **Dry reset** between trials for the same starting conditions. This experiment runs separately from mountain weather and the irrigation spring.
+
 Open **Divide** for the whole island, then select a pass to zoom in. On foot use **Trails → Pond bend → Wind pass → East library** for East City. Go by **Spring bridge → Mill gap → Farm lane** to enter the agricultural valley. The depot and squash fields moved west of the mountains.
 
 Choose **Caldera → Mines & foundry**. For each of three sluices, collect two lots of copper ore, one of iron ore and one of electrum. Trade electrum for tin, cast bronze, smelt iron and repair the sluice. The lots represent shipments of different sizes. Open **Rice terraces** and release four units three times. Each full bed yields one meal when you choose **Harvest rice**. Try closing the middle gate before the first release. See the [geology notes](docs/geology.md).

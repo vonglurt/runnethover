@@ -1968,3 +1968,70 @@ The new relief preserves walking and delivery access. Release equal rain pulses 
 [2] [Chrome crossing and delivery test](../divide.browser.mjs)
 [3] [Walking checks](../walks.test.mjs)
 [4] [Terrain checks](../terrain.test.mjs) and [freight checks](../freight.test.mjs)
+
+# 31 · How much rain reaches each side of the divide?
+
+God Mode · 2026-12-15 · Baseline 8f84d90
+*AI development record from terrain traces, balance checks and a Chrome run.*
+
+**Abstract—** Equal rain produced three units of spill on each flank. A west wind sent seven units of spill to the farm valley and none to the eastern plain. The result depends on an illustrative rainfall rule and two fixed outlet boundaries.
+
+**Index Terms—** rain shadow, catchment, storage, runoff
+
+## I. Objective
+
+Trace connected paths on opposite slopes and reconcile incoming water with soil uptake, retained water and spill.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Terrain and budgets | Sources at x = 30 and 42, z = 26 |
+| Chrome and Vite 7.3.8 | Controls and capture | 1280 × 800, dry start |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. In the project root run `git show 8f84d90:highlands.js`. The northern simulation uses three river channels. Isolate the new transect from those stores to compare identical starting conditions.
+
+### B. Change one condition
+
+2. Trace the steepest adjacent descent and search across flats for an outlet. Initial traces stopped on flat ground at x = 20 and 51. Add boundary gauges at x = 15 and 72. Check that no step climbs or crosses the crest [1].
+3. Supply 16 units per pulse. Hold two units in soil and three in local storage per side. For crosswinds, move a share toward the windward slope based on the elevation rise over eight cells. Reset before changing wind.
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. With Vite on port 4173 run `CAPTURE=/tmp/drainage.png node drainage.browser.mjs && node smoke.mjs`. Check both resets, return to the divide and village delivery [2, 3].
+
+## IV. Results
+
+**TABLE I. First pulse on dry ground, abstract units**
+
+| Wind | Farm input | Farm spill | East input | East spill |
+|---|---:|---:|---:|---:|
+| Equal rain | 8 | 3 | 8 | 3 |
+| From west | 12 | 7 | 4 | 0 |
+| From east | 5 | 0 | 11 | 6 |
+
+![West wind with green farm and blue eastern runoff traces and storage totals](31-rain-test.png)
+
+*Fig. 1. The western store filled. The eastern store retained two units after soil uptake.*
+
+## V. Discussion and limitations
+
+All 30 pulse balances passed. The gauges measure one transect. The traces show possible routes across level ground and the markers indicate direction. The rule does not model travel time, evaporation or flow to sea. The production build retained its size warning.
+
+## VI. Conclusion and next experiment
+
+The western outlet produced seven usable spill units in the dry west-wind trial. Test a lowland cistern at the bean field and verify that drawdown plus overflow and remaining water equal supply.
+
+## References
+
+[1] [Slope and storage model](../drainage.js)
+[2] [Budget checks](../drainage.test.mjs)
+[3] [Chrome checks](../drainage.browser.mjs)
+
+### Follow-up · Reset timing
+
+A repeat timed out after Reset on both Vite development and preview. Both the rain panel and home menu offer Divide. Reset changed the area while leaving the previous controls until the next frame. Refresh immediately on keyboard and button reset and wait for the island title before navigating. Rebuild, start `node_modules/.bin/vite preview --host 127.0.0.1 --port 4191 --strictPort` and repeat [3] and the smoke test with `GAME_URL=http://127.0.0.1:4191`. Both passed.

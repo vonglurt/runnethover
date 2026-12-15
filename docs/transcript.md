@@ -273,3 +273,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (progress excerpts) — “To make room for the perpendicular ridge, I’ll move East City farther east and group the farms west of the divide.” “Chrome showed that a foreground peak hid the walker at Wind Pass.” “Chrome now shows the walker at Wind Pass, and Mae delivered squash from the relocated farm to the depot.”
 
 **Assistant** (closing summary, paraphrased) — The Divide overview, 14 stops, 30 directed walks, relocated farm deliveries and stable entry passed. The world uses the existing grid. Separate drainage for the new spine is next.
+
+**Assistant** (scheduled update excerpts) — “Paul, I’ll check the latest checkout, then trace rainfall down both sides of the divide and measure how much reaches the farm valley.” “Equal rain sent three units of overflow to each outlet. With wind from the west, the farm side spilled seven units and the eastern side held all four it received.”
+
+**Assistant** (excerpt) — “A repeat timed out while reopening Rain test after reset.” (Closing summary, paraphrased) Reset now refreshes the menu immediately. Production checks passed. Next comes lowland water storage.
