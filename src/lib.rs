@@ -17,6 +17,7 @@ struct Meal {
     eater: &'static str,
     day: i32,
     via_pantry: bool,
+    via_local: bool,
 }
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Act {
@@ -40,6 +41,8 @@ struct Village {
     people: [Person; 2],
     pantry: VecDeque<Harvest>,
     reserve: VecDeque<Pear>,
+    local_rule: bool,
+    local: VecDeque<Harvest>,
     fruit: VecDeque<Pear>,
     meals: Vec<Meal>,
     grown: u32,
@@ -63,6 +66,8 @@ impl Village {
             people: [person("Ira", 3, 2), person("Sol", 5, -1)],
             pantry: VecDeque::new(),
             reserve: VecDeque::new(),
+            local_rule: false,
+            local: VecDeque::new(),
             fruit: (1..=4).map(|id| Pear { id, ripe_day: 1 }).collect(),
             meals: Vec::new(),
             grown: 4,
@@ -109,6 +114,7 @@ impl Village {
                     eater: p.name,
                     day,
                     via_pantry: true,
+                    via_local: false,
                 });
                 p.energy += 4;
                 if act == Act::Offer && day <= 3 {
@@ -116,6 +122,16 @@ impl Village {
                     p.trust += 1;
                 }
                 "eat"
+            } else if p.energy <= 2 && !self.local.is_empty() {
+                self.meals.push(Meal {
+                    harvest: self.local.pop_front().unwrap(),
+                    eater: p.name,
+                    day,
+                    via_pantry: false,
+                    via_local: true,
+                });
+                p.energy += 4;
+                "eat_local"
             } else if p.energy <= 2 && !self.fruit.is_empty() {
                 self.meals.push(Meal {
                     harvest: Harvest {
@@ -126,13 +142,19 @@ impl Village {
                     eater: p.name,
                     day,
                     via_pantry: false,
+                    via_local: false,
                 });
                 p.energy += 4;
                 "forage"
             } else if p.energy <= 2 {
-                if !self.reserve.is_empty() && p.trust == 0 {
-                    p.trust -= 1;
-                    self.resistance += 1;
+                if !self.reserve.is_empty() {
+                    // A repeated denial can change storage without a second trust penalty.
+                    if p.trust == 0 || self.local_rule && self.resistance < 2 {
+                        self.resistance += 1;
+                    }
+                    if p.trust == 0 {
+                        p.trust -= 1;
+                    }
                 }
                 if p.energy == 0 {
                     "collapse"
@@ -160,12 +182,18 @@ impl Village {
                     "practice"
                 }
             } else if !self.fruit.is_empty() {
-                self.pantry.push_back(Harvest {
+                let surplus = Harvest {
                     pear: self.fruit.pop_front().unwrap(),
                     picker: p.name,
                     day,
-                });
-                "gather"
+                };
+                if self.local_rule && self.resistance >= 2 {
+                    self.local.push_back(surplus);
+                    "store_local"
+                } else {
+                    self.pantry.push_back(surplus);
+                    "gather"
+                }
             } else {
                 "rest"
             };
@@ -200,6 +228,32 @@ pub extern "C" fn orchard_day(mode: u32, day: u32, rule: u32) -> u32 {
         | (village.lesson_day.is_some() as u32) << 30
 }
 
+// Daily Take comparison, one nibble per count. The last two identify the fruit.
+#[no_mangle]
+pub extern "C" fn take_store(day: u32, enabled: bool) -> u32 {
+    if day > 8 {
+        return u32::MAX;
+    }
+    let mut v = Village::new();
+    v.local_rule = enabled;
+    for d in 1..=day {
+        v.step(d as i32, Act::Take);
+    }
+    let stored = v.local.front().map_or(0, |h| h.pear.id);
+    let eaten = v
+        .meals
+        .iter()
+        .find(|m| m.via_local && m.day == day as i32)
+        .map_or(0, |m| m.harvest.pear.id);
+    v.resistance as u32
+        | (v.pantry.len() as u32) << 4
+        | (v.local.len() as u32) << 8
+        | (v.reserve.len() as u32) << 12
+        | (v.meals.len() as u32) << 16
+        | (stored << 20)
+        | (eaten << 24)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -213,6 +267,7 @@ mod tests {
                 .iter()
                 .chain(&v.reserve)
                 .chain(v.pantry.iter().map(|h| &h.pear))
+                .chain(v.local.iter().map(|h| &h.pear))
                 .chain(v.meals.iter().map(|m| &m.harvest.pear))
                 .map(|p| p.id)
                 .collect();
@@ -220,6 +275,45 @@ mod tests {
             assert_eq!(ids, (1..=v.grown).collect::<Vec<_>>());
         }
         v
+    }
+    #[test]
+    fn local_store_protects_surplus_only() {
+        for mode in [Act::Wait, Act::Offer, Act::Take] {
+            let mut a = Village::new();
+            let mut b = Village::new();
+            b.local_rule = true;
+            for day in 1..=8 {
+                a.step(day, mode);
+                let actions = b.step(day, mode);
+                assert_eq!(b.people, a.people);
+                assert_eq!(b.meals.len(), a.meals.len());
+                assert_eq!(b.pantry.len() + b.local.len(), a.pantry.len());
+                let mut ids: Vec<_> = b
+                    .fruit
+                    .iter()
+                    .chain(&b.reserve)
+                    .chain(b.pantry.iter().chain(&b.local).map(|h| &h.pear))
+                    .chain(b.meals.iter().map(|m| &m.harvest.pear))
+                    .map(|p| p.id)
+                    .collect();
+                ids.sort_unstable();
+                assert_eq!(ids, (1..=b.grown).collect::<Vec<_>>());
+                if mode != Act::Take {
+                    assert!(b.local.is_empty());
+                    continue;
+                }
+                assert_eq!(b.resistance, day.min(2));
+                assert_eq!(b.reserve.len(), 4);
+                if day == 6 {
+                    assert_eq!(actions[1], "store_local");
+                    assert_eq!(b.local[0].pear.id, 8);
+                }
+                if day == 7 {
+                    assert_eq!(actions[1], "eat_local");
+                    assert!(b.local.is_empty());
+                }
+            }
+        }
     }
     #[test]
     fn faster_only_after_four_workdays() {
@@ -329,13 +423,14 @@ pub fn orchard_cli() {
     for flag in std::env::args().skip(2) {
         match flag.as_str() {
             "--meals" => trace = true,
+            "--local" => v.local_rule = true,
             "--skilled" => v.skilled = true,
             "--mentor" => {
                 v.skilled = true;
                 v.mentor_requested = true;
             }
             _ => {
-                eprintln!("expected --meals, --skilled or --mentor");
+                eprintln!("expected --meals, --local, --skilled or --mentor");
                 std::process::exit(2)
             }
         }
@@ -346,16 +441,26 @@ pub fn orchard_cli() {
         if trace {
             for meal in &v.meals[before..] {
                 let h = &meal.harvest;
+                let origin = if meal.via_local {
+                    r#","via_local":true"#
+                } else {
+                    ""
+                };
                 println!(
-                    r#"{{"mode":"{act:?}","day":{day},"resident":"{}","pear":{},"ripe_day":{},"picker":"{}","picked_day":{},"via_pantry":{}}}"#,
+                    r#"{{"mode":"{act:?}","day":{day},"resident":"{}","pear":{},"ripe_day":{},"picker":"{}","picked_day":{},"via_pantry":{}{origin}}}"#,
                     meal.eater, h.pear.id, h.pear.ripe_day, h.picker, h.day, meal.via_pantry
                 );
             }
             continue;
         }
+        let extra = if v.local_rule {
+            format!(r#","local":{}"#, v.local.len())
+        } else {
+            String::new()
+        };
         for (p, a) in v.people.iter().zip(actions) {
             println!(
-                r#"{{"mode":"{act:?}","day":{day},"resident":"{}","action":"{a}","energy":{},"craft":{},"trust":{},"fruit":{},"pantry":{},"reserve":{},"thanks":{},"resistance":{},"lanterns":{}}}"#,
+                r#"{{"mode":"{act:?}","day":{day},"resident":"{}","action":"{a}","energy":{},"craft":{},"trust":{},"fruit":{},"pantry":{},"reserve":{},"thanks":{},"resistance":{},"lanterns":{}{extra}}}"#,
                 p.name,
                 p.energy,
                 p.craft,

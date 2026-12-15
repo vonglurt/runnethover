@@ -229,3 +229,11 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (progress excerpts, chronological) — “I’ll check the backlog and compare a two-thanks mentor invitation with unassisted crafting.” “Sol ate on day three and took the lesson on day four.” “In Offer, the village finished with seven lanterns, compared with six without the mentor.”
 
 **Assistant** (closing summary, paraphrased) — The optional workshop lesson passed cost, food, native comparison and browser checks. Resistance is next.
+
+## 2026-12-15 · Local store and island exploration
+
+**Assistant** (progress excerpts) — “The Take replay showed that Ira missed meals twice, but the original rule counted resistance only once.” “Sol stored pear 8 locally on day six and ate it on day seven.”
+
+**Paul** — “afternoon. you are worthy. lets continue coding. also, can we have in addition to the horse area can we have trails to explore the island.”
+
+**Assistant** (progress excerpt) — “I’ll make them walkable from the island menu without needing to visit the stable.”

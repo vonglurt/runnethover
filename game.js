@@ -21,8 +21,8 @@ import {school,swim,shoreline} from './swimming.js'
 import {koi} from './koi.js'
 import * as T from 'three/webgpu'
 const $=id=>document.getElementById(id)
-const {instance:{exports:{advance,farm,orchard_day}}}=await WebAssembly.instantiate(await (await fetch('./care.wasm')).arrayBuffer())
-const openWorkshop=lanternStudy(orchard_day)
+const {instance:{exports:{advance,farm,orchard_day,take_store}}}=await WebAssembly.instantiate(await (await fetch('./care.wasm')).arrayBuffer())
+const openWorkshop=lanternStudy(orchard_day,take_store)
 const renderer=new T.WebGPURenderer({antialias:true})
 await renderer.init()
 const canvas=renderer.domElement

@@ -1581,3 +1581,64 @@ A single paid lesson is feasible under Offer. Next isolate the resistance thresh
 [1] [Orchard proposal](design.md)
 [2] [Workshop comparison](../orchard.test.mjs) and [browser trial](../orchard.browser.mjs)
 [3] [Native rules and tests](../src/lib.rs)
+
+# 25 · Does repeated denial change who stores the next harvest?
+
+God Mode · 2026-12-15 · Baseline 1f373ad
+*Written by AI from native and browser trials. Paul requested continued implementation.*
+
+**Abstract—** Counting a second missed meal moved pear 8 to local storage without changing the number of meals consumed.
+
+**Index Terms—** Resistance, provenance, food access
+
+## I. Objective
+
+Keep the original Take replay and compare a second refusal without a repeated trust penalty.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Rust and WebAssembly | Replay | Eight days, two rules |
+| Playwright Core 1.56.1 | Chrome | 1280 × 800 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. In the project root run `make orchard-parity` and `target/debug/god-mode take`. Ira seeks food on days one and two.
+
+### B. Change one condition
+
+2. Run `target/debug/god-mode take --local --meals`. At two resistance, divert only gathered surplus to local storage [1].
+3. Start `node_modules/.bin/vite --host 127.0.0.1 --port 4173` and separately run `STORE_CAPTURE=/tmp/god-mode-local.png node orchard.browser.mjs`. Reload to reset.
+
+### C. Verify
+
+4. Run `make test`. Verify fruit identity, energy and trust daily. The default replay and 16 storage snapshots passed [2].
+
+## IV. Results
+
+**TABLE I. Take on day six**
+
+| Rule | Resistance | Pantry | Local |
+|---|---:|---:|---:|
+| Original | 1 | 1 | 0 |
+| Local | 2 | 0 | 1 |
+
+![Storage comparison on day six](25-local-store.png)
+
+*Fig. 1. Sol stores pear 8 locally while four pears remain reserved.*
+
+## V. Discussion and limitations
+
+Sol ate pear 8 on day seven. Both residents can use the local store. The trial changes custody without excluding either resident or increasing meals.
+
+## VI. Conclusion and next experiment
+
+The comparison passed. Paul prioritized independent island trails. A day-nine storm remains open.
+
+## References
+
+[1] [Simulation](../src/lib.rs)
+[2] [Comparison tests](../orchard.test.mjs)
