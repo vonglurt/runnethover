@@ -1,6 +1,6 @@
 # Resume here
 
-**Next experiment — Willow Lake race.** Place landmark gates, verify lap timing in both directions and reject missed gates before adding competitors.
+**Next experiment — mounting.** Animate the step into the stirrup and the return to the block, then check both builds through a lap and a speed change.
 
 ## P0 · Current sequence
 
@@ -17,7 +17,7 @@
 6. [x] Expand the island. Reserve a lake, grass infield and trail corridors. Preserve current settlements and camera travel.
 7. [x] Connect stable, lookout and shore by horse trail. Check continuous footing and turning clearance at a walk and canter.
 8. [x] Build a race circuit with a grass infield, start line, ordered gates and lap timing. Reject skipped checkpoints.
-9. [ ] Add a scenic lake race past tourist landmarks. Verify a complete lap in both directions before adding competitors.
+9. [x] Add a scenic lake race past tourist landmarks. Verify a complete lap in both directions before adding competitors.
 
 The sequence is provisional. Village scale informs human proportions, rider joints set saddle geometry, and trail testing precedes timing.
 
@@ -39,7 +39,7 @@ The sequence is provisional. Village scale informs human proportions, rider join
 
 ## Owner decisions
 
-- [ ] Paul plans to create the repository, commit and push. MIT proposed. Confirm copyright attribution before adding license text.
+- [ ] Local repository and commits verified. Push remains an owner decision. MIT proposed. Confirm copyright attribution before adding license text.
 - [ ] Review session excerpts before public release.
 
 ## Verified

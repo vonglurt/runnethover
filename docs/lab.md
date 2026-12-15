@@ -876,3 +876,67 @@ For P1 item 9, mark lake landmarks and run one complete lap each way before addi
 [1] [Oval model](../oval.js)
 [2] [Timing checks](../oval.test.mjs)
 [3] [Browser trial](../oval.browser.mjs)
+
+# 14 · Does reversing the Willow Lake course reverse the landmark order?
+
+God Mode · 2026-12-15 · Baseline c4487ab
+*Written by AI from simulation and Chrome trials. Paul requested the two-way lake race and a local commit.*
+
+**Abstract—** Two simulated laps of the 162.259-unit lake course reached the same pier in 35.27 seconds at a constant canter. The landmarks reversed order and eight invalid crossing sequences failed. The trial used a guided path without competitors.
+
+**Index Terms—** Arc length, checkpoint validation, route reversal
+
+## I. Objective
+
+Keep the start at South pier, reverse the physical order of the gates and require all three before accepting a finish.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 on macOS arm64 | Simulation | 60 steps per second |
+| Three.js 0.180.0, Playwright Core 1.56.1 | Browser trial | Chrome at 1280 × 800 |
+| Lake trail [1] | Distance model | Ellipse with 4,096 arc samples |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the project root use `npm ci` and `make web` for a clean checkout. This run reused installed packages and care.wasm. The earlier oval supported one direction.
+2. Keep the oval timer and vary route length and crossing order. Run `make test`. Compare each crossing position with the three fixed landmarks [2].
+
+### B. Change one condition
+
+3. Repeat at 4.6 units per second in reverse. In each direction try a skipped first gate, duplicate first gate, early finish after two gates and immediate finish.
+4. Start `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. In another terminal run `CAPTURE=/tmp/willow- node lake.browser.mjs` and `node oval.browser.mjs` [3].
+
+### C. Verify
+
+5. Check the HUD for each landmark and both finishes, restart and dismount. Reload for another trial. Run `node_modules/.bin/vite build`. The build passed with a chunk size warning.
+
+## IV. Results
+
+**TABLE I. Observed gate order and simulated elapsed time**
+
+| Direction | Gate order | Time |
+|---|---|---:|
+| Clockwise | Beacon tower, Sail club, Market stalls | 35.27 s |
+| Counterclockwise | Market stalls, Sail club, Beacon tower | 35.27 s |
+
+![Fern at the red and white beacon on Willow Lake](15-willow-beacon.png)
+
+*Fig. 1. The clockwise rider has passed gate 1 and the HUD names Sail club as the next stop.*
+
+## V. Discussion and limitations
+
+Matching times follow from using the same distance and speed in both directions. The tests independently identify physical gates by position. Invalid orders are injected into the gate logic because guided steering keeps the rider on course.
+
+## VI. Conclusion and next experiment
+
+Chrome completed both directions at 35.27 s each. The oval control finished at 30.55 s. Next animate mounting and dismounting, measure gait changes and check rider clearance over a lap.
+
+## References
+
+[1] [Lake geometry and scenery](../lake.js)
+[2] [Motion and gate checks](../lake.test.mjs)
+[3] [Browser trial](../lake.browser.mjs)

@@ -10,6 +10,7 @@ test:
 	node stable.test.mjs
 	node riding.test.mjs
 	node oval.test.mjs
+	node lake.test.mjs
 	node freight.test.mjs
 	node terrain.test.mjs
 run: build

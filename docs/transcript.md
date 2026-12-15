@@ -169,3 +169,9 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (progress excerpts, chronological) — “The trail is committed as `f6953a9`.” “The oval tests rejected five invalid gate sequences, including an early finish and a repeated gate.”
 
 **Assistant** (closing summary, paraphrased) — Local commits cover the baseline, guided Willow trail and timed grass oval. Chrome recorded 30.55 simulation seconds. The two-way lake race is next.
+
+## 2026-12-15 · Willow Lake laps
+
+**Paul** — “do it. continue with the willow lake race both directions. commit and keep working through the backlog.”
+
+**Assistant** (progress excerpts, chronological) — “I’ll check the backlog and Git state, then build and test the Willow Lake race in both directions.” “I’ll start both lake laps at the south pier and reverse the landmark order for the return direction.” “The lake course now passes a beacon tower, sailboats and market stalls.” “The simulation crossed gates 1–2–3 clockwise and 3–2–1 counterclockwise.”

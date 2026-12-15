@@ -1,3 +1,4 @@
+import {lakePoint} from './lake.js'
 import {ovalPoint} from './oval.js'
 import {CatmullRomCurve3,Vector3} from 'three/webgpu'
 
@@ -18,6 +19,7 @@ for(let i=0;i<180;i++){
  const x=69*Math.sin(i*31.73),z=90+29*Math.cos(i*9.49)
  if(Math.abs(x)<10||Math.hypot(x+14,z-99)<5)continue
  if(x<0&&x>-40&&z>85&&z<119)continue
+ if(Math.abs(Math.hypot((x+34)*.87,z-89)-24)<5)continue
  trees.push({x,z,i})
 }
 export const startRide=()=>({d:0,dir:1,speed:0})
@@ -26,7 +28,8 @@ export function advanceRide(r,dt){
  if(r.d===length&&r.dir===1||r.d===0&&r.dir===-1)r.speed=0
 }
 export function position(r,d=r.d){
- if(r.oval)return ovalPoint(d)
+ if(r.lake)return lakePoint(d,r.reverse)
+ if(r.race)return ovalPoint(d)
  const p=point(d)
  if(r.dir<0)p.yaw+=Math.PI
  return p

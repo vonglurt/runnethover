@@ -1,4 +1,5 @@
-import {advanceLap,newLap,ovalPoint,lapLength} from './oval.js'
+import {lakeScenery,lakePoint,lakeLength,landmarks} from './lake.js'
+import {physicalGate,advanceLap,newLap,ovalPoint,lapLength} from './oval.js'
 import {length as rideLength,startRide,advanceRide,position as ridePosition,trees,lookout} from './riding.js'
 import {stops,cape} from './cape.js'
 import {stable,stableState,act as horseAct,tick as horseTick,options} from './stable.js'
@@ -474,9 +475,11 @@ for(let j=0;j<2;j++)for(let i=0;i<10;i++){
  box(fixed,wood,x,.76,z,.28,1.52,.28)
  if(i<9)for(const y of [.58,1.2])box(fixed,cream,x+1.75,y,z,3.5,.16,.13)
 }
-for(let i=0;i<4;i++){
- const {x,z,yaw}=ovalPoint(lapLength*i/4)
- const gate=group(fixed,x,0,z)
+lakeScenery(fixed,parts)
+const lakeGates=group(land,0,0,0)
+for(const lake of [false,true])for(let i=0;i<4;i++){
+ const {x,z,yaw}=lake?lakePoint(lakeLength*i/4):ovalPoint(lapLength*i/4)
+ const gate=group(lake?lakeGates:fixed,x,0,z)
  gate.rotation.y=yaw
  for(const s of [-1,1]){
   box(gate,wood,s*2.55,1.64,0,.14,3.28,.14)
@@ -542,7 +545,7 @@ function enterStable(){cancel();area=26;notice='';drawStable??=stable(parts,sun)
 function enterKitchen(){area=24;notice='';cancel()}
 let ride=startRide()
 function enterRide(route){
- area=28;follow=-1;ride=route;goalZoom=zoom=.175;goalAngle=angle=.68;prev=''
+ area=28;follow=-1;ride=route;goalZoom=zoom=route.lake?.255:.175;goalAngle=angle=.68;prev=''
 }
 let stopIndex=0
 function visitCape(i){
@@ -629,15 +632,20 @@ function refresh(){
  let tip=''
  switch(area){
  case 28:{
-  if(ride.oval){
+  if(ride.race){
    tip='Gates '+ride.gates+'/3 · '+(ride.result?'Time trial ended.':ride.gates===3?'Cross the checkered line.':'Next gate '+(ride.gates+1)+'. The clock runs through halts.')
+   if(ride.lake){
+    const next=landmarks[physicalGate(ride,ride.gates+1)%4]
+    tip=(ride.reverse?'Counterclockwise':'Clockwise')+' · Gates '+ride.gates+'/3 · '+(ride.result?'South pier':'Next stop · '+next)
+   }
    if(!ride.result){
     button('Walk',()=>ride.speed=1.65,ride.speed===1.65)
     button('Canter',()=>ride.speed=4.6,ride.speed===4.6)
     if(ride.speed)button('Halt',()=>ride.speed=0)
    }
    if(!ride.speed){
-    if(ride.started)button('Restart lap',()=>enterRide(newLap()))
+    if(ride.started)button('Restart lap',()=>enterRide(newLap(ride.lake,ride.reverse)))
+    if(ride.lake&&(!ride.started||ride.result))button(ride.reverse?'Clockwise':'Counterclockwise',()=>enterRide(newLap(true,!ride.reverse)))
     button('Return to ring',enterStable)
    }
    button('Turn view',()=>goalAngle+=pi/4)
@@ -669,6 +677,7 @@ function refresh(){
   for(const [label] of actions)button(label,()=>horseAct(horse,label))
   if(horse.phase==='Mounted'){
    button('Willow trail',()=>enterRide(startRide()))
+   button('Lake race',()=>enterRide(newLap(true)))
    button('Time trial',()=>enterRide(newLap()))
   }
   button('Turn view',()=>horse.angle+=Math.PI/4)
@@ -867,15 +876,16 @@ renderer.setAnimationLoop(()=>{
  })
  if(area!==23)cursor.visible=false
  if(area===28){
-  if(ride.oval)advanceLap(ride,dt)
+  if(ride.race)advanceLap(ride,dt)
   else advanceRide(ride,dt)
   const {x,z}=ridePosition(ride)
   dest.set(x,1.1,z);center.copy(dest)
  }
+ lakeGates.visible=area===28&&ride.lake===true
  if(area===26)horseTick(horse,dt)
  animateTown(time);if(follow>=0)dest.copy(carts[follow].position);frame(dt);refresh()
  if(area===28){
-  if(ride.oval)$('title').textContent='Grass oval · '+(ride.result||(!ride.started?'Start':ride.speed>2?'Canter':ride.speed?'Walk':'Halt'))+' · '+ride.seconds.toFixed(2)+' s'
+  if(ride.race)$('title').textContent=(ride.lake?'Willow Lake · ':'Grass oval · ')+(ride.result||(!ride.started?'Start':ride.speed>2?'Canter':ride.speed?'Walk':'Halt'))+' · '+ride.seconds.toFixed(2)+' s'
   drawStable(renderer,horse,time,ride,scene,camera)
  }
  else if(area===26)drawStable(renderer,horse,time)
