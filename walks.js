@@ -1,5 +1,5 @@
 import {cityShift,saddle,farmGap} from './divide.js'
-import {height,trail} from './terrain.js'
+import {height,trail,minePaths} from './terrain.js'
 import {lakePoint,lakeLength} from './lake.js'
 
 // The two ends of an edge share a named stop. Either end can be the departure.
@@ -9,6 +9,8 @@ export const stops={
  spring:['Spring bridge',-19,4,'Look downstream from the timber crossing.'],
  fork:['High pass',-36,-12,'The long switchbacks climb from here to the summit.'],
  peak:['Caldera rim',-50,-33,'Look north into the collapsed volcanic basin.'],
+ iron:['Iron mine',...minePaths[0].at(-1),'A limestone contact marks the iron workings.'],
+ copper:['Copper mine',...minePaths[1].at(-1),'Follow the west ledge back to the iron workings.'],
  rice:['Rice terraces',-37,9,'Seven flooded steps descend the western slope.'],
  falls:['Beacon falls',-94,8,'The lighthouse stands above the cascade to the west.'],
  koi:['Pond bend',6,6,'Watch the koi below the village green.'],
@@ -31,6 +33,8 @@ const links=[
  ['divide','library',[...[40,43,46,49,52].map(x=>[x,saddle(x)]),[55,5],[55,12]]],
  ['pears','fork',[[-17,-7.1],[-21,-11],[-27,-9],[-33,-10]]],
  ['fork','peak',trail.slice(1,-1).map(([x,,z])=>[x,z]),'mountain'],
+ ['peak','iron',minePaths[0].slice(1,-1),'mine'],
+ ['iron','copper',minePaths[1].slice(1,-1),'mine'],
  ['spring','rice',[[-22.6,4],[-23.6,4],[-26,6.7],[-30,9]]],
  ['rice','fork',[[-36,3],[-38,-4]]],
  ['rice','falls',[[-38,15],[-42,20],[-55,21],[-65,18],[-75,12],[-87,10]]],
@@ -97,7 +101,7 @@ function sampleGround(r,d){
 // The protected switchbacks sometimes cross a taller voxel at a hairpin.
 // Bound the grade in both directions on a common 0.05 unit sampling grid.
 for(const route of routes){
- if(route.kind!=='mountain'&&route.from!=='divide'&&route.to!=='divide')continue
+ if(route.kind!=='mountain'&&route.kind!=='mine'&&route.from!=='divide'&&route.to!=='divide')continue
  const profile=Array.from({length:Math.ceil(route.length*20)+1},(_,i)=>sampleGround(route,i/20))
  for(let i=1;i<profile.length;i++)profile[i]=Math.max(profile[i],profile[i-1]-.05)
  for(let i=profile.length-2;i>=0;i--)profile[i]=Math.max(profile[i],profile[i+1]-.05)

@@ -285,3 +285,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled progress excerpts) — “The first layout passed the centerline checks, but the squash road’s edge crossed a raised voxel, and the western turns came too close to the barns.” “All three carts delivered in Chrome. The tightest sampled clearance was 1.58 units from the cart center, just beyond the 1.5-unit wagon envelope.”
 
 **Assistant** (closing summary, paraphrased) — The cart routes now share the displayed curves. Next comes walking access to the western mines.
+
+**Assistant** (scheduled progress excerpts) — “The new ledges connect both western mines to the rim. All 34 directed walks passed, and Crater Lake still covers the same 1,257 cells.” “Chrome confirmed that copper and iron reached the foundry, and that leaving the trail kept the loaded backpack intact.”
+
+**Assistant** (closing summary, paraphrased) — The two western portals share their stock with the foundry. Next comes a footpath to the quartz vein.

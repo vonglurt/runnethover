@@ -122,6 +122,32 @@ for(const i of front){
  caldera.add(i)
  front.push(i-1,i+1,i-W,i+W)
 }
+// Grade the two dry approaches after finding the lake boundary. Each pad
+// and the last switchback keep their original elevations.
+function mineRoad(from,to,controls){
+ const points=[],cells=new Map()
+ const start=height(...from),end=height(...to)
+ for(let j=0;j<=300;j++){
+  const t=j/300,u=1-t
+  const [x,z]=from.map((a,i)=>a*u**3+3*u*u*t*controls[0][i]+3*u*t*t*controls[1][i]+to[i]*t**3)
+  points.push([x,z])
+  for(let X=Math.floor(x)-1;X<=x+1;X++)for(let Z=Math.floor(z)-1;Z<=z+1;Z++){
+   const d=hypot(X+.5-x,Z+.5-z),i=idx(X,Z)
+   if(d>1.05||caldera.has(i)||banks.has(i)||reserve[i]||road[i]||d>=cells.get(i)?.d)continue
+   cells.set(i,{d,y:start+(end-start)*t})
+  }
+ }
+ for(const [i,{y}] of cells){
+  road[i]=1
+  heights[i]=Math.round(y*4)
+ }
+ return points
+}
+const iron=[sites[1].x,sites[1].z+2.6],copper=[sites[0].x,sites[0].z+2.6]
+export const minePaths=[
+ mineRoad([-50,-33],iron,[[-52,-39],[-70,-37]]),
+ mineRoad(iron,copper,[[-85,-41],[-86,-49]])
+]
 export function surface(x,z){
  return caldera.has(idx(x,z))?lakeLevel:height(x,z)
 }

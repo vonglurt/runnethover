@@ -2162,3 +2162,68 @@ The shared curves preserved freight service. Next verify the walking grades from
 [1] [Route geometry](../freight.js)
 [2] [Clearance and timing checks](../freight.test.mjs)
 [3] [Browser deliveries](../freight.browser.mjs)
+
+# 34 · Can a walker supply the foundry from the western rim?
+
+God Mode · 2026-12-15 · Baseline 38a80a6
+*AI record from route samples, stock checks and a Chrome capture.*
+
+**Abstract—** Two graded ledges extended the network to 16 stops. Both ores arrived at the foundry in separate trips, and all 34 directed walks passed. Crater Lake retained 1,257 wet cells. The eastern quartz vein still requires menu access.
+
+**Index Terms—** mine access, terrain grading, ore inventory, walking
+
+## I. Objective
+
+Reach both western portals on dry ground, debit each packed lot once and credit it only when unloaded at the rim.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Terrain and inventory tests | 0.025-unit sample interval |
+| Vite 7.3.8 and Chrome | Walking and delivery | 1280 × 800, empty pack |
+| Western deposits | Shared stock | Six copper and four iron lots |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the repository root inspect `git show 38a80a6:walks.js`. The mountain path ended at the rim. Both western deposits already had level entrance pads.
+
+### B. Change one condition
+
+2. Extend the route west from the rim to iron and around the outside of the iron entrance to copper. Grade cubic paths after marking the crater banks, preserving the existing roads and pads [1].
+3. Pack one lot and try a second pickup. Return to the rim and attempt two unloads. Verify stock, capacity and rejection of duplicate credit [2].
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. With Vite on port 4173 run `CAPTURE=/tmp/mine-walk.png node mine-walk.browser.mjs && node walks.browser.mjs && node geology.browser.mjs`. The browser uses the signpost skip control for travel. The movement tests step through every route [2, 3].
+
+## IV. Results
+
+**TABLE I. Western visits**
+
+| Observation | Result | Evidence |
+|---|---|---|
+| Rim to iron, iron to copper | 31.18 and 13.13 world units | [1] |
+| Route samples | Both directions passed. No wet sample within the tested half-unit offsets | [2] |
+| Two trips | One copper and one iron credited. Five copper and three iron remained | [2, 3] |
+| Regression checks | Stable entry, three sluices and reset passed | [3] |
+
+![Walker carrying copper at the upper western mine with five lots remaining](34-copper-trail.png)
+
+*Fig. 1. Packing a copper lot changes the stock shown at the portal. The footer directs the walker back to the rim.*
+
+## V. Discussion and limitations
+
+The sampled checks cover terrain and portal centers. They cannot establish clearance against every rendered prop. The menu still provides direct mining. The production build passed with its existing bundle size warning.
+
+## VI. Conclusion and next experiment
+
+The western route supplies the foundry. Add an eastern quartz approach, then use carried electrum to trade for tin and verify a repair supplied entirely by walking trips.
+
+## References
+
+[1] [Terrain and approach curves](../terrain.js)
+[2] [Walking and inventory checks](../walks.test.mjs)
+[3] [Browser ore delivery](../mine-walk.browser.mjs), [trail regression](../walks.browser.mjs) and [irrigation](../geology.browser.mjs)

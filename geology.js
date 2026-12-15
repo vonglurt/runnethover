@@ -53,9 +53,11 @@ export function bench(x,z){
 }
 
 export function foundry(){
- return {remaining:[6,4,3],ore:[0,0,0],tin:0,bronze:0,iron:0,sluices:0}
+ return {carried:null,remaining:[6,4,3],ore:[0,0,0],tin:0,bronze:0,iron:0,sluices:0}
 }
 export function work(s,action,i){
+ if(action==='pack'&&s.carried===null&&s.remaining[i]>0){s.remaining[i]--;s.carried=i}
+ if(action==='unload'&&s.carried!==null){s.ore[s.carried]++;s.carried=null}
  if(action==='mine'&&s.remaining[i]>0){s.remaining[i]--;s.ore[i]++}
  if(action==='trade'&&s.ore[2]){s.ore[2]--;s.tin++}
  if(action==='cast'&&s.ore[0]>=2&&s.tin){s.ore[0]-=2;s.tin--;s.bronze++}

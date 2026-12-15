@@ -30,3 +30,34 @@ for(const r of routes)for(const start of [r.from,r.to]){
  assert.deepEqual([last.x,last.z],stops[w.at].slice(1,3))
 }
 console.log(reached.size,'stops reached,',routes.length*2,'directed walks passed')
+
+import {idx,caldera,reserve,road,height} from './terrain.js'
+import {foundry,work,sites} from './geology.js'
+assert.equal(caldera.size,1257)
+for(const r of routes.filter(r=>r.kind==='mine')){
+ for(let d=0;d<r.length;d+=.025){
+  const w=journey(r.from)
+  depart(w,r)
+  w.d=d
+  const {x,y,z}=walker(w)
+  assert.ok(road[idx(x,z)]||reserve[idx(x,z)])
+  assert.ok(Math.abs(height(x,z)-y)<=.26)
+  for(const offset of [-.5,0,.5])for(const dz of [-.5,0,.5])assert.ok(!caldera.has(idx(x+offset,z+dz)))
+  for(const site of sites.slice(0,2))assert.ok(Math.hypot(x-site.x,z-site.z)>2.45)
+ }
+}
+const s=foundry()
+for(const i of [0,1]){
+ const count=s.remaining[i]
+ work(s,'pack',i)
+ work(s,'pack',1-i)
+ assert.equal(s.carried,i)
+ assert.equal(s.remaining[i],count-1)
+ assert.equal(s.ore[i],0)
+ work(s,'unload')
+ work(s,'unload')
+ assert.equal(s.ore[i],1)
+ assert.equal(s.carried,null)
+}
+assert.deepEqual(s.remaining,[5,3,3])
+console.log('Both mine ledges and single-lot accounting passed')

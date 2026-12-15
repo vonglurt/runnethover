@@ -566,6 +566,10 @@ for(const x of [-35,-33])for(const z of [103,106,109])box(fixed,wood,x,.12,z,.18
 const hiker=group(land,0,0,0),strideHiker=resident(hiker,0,parts)
 trailSigns(fixed,parts)
 const drainage=drainageView(land,parts)
+const pack=group(hiker,0,1.31,-.26)
+box(pack,0x854522,0,0,0,.54,.57,.32)
+box(pack,0xd7a95e,0,.21,-.03,.56,.14,.36)
+box(pack,0xffde87,0,.1,-.18,.1,.16,.05)
 const industry=mines(land,fixed,parts)
 // Batch repeated scenery by material and geometry.
 fixed.updateMatrixWorld(true)
@@ -751,7 +755,7 @@ function refresh(){
  const ripe=ledger&15,basket=ledger>>4&15,meals=ledger>>8&15,count=ledger>>12&15,thanks=ledger>>16&15
  const status=t=>t===240?'Thirst relieved':t>=150?'Drinking':t?'Walking to water':''
  const msg=notice&&time<until?notice:''
- const key=[...lines.map(r=>[r.active,r.load,r.stock,r.delivered,r.distance===r.length]),ledger,area,lines[1].irrigated,drainage.tank.water,climate.state.mode,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
+ const key=[...lines.map(r=>[r.active,r.load,r.stock,r.delivered,r.distance===r.length]),ledger,area,industry.cargo,lines[1].irrigated,drainage.tank.water,climate.state.mode,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
  if(prev===key)return
  prev=key
  $('stock').innerHTML=[['Pears',basket],['Fish',count],['Meals',meals],['Thanks',thanks]].map(([n,v])=>'<span>'+n+' <b>'+v+'</b></span>').join('')
@@ -826,7 +830,9 @@ function refresh(){
     const id=hike.other(r,walk.at)
     button(hike.stops[id][0],()=>hike.depart(walk,r))
    }
+   industry.trailPanel(walk.at,button,visitMine)
   }
+  if(industry.cargo)tip+=' · Carrying '+industry.cargo.toLowerCase()+' → Caldera rim'
   button('Trail map',()=>showTrails(walk))
   break
  }
@@ -1146,6 +1152,7 @@ renderer.setAnimationLoop(()=>{
  if(area!==23)cursor.visible=false
  hiker.visible=area===31
  if(hiker.visible){
+  pack.visible=!!industry.cargo
   const moving=walk.route&&!walk.paused&&!$('walkMap').open
   if(moving)hike.advanceWalk(walk,dt)
   const p=hike.walker(walk)

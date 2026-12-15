@@ -1,6 +1,6 @@
 # Resume here
 
-**Next experiment — mine access.** Connect the copper and iron portals to the caldera rim trail. Check grades in both directions and preserve the dry crater banks.
+**Next experiment — eastern quartz trail.** Reach the quartz vein from the rim, carry electrum back for tin and complete one repair with ingredients from walking trips. Verify dry footing and one-time debits.
 
 - [ ] P1 · Test simultaneous cart encounters at the depot and add yielding if vehicles overlap.
 
@@ -14,7 +14,8 @@
 - [x] Trace spring releases into rice meals. Open and blocked gates verified.
 
 - [x] Caldera basin, curved ascent, three paddy levels, finite mines, tin trade and sluice repairs.
-- [ ] P1 · Connect mine entrances to the footpath network. Check grade, clearances and ore delivery to the foundry.
+- [x] Connect western iron and copper portals, verify 34 directed walks, preserve the lake and deliver both ores.
+- [ ] P0 · Complete foot access to the eastern quartz vein and test the full walking supply loop.
 - [x] Curve farm roads and verify static clearance, reverse traversal and all three deliveries.
 - [ ] P2 · Compare imported tin with a separate granite district. Test downstream placer formation only where an upstream metal source exists.
 

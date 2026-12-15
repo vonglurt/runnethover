@@ -10,7 +10,7 @@ export function trailSigns(parent,{box,group}){
   box(pole,0xffdc78,0,1.22,0,.2,.2,.18).rotation.z=Math.PI/4
  }
  for(const r of routes){
-  if(r.kind==='mountain'||r.kind==='lake')continue
+  if(r.kind==='mountain'||r.kind==='mine'||r.kind==='lake')continue
   for(let d=.15;d<r.length;d+=.3){
    const {x,y,z,yaw}=sample(r,d)
    const spring=z===4&&x<=-15.1&&x>=-23.6
@@ -45,7 +45,7 @@ export function showTrails(w){
   li.textContent=name+(w.seen.has(id)?' ✓':'')
   list.append(li)
   c.fillStyle=w.seen.has(id)?'#ffda81':'#fff9e9'
-  c.beginPath();c.arc(x,z,3.5,0,7);c.fill()
+  c.beginPath();c.arc(x,z,id==='iron'||id==='copper'?2.8:3.5,0,7);c.fill()
   c.fillStyle='#153e37';c.fillText(i+1,x,z+1.45)
  })
  const p=walker(w)
