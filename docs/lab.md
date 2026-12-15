@@ -2097,3 +2097,68 @@ Western runoff supports three extra shipments in this fixture. Next curve the fr
 [1] [Water accounting](../drainage.js) and [crop refill](../freight.js)
 [2] [Dry and full trials](../drainage.test.mjs)
 [3] [Chrome checks](../cistern.browser.mjs)
+
+# 33 · Can the farm carts follow curved roads without clipping barns?
+
+God Mode · 2026-12-15 · Baseline 8cb572a
+*AI development record from route sampling, automated deliveries and a Chrome capture. Paul requested curved island roads.*
+
+**Abstract—** Cubic curves replaced right-angle freight turns. The narrowest sampled distance from a cart center to a field or structure was 1.58 units against a 1.5-unit vehicle envelope. All three routes delivered in one browser session. Moving vehicles were outside the clearance check.
+
+**Index Terms—** Bézier curves, freight, clearance, arc length
+
+## I. Objective
+
+Match the visible roads and the cart trajectories in both directions. Preserve deliveries, blocked depot behavior and water-limited production.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Geometry checks | Sample every 0.025 world unit |
+| Vite 7.3.8 and Chrome | Delivery trial | 1280 × 800, fresh game |
+| Freight geometry | Control | Three fields, depot and six units of travel per second |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the repository root run `git show 8cb572a:freight.js`. The original route comprised three straight legs. Compute original distances from the field positions and depot.
+
+### B. Change one condition
+
+2. Sample the cubic turns and store cumulative chord lengths. Use the same points for road rendering, map lines and wagon movement [1].
+3. The first centerlines passed at zero elevation. Sampling the road width found a 0.25-unit rise on the squash shoulder and a western barn clearance of 1.26. Shift the western bends, move barns and offset the depot building. Adjust the bean approach after the field check measured 1.27 units.
+4. Repeat against rectangular bounds for fields, barns and depot. At each station compare return coordinates and test 16 directions at a radius of 1.25 [2].
+
+### C. Verify
+
+5. Run `make test` and `node_modules/.bin/vite build`. Start Vite on port 4173 and run `CAPTURE=/tmp/freight.png node freight.browser.mjs`. Assign all three drivers and wait for at least one delivery apiece [3].
+
+## IV. Results
+
+**TABLE I. One-way path lengths and minimum center clearance in world units**
+
+| Crop | Original | Curved | Clearance |
+|---|---:|---:|---:|
+| Wheat | 26 | 23.08 | 1.60 |
+| Beans | 48 | 45.26 | 1.58 |
+| Squash | 68 | 65.73 | 1.60 |
+
+![Three assigned carts on curved roads across the farm valley](33-farm-roads.png)
+
+*Fig. 1. The first outbound trip. When the delivery check completed, Ira had delivered twice and Sol and Mae once each.*
+
+## V. Discussion and limitations
+
+Each route stayed at grade zero in the shoulder samples. The largest heading change between successive road chords rounded to eight degrees. The two-minute bean comparison still produced three dry and six irrigated deliveries. The production build passed with its existing bundle size warning. This test excludes traffic conflicts and turning at the endpoints.
+
+## VI. Conclusion and next experiment
+
+The shared curves preserved freight service. Next verify the walking grades from the caldera rim to the copper and iron portals without flooding crater banks.
+
+## References
+
+[1] [Route geometry](../freight.js)
+[2] [Clearance and timing checks](../freight.test.mjs)
+[3] [Browser deliveries](../freight.browser.mjs)

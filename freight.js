@@ -1,13 +1,60 @@
 export const depotX=-32
 export const fields=[['Wheat',-42],['Beans',0],['Squash',-84]]
+// Sample cubic bends once. Road paint and cart travel use the same chords.
+export const barnOffset=5.5
+export const depotBuildingX=depotX-4.5
+function road(x){
+ const side=Math.sign(depotX-x),west=side>0
+ const z=west?25.4:26.6,r=3.4,k=r*.55228475
+ const points=[[x,36]],distances=[0]
+ function line(X,Z){
+  const [u,v]=points.at(-1)
+  const length=Math.hypot(X-u,Z-v)
+  if(!length)return
+  points.push([X,Z])
+  distances.push(distances.at(-1)+length)
+ }
+ function bend(a,b,c,d,e,f,n=12){
+  const [u,v]=points.at(-1)
+  for(let i=1;i<=n;i++){
+   const t=i/n,s=1-t
+   line(u*s**3+3*s*s*t*a+3*s*t*t*c+t**3*e,v*s**3+3*s*s*t*b+3*s*t*t*d+t**3*f)
+  }
+ }
+ line(x,z+r)
+ bend(x,z+r-k,x+side*(r-k),z,x+side*r,z)
+ if(x===-84){
+  // Swing north between the two western barns, then join the wheat road.
+  bend(-73,z,-72,22.5,-62,22.5)
+  bend(-54,22.5,-53,z,-46,z)
+  line(-42+r,z)
+ }
+ if(!west){
+  bend(-8,z,-8,27.9,-15,27.9)
+  bend(-21,27.9,-22,z,depotX+r,z)
+ }
+ line(depotX-side*r,z)
+ bend(depotX-side*(r-k),z,depotX,z-r+k,depotX,z-r)
+ line(depotX,20)
+ return {points,distances,length:distances.at(-1)}
+}
+const roads=fields.map(([,x])=>road(x))
 export function routes(){
- return fields.map(([crop,x],i)=>({crop,x,worker:['Ira','Sol','Mae'][i],stock:3,irrigated:false,active:false,delivered:0,load:0,distance:0,length:16+Math.abs(x-depotX),clock:0}))
+ return fields.map(([crop,x],i)=>({crop,x,worker:['Ira','Sol','Mae'][i],stock:3,irrigated:false,active:false,delivered:0,load:0,distance:0,...roads[i],clock:0}))
 }
 export function position(r){
  const d=r.distance>r.length?2*r.length-r.distance:r.distance
- if(d<10)return [r.x,36-d]
- if(d<r.length-6)return [r.x+Math.sign(depotX-r.x)*(d-10),26]
- return [depotX,20+r.length-d]
+ if(d<=0)return r.points[0]
+ if(d>=r.length)return r.points.at(-1)
+ let a=0,b=r.distances.length-1
+ while(b-a>1){
+  const m=(a+b)>>1
+  if(r.distances[m]<=d)a=m
+  else b=m
+ }
+ const t=(d-r.distances[a])/(r.distances[b]-r.distances[a])
+ const [x,z]=r.points[a],[X,Z]=r.points[b]
+ return [x+(X-x)*t,z+(Z-z)*t]
 }
 export function step(r,dt,deliver,tank){
  r.clock+=dt

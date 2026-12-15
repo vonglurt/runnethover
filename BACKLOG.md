@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — curved freight roads.** Replace square freight turns with graded curves. Share route geometry between roads and carts, test clearance and compare all three deliveries.
+**Next experiment — mine access.** Connect the copper and iron portals to the caldera rim trail. Check grades in both directions and preserve the dry crater banks.
+
+- [ ] P1 · Test simultaneous cart encounters at the depot and add yielding if vehicles overlap.
 
 - [x] T-shaped mountain chain, hillside city on eastern bench, western depot and squash fields. 14 walking stops and both passes.
 - [x] Test equal rainfall and reversing crosswinds on two terrain traces. Check local storage and overflow separately.
@@ -13,7 +15,7 @@
 
 - [x] Caldera basin, curved ascent, three paddy levels, finite mines, tin trade and sluice repairs.
 - [ ] P1 · Connect mine entrances to the footpath network. Check grade, clearances and ore delivery to the foundry.
-- [ ] P1 · Extend curved roads to the farm belt while preserving all freight deliveries.
+- [x] Curve farm roads and verify static clearance, reverse traversal and all three deliveries.
 - [ ] P2 · Compare imported tin with a separate granite district. Test downstream placer formation only where an upstream metal source exists.
 
 - [x] Original island walks · 12 stops, 24 directed trips, map and walking resident independent of the stable.

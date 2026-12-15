@@ -10,3 +10,38 @@ for(const r of routes()){
  tick(2400,true);assert(r.delivered>=2);assert(r.stock>=0&&r.stock<=6)
  console.log(r.crop,'passed pause, full store, delivery and repeat')
 }
+
+import {height} from './terrain.js'
+import {fields,depotBuildingX,barnOffset} from './freight.js'
+const obstacles=[[depotBuildingX,20,2.3,2.25]]
+for(const [,x] of fields){
+ obstacles.push([x+barnOffset,29,2.25,1.95])
+ for(const s of [-8,8])for(const z of [34,44])obstacles.push([x+s,z,6.4,4.225])
+}
+for(const r of routes()){
+ let clearance=Infinity,turn=0,previous
+ for(let i=1;i<r.points.length;i++){
+  const [x,z]=r.points[i-1],[X,Z]=r.points[i]
+  const angle=Math.atan2(X-x,Z-z)
+  if(previous!==undefined)turn=Math.max(turn,Math.acos(Math.cos(angle-previous)))
+  previous=angle
+ }
+ for(let d=0;d<r.length;d+=.025){
+  r.distance=d
+  const [x,z]=position(r)
+  r.distance=2*r.length-d
+  const [u,v]=position(r)
+  assert.ok(Math.hypot(x-u,z-v)<1e-9)
+  for(const [a,b,w,h] of obstacles){
+   clearance=Math.min(clearance,Math.hypot(Math.max(0,Math.abs(x-a)-w),Math.max(0,Math.abs(z-b)-h)))
+  }
+  for(let j=0;j<16;j++){
+   const a=j*Math.PI/8
+   assert.equal(height(x+1.25*Math.cos(a),z+1.25*Math.sin(a)),0,r.crop+' shoulder at '+x+','+z)
+  }
+ }
+ console.log(r.crop,'length',r.length.toFixed(2),'clearance',clearance.toFixed(2),'max turn',Math.round(turn*180/Math.PI))
+ // A 1.5 unit radius covers the wagon, wheels and driver including the hat.
+ assert.ok(clearance>1.5)
+ assert.ok(turn<Math.PI/18)
+}

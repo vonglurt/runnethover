@@ -21,7 +21,7 @@ import {bakehouse} from './bakehouse.js'
 import {surface,lakeLevel,height,trail,coastScale,sculpt,undo,changes,W,H} from './terrain.js'
 import {columns,atlas} from './atlas.js'
 import {civic,street,lots} from './districts.js'
-import {fields,depotX,routes,position,step as freightStep} from './freight.js'
+import {fields,depotX,depotBuildingX,barnOffset,routes,position,step as freightStep} from './freight.js'
 import {homes} from './village.js'
 import {school,swim,shoreline} from './swimming.js'
 import {koi} from './koi.js'
@@ -456,13 +456,19 @@ for(let j=0;j<7;j++){
  mesh(fixed,'cone',0xaec753,x+m,y+.67,z+k,.62,1.19,.62)
 }
 lane([[-42,9],[-36,3],[-39,-11],[-52,-17],[-74,-11],[-98,-2]],1.72)
-path(depotX,20,depotX,26,2.5);path(-84,26,0,26,2.5)
-path(-42,26,-42,9);path(-42,9,-21,9)
+path(-42,25.4,-42,9);path(-42,9,-21,9)
 let lines=routes()
-const carts=[],crates=[]
+const carts=[],crates=[],painted=new Set()
 for(const [i,line] of lines.entries()){
  const x=line.x,c=[0xedb841,0x72953d,0xe38332][i]
- path(x,26,x,48,2.1)
+ path(x,36,x,48,2.1)
+ for(let j=1;j<line.points.length;j++){
+  const segment=[...line.points[j-1],...line.points[j]]
+  const key=segment.join()
+  if(painted.has(key))continue
+  painted.add(key)
+  path(...segment,2.5)
+ }
  for(let j=0;j<4;j++){
   const field=group(fixed,x+(j%2?8:-8),0,j<2?34:44)
   box(field,0x966539,0,.06,0,12.8,.13,8.45)
@@ -472,7 +478,7 @@ for(const [i,line] of lines.entries()){
    for(let m=0;m<8;m++)mesh(field,'gem',c,u,.56,m-3.5,.86,.72,.86)
   }
  }
- const barn=group(fixed,x+4,0,29)
+ const barn=group(fixed,x+barnOffset,0,29)
  box(barn,0xbc5135,0,1.5,0,4,3,3.3)
  box(barn,timber,0,1.25,-1.67,2,2.48,.15)
  for(const s of [-1,1])box(barn,0x3e5757,s,3.35,0,2.55,.23,3.9).rotation.z=-s*.54
@@ -483,9 +489,9 @@ for(const [i,line] of lines.entries()){
  box(wagon,0x39627b,0,1,.96,.68,.87,.54);ball(wagon,0xe5ab79,0,1.75,.97,.62,.65,.65)
  disc(wagon,c,0,2,.97,.94,.94,.16)
 }
-box(fixed,0xe7b865,depotX-3,1.62,20,4,3.24,4)
-box(fixed,0x285650,depotX-3,3.37,20,4.6,.48,4.5)
-box(fixed,wood,depotX-1,1.16,20,.18,2.3,2.7)
+box(fixed,0xe7b865,depotBuildingX,1.62,20,4,3.24,4)
+box(fixed,0x285650,depotBuildingX,3.37,20,4.6,.48,4.5)
+box(fixed,wood,depotBuildingX+2,1.16,20,.18,2.3,2.7)
 const walkers=lots.length*2,dummy=new T.Object3D()
 const crowd=(g,color)=>{
  const m=new T.InstancedMesh(geo[g],new T.MeshStandardMaterial({color}),walkers)

@@ -281,3 +281,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled update excerpts) — “Paul, I’ll check how bean shipments work now, then compare a dry cistern with one filled by western runoff.” “In a two-minute simulation, Sol delivered three crates with a dry cistern and six with a full one.” “I kept timed refills as the default so existing freight routes still work.”
 
 **Assistant** (closing summary, paraphrased) — The browser verified water draw, delivery and reset. Curved farm roads are next.
+
+**Assistant** (scheduled progress excerpts) — “The first layout passed the centerline checks, but the squash road’s edge crossed a raised voxel, and the western turns came too close to the barns.” “All three carts delivered in Chrome. The tightest sampled clearance was 1.58 units from the cart center, just beyond the 1.5-unit wagon envelope.”
+
+**Assistant** (closing summary, paraphrased) — The cart routes now share the displayed curves. Next comes walking access to the western mines.
