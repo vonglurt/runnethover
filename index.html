@@ -20,6 +20,21 @@ dialog{background:#123b3b;color:ivory;border:none;padding:16px;border-radius:18p
 #raceHud #charge::-webkit-progress-value{background:#84e0c3}
 #raceHud span{font-size:13px}
 @media(max-width:550px){.racing #raceHud{gap:4px 12px;padding:10px 14px}#raceHud span{font-size:11px}}
+#lanternStudy{width:min(540px,96vw);padding:clamp(14px,4vw,30px);background:#103c3b;color:#fff9e9}
+#lanternStudy small{color:#90d6bd}
+#lanternStudy h2{font:normal clamp(23px,5vw,34px) Georgia;margin:5px 0 18px}
+#exitStudy{float:right}
+#lanternStudy button[aria-pressed=true]{background:#ffda81;box-shadow:inset 0 -3px #d99430}
+#lanternStudy p{min-height:0;margin:15px 0}
+#workDays{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+#workDays button{padding:8px 0}
+#lanternCounts{background:#082d2e;border-radius:13px;padding:12px;margin-bottom:16px}
+#lanternCounts>div{display:grid;grid-template-columns:22% auto 6%;align-items:center;gap:8px;height:50px}
+#lanternCounts>div>div{display:flex;justify-content:space-around;border-top:1px solid #80a89e}
+#lanternCounts i{width:9%;height:25px;border-radius:42%;background:#335453;margin-top:4px;border-block:3px solid #7d9387}
+#lanternCounts i.lit{background:radial-gradient(#ffef92,#fd9f29);border-color:#db7128;box-shadow:0 2px 14px #ffc85d55}
+#lanternCounts b{font-size:21px;color:#ffdb81}
+#ruleNote{color:#bce5d8;line-height:1.5}
 </style>
 <header><small>GOD MODE　 /　03</small><h1>Pearlight Isle</h1></header>
 <aside id="stock"></aside><div id="perf">Starting…</div>

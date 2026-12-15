@@ -217,3 +217,9 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (progress excerpts, chronological) — “I’ll check the backlog and orchard replay, then trace a meal to its harvest and verify that recording its origin leaves the original simulation outcomes unchanged.” “The orchard trace now shows that Sol picked pear 3 on day two and Ira ate it from the pantry on day five.” “After reset, feeding pear 1 to a fish left pear 2 from tree 5 for the pantry.”
 
 **Assistant** (closing summary, paraphrased) — The original 48 records matched and harvest tracing passed in Chrome. Skill-based work speed is next.
+
+## 2026-12-15 · Scheduled lantern workshop
+
+**Assistant** (progress excerpts, chronological) — “I’ll check the orchard baseline and test whether skilled residents can finish lanterns faster without changing hunger, food use or the original replay.” “The faster rule produced one extra lantern in Wait and Offer.” “All 48 workshop snapshots matched the native program.”
+
+**Assistant** (closing summary, paraphrased) — The workshop compares both crafting rules on each of eight days. The original replay remains available. Mentorship is next.

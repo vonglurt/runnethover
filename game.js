@@ -1,3 +1,4 @@
+import {lanternStudy} from './orchard.js'
 import {field,flow,refill,stackStone,till,totals} from './runoff.js'
 import {fieldView} from './field-view.js'
 import {grazing,forecast,grazeDay,paddocks} from './grazing.js'
@@ -20,7 +21,8 @@ import {school,swim,shoreline} from './swimming.js'
 import {koi} from './koi.js'
 import * as T from 'three/webgpu'
 const $=id=>document.getElementById(id)
-const {instance:{exports:{advance,farm}}}=await WebAssembly.instantiate(await (await fetch('./care.wasm')).arrayBuffer())
+const {instance:{exports:{advance,farm,orchard_day}}}=await WebAssembly.instantiate(await (await fetch('./care.wasm')).arrayBuffer())
+const openWorkshop=lanternStudy(orchard_day)
 const renderer=new T.WebGPURenderer({antialias:true})
 await renderer.init()
 const canvas=renderer.domElement
@@ -785,7 +787,7 @@ function refresh(){
  go(6);go(7);go(9);go(3);button('South cape',()=>visitCape(0));break
  case 1:
  tip=ripe+' of 6 trees ripe. Pick pears for Billy’s neighbors or feed the fish. One tree ripens every 12 seconds.'
- button('Pick pear',()=>act(1),!ripe||basket>=8);button('Share 1 pear',()=>act(2),!basket||meals>=12);go(4);go(3);break
+ button('Lantern workshop',openWorkshop);button('Pick pear',()=>act(1),!ripe||basket>=8);button('Share 1 pear',()=>act(2),!basket||meals>=12);go(4);go(3);break
  case 2:
  if(demo>=0){
   tip=goatTick===240?'Billy drank. The shepherd cleared the way.':status(goatTick)||'Watch the shepherd beside Billy’s trough.'
@@ -946,7 +948,7 @@ canvas.onpointerup=e=>{
  drag=null
 }
 window.onkeydown=e=>{
- if($('atlas').open)return
+ if($('atlas').open||$('lanternStudy').open)return
  if(e.key==='Escape'){cancel();focus(0)}
  if(e.key==='r')reset()
  if(e.key==='q')goalAngle-=pi/6

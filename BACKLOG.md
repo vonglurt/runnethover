@@ -1,6 +1,6 @@
 # Resume here
 
-**Next experiment — orchard work speed.** Compare the original two-day lantern rule with one-day work at skill four. Keep the original replay available before adding mentorship.
+**Next experiment — mentorship.** Compare an optional two-thanks invitation with unassisted skilled crafting. Check the mentor cost, pupil progress and preserved hunger choices before adding resistance and a storm.
 
 ## P0 · Current sequence
 
@@ -35,7 +35,8 @@ The sequence is provisional. Village scale informs human proportions, rider join
 - [x] Sheep and goats share grazing land. Test grass regrowth, crowding, water access and pasture rotation.
 - [x] Shape land. Remove and stack stones, till rows and redirect runoff. Check water and rock conservation.
 - [x] Identify orchard meals by harvest, picker and eater while preserving the original replay.
-- [ ] Compare skill-based work speed, mentorship, resistance and a day-nine storm with the original orchard replay.
+- [x] Compare lantern work speed at skill four and verify workshop readings against native runs.
+- [ ] Compare mentorship, resistance and a day-nine storm with the original orchard replay.
 - [ ] Compare browser and native replays. Profile the 3D view on Mac and Linux.
 
 ## P2 · Explore

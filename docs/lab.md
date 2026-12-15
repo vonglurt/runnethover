@@ -1453,3 +1453,67 @@ Tracing preserved the control. Next compare one-day and two-day lantern completi
 [1] [Baseline replay](traces.jsonl)
 [2] [Native simulation](../src/lib.rs) and [replay check](../tests/orchard_replay.rs)
 [3] [Bakehouse browser trial](../bakehouse.test.mjs)
+
+# 23 · What does skill four change at the lantern bench?
+
+God Mode · 2026-12-15 · Baseline 4335785
+*Written by AI from Rust, WebAssembly and Chrome trials. Paul requested continued implementation and lab reports.*
+
+**Abstract—** After four workdays, reducing the next lantern to one workday added a lantern in Wait and Offer. Take stayed at one. The original replay matched exactly. All 48 workshop snapshots agreed with native runs.
+
+**Index Terms—** Craft proficiency, replay, simulation comparison
+
+## I. Objective
+
+Test the skill-four idea in [1] while preserving food priorities. Present both rules side by side without spending island inventory.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Rust 1.100.1 on macOS arm64 | Native and WebAssembly runs | Three choices, two rules, eight days |
+| Node 26.15.0 and Playwright Core 1.56.1 | Verification | Chrome at 1280 × 800 and 375 × 720 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. In the project root use `npm ci` for a fresh checkout. This run reused installed packages. Run `make test` to verify the unchanged 48 resident records [2].
+2. Compare `target/debug/god-mode offer` with `target/debug/god-mode offer --skilled` after `make orchard-parity`. In the new rule the fifth workday is the first eligible for faster completion.
+
+### B. Change one condition
+
+3. Keep the initial fruit, decision order and hunger tests fixed. Compare each resident’s energy, craft, trust and meal records daily [2]. The parity target compares lantern count, both craft values and pantry stock [3].
+4. Run `node_modules/.bin/vite --host 127.0.0.1 --port 4173` and separately `CAPTURE=/tmp/skill-workshop.png node orchard.browser.mjs`. Pick one pear, open the workshop and change days and choices. Reload for a fresh game.
+
+### C. Verify
+
+5. Confirm the basket still holds one pear, verify narrow layout and run `node bakehouse.test.mjs`. Both browser trials passed. The Vite build passed with a bundle size warning.
+
+## IV. Results
+
+**TABLE I. Lanterns at the end of day eight**
+
+| Mode | Original | Skilled | Ira and Sol craft |
+|---|---:|---:|---|
+| Wait | 3 | 4 | 6 and 0 |
+| Offer | 5 | 6 | 6 and 4 |
+| Take | 1 | 1 | 3 and 0 |
+
+![Offer comparison showing five original and six skilled lanterns](23-lantern-workshop.png)
+
+*Fig. 1. Offer on day eight. Ira has crossed the threshold and Sol has just reached it.*
+
+## V. Discussion and limitations
+
+Ira completes an extra lantern on day seven in Offer. Sol has no further workday after reaching four. Take gives neither resident enough practice. The comparison measures four shared readings per day across builds, not all game state. No mentor or diminishing returns were applied.
+
+## VI. Conclusion and next experiment
+
+The faster rule preserves the default replay. Next test whether spending two thanks on an invited mentor changes the pupil’s progress without displacing a necessary meal.
+
+## References
+
+[1] [Orchard design](design.md)
+[2] [Rules and tests](../src/lib.rs) and [default replay](../tests/orchard_replay.rs)
+[3] [Parity test](../orchard.test.mjs) and [workshop UI](../orchard.js)

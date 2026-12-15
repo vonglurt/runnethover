@@ -74,3 +74,9 @@ Choose **Farm belt → Runoff**. Run water over the untouched slope, then reset 
 ## Orchard meal trace
 
 Run `cargo run --offline --locked -- wait --meals` to see which fruit each resident ate, its ripening and picking days, its picker and whether it passed through the pantry. Substitute `offer` or `take` to compare. IDs restart per run. The separate island game tracks picks by tree and session number. The oldest pear in the basket is the next one shared or fed to fish.
+
+## Lantern workshop
+
+Choose **Old town → Orchard → Lantern workshop**. Compare the original two-workday recipe with the skill bonus. Select Wait, Offer or Take and a day. After four workdays, the next lantern takes one workday. This replay is separate from the island inventory.
+
+Use `cargo run --offline --locked -- offer --skilled` for the alternative native run. Omit the flag for the original rule. `make orchard-parity` rebuilds the native program and WebAssembly module and compares the workshop’s four readings on all eight days.

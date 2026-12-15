@@ -33,3 +33,8 @@ web: node_modules/.ready
 	node_modules/.bin/vite build
 play: web
 	node_modules/.bin/vite preview --host 127.0.0.1 --open
+
+.PHONY: orchard-parity
+orchard-parity: build
+	sh wasm.sh
+	node orchard.test.mjs

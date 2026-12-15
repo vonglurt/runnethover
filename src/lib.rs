@@ -34,6 +34,7 @@ struct Person {
 }
 #[derive(Debug, PartialEq)]
 struct Village {
+    skilled: bool,
     people: [Person; 2],
     pantry: VecDeque<Harvest>,
     reserve: VecDeque<Pear>,
@@ -54,6 +55,7 @@ impl Village {
             trust: 0,
         };
         Self {
+            skilled: false,
             people: [person("Ira", 3, 2), person("Sol", 5, -1)],
             pantry: VecDeque::new(),
             reserve: VecDeque::new(),
@@ -134,8 +136,10 @@ impl Village {
                     "seek"
                 }
             } else if p.curiosity + p.trust >= 0 {
+                // A faster workday requires four previous days at the bench.
+                let proficient = self.skilled && p.craft >= 4;
                 p.craft += 1;
-                if p.craft % 2 == 0 {
+                if proficient || p.craft % 2 == 0 {
                     self.lanterns += 1;
                     "hang_lantern"
                 } else {
@@ -155,6 +159,30 @@ impl Village {
         actions
     }
 }
+// Recompute an isolated orchard snapshot without touching the island ledger.
+// Four bytes: lantern count, Ira's skill, Sol's skill, pantry stock.
+#[no_mangle]
+pub extern "C" fn orchard_day(mode: u32, day: u32, skilled: bool) -> u32 {
+    let act = match mode {
+        0 => Act::Wait,
+        1 => Act::Offer,
+        2 => Act::Take,
+        _ => return u32::MAX,
+    };
+    if day > 8 {
+        return u32::MAX;
+    }
+    let mut village = Village::new();
+    village.skilled = skilled;
+    for d in 1..=day {
+        village.step(d as i32, act);
+    }
+    village.lanterns as u32
+        | (village.people[0].craft as u32) << 8
+        | (village.people[1].craft as u32) << 16
+        | (village.pantry.len() as u32) << 24
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -175,6 +203,30 @@ mod tests {
             assert_eq!(ids, (1..=v.grown).collect::<Vec<_>>());
         }
         v
+    }
+    #[test]
+    fn faster_only_after_four_workdays() {
+        for (mode, base, fast) in [(Act::Wait, 3, 4), (Act::Offer, 5, 6), (Act::Take, 1, 1)] {
+            let mut a = Village::new();
+            let mut b = Village::new();
+            b.skilled = true;
+            for day in 1..=8 {
+                let normal = a.step(day, mode);
+                let accelerated = b.step(day, mode);
+                assert_eq!(a.people, b.people);
+                assert_eq!(a.meals, b.meals);
+                assert_eq!(a.pantry, b.pantry);
+                assert_eq!(a.fruit, b.fruit);
+                assert_eq!(a.reserve, b.reserve);
+                for i in 0..2 {
+                    if normal[i] != accelerated[i] {
+                        assert!(b.people[i].craft > 4);
+                        assert_eq!((normal[i], accelerated[i]), ("practice", "hang_lantern"));
+                    }
+                }
+            }
+            assert_eq!((a.lanterns, b.lanterns), (base, fast));
+        }
     }
     #[test]
     fn origins() {
@@ -230,8 +282,18 @@ pub fn orchard_cli() {
             std::process::exit(2)
         }
     };
-    let trace = std::env::args().nth(2).as_deref() == Some("--meals");
+    let mut trace = false;
     let mut v = Village::new();
+    for flag in std::env::args().skip(2) {
+        match flag.as_str() {
+            "--meals" => trace = true,
+            "--skilled" => v.skilled = true,
+            _ => {
+                eprintln!("expected --meals or --skilled");
+                std::process::exit(2)
+            }
+        }
+    }
     for day in 1..=8 {
         let before = v.meals.len();
         let actions = v.step(day, act);
