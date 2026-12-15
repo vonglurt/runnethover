@@ -1129,3 +1129,72 @@ The inspection traced a single shortage through resolution. Next compare grass r
 
 [1] [Village summary](../inspection.js) and [fixtures](../inspection.test.mjs)
 [2] [Browser test](../inspection.browser.mjs)
+
+# 18 · What information makes a racing decision possible?
+
+God Mode · 2026-12-15 · Baseline 60254b5
+*Written by AI from game manuals, design guidance and local trials. Paul requested racing research, implementation and recurring updates.*
+
+**Abstract—** A finite sprint and race display reduced one simulated lake lap from 35.27 to 33.21 seconds. The design exposes energy, remaining distance and split comparisons. This establishes a performance effect. Player enjoyment remains an open question.
+
+**Index Terms—** Racing, pacing, interface design, accessibility
+
+## I. Objective
+
+Give the rider a reason to decide when to increase pace and enough information to review that choice. The earlier fastest strategy was simply to select Canter.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Rival Stars Horse Racing guide [1] | Distinct horse attributes | Speed, sprint energy, acceleration and position preferences |
+| Pocket Card Jockey manual [2] | Finish decisions | Progress, position and finite stamina shown together |
+| Xbox Accessibility Guideline 103 [3] | Visual cues | Give color a second signifier |
+| Node 26.15.0, Chrome and Playwright Core 1.56.1 | Local comparison | 60 simulation steps per second and 1280 × 800 capture |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Use the project root. For a fresh install run `npm ci` and `make web`. The local run reused dependencies and care.wasm. Run `node pace.test.mjs` for the canter control, opening sprint and slower repeat.
+2. Keep the route and gate order fixed. Separating reserve from speed [1] lets Fern accelerate briefly. Showing reserve beside distance [2] lets the player compare that cost with the remaining course.
+
+### B. Change one condition
+
+3. Start at 100 energy. Increase speed from 4.6 to 6.5 units per second for five seconds, then return to canter. Require 40 points to sprint again. These are prototype settings. Replace the farm counts during races with labeled progress bars and text [3].
+4. Start `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Separately run `CAPTURE=/tmp/pace-hud.png node pace.browser.mjs` [4].
+
+### C. Verify
+
+5. Verify exhaustion, disabled sprint, three gates, best time, restart and dismount. Check that the two lake directions and oval keep separate records. Reload to clear them.
+
+## IV. Results
+
+**TABLE I. Simulated seconds per lap [4]**
+
+| Route | Canter | One opening sprint |
+|---|---:|---:|
+| Grass oval | 30.55 | 28.48 |
+| Lake clockwise | 35.27 | 33.21 |
+| Lake counterclockwise | 35.27 | 33.21 |
+
+![Fern passing the beacon with energy recovering and distance remaining](19-race-pace.png)
+
+*Fig. 1. Chrome shows 121 units left, 8% energy and the 40% recovery target. The clockwise browser finish was 33.21 seconds.*
+
+## V. Discussion and limitations
+
+A good race should let a player anticipate a tradeoff, feel a consequence and see where a retry could improve. Energy and remaining distance support anticipation. Gate comparisons locate time gained or lost. This is a design hypothesis based on documentation, not player research. No rival position exists in these solo trials.
+
+An isolated sprint of fixed duration saves the same time anywhere it fits. Early use also earns more recovery. That bias limits strategy. A useful next comparison is whether different corner and straight demands make saving energy worthwhile. Keep controls legible with one glance and leave the horse unobstructed.
+
+## VI. Conclusion and next experiment
+
+Ask first-time riders to predict when Sprint will return and identify the split they could improve. Compare an early burst with a saved finish before introducing a rival.
+
+## References
+
+[1] [PikPok, Rival Stars Horse Racing breeding guide](https://www.rivalstarshorseracing.com/breeding-guide)
+[2] [Nintendo, Pocket Card Jockey manual, Homestretch](https://csassets.nintendo.com/noaext/image/private/t_KA_PDF_MIN/manual-3DS-pocket-card-jockey-en?_a=DATAg1AAZAA0#page=47)
+[3] [Microsoft, Xbox Accessibility Guideline 103](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/103)
+[4] [Pacing rules](../pace.js), [numeric comparisons](../pace.test.mjs) and [browser test](../pace.browser.mjs)

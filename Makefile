@@ -10,6 +10,7 @@ test:
 	node stable.test.mjs
 	node riding.test.mjs
 	node oval.test.mjs
+	node pace.test.mjs
 	node lake.test.mjs
 	node mount.test.mjs
 	node care.test.mjs

@@ -12,7 +12,7 @@ export function ovalPoint(d){
  s=(s-20)/16
  return {x:24-16*Math.sin(s),z:89+16*Math.cos(s),yaw:-Math.PI/2-s}
 }
-export const newLap=(lake=false,reverse=false)=>({race:true,lake,reverse,length:lake?lakeLength:lapLength,d:0,dir:1,speed:0,gates:0,seconds:0,started:false,result:''})
+export const newLap=(lake=false,reverse=false)=>({race:true,energy:100,splits:[],lake,reverse,length:lake?lakeLength:lapLength,d:0,dir:1,speed:0,gates:0,seconds:0,started:false,result:''})
 export const physicalGate=(r,order)=>r.reverse&&order<4?4-order:order
 export function cross(r,gate){
  if(r.result)return
@@ -31,6 +31,9 @@ export function advanceLap(r,dt){
  r.seconds+=(r.d-before)/r.speed
  for(let gate=1;gate<=4;gate++){
   const line=r.length*gate/4
-  if(before<line&&r.d>=line)cross(r,physicalGate(r,gate))
+  if(before<line&&r.d>=line){
+   r.splits.push(r.seconds-(r.d-line)/r.speed)
+   cross(r,physicalGate(r,gate))
+  }
  }
 }

@@ -12,6 +12,9 @@
 
 ## P1 · Riding world
 
+- [x] Compare horse-racing interfaces and add finite sprint energy, recovery, distance and best-lap splits.
+- [ ] Test early versus late sprint decisions on corners and straights. Ask riders to predict recovery and identify a split to improve before adding competitors.
+
 - [x] Animate mounting and dismounting. Verify rider clearance through a full lap and measure hoof slip during gait changes.
 
 6. [x] Expand the island. Reserve a lake, grass infield and trail corridors. Preserve current settlements and camera travel.

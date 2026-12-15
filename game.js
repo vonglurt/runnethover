@@ -1,7 +1,8 @@
+import {advanceRace,paceHint,course,sprint,bests} from './pace.js'
 import {inspectVillage} from './inspection.js'
 import {careLog,exportCare} from './care.js'
 import {lakeScenery,lakePoint,lakeLength,landmarks} from './lake.js'
-import {physicalGate,advanceLap,newLap,ovalPoint,lapLength} from './oval.js'
+import {physicalGate,newLap,ovalPoint,lapLength} from './oval.js'
 import {setPace,length as rideLength,startRide,advanceRide,position as ridePosition,trees,lookout} from './riding.js'
 import {stops,cape} from './cape.js'
 import {stable,stableState,act as horseAct,tick as horseTick,options} from './stable.js'
@@ -622,6 +623,7 @@ function goatReset(){
  goatTick=0;goatClear=false;rock.position.set(0,.59,0)
 }
 function reset(){
+ bests.clear()
  log=careLog()
  horse=stableState()
  if(changes()){while(changes())undo();rebuild(tiles);atlas(places,paths,survey)}
@@ -645,7 +647,7 @@ function refresh(){
  const ripe=ledger&15,basket=ledger>>4&15,meals=ledger>>8&15,count=ledger>>12&15,thanks=ledger>>16&15
  const status=t=>t===240?'Thirst relieved':t>=150?'Drinking':t?'Walking to water':''
  const msg=notice&&time<until?notice:''
- const key=[...lines.map(r=>[r.active,r.load,r.stock,r.delivered,r.distance===r.length]),ledger,area,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
+ const key=[...lines.map(r=>[r.active,r.load,r.stock,r.delivered,r.distance===r.length]),ledger,area,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
  if(prev===key)return
  prev=key
  $('stock').innerHTML=[['Pears',basket],['Fish',count],['Meals',meals],['Thanks',thanks]].map(([n,v])=>'<span>'+n+' <b>'+v+'</b></span>').join('')
@@ -660,6 +662,7 @@ function refresh(){
   $('traceWell').onclick=()=>{villageOpen=false;inspection=true;refresh()}
   $('closeVillage').onclick=()=>{villageOpen=false;refresh()}
  }
+ document.body.classList.toggle('racing',area===28&&!!ride.race)
  const panel=$('actions')
  let used=0
  function button(name,fn,off=false){
@@ -680,6 +683,7 @@ function refresh(){
    if(!ride.result){
     button('Walk',()=>setPace(ride,1.65),ride.speed===1.65)
     button('Canter',()=>setPace(ride,4.6),ride.speed===4.6)
+    button('Sprint',()=>setPace(ride,sprint),ride.speed===sprint||ride.energy<40)
     if(ride.speed)button('Halt',()=>setPace(ride,0))
    }
    if(!ride.speed){
@@ -959,7 +963,7 @@ renderer.setAnimationLoop(()=>{
  })
  if(area!==23)cursor.visible=false
  if(area===28){
-  if(ride.race)advanceLap(ride,dt)
+  if(ride.race)advanceRace(ride,dt)
   else advanceRide(ride,dt)
   const {x,z}=ridePosition(ride)
   dest.set(x,1.1,z);center.copy(dest)
@@ -968,7 +972,16 @@ renderer.setAnimationLoop(()=>{
  if(area===26)horseTick(horse,dt)
  animateTown(time);if(follow>=0)dest.copy(carts[follow].position);frame(dt);refresh()
  if(area===28){
-  if(ride.race)$('title').textContent=(ride.lake?'Willow Lake · ':'Grass oval · ')+(ride.result||(!ride.started?'Start':ride.speed>2?'Canter':ride.speed?'Walk':'Halt'))+' · '+ride.seconds.toFixed(2)+' s'
+  if(ride.race){
+   const best=bests.get(course(ride))
+   $('runProgress').value=ride.d/ride.length
+   $('charge').value=ride.energy
+   $('energy').textContent='Energy '+Math.floor(ride.energy)+'%'
+   $('remaining').textContent=Math.ceil(ride.length-ride.d)+' units left'
+   $('paceHint').textContent=paceHint(ride)
+   $('comparison').textContent=(best?'Best '+best[3].toFixed(2)+' s':'First attempt')+(ride.delta==null?'':' · '+Math.abs(ride.delta).toFixed(2)+' s '+(ride.delta<0?'ahead':ride.delta>0?'behind':'tied'))
+   $('title').textContent=(ride.lake?'Willow Lake · ':'Grass oval · ')+(ride.result||(!ride.started?'Start':ride.speed===sprint?'Sprint':ride.speed>2?'Canter':ride.speed?'Walk':'Halt'))+' · '+ride.seconds.toFixed(2)+' s'
+  }
   drawStable(renderer,horse,time,ride,scene,camera)
  }
  else if(area===26)drawStable(renderer,horse,time)
