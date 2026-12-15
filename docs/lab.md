@@ -1705,3 +1705,72 @@ Guided travel works independently of horse care. The P1 visual check will follow
 [1] [Route model](../walks.js) and [movement checks](../walks.test.mjs)
 [2] [Browser journey](../walks.browser.mjs)
 [3] [Village smoke test](../smoke.mjs)
+
+# 27 · Can local geology determine what repairs a rice terrace?
+
+God Mode · 2026-12-15 · Baseline 8186ca2
+*AI development record from source comparisons, USGS and FAO literature, automated checks and Chrome captures. Paul proposed the caldera, mineral constraints and curving farm roads.*
+
+**Abstract—** A volcanic basin replaced the western peak. Three finite deposits supplied three sluice repairs through a foundry and tin trade. All 24 guided walks still passed. The restored fields indicate repair state, with water transport left for a separate experiment.
+
+**Index Terms—** caldera, skarn, porphyry, Bézier curves, rice irrigation
+
+## I. Objective
+
+Test whether host-specific mines can sustain a visible island task while preserving village and riding access. Require three repairs from finite stocks, no free crafting and a traversable climb.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 and Vite 7.3.8 | Terrain and build | 352 × 272 columns |
+| Chrome and Playwright | Interaction | 1280 × 800, fresh game |
+| Geological references [1] | Select deposit associations | Fictional eroded arc with carbonate basement |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. In the repository run `git show 8186ca2:terrain.js | grep -E 'summit|2400'`. The old trail converged on a central peak. Retain the historical CSV for comparison outside the volcanic district and cape.
+
+### B. Change one condition
+
+2. Replace the peak with an uneven rim and lower floor. Carve seven cubic segments and separate their grades from the three level beds. Map a porphyry stock, carbonate contact and fracture [1, 2].
+3. The walking check found a negative elevation. The terrain carver expected horizontal coordinates before elevation. Reorder the arguments explicitly. A first capture showed trees in a paddy, so exclude the approach from pine placement.
+4. Start with empty stores. Exchange one electrum lot for one tin shipment per repair. Two copper lots supply each casting. Smelt an iron lot for each gate. These are abstract batches.
+
+### C. Verify
+
+5. Run `make test` and `node_modules/.bin/vite build`. Serve with `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Run `CAPTURE=/tmp/caldera.png node geology.browser.mjs && node walks.browser.mjs && node smoke.mjs`. Repeat after the tree fix. Reset restores stocks and dry beds.
+
+## IV. Results
+
+**TABLE I. Terrain and repair outcomes**
+
+| Condition | Observation | Evidence |
+|---|---|---|
+| Rim endpoint and basin center | 21 and 7.25 world units | [2] |
+| Paddy surfaces | 4.5, 10.5 and 16.5 world units | [3] |
+| Baseline outside the two change regions | 59,676 matching columns | [3] |
+| Three repairs | Six copper, three iron and three electrum lots used. Copper exhausted and reset passed | [3, 4] |
+| Access | 24 directed walks, stable entry and village delivery passed | [5] |
+
+![All three restored rice plots along the caldera switchbacks with the foundry panel open](27-rice.png)
+
+*Fig. 1. The three irrigated plots sit between successive bends. The older lowland fields remain below.*
+
+## V. Discussion and limitations
+
+The host checks confirm the authored geology. They do not predict real deposits. Tin arrives by trade. The visible crop change is immediate. The simulation omits water volume, harvest delay and hauling. Most changes are in the western district. The build retained its large chunk warning.
+
+## VI. Conclusion and next experiment
+
+The mines supply enough material to restore the three plots. Next, compare a blocked gate with the restored cascade and reconcile inflow, retained water and spill at each level.
+
+## References
+
+[1] [Geological sources and assumptions](geology.md)
+[2] [Geological model](../geology.js) and [terrain](../terrain.js)
+[3] [Terrain and material checks](../terrain.test.mjs)
+[4] [Browser repair sequence](../geology.browser.mjs)
+[5] [Walking checks](../walks.test.mjs), [stable entry](../walks.browser.mjs) and [delivery](../smoke.mjs)

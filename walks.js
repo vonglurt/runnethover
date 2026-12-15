@@ -7,7 +7,7 @@ export const stops={
  pears:['Pear grove',-13.3,-7.1,'Six pear trees shelter the path to the hills.'],
  spring:['Spring bridge',-19,4,'Look downstream from the timber crossing.'],
  fork:['High pass',-36,-12,'The long switchbacks climb from here to the summit.'],
- peak:['Summit',-50,-47,'Look south across the island from the last bend.'],
+ peak:['Caldera rim',-50,-33,'Look north into the collapsed volcanic basin.'],
  rice:['Rice terraces',-37,9,'Seven flooded steps descend the western slope.'],
  falls:['Beacon falls',-94,8,'The lighthouse stands above the cascade to the west.'],
  koi:['Pond bend',6,6,'Watch the koi below the village green.'],
@@ -35,8 +35,27 @@ const links=[
  ['sails','pier',halfLake,'lake']
 ]
 const coords=id=>stops[id].slice(1,3)
+// Round corners with cubic Bézier arcs. Leave the bridge approaches straight.
+function footpath(vertices){
+ const result=[vertices[0]]
+ for(let i=1;i<vertices.length-1;i++){
+  const p=vertices[i]
+  if(p[1]===4&&p[0]<0){result.push(p);continue}
+  function toward(q){
+   const t=Math.min(.4,2/Math.hypot(q[0]-p[0],q[1]-p[1]))
+   return p.map((v,j)=>v+(q[j]-v)*t)
+  }
+  const a=toward(vertices[i-1]),b=toward(vertices[i+1])
+  for(let k=0;k<=12;k++){
+   const t=k/12,u=1-t
+   result.push(p.map((v,j)=>u**3*a[j]+3*t*u*v+t**3*b[j]))
+  }
+ }
+ return [...result,vertices.at(-1)]
+}
 export const routes=links.map(([from,to,via,kind])=>{
- const points=[coords(from),...via,coords(to)]
+ const vertices=[coords(from),...via,coords(to)]
+ const points=kind?vertices:footpath(vertices)
  let length=0
  const distances=points.map(([x,z],i)=>{
   if(i)length+=Math.hypot(x-points[i-1][0],z-points[i-1][1])
@@ -70,7 +89,7 @@ function sampleGround(r,d){
  return height(x,z)
 }
 // The protected switchbacks sometimes cross a taller voxel at a hairpin.
-// Bound the grade in both directions on a common 5 cm sampling grid.
+// Bound the grade in both directions on a common 0.05 unit sampling grid.
 const climb=routes.find(r=>r.kind==='mountain')
 const profile=Array.from({length:Math.ceil(climb.length*20)+1},(_,i)=>sampleGround(climb,i/20))
 for(let i=1;i<profile.length;i++)profile[i]=Math.max(profile[i],profile[i-1]-.05)

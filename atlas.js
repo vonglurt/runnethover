@@ -1,3 +1,4 @@
+import {sites} from './geology.js'
 import {stops} from './cape.js'
 import * as T from 'three/webgpu'
 import {height,heights,W,H,sea,tint,road} from './terrain.js'
@@ -52,7 +53,9 @@ export function atlas(places,paths,travel){
  for(const [label,x,z] of stops.slice(1)){
   ctx.strokeText(label,x,z);ctx.fillText(label,x,z)
  }
- ctx.strokeText('Summit',-50,-55);ctx.fillText('Summit',-50,-55)
+ for(const [name,x,z] of [['Caldera',-50,-55],...sites.map(s=>[s.ore,s.x,s.z])]){
+  ctx.strokeText(name,x,z);ctx.fillText(name,x,z)
+ }
  function read(e){
   const r=map.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)*W/r.width-W/2),z=Math.floor((e.clientY-r.top)*H/r.height-H/2),y=height(x,z)
   el('coords').textContent='X '+x+'   Z '+z+'   ·   '+(y<=sea?'Ocean':y.toFixed(2)+' units relative to town')

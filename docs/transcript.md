@@ -241,3 +241,11 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (progress excerpts) — “I found routes that can use the existing spring bridge, rice terraces and mountain switchbacks.” “The terrain check found a drop at the spring bridge and steep steps on the summit climb.” “Trails is now in the island menu.” “All 24 directed walks passed the route tests.”
 
 **Assistant** (closing summary, paraphrased) — The guided walks connect 12 stops independently of the stable. Browser checks passed after adding bridge ramps. Long-route camera clearance remains to be checked.
+
+**Assistant** (progress excerpt) — “I’ll check the backlog and current checkout before starting the day-nine weather comparison.”
+
+**Paul** (excerpt) — “in fact, the geography in general. we want something that matches geological processes, perhaps a Caldera Crater Island geology. Where we have rice patties on the switch backs. few things are grid based and more based around curvy roads set belzier paths in this voxel world. research how to populate a world in the correct geology for these minerals. we would then have mines, to keep our island functioning.” (Remaining notes paraphrased) Paul distinguished copper occurrences, tin and bronze making, gold–silver veins and placers, and ancient iron formations.
+
+**Assistant** (progress excerpts) — “I’ll put the storm experiment on hold and focus on the island’s geology.” “I’ll give iron a separate limestone contact and use imported tin for bronze in this first version.” “The walking tests caught a coordinate mix-up that put part of the route underground.” “Chrome verified the full production loop.” “The latest capture shows the rice beds clear of trees.”
+
+**Assistant** (closing summary, paraphrased) — Caldera opens the new district. Three mines supply repairs through trade and the foundry. The next experiment will test actual water flow.

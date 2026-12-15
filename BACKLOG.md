@@ -1,9 +1,15 @@
 # Resume here
 
-**Next experiment — day-nine storm.** Replay the same orchard under fair weather and a storm. Record the first divergent meal and compare stores.
+**Next experiment — caldera water.** Trace water from a rim spring through the three repaired sluices. Verify downhill flow, account for overflow and link a rice harvest to the pantry.
+
+- [x] Caldera basin, curved ascent, three paddy levels, finite mines, tin trade and sluice repairs.
+- [ ] P0 · Add a water budget and test a blocked sluice against a fully repaired cascade.
+- [ ] P1 · Connect mine entrances to the footpath network. Check grade, clearances and ore delivery to the foundry.
+- [ ] P1 · Extend curved roads to the farm belt while preserving all freight deliveries.
+- [ ] P2 · Compare imported tin with a separate granite district. Test downstream placer formation only where an upstream metal source exists.
 
 - [x] Island walks · 12 stops, 24 directed trips, map and walking resident independent of the stable.
-- [ ] P1 · Inspect the summit and lakeshore on a narrow screen for obstructed camera views and scenery collisions.
+- [ ] P1 · Inspect the caldera rim and lakeshore on a narrow screen for obstructed camera views and scenery collisions.
 
 ## P0 · Current sequence
 

@@ -2,6 +2,10 @@
 
 ## Play Pearlight Isle
 
+Choose **Caldera → Mines & foundry**. For each of three sluices, collect two lots of copper ore, one of iron ore and one of electrum. Trade electrum for tin, cast bronze, smelt iron and repair the sluice. The lots represent shipments of different sizes. The water and rice appear together as a repair indicator. See the [geology notes](docs/geology.md).
+
+To walk to the rim, choose **Trails → Pear grove → High pass → Caldera rim**.
+
 Choose **Trails** from the island screen to start on foot in Old town. Pick a destination at each signpost. Open **Trail map** to pause and check your position. For Willow Lake, take Spring bridge → Rice terraces → Farm lane → Sail club → South pier. **Island** leaves your walk in place until you return, reset or reload.
 
 Run `make play` to build and open the local browser scene. Click a destination or the ground to travel. Drag to pan, scroll to zoom, right-drag to orbit. Escape returns to the island. R resets all progress. Pick three pears, share one, feed two to the fish, harvest a pair and serve a meal in the village. Clear both stones by dragging toward grass. Progress lasts until reload or reset. Stop the server with Ctrl-C. Use `make web` for static output in dist.

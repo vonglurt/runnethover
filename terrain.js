@@ -1,3 +1,4 @@
+import {relief,ascent,bench,host,sites} from './geology.js'
 import {cape} from './cape.js'
 // A column contains solid voxels from the floor through the stored top.
 // Each cell spans 1 x 1 horizontally and the vertical increment is 0.25.
@@ -28,8 +29,7 @@ function earth(x,z){
   }
   h=max(0,ridge+crag*1.52)*sat((-z-25)/13)*sat((.96-r)*8)
  }
- const summit=hypot(x+50,z+51)
- if(summit<39)h=max(h,(1-summit/39)*59+crag*1.6)
+ h+=sat((.94-r)*10)*(relief(x,z,h,crag)-h)
  if(z>49||x< -70||x>101){
   const roll=3.5+2*sin(x*.11)+2*cos(z*.12)+crag*.34
   h=max(h,roll*sat(max(z-49,-x-70,x-101)/16)*sat((.94-r)*9)*sat((abs(z)-18)/10))
@@ -39,6 +39,7 @@ function earth(x,z){
  for(let j=0;j<7;j++)if(hypot((x+59-j*1.5)/(12.5-j*.5),(z+10-j*4.25)/3)<1)h=max(h,(6-j)*.44)
  return h*coast+sea*(1-coast)
 }
+export const beds=new Uint8Array(W*H)
 export const reserve=new Uint32Array(W*H)
 for(let i=0;i<heights.length;i++){
  const x=i%W-W/2+.5,z=Math.floor(i/W)-H/2+.5
@@ -64,15 +65,34 @@ function carve(x,z,y){
   else if(d<2.65&&!road[i])heights[i]=Math.round(heights[i]+(y*4-heights[i])*(2.65-d)/1.39)
  }
 }
-for(let i=0;i<=120;i++)carve(-36-14*i/120,-12,0)
-for(let i=0;i<=2400;i++){
- const t=i/2400,r=39-35*t,a=PI/2+1.68*sin(t*PI*5)
- carve(-50+r*cos(a),-51+r*sin(a),t*53)
+for(const [x,y,z] of ascent)carve(x,z,y)
+for(let z=-32;z<=-14;z++)for(let x=-61;x<=-42;x++){
+ const i=idx(x,z),p=bench(x+.5,z+.5)
+ if(!p||road[i])continue
+ heights[i]=4*p.level
+ beds[i]=p.edge?1:2
 }
+// Expose host rock across the district, then level only the mine entrances.
+export const outcrops=new Map()
+for(let z=-70;z<=-40;z++)for(let x=-90;x<=-20;x++){
+ const rock=host(x+.5,z+.5)
+ if(rock)outcrops.set(idx(x,z),rock)
+}
+for(const s of sites){
+ const y=heights[idx(s.x,s.z)]
+ for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){
+  const i=idx(s.x+dx,s.z+dz)
+  heights[i]=y
+  reserve[i]=host(s.x+dx,s.z+dz)===s.rock?s.color:0x88775f
+ }
+}
+const rockColors={porphyry:0xac7760,skarn:0x4a5158,vein:0xf2ddbe}
 export function tint(i){
  const y=heights[i]/4
+ if(beds[i])return beds[i]===1?0x936b43:0xc79a61
  if(reserve[i])return reserve[i]
  if(road[i])return 0xe8bb74
+ if(outcrops.has(i))return rockColors[outcrops.get(i)]
  if(y<=sea)return 0x287f9a
  if(y<0)return 0xeaca87
  if(y<.25)return 0x9ebe65
@@ -94,7 +114,7 @@ export function sculpt(x,z,direction,radius=3){
  for(let u=Math.floor(x)-radius;u<=Math.floor(x)+radius;u++)
  for(let v=Math.floor(z)-radius;v<=Math.floor(z)+radius;v++){
   const d=hypot(u+.5-x,v+.5-z),i=idx(u,v)
-  if(d>=radius||u< -175||u>=175||v< -135||v>=135||road[i]||reserve[i]||heights[i]<0)continue
+  if(d>=radius||u< -175||u>=175||v< -135||v>=135||road[i]||beds[i]||reserve[i]||heights[i]<0)continue
   if(v>=-26&&v<=50)continue
   const before=heights[i]
   const average=source?(source[i-1]+source[i+1]+source[i-W]+source[i+W])/4:0

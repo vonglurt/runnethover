@@ -1,3 +1,4 @@
+import {mines} from './mines.js'
 import * as hike from './walks.js'
 import {trailSigns,showTrails} from './walk-view.js'
 import {lanternStudy} from './orchard.js'
@@ -133,6 +134,7 @@ function path(x,z,X,Z,width=1.4){
 }
 for(const a of [[-10,0,-11,-6],[-10,0,-5,3],[-5,3,1,2],[1,2,4,-3],[1,2,8,7],[8,7,12,8],[-11,-6,-3,-4],[-3,-4,1,2],[10,-3,10,4],[10,4,8,7]])path(...a)
 function pine(x,z,h){
+ if(x> -71&&x< -30&&z< -11)return
  const y=height(x,z);if(y<0||y>13||z< -26||z>50)return
  if(y===0)shadow(fixed,x,z,h*.54,h*.38)
  box(fixed,wood,x,y+h*.2,z,.27,h*.4,.27)
@@ -535,6 +537,7 @@ for(let i=0;i<17;i++)box(fixed,0xc98548,-34,.085,109.8-i*.48,2.4,.17,.455)
 for(const x of [-35,-33])for(const z of [103,106,109])box(fixed,wood,x,.12,z,.18,1.6,.18)
 const hiker=group(land,0,0,0),strideHiker=resident(hiker,0,parts)
 trailSigns(fixed,parts)
+const industry=mines(land,fixed,parts)
 // Batch repeated scenery by material and geometry.
 fixed.updateMatrixWorld(true)
 const sets=new Map()
@@ -549,7 +552,7 @@ for(const ms of sets.values())if(ms.length>1){
  ms.forEach((m,i)=>{batch.setMatrixAt(i,m.matrixWorld);m.removeFromParent()})
  land.add(batch)
 }
-const places=[['Island',0,0],['Orchard',-11,-6],['Billy’s pasture',-10,5],['Village',10,-3],['Fish farm',12,11],['Spring',-20,3],['Old town',0,0],['East city',58,-1],['Highlands',-42,-51],['Farm belt',0,32],['Depot',20,20],['Wheat',-42,36],['Beans',0,36],['Squash',42,36],...civic.map(([name,x,z])=>[name,x,z])]
+const places=[['Island',0,0],['Orchard',-11,-6],['Billy’s pasture',-10,5],['Village',10,-3],['Fish farm',12,11],['Spring',-20,3],['Old town',0,0],['East city',58,-1],['Highlands',-50,-50],['Farm belt',0,32],['Depot',20,20],['Wheat',-42,36],['Beans',0,36],['Squash',42,36],...civic.map(([name,x,z])=>[name,x,z])]
 const marks=places.slice(1).map(([name,x,z],i)=>{
  const el=document.createElement('button');el.className='marker';el.textContent=name
  el.onclick=()=>focus(i+1);document.body.append(el)
@@ -571,7 +574,7 @@ function frame(dt){
  camera.lookAt(center);camera.updateProjectionMatrix();camera.updateMatrixWorld()
  for(const {el,pos,id} of marks){
  const v=pos.clone().project(camera)
- el.hidden=area===31||area===30||area===29||area===28||area===27||area===26||area===25||area===24||area===23||area===22?true:id>=14?(id<20?(area!==7||zoom<.83):zoom<1.5):zoom>2.1?!(id>=6&&id<=9):zoom<.53||id===6||(id>9&&zoom<.85&&area!==9)||(id<6&&zoom>1.47)
+ el.hidden=area===8||area===32||area===31||area===30||area===29||area===28||area===27||area===26||area===25||area===24||area===23||area===22?true:id>=14?(id<20?(area!==7||zoom<.83):zoom<1.5):zoom>2.1?!(id>=6&&id<=9):zoom<.53||id===6||(id>9&&zoom<.85&&area!==9)||(id<6&&zoom>1.47)
  el.style.left=(1+v.x)*50+'%';el.style.top=(1-v.y)*50+'%'
  }
 }
@@ -604,8 +607,8 @@ function focus(i){
  villageOpen=false;inspection=false;transfer=false
  follow=-1
  stop=-1
- area=i;const [,x,z]=places[i];dest.set(x,i===8?25:i===20?7:i===19?4:i?1:0,z)
- goalZoom=i>=14?(i===20?.93:i===21?.91:.49):i===0?4.62:i>=6?[1,1.63,1.85,1.82,.64,.62,.62,.62][i-6]:i===3?.352:i===4?.265:i?.22:1;goalAngle=i===3?-.11:.18;notice='';prev='';hand.visible=false
+ area=i;const [,x,z]=places[i];dest.set(x,i===8?17:i===20?7:i===19?4:i?1:0,z)
+ goalZoom=i>=14?(i===20?.93:i===21?.91:.49):i===0?4.62:i>=6?[1,1.63,1.85,1.82,.64,.62,.62,.62][i-6]:i===3?.352:i===4?.265:i?.22:1;goalAngle=i===3?-.11:i===8?.44:.18;notice='';prev='';hand.visible=false
 }
 let trailIndex=0,radius=3,brush=1,editMsg=''
 const cursor=ring.clone();cursor.visible=false;cursor.scale.setScalar(radius/.94);land.add(cursor)
@@ -619,7 +622,7 @@ function updateEarth(edits){
 }
 function shapeMode(){
  follow=-1;area=23;prev='';editMsg='Click the slope to sculpt. Drag to pan. Roads and settled land are protected.'
- if(dest.z>=-26&&dest.z<=50){dest.set(-50,46,-41);goalZoom=.78}
+ if(dest.z>=-26&&dest.z<=50){dest.set(-50,14,-41);goalZoom=.78}
  else goalZoom=Math.min(.78,goalZoom)
 }
 $('shape').onclick=shapeMode
@@ -629,13 +632,23 @@ function survey(x,y,z){
 atlas(places,paths,survey)
 function climb(){
  const [x,,z]=trail[trailIndex];survey(x,height(x,z),z)
- trailIndex=trailIndex===2520?0:trailIndex+420
+ trailIndex=trailIndex===trail.length-1?0:Math.min(trail.length-1,trailIndex+360)
 }
 function goatReset(){
  demo=-1;inspection=false;rock.rotation.x=.1
  goatTick=0;goatClear=false;rock.position.set(0,.59,0)
 }
+function visitMine(i){
+ focus(0);area=32
+ const site=industry.select(i)
+ if(site)dest.set(site.x,height(site.x,site.z)+1,site.z)
+ else dest.set(-54,11,-23)
+ center.copy(dest)
+ goalZoom=zoom=site?.31:.94
+ goalAngle=angle=site?0:.27
+}
 function reset(){
+ industry.reset()
  walk=hike.journey()
  pastureTrial=grazing()
  plot=field();flowClock=0
@@ -693,10 +706,13 @@ function refresh(){
  }
  function go(i){button(places[i][0],()=>focus(i))}
  document.body.classList.toggle('inside',area===30||area===29||area===28||area>=24&&area<=26)
- document.body.classList.toggle('hiking',area===31)
- $('title').textContent=area===31?hike.stops[walk.route?hike.destination(walk):walk.at][0]:area===30?'Runoff · '+plot.tick+' / 40':area===29?'Shared pasture':area===28?'Willow trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt'):area===27?stops[stopIndex][0]:area===26?'Fern · '+horse.phase:area===25?'Residents · '+exercise:area===24?'Bakehouse · '+['Pantry','Kitchen','Dinette'][stage]:area===23?'Shape earth':area===22?'Terrain survey':places[area][0]
+ document.body.classList.toggle('hiking',area===31||area===32)
+ $('title').textContent=area===32?'Foundry':area===31?hike.stops[walk.route?hike.destination(walk):walk.at][0]:area===30?'Runoff · '+plot.tick+' / 40':area===29?'Shared pasture':area===28?'Willow trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt'):area===27?stops[stopIndex][0]:area===26?'Fern · '+horse.phase:area===25?'Residents · '+exercise:area===24?'Bakehouse · '+['Pantry','Kitchen','Dinette'][stage]:area===23?'Shape earth':area===22?'Terrain survey':places[area][0]
  let tip=''
  switch(area){
+ case 32:
+  tip=industry.panel((label,action,off)=>button(label,()=>{action();prev=''},off),visitMine,$('title'))
+  break
  case 31:{
   if(walk.route){
    tip='From '+hike.stops[walk.at][0]+' · '+(walk.paused?'Paused':'On foot')
@@ -808,7 +824,7 @@ function refresh(){
  case 0:
  $('title').textContent='A harvest to share'
  tip='85 homes · 160 city residents · 12 fields. Scroll to zoom, drag to pan, right-drag to orbit.'
- go(6);go(7);go(9);go(3);button('South cape',()=>visitCape(0));button('Trails',()=>{focus(0);area=31;zoom=goalZoom=.26});break
+ go(6);go(7);go(9);go(3);button('South cape',()=>visitCape(0));button('Trails',()=>{focus(0);area=31;zoom=goalZoom=.26});button('Caldera',()=>focus(8));break
  case 1:
  tip=ripe+' of 6 trees ripe. Pick pears for Billy’s neighbors or feed the fish. One tree ripens every 12 seconds.'
  button('Lantern workshop',openWorkshop);button('Pick pear',()=>act(1),!ripe||basket>=8);button('Share 1 pear',()=>act(2),!basket||meals>=12);go(4);go(3);break
@@ -874,7 +890,7 @@ function refresh(){
  button('Done',()=>survey(dest.x,height(dest.x,dest.z),dest.z))
  break
  case 22:tip='Elevation '+dest.y.toFixed(2)+' · Open Map to travel to another contour.';button('Next bend',climb);go(8);go(6);break
- case 8:tip='A graded road climbs the western peak. Visit each bend or open the contour map.';button('Start climb',()=>{trailIndex=0;climb()});go(7);go(6);break
+ case 8:tip='A collapsed volcano forms the basin. Follow the switchbacks or repair the rice terraces.';button('Mines & foundry',()=>visitMine(-1));button('Start climb',()=>{trailIndex=0;climb()});go(7);go(6);break
  case 9:
  case 10:
  tip='Choose a crop to assign a cart. Meals delivered · '+lines.map(r=>r.worker+' '+r.delivered+(r.active?' ●':' ○')).join('   ')

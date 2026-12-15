@@ -1,0 +1,29 @@
+import {chromium} from 'playwright-core'
+import assert from 'node:assert/strict'
+const browser=await chromium.launch({channel:'chrome'})
+try{
+ const p=await browser.newPage({viewport:{width:1280,height:800}})
+ const errors=[]
+ p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+ await p.goto(process.env.GAME_URL||'http://127.0.0.1:4173')
+ const click=async(...labels)=>{
+  for(const name of labels)await p.locator('#actions').getByRole('button',{name,exact:true}).click()
+ }
+ await click('Caldera')
+ await p.waitForTimeout(1100)
+ if(process.env.CAPTURE)await p.screenshot({path:'/tmp/caldera-view.png'})
+ await click('Mines & foundry')
+ assert.ok(await p.getByText('Cast bronze',{exact:true}).isDisabled())
+ for(let i=1;i<=3;i++){
+  await click('Copper mine','Mine copper','Mine copper','Foundry','Iron mine','Mine iron','Foundry','Quartz vein','Mine electrum','Foundry','Trade electrum for tin','Cast bronze','Smelt iron','Repair sluice')
+  assert.match(await p.locator('#title').innerText(),new RegExp(i+' / 3 irrigated'))
+ }
+ if(process.env.CAPTURE)await p.screenshot({path:process.env.CAPTURE})
+ await click('Copper mine')
+ assert.ok(await p.getByText('Mine copper',{exact:true}).isDisabled())
+ await p.locator('#reset').click()
+ await click('Caldera','Mines & foundry')
+ assert.match(await p.locator('#title').innerText(),/0 \/ 3/)
+ assert.deepEqual(errors,[])
+ console.log('Three sluices, exhaustion and reset passed')
+}finally{await browser.close()}
