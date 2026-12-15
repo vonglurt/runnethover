@@ -1,9 +1,11 @@
 # Resume here
 
-**Next experiment — caldera water.** Trace water from a rim spring through the three repaired sluices. Verify downhill flow, account for overflow and link a rice harvest to the pantry.
+**Next experiment — mountain weather.** Expand the northern chain fourfold by footprint, model windward rain and fog, and verify mostly southern drainage through lakes.
+
+- [ ] P0 · Measure mountain area, discharge direction and lake storage.
+- [x] Trace spring releases into rice meals. Open and blocked gates verified.
 
 - [x] Caldera basin, curved ascent, three paddy levels, finite mines, tin trade and sluice repairs.
-- [ ] P0 · Add a water budget and test a blocked sluice against a fully repaired cascade.
 - [ ] P1 · Connect mine entrances to the footpath network. Check grade, clearances and ore delivery to the foundry.
 - [ ] P1 · Extend curved roads to the farm belt while preserving all freight deliveries.
 - [ ] P2 · Compare imported tin with a separate granite district. Test downstream placer formation only where an upstream metal source exists.

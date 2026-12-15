@@ -1774,3 +1774,64 @@ The mines supply enough material to restore the three plots. Next, compare a blo
 [3] [Terrain and material checks](../terrain.test.mjs)
 [4] [Browser repair sequence](../geology.browser.mjs)
 [5] [Walking checks](../walks.test.mjs), [stable entry](../walks.browser.mjs) and [delivery](../smoke.mjs)
+
+# 28 · Can a blocked gate starve lower rice beds?
+
+God Mode · 2026-12-15 · Baseline 233cb6e
+*AI record of controlled water releases and a browser harvest.*
+
+**Abstract—** Three equal releases retained nine units with open gates and three with the middle gate closed. A separate browser run reopened the gate and supplied three meals. Release volumes are abstract.
+
+**Index Terms—** irrigation, water balance, rice, pantry
+
+## I. Objective
+
+Conserve released water and keep the meal ledger synchronized with harvested rice.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Budget | Three empty beds of capacity three |
+| Chrome and Vite 7.3.8 | Meal trace | Fresh 1280 × 800 game |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Run `git show 233cb6e:mines.js` in the project root. Repairs alone made crops visible.
+
+### B. Change one condition
+
+2. Start two repaired cascades. Close the middle gate in one. Release four units three times in each and check stored, used and spilled water after each release [1].
+
+### C. Verify
+
+3. Run `make test` and `node_modules/.bin/vite build`. On a fresh Vite server at port 4173 run `CAPTURE=/tmp/cascade.png node geology.browser.mjs && node walks.browser.mjs && node smoke.mjs`. In this separate run reopen after one pulse [2].
+
+## IV. Results
+
+**TABLE I. Twelve units supplied**
+
+| Condition | Upper, middle, lower | Spill |
+|---|---|---|
+| Open | 3, 3, 3 | 3 |
+| Blocked | 3, 0, 0 | 9 |
+| Reopened after one release | 3, 3, 3 | 3 |
+
+![Filled terraces and the spring water budget before harvesting](28-cascade.png)
+
+*Fig. 1. Nine units are held before harvest. Chrome verified three meals and two remaining after serving the first rice plate.*
+
+## V. Discussion and limitations
+
+Partial delivery leaves unharvested beds intact. The spring is manually supplied and growth is immediate. Tests and build passed with the existing chunk warning.
+
+## VI. Conclusion and next experiment
+
+The gates now control production. Next measure mountain lake storage and southern outflow under changing rain.
+
+## References
+
+[1] [Balance tests](../irrigation.test.mjs)
+[2] [Browser checks](../geology.browser.mjs)

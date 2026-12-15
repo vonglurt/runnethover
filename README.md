@@ -2,7 +2,7 @@
 
 ## Play Pearlight Isle
 
-Choose **Caldera → Mines & foundry**. For each of three sluices, collect two lots of copper ore, one of iron ore and one of electrum. Trade electrum for tin, cast bronze, smelt iron and repair the sluice. The lots represent shipments of different sizes. The water and rice appear together as a repair indicator. See the [geology notes](docs/geology.md).
+Choose **Caldera → Mines & foundry**. For each of three sluices, collect two lots of copper ore, one of iron ore and one of electrum. Trade electrum for tin, cast bronze, smelt iron and repair the sluice. The lots represent shipments of different sizes. Open **Rice terraces** and release four units three times. Each full bed yields one meal when you choose **Harvest rice**. Try closing the middle gate before the first release. See the [geology notes](docs/geology.md).
 
 To walk to the rim, choose **Trails → Pear grove → High pass → Caldera rim**.
 

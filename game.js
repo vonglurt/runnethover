@@ -661,6 +661,12 @@ function reset(){
  swimmers.splice(0,8,...school());growth=0;feeding=-10;drag=null;focus(0)
 }
 reset()
+function deliverMeal(source,color){
+ if((ledger>>8&15)>=12)return false
+ queue.push({source,color})
+ ledger+=256
+ return true
+}
 function act(code){
  const next=farm(ledger,code)
  if(next===ledger)return
@@ -711,7 +717,8 @@ function refresh(){
  let tip=''
  switch(area){
  case 32:
-  tip=industry.panel((label,action,off)=>button(label,()=>{action();prev=''},off),visitMine,$('title'))
+  tip=industry.panel((label,action,off)=>button(label,()=>{action();prev=''},off),visitMine,$('title'),meals,
+   level=>deliverMeal('Caldera · '+level+' terrace · Rice',0xffedbd),()=>focus(3))
   break
  case 31:{
   if(walk.route){
@@ -1004,9 +1011,7 @@ renderer.setAnimationLoop(()=>{
  }
  while(acc>=1/60){
  for(const r of lines)freightStep(r,1/60,()=>{
-   if((ledger>>8&15)>=12)return false
-   queue.push({source:r.crop+' field · '+r.worker+' → Depot',color:0xf4b24d})
-   ledger+=256;return true
+   return deliverMeal(r.crop+' field · '+r.worker+' → Depot',0xf4b24d)
   })
   swim(swimmers,ledger>>12&15,time,1/60,time-feeding<2.6)
  careStep()

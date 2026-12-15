@@ -249,3 +249,9 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (progress excerpts) — “I’ll put the storm experiment on hold and focus on the island’s geology.” “I’ll give iron a separate limestone contact and use imported tin for bronze in this first version.” “The walking tests caught a coordinate mix-up that put part of the route underground.” “Chrome verified the full production loop.” “The latest capture shows the rice beds clear of trees.”
 
 **Assistant** (closing summary, paraphrased) — Caldera opens the new district. Three mines supply repairs through trade and the foundry. The next experiment will test actual water flow.
+
+**Assistant** (progress excerpts) — “With 12 units released, the open cascade retained nine and spilled three. Closing the middle gate left both lower beds dry and increased spill to nine.”
+
+**Paul** — “the mountain chain should be 4x as big. perhaps a natural fog and rain on the upward wide of the the wind moist air, we want to create somewhat dynamic rivers, but most of the rivers still flow south, because of the flow and lakes between the mountains.”
+
+**Assistant** (excerpt) — “For the mountain chain, I’ll treat “4×” as four times the land area, preserve the settled coast, and use moist winds from the south so the windward slopes feed mostly southbound rivers.”
