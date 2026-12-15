@@ -1,3 +1,4 @@
+import {careLog,exportCare} from './care.js'
 import {lakeScenery,lakePoint,lakeLength,landmarks} from './lake.js'
 import {physicalGate,advanceLap,newLap,ovalPoint,lapLength} from './oval.js'
 import {setPace,length as rideLength,startRide,advanceRide,position as ridePosition,trees,lookout} from './riding.js'
@@ -247,6 +248,29 @@ disc(well,0x42bdd0,0,1,0,2.05,2.05)
 for(let i=0;i<12;i++)box(well,0xd4bd92,1.16*cos(i*pi/6),1,1.16*sin(i*pi/6),.36,.4,.56).rotation.y=-i*pi/6
 const parts={group,mesh,ball,box}
 let horse=stableState(),drawStable
+const shepherd=group(pasture,0,0,-1.3)
+const guide=resident(shepherd,1,parts)
+let log,demo=-1,transfer=false,inspection=false
+function demonstrate(){
+ thirsty=true;goatReset();demo=0;prev=''
+}
+function visitPotter(){
+ focus(3);personTick=0;personClear=false;block.position.set(7,.59,-3)
+ transfer=true;log.begin()
+}
+function careStep(){
+ log.step()
+ if(demo>=0&&demo<180){
+  demo++
+  const progress=clamp((demo-60)/120,0,1)
+  rock.position.x=-1.22*Math.min(1,progress*3)
+  rock.position.z=2.35*Math.max(0,(progress-1/3)*1.5)
+  rock.rotation.x=.1+progress*3.3
+  if(demo===180){
+   goatClear=true;log.open('Billy','Shepherd',true)
+  }
+ }
+}
 const movePotter=resident(potter,0,parts),drawPractice=practice(parts,sun)
 potter.rotation.y=Math.PI/2
 let exercise='Walk',elapsed=0,view=.58,paused=false
@@ -561,6 +585,7 @@ function visit(){
  goalZoom=.172;notice='';prev=''
 }
 function focus(i){
+ inspection=false;transfer=false
  follow=-1
  stop=-1
  area=i;const [,x,z]=places[i];dest.set(x,i===8?25:i===20?7:i===19?4:i?1:0,z)
@@ -591,9 +616,11 @@ function climb(){
  trailIndex=trailIndex===2520?0:trailIndex+420
 }
 function goatReset(){
+ demo=-1;inspection=false;rock.rotation.x=.1
  goatTick=0;goatClear=false;rock.position.set(0,.59,0)
 }
 function reset(){
+ log=careLog()
  horse=stableState()
  if(changes()){while(changes())undo();rebuild(tiles);atlas(places,paths,survey)}
  queue.length=0;stage=0
@@ -616,7 +643,7 @@ function refresh(){
  const ripe=ledger&15,basket=ledger>>4&15,meals=ledger>>8&15,count=ledger>>12&15,thanks=ledger>>16&15
  const status=t=>t===240?'Thirst relieved':t>=150?'Drinking':t?'Walking to water':''
  const msg=notice&&time<until?notice:''
- const key=[...lines.map(r=>[r.active,r.load,r.stock,r.delivered,r.distance===r.length]),ledger,area,stage,horse.phase,horse.build,ride.speed,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
+ const key=[...lines.map(r=>[r.active,r.load,r.stock,r.delivered,r.distance===r.length]),ledger,area,stage,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
  if(prev===key)return
  prev=key
  $('stock').innerHTML=[['Pears',basket],['Fish',count],['Meals',meals],['Thanks',thanks]].map(([n,v])=>'<span>'+n+' <b>'+v+'</b></span>').join('')
@@ -705,10 +732,34 @@ function refresh(){
  tip=ripe+' of 6 trees ripe. Pick pears for Billy’s neighbors or feed the fish. One tree ripens every 12 seconds.'
  button('Pick pear',()=>act(1),!ripe||basket>=8);button('Share 1 pear',()=>act(2),!basket||meals>=12);go(4);go(3);break
  case 2:
+ if(demo>=0){
+  tip=goatTick===240?'Billy drank. The shepherd cleared the way.':status(goatTick)||'Watch the shepherd beside Billy’s trough.'
+  if(goatTick===240)button('Visit potter',visitPotter)
+  button('End demonstration',goatReset)
+ }else{
+ button('Watch shepherd',demonstrate)
  tip=!thirsty?'Billy is hydrated. He stays where he is.':status(goatTick)||'Billy is thirsty. Drag the stone onto grass beside the path.'
  button(thirsty?'Try a hydrated goat':'Try a thirsty goat',()=>{thirsty=!thirsty;goatReset()})
- button('Replay',goatReset);go(3);break
+ button('Replay',goatReset);go(3)
+ }
+ if(inspection)tip=log.inspect('Billy',thirsty,goatClear,goatTick)
+ button(inspection?'Close inspection':'Inspect Billy',()=>inspection=!inspection)
+ if(log.events.length)button('Save events',()=>exportCare(log))
+ break
  case 3:
+ if(transfer){
+  $('title').textContent='The potter'
+  tip=''
+  if(personTick===240||inspection){
+   const result=log.report()
+   tip=inspection?log.inspect('Potter',true,personClear,personTick):
+    'Potter drank · First action · '+result.first+' · Route cleared in '+result.seconds.toFixed(1)+' s.'
+   button(inspection?'Close inspection':'Inspect potter',()=>inspection=!inspection)
+   button('Save events',()=>exportCare(log))
+  }
+  button('End visit',()=>focus(3))
+  break
+ }
  if(stop>=0){
   $('title').textContent=homes[stop].name+' · '+(stop+1)+' / 5'
   tip=['A sheltered porch beside the potter’s path.','A wide awning and a low side wing.','A second floor beneath the steepest gable.','A shallow green roof with a side extension.','A blue roof facing the well above the pond.'][stop]
@@ -716,6 +767,9 @@ function refresh(){
   button('Next house',visit);button('Back to well',()=>focus(3));break
  }
  tip=personTick===240?'The potter made a new vessel. Serve meals to light the houses.':status(personTick)||'The potter keeps looking at the well. What is in the way?'
+ if(inspection)tip=log.inspect('Potter',true,personClear,personTick)
+ button(inspection?'Close inspection':'Inspect potter',()=>inspection=!inspection)
+ if(log.events.length)button('Save events',()=>exportCare(log))
  button('Stable',enterStable)
  button('Residents',()=>{cancel();area=25;notice='';exercise='Walk';elapsed=0;view=.58;paused=false});button('Tour homes',visit);button('Enter bakehouse',enterKitchen);button('Serve meal',()=>act(6),!meals||thanks>=15);go(1);go(2);break
  case 4:
@@ -771,7 +825,7 @@ function hit(e){
    if(height(x,z)>=y){point.set(x,y,z);break}
   }
  }
- return ray.intersectObjects([...(goatClear?[]:[rock]),...(personClear?[]:[block])],false)[0]?.object
+ return ray.intersectObjects([...(goatClear||demo>=0?[]:[rock]),...(personClear?[]:[block])],false)[0]?.object
 }
 canvas.onpointerdown=e=>{
  follow=-1
@@ -779,6 +833,7 @@ canvas.onpointerdown=e=>{
  const target=hit(e),obj=area!==23&&e.button===0&&target
  drag={id:e.pointerId,x:e.clientX,y:e.clientY,anchor:ray.ray.intersectPlane(plane,new T.Vector3()),obj,orbit:e.button===2||e.shiftKey,start:angle,moved:false}
  if(drag.orbit)drag.obj=null
+ if(transfer)log.action(drag.obj===block?'Stone':drag.orbit?'Orbit':'Ground')
  canvas.setPointerCapture(e.pointerId)
 }
 function pointer(e){
@@ -816,7 +871,9 @@ canvas.onpointerup=e=>{
  if(!moved||Math.abs(point.z-z)<1.1){cancel();return}
  obj.position.set((goatRock?0:x)+(point.x<x?-1:1),.59,(goatRock?0:z)+Math.sign(point.z-z)*2)
  if(goatRock)goatClear=true;else personClear=true
+ log.open(goatRock?'Billy':'Potter','Player',!goatRock||thirsty)
  }else if(!moved&&!orbit){
+ if(transfer){drag=null;return}
  if(area===23){updateEarth(sculpt(point.x,point.z,brush,radius));drag=null;return}
  let best=0,d=Infinity
  places.forEach(([,x,z],i)=>{const r=Math.hypot(point.x-x,point.z-z);if(i&&r<d){best=i;d=r}})
@@ -849,10 +906,20 @@ renderer.setAnimationLoop(()=>{
    ledger+=256;return true
   })
   swim(swimmers,ledger>>12&15,time,1/60,time-feeding<2.6)
+ careStep()
+ const beforeGoat=goatTick,beforePotter=personTick
  goatTick=advance(goatTick,goatClear,thirsty)
  personTick=advance(personTick,personClear,true)
+ if(beforeGoat<240&&goatTick===240)log.finish('Billy')
+ if(beforePotter<240&&personTick===240)log.finish('Potter')
  if(++growth>=720){growth=0;ledger=farm(ledger,5)}
  acc-=1/60
+ }
+ shepherd.visible=demo>=0
+ if(shepherd.visible){
+  const p=clamp((demo-60)/120,0,1)
+  shepherd.position.set(rock.position.x-.22,0,rock.position.z-1.03)
+  guide(demo>60&&demo<180?'Walk':'Stand',2.35*p,Math.sin(Math.PI*clamp((demo-30)/150,0,1))*.74)
  }
  const walk=goatTick>0&&goatTick<150,drink=goatTick>=150&&goatTick<240
  goat.position.x=-3+5.18*Math.min(1,goatTick/150)

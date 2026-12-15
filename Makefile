@@ -12,6 +12,7 @@ test:
 	node oval.test.mjs
 	node lake.test.mjs
 	node mount.test.mjs
+	node care.test.mjs
 	node freight.test.mjs
 	node terrain.test.mjs
 run: build

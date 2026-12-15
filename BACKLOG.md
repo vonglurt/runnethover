@@ -1,6 +1,6 @@
 # Resume here
 
-**Next experiment — care transfer.** Demonstrate access at Billy’s trough, observe the unprompted potter trial and record the first action and drink.
+**Next experiment — village inspection.** Trace a shortage across home, workplace and village views to the inaccessible resource.
 
 ## P0 · Current sequence
 
@@ -23,7 +23,8 @@ The sequence is provisional. Village scale informs human proportions, rider join
 
 ## P1 · Simulation follow-ups after the riding foundation
 
-- [ ] Reuse the event format for care. Add inspection, the shepherd demonstration and the unprompted [transfer test](docs/care.md).
+- [x] Reuse the event format for care. Add inspection, the shepherd demonstration and the unprompted [transfer test](docs/care.md).
+- [ ] Run the transfer study with five new players. Record explanations and test the four-of-five criterion in docs/care.md.
 
 - [ ] Inspect homes, workplaces and village totals. Trace one shortage from household to inaccessible resource.
 - [ ] Sheep and goats share grazing land. Test grass regrowth, crowding, water access and pasture rotation.

@@ -1002,3 +1002,67 @@ Both Chrome mounting sequences passed and each lake direction again finished in 
 
 [1] [Mount trajectory](../mount.js) and [gait changes](../riding.js)
 [2] [Pose and lap checks](../mount.test.mjs) and [stable trial](../stable.browser.mjs)
+
+# 16 · Can we distinguish a cleared path from relief?
+
+God Mode · 2026-12-15 · Baseline 8b35b2b
+*Written by AI from the care proposal, event tests and Chrome trial. Paul requested continued backlog implementation.*
+
+**Abstract—** A shepherd opened a path and Billy drank. Chrome then moved the potter’s obstacle without an on-screen instruction. Five ordered records separated the interventions and outcomes. Human understanding remains untested.
+
+**Index Terms—** Care, attribution, inspection, transfer study
+
+## I. Objective
+
+Implement the demonstration and trial in [1]. Prevent duplicate relief credit and preserve the first interaction.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 on macOS arm64 | Logging checks | JSON Lines |
+| Chrome, Playwright Core 1.56.1 | Scripted drag | 1280 × 800, 60 simulation ticks/s |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the project root use `npm ci` and `make web` on a clean checkout. The experiment reused packages and care.wasm.
+2. Run `make test` with blocked and hydrated controls. Attempt to finish a single opportunity twice. Check first-action retention [2].
+
+### B. Change one condition
+
+3. Run `node_modules/.bin/vite --host 127.0.0.1 --port 4173` and separately `CAPTURE=/tmp/shepherd-final.png node care.browser.mjs`. Use a fresh page.
+4. The first demonstration rolled the stone into the fence. Move it sideways before rolling it down the pasture. The initial drag missed the target and timed out. Recalculate the village projection and drag from (499, 425) to (505, 546).
+
+### C. Verify
+
+5. Confirm that the instruction area is empty on arrival. Check relief, helper and downloaded action order. Run `node smoke.mjs` to check the harvest path [3].
+
+## IV. Results
+
+**TABLE I. Scripted sequence**
+
+| Records | Observed actions |
+|---|---|
+| 1–2 | Shepherd opens route, Billy drinks |
+| 3 | First canvas action hits the stone |
+| 4–5 | Player opens route, potter drinks |
+
+![Billy at the trough with the shepherd and the cleared stone](17-shepherd.png)
+
+*Fig. 1. Billy has finished drinking. The stone rests beside the fence.*
+
+## V. Discussion and limitations
+
+The script cleared the route in 2.5 simulation seconds including its initial wait. Coordinates were supplied. This cannot measure unprompted human performance or explanations. The log stays in memory until export, reset or reload.
+
+## VI. Conclusion and next experiment
+
+The mechanics and export passed. Keep the five-player study open. Next trace one blocked supply through home, workplace and village inspection.
+
+## References
+
+[1] [Study design](care.md)
+[2] [Event model](../care.js) and [tests](../care.test.mjs)
+[3] [Browser trial](../care.browser.mjs)

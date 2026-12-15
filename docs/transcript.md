@@ -179,3 +179,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (progress excerpts, chronological) — “Both lake laps passed in Chrome, and the grass oval still finished in 30.55 seconds.” “The race is committed locally as `adec2f4`.” “At some points on the lake course, switching from walk to canter moved a planted hoof by up to 0.81 world units in one step.” “Both rider builds completed a simulated lake lap with 16 gait changes each.”
 
 **Assistant** (progress excerpt) — “Chrome verified both riders mounting, walking, halting and dismounting.”
+
+## 2026-12-15 · Care transfer
+
+**Assistant** (progress excerpts, chronological) — “The rider update is committed as `8b35b2b`.” “The first browser run caught two issues. The shepherd rolled the stone into the fence, and the test drag missed the potter’s stone.” “The corrected demonstration passed.” “The 2.5-second clearance was an automated drag, so I’ll keep the human playtest open.”

@@ -54,3 +54,7 @@ Open **South cape → South stable → Stable**. After mounting, select **Willow
 Choose **Time trial** after mounting for a guided lap of the grass oval. Walking or cantering starts the clock. Halting keeps the clock running. Cross three gates in order, then finish at the checkered line. Restart the lap for another attempt or return to the ring.
 
 For the **Lake race**, mount Fern and choose the course in the stable. Start at South pier. The default clockwise route passes Beacon tower, Sail club and Market stalls. Choose **Counterclockwise** before starting or after finishing to reverse the route. The finish requires all three landmarks. Restart keeps your chosen direction.
+
+## Water access
+
+At **Old town → Billy’s pasture**, choose **Watch shepherd**. After Billy drinks, **Visit potter** opens a trial without written hints. End the visit to resume normal village controls. Use **Inspect Billy** or **Inspect potter** for need, supply and access. **Save events** downloads local JSON Lines. Reset clears the session.
