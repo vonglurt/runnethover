@@ -66,3 +66,7 @@ In **Village → Village totals**, compare household resources and work. Choose 
 ## Shared pasture
 
 From **Old town → Billy’s pasture → Shared pasture**, choose a flock size and open or close the trough. **Graze one day** uses 8 feed points per animal and restores 16 points on the resting side, capped at 100. Four animals can drink per day. **Rotate** switches sides before the next day. These experimental rules are separate from the shepherd lesson.
+
+## Runoff
+
+Choose **Farm belt → Runoff**. Run water over the untouched slope, then reset the water and stack three stones. Compare the cleared plot with the tilled row. The front bed includes the three marked plants and the center reading is part of that total. **Reset water** preserves the earthworks. **New plot** also restores the stones and soil.

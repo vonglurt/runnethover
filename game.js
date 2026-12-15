@@ -1,3 +1,5 @@
+import {field,flow,refill,stackStone,till,totals} from './runoff.js'
+import {fieldView} from './field-view.js'
 import {grazing,forecast,grazeDay,paddocks} from './grazing.js'
 import {advanceRace,lineHint,paceHint,course,sprint,bests} from './pace.js'
 import {inspectVillage} from './inspection.js'
@@ -253,6 +255,7 @@ const parts={group,mesh,ball,box}
 let horse=stableState(),drawStable
 const shepherd=group(pasture,0,0,-1.3)
 const guide=resident(shepherd,1,parts)
+let plot=field(),drawPlot,flowClock=0
 let pastureTrial=grazing(),drawPaddocks
 let villageOpen=false
 let log,demo=-1,transfer=false,inspection=false
@@ -562,7 +565,7 @@ function frame(dt){
  camera.lookAt(center);camera.updateProjectionMatrix();camera.updateMatrixWorld()
  for(const {el,pos,id} of marks){
  const v=pos.clone().project(camera)
- el.hidden=area===29||area===28||area===27||area===26||area===25||area===24||area===23||area===22?true:id>=14?(id<20?(area!==7||zoom<.83):zoom<1.5):zoom>2.1?!(id>=6&&id<=9):zoom<.53||id===6||(id>9&&zoom<.85&&area!==9)||(id<6&&zoom>1.47)
+ el.hidden=area===30||area===29||area===28||area===27||area===26||area===25||area===24||area===23||area===22?true:id>=14?(id<20?(area!==7||zoom<.83):zoom<1.5):zoom>2.1?!(id>=6&&id<=9):zoom<.53||id===6||(id>9&&zoom<.85&&area!==9)||(id<6&&zoom>1.47)
  el.style.left=(1+v.x)*50+'%';el.style.top=(1-v.y)*50+'%'
  }
 }
@@ -626,6 +629,7 @@ function goatReset(){
 }
 function reset(){
  pastureTrial=grazing()
+ plot=field();flowClock=0
  bests.clear()
  log=careLog()
  horse=stableState()
@@ -650,7 +654,7 @@ function refresh(){
  const ripe=ledger&15,basket=ledger>>4&15,meals=ledger>>8&15,count=ledger>>12&15,thanks=ledger>>16&15
  const status=t=>t===240?'Thirst relieved':t>=150?'Drinking':t?'Walking to water':''
  const msg=notice&&time<until?notice:''
- const key=[...lines.map(r=>[r.active,r.load,r.stock,r.delivered,r.distance===r.length]),ledger,area,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
+ const key=[...lines.map(r=>[r.active,r.load,r.stock,r.delivered,r.distance===r.length]),ledger,area,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
  if(prev===key)return
  prev=key
  $('stock').innerHTML=[['Pears',basket],['Fish',count],['Meals',meals],['Thanks',thanks]].map(([n,v])=>'<span>'+n+' <b>'+v+'</b></span>').join('')
@@ -672,10 +676,22 @@ function refresh(){
  const b=panel.children[used++]||document.createElement('button');b.textContent=name;b.disabled=off;b.onclick=()=>{fn();refresh()};if(!b.parentNode)panel.append(b)
  }
  function go(i){button(places[i][0],()=>focus(i))}
- document.body.classList.toggle('inside',area===29||area===28||area>=24&&area<=26)
- $('title').textContent=area===29?'Shared pasture':area===28?'Willow trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt'):area===27?stops[stopIndex][0]:area===26?'Fern · '+horse.phase:area===25?'Residents · '+exercise:area===24?'Bakehouse · '+['Pantry','Kitchen','Dinette'][stage]:area===23?'Shape earth':area===22?'Terrain survey':places[area][0]
+ document.body.classList.toggle('inside',area===30||area===29||area===28||area>=24&&area<=26)
+ $('title').textContent=area===30?'Runoff · '+plot.tick+' / 40':area===29?'Shared pasture':area===28?'Willow trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt'):area===27?stops[stopIndex][0]:area===26?'Fern · '+horse.phase:area===25?'Residents · '+exercise:area===24?'Bakehouse · '+['Pantry','Kitchen','Dinette'][stage]:area===23?'Shape earth':area===22?'Terrain survey':places[area][0]
  let tip=''
  switch(area){
+ case 30:{
+  const {water,soil,stones,bed,center}=totals(plot)
+  const locked=plot.running||plot.tick>0
+  tip='Water '+water+' · Soil '+soil+' · Stones '+stones+' ('+plot.stack+' stacked). Front bed '+bed.toFixed(2)+' · Center crop '+center.toFixed(2)+'. '+(locked?'Darker blue means deeper water. Reset water to edit.':plot.tilled?'Furrow and banks ready.':plot.stack===3?'Till or test the cleared slope.':'Stack the stones to unlock tilling.')
+  button(plot.running?'Pause flow':'Run water',()=>{plot.running=!plot.running;flowClock=0},plot.tick>=40)
+  button('Step',()=>flow(plot),plot.running||plot.tick>=40)
+  button('Stack stone',()=>stackStone(plot),locked||plot.stack===3)
+  button('Till row',()=>till(plot),locked||plot.stack<3||plot.tilled)
+  button('Reset water',()=>refill(plot))
+  button('New plot',()=>plot=field())
+  go(9);break
+ }
  case 29:{
   const s=pastureTrial,{short,waiting}=forecast(s)
   const last=s.history.at(-1)
@@ -828,6 +844,7 @@ function refresh(){
  case 9:
  case 10:
  tip='Choose a crop to assign a cart. Meals delivered · '+lines.map(r=>r.worker+' '+r.delivered+(r.active?' ●':' ○')).join('   ')
+ button('Runoff',()=>{cancel();area=30;notice='';drawPlot??=fieldView(parts,sun)})
  go(11);go(12);go(13);go(3);break
  default:{
  if(area>=14){
@@ -985,9 +1002,14 @@ renderer.setAnimationLoop(()=>{
   dest.set(x,1.1,z);center.copy(dest)
  }
  lakeGates.visible=area===28&&ride.lake===true
+ if(area===30&&plot.running){
+  flowClock+=dt
+  while(flowClock>=.13&&plot.running){flow(plot);flowClock-=.13}
+ }
  if(area===26)horseTick(horse,dt)
  animateTown(time);if(follow>=0)dest.copy(carts[follow].position);frame(dt);refresh()
- if(area===29)drawPaddocks(renderer,pastureTrial,time)
+ if(area===30)drawPlot(renderer,plot)
+ else if(area===29)drawPaddocks(renderer,pastureTrial,time)
  else if(area===28){
   if(ride.race){
    const best=bests.get(course(ride))

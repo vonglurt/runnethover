@@ -1325,3 +1325,66 @@ Keep the rider comprehension test open. Next implement a terrain fixture with co
 
 [1] [Pacing rules](../pace.js)
 [2] [Timing fixtures](../pace.test.mjs) and [browser trial](../pace.browser.mjs)
+
+# 21 · Does a furrow improve water delivery to the whole bed?
+
+God Mode · 2026-12-15 · Baseline bae4e31
+*Written by AI from conservation checks and browser trials. Paul requested continued implementation and lab reports.*
+
+**Abstract—** After moving three stones, tilling increased the center cell’s water from 4.45 to 8.37 units but reduced the total for the three-cell bed from 13.22 to 8.54. The closed plot retained all 120 water units, 924 soil units and three stones.
+
+**Index Terms—** Runoff, conservation, fixed-point simulation
+
+## I. Objective
+
+Test whether the same water supply can be redirected by moving solid material. Compare the intended target with its two neighbors.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 on macOS arm64 | Numeric trial | 11 × 7 sealed grid, 256 subdivisions per water unit |
+| Chrome and Playwright Core 1.56.1 | UI trial | 1280 × 800 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the project root use `npm ci` and `make web` for a fresh checkout. This run reused installed packages and care.wasm. Run `make test` [1].
+2. Supply the three rear cells with 40 units each. Compute downhill transfers from the previous surface and cap combined outflow at the available water. An early whole-unit trial gave unequal edge readings on a symmetric slope. Use proportional fixed-point transfers so equally low neighbors receive equal shares.
+
+### B. Change one condition
+
+3. Repeat 40 steps after moving each stone to the upper corner. Then lower six center cells by six units each and put three units on each neighboring bank. Reset water between runs and check totals at every step [2].
+4. Start `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Separately run `CAPTURE=/tmp/water-plot.png node runoff.browser.mjs` followed by `node smoke.mjs`.
+
+### C. Verify
+
+5. Compare the displayed front bed after each run. New plot restores the original configuration. Run `node_modules/.bin/vite build` for the production check.
+
+## IV. Results
+
+**TABLE I. Water after 40 transfers, in plot units [2]**
+
+| Condition | Center | Three-cell bed including center |
+|---|---:|---:|
+| Original | 3.71 | 11.23 |
+| Stones stacked | 4.45 | 13.22 |
+| Stacked and tilled | 8.37 | 8.54 |
+
+![Tilled plot with the stones stacked and three front crop markers](22-runoff.png)
+
+*Fig. 1. The white center marker identifies the crop aligned with the furrow. A single water color initially obscured depth differences, so the final view darkens deeper water.*
+
+## V. Discussion and limitations
+
+Chrome matched all three displayed bed totals. The harvest regression and test suite passed. Vite reported a bundle size warning. The raised banks concentrate water in one cell at the expense of the adjacent crops. The result describes a fixed time in a separate sealed plot. No roots, infiltration, evaporation or crop yield are modeled. Island terrain remains unchanged.
+
+## VI. Conclusion and next experiment
+
+Use both target and neighboring readings when judging drainage. Next return to the orchard and trace a delivered meal to a specific source before varying worker proficiency.
+
+## References
+
+[1] [Flow rules](../runoff.js) and [plot rendering](../field-view.js)
+[2] [Conservation checks](../runoff.test.mjs) and [browser trial](../runoff.browser.mjs)

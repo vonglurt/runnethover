@@ -203,3 +203,11 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (progress excerpts, chronological) — “I’ll check the saved backlog and compare early and late sprints on the oval before changing the racing rules.” “The original oval gave the same time for all four sprint starts.” “The results matched at 30, 60 and 120 simulation steps per second.”
 
 **Assistant** (closing summary, paraphrased) — Sprinting on the long straight beat sprinting into the first bend. Automated tests and Chrome passed. Terrain and runoff are next.
+
+## 2026-12-15 · Scheduled runoff experiment
+
+**Assistant** (progress excerpts, chronological) — “I’ll check the backlog and working tree, then test whether moving stones and tilling a row can redirect runoff without losing water or soil.” “Tilling sent more water to the center crop but less to the three-cell bed overall.”
+
+**Assistant** (progress excerpt) — “Chrome matched all three runoff measurements, and the harvest test passed.”
+
+**Assistant** (closing summary, paraphrased) — The sealed field retained water, soil and stones. The next experiment is orchard harvest tracing.
