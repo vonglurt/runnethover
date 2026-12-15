@@ -1,10 +1,11 @@
 # Resume here
 
-**Next experiment — farm valley storage.** Route western spill into a lowland farm cistern. Test capacity, overflow and drawdown without moving water uphill to the caldera paddies.
+**Next experiment — curved freight roads.** Replace square freight turns with graded curves. Share route geometry between roads and carts, test clearance and compare all three deliveries.
 
 - [x] T-shaped mountain chain, hillside city on eastern bench, western depot and squash fields. 14 walking stops and both passes.
 - [x] Test equal rainfall and reversing crosswinds on two terrain traces. Check local storage and overflow separately.
-- [ ] P0 · Give the bean field a gravity-fed supply and measure deliveries with a dry and full cistern.
+- [x] Lowland cistern supplied by western spill. Verify overflow, drawdown and dry versus full deliveries.
+- [ ] P1 · Compare seasonal recharge with player-triggered pulses and measure the longest dry interval the beans can tolerate.
 - [x] Initial northern chain at 4.00 times its highland footprint. Verify southward drainage, lake storage, windward rain and fog.
 - [x] Raise East City on level pads and flood the caldera below the rim.
 - [ ] P1 · Route real catchment spill to irrigation. Compare seasonal lake levels.

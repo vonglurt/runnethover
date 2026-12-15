@@ -277,3 +277,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled update excerpts) — “Paul, I’ll check the latest checkout, then trace rainfall down both sides of the divide and measure how much reaches the farm valley.” “Equal rain sent three units of overflow to each outlet. With wind from the west, the farm side spilled seven units and the eastern side held all four it received.”
 
 **Assistant** (excerpt) — “A repeat timed out while reopening Rain test after reset.” (Closing summary, paraphrased) Reset now refreshes the menu immediately. Production checks passed. Next comes lowland water storage.
+
+**Assistant** (scheduled update excerpts) — “Paul, I’ll check how bean shipments work now, then compare a dry cistern with one filled by western runoff.” “In a two-minute simulation, Sol delivered three crates with a dry cistern and six with a full one.” “I kept timed refills as the default so existing freight routes still work.”
+
+**Assistant** (closing summary, paraphrased) — The browser verified water draw, delivery and reset. Curved farm roads are next.

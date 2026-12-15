@@ -2,6 +2,8 @@
 
 ## Play Pearlight Isle
 
+Try **Divide → Rain test → From west → Cistern → Use cistern → Assign Sol**. Western runoff fills up to six units. Two units grow one bean crate every ten seconds if there is room. The cart can ship existing crates while the tank is empty. Return through **Farm belt → Beans → Cistern**. Dry reset clears the water budget and leaves existing crates alone. Timed refill is the default.
+
 Choose **Divide → Rain test**. Release equal rain or select a wind direction. The green trace ends in the farm valley and the blue trace reaches the eastern plain. The budget accumulates with each pulse. Choose **Dry reset** between trials for the same starting conditions. This experiment runs separately from mountain weather and the irrigation spring.
 
 Open **Divide** for the whole island, then select a pass to zoom in. On foot use **Trails → Pond bend → Wind pass → East library** for East City. Go by **Spring bridge → Mill gap → Farm lane** to enter the agricultural valley. The depot and squash fields moved west of the mountains.

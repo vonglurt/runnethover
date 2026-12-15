@@ -1,9 +1,21 @@
-import {catchments,pulse} from './drainage.js'
+import {catchments,pulse,tankCapacity} from './drainage.js'
 
 export function drainageView(land,{group,box,mesh}){
  const root=group(land,0,0,0)
  root.visible=false
  let basins=catchments()
+ // The inlet taps the western path above the field. The pipe slopes
+ // from the bottom of the tank to the eastern edge of the beans.
+ const tank=group(land,18.5,0,26.5)
+ mesh(tank,'disk',0x765a44,0,.42,0,4.8,.84,4.8)
+ for(let i=0;i<24;i++){
+  const a=i*Math.PI/12
+  box(tank,0xb79065,2.16*Math.sin(a),1.65,2.16*Math.cos(a),.63,1.74,.29).rotation.y=a
+ }
+ const water=mesh(tank,'disk',0x39bcda,0,1,0,4.15,.12,4.15)
+ const pipe=group(tank,0,0,0)
+ pipe.rotation.y=-Math.atan2(4.5,6)
+ box(pipe,0xb8723f,0,.61,4.7,.42,.38,5.6).rotation.x=.1
  const views=basins.map(({path},i)=>{
   const g=group(root,0,0,0)
   const color=i?0x69e5ff:0x35e2bb
@@ -19,6 +31,9 @@ export function drainageView(land,{group,box,mesh}){
   return {g,pool,bead}
  })
  function tick(active,time){
+  const stored=basins[0].tank.water
+  water.visible=stored>0
+  water.position.y=.85+stored/tankCapacity*1.55
   root.visible=active
   if(!active)return
   basins.forEach(({path,held,input},i)=>{
@@ -31,14 +46,15 @@ export function drainageView(land,{group,box,mesh}){
   })
  }
  function reset(){basins=catchments()}
- function panel(button,back){
+ function panel(button,back,visit){
   button('Equal rain',()=>pulse(basins))
   button('From west',()=>pulse(basins,-1))
   button('From east',()=>pulse(basins,1))
   button('Dry reset',reset)
+  button('Cistern',visit)
   button('Divide',back)
   return basins.map((b,i)=>(i?'East plain':'Farm valley')+' · In '+b.input+' · Soil '+b.soil+' · Held '+b.held+' · Spill '+b.spill).join('\n')+
-   '\nEach pulse adds 16 units. Reset to compare winds on dry ground.'
+   '\nCistern '+basins[0].tank.water+'/6 · Overflow '+basins[0].tank.overflow+' · Dry reset drains the tank.'
  }
- return {tick,reset,panel}
+ return {tick,reset,panel,get tank(){return basins[0].tank}}
 }

@@ -606,7 +606,7 @@ function frame(dt){
  camera.lookAt(center);camera.updateProjectionMatrix();camera.updateMatrixWorld()
  for(const {el,pos,id} of marks){
  const v=pos.clone().project(camera)
- el.hidden=area===35||area===34||area===33||area===8||area===32||area===31||area===30||area===29||area===28||area===27||area===26||area===25||area===24||area===23||area===22?true:id>=14?(id<20?(area!==7||zoom<.83):zoom<1.5):zoom>2.1?!(id>=6&&id<=9):zoom<.53||id===6||(id>9&&zoom<.85&&area!==9)||(id<6&&zoom>1.47)
+ el.hidden=area===36||area===35||area===34||area===33||area===8||area===32||area===31||area===30||area===29||area===28||area===27||area===26||area===25||area===24||area===23||area===22?true:id>=14?(id<20?(area!==7||zoom<.83):zoom<1.5):zoom>2.1?!(id>=6&&id<=9):zoom<.53||id===6||(id>9&&zoom<.85&&area!==9)||(id<6&&zoom>1.47)
  el.style.left=(1+v.x)*50+'%';el.style.top=(1-v.y)*50+'%'
  }
 }
@@ -671,6 +671,14 @@ function goatReset(){
  goatTick=0;goatClear=false;rock.position.set(0,.59,0)
 }
 let basin=-1
+function rainTest(){
+ focus(0);area=35;dest.set(43,12,29);center.copy(dest)
+ goalAngle=angle=0;goalZoom=zoom=1.52
+}
+function cisternView(){
+ focus(0);area=36;dest.set(15,1,29);center.copy(dest)
+ goalAngle=angle=-.44;goalZoom=zoom=.45
+}
 function divideView(){
  focus(0);area=34
  dest.set(8,10,0);center.copy(dest)
@@ -737,7 +745,7 @@ function refresh(){
  const ripe=ledger&15,basket=ledger>>4&15,meals=ledger>>8&15,count=ledger>>12&15,thanks=ledger>>16&15
  const status=t=>t===240?'Thirst relieved':t>=150?'Drinking':t?'Walking to water':''
  const msg=notice&&time<until?notice:''
- const key=[...lines.map(r=>[r.active,r.load,r.stock,r.delivered,r.distance===r.length]),ledger,area,climate.state.mode,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
+ const key=[...lines.map(r=>[r.active,r.load,r.stock,r.delivered,r.distance===r.length]),ledger,area,lines[1].irrigated,drainage.tank.water,climate.state.mode,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
  if(prev===key)return
  prev=key
  $('stock').innerHTML=[['Pears',basket],['Fish',count],['Meals',meals],['Thanks',thanks]].map(([n,v])=>'<span>'+n+' <b>'+v+'</b></span>').join('')
@@ -761,21 +769,28 @@ function refresh(){
  function go(i){button(places[i][0],()=>focus(i))}
  document.body.classList.toggle('inside',area===30||area===29||area===28||area>=24&&area<=26)
  $('tip').style.whiteSpace=area===35?'pre-line':''
- document.body.classList.toggle('hiking',area===35||area===31||area===32||area===33||area===34)
- $('title').textContent=area===35?'Divide · Rain test':area===34?'The Great Divide':area===33?'Mountain weather':area===32?'Foundry':area===31?hike.stops[walk.route?hike.destination(walk):walk.at][0]:area===30?'Runoff · '+plot.tick+' / 40':area===29?'Shared pasture':area===28?'Willow trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt'):area===27?stops[stopIndex][0]:area===26?'Fern · '+horse.phase:area===25?'Residents · '+exercise:area===24?'Bakehouse · '+['Pantry','Kitchen','Dinette'][stage]:area===23?'Shape earth':area===22?'Terrain survey':places[area][0]
+ document.body.classList.toggle('hiking',area===36||area===35||area===31||area===32||area===33||area===34)
+ $('title').textContent=area===36?'Bean cistern · '+drainage.tank.water+' / 6':area===35?'Divide · Rain test':area===34?'The Great Divide':area===33?'Mountain weather':area===32?'Foundry':area===31?hike.stops[walk.route?hike.destination(walk):walk.at][0]:area===30?'Runoff · '+plot.tick+' / 40':area===29?'Shared pasture':area===28?'Willow trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt'):area===27?stops[stopIndex][0]:area===26?'Fern · '+horse.phase:area===25?'Residents · '+exercise:area===24?'Bakehouse · '+['Pantry','Kitchen','Dinette'][stage]:area===23?'Shape earth':area===22?'Terrain survey':places[area][0]
  let tip=''
  switch(area){
+ case 36:{
+  const r=lines[1],tank=drainage.tank
+  tip='Used '+tank.used+' · Overflow '+tank.overflow+' · Beans '+r.stock+'/6 crates · '+r.delivered+' delivered. '+
+   (r.irrigated?'Every 10 seconds, 2 water grow 1 crate if space allows.':'Timed refill active. Use the cistern to grow beans from runoff.')
+  button(r.irrigated?'Use timed refill':'Use cistern',()=>{r.irrigated=!r.irrigated;r.clock=0})
+  button('Rain test',rainTest)
+  button(r.active?'Pause Sol':'Assign Sol',()=>r.active=!r.active)
+  go(12)
+  break
+ }
  case 35:
-  tip=drainage.panel((label,fn)=>button(label,()=>{fn();prev=''}),divideView)
+  tip=drainage.panel((label,fn)=>button(label,()=>{fn();prev=''}),divideView,cisternView)
   break
  case 34:
   tip='Wind pass connects Old Town and East City. Mill gap opens south to the farms.'
   button('Wind pass',()=>{dest.set(crest(4),5,4);goalZoom=.99})
   button('Mill gap',()=>{dest.set(-20,3,20);goalZoom=.92})
-  button('Rain test',()=>{
-   area=35;dest.set(43,12,29);center.copy(dest)
-   goalAngle=angle=0;goalZoom=zoom=1.52
-  })
+  button('Rain test',rainTest)
   button('Whole island',divideView)
   go(6);go(7);go(9)
   break
@@ -982,9 +997,10 @@ function refresh(){
  }
  const r=lines[area-11]
  const phase=!r.active?'Off duty':r.load&&r.distance===r.length?'Depot full':r.load?'Taking cargo to town':r.distance?'Returning':'At farm'
- tip=r.worker+' · '+phase+' · '+r.stock+' crates ready · '+r.delivered+' delivered. Fields refill every 10 seconds.'
+ tip=r.worker+' · '+phase+' · '+r.stock+' crates ready · '+r.delivered+' delivered. '+(r.irrigated?'Cistern '+drainage.tank.water+'/6 · Needs 2 per crate.':'Fields refill every 10 seconds.')
  button(r.active?'Pause '+r.worker:'Assign '+r.worker,()=>r.active=!r.active)
  button('Follow cart',()=>{follow=area-11;goalZoom=.32})
+ if(area===12)button('Cistern',cisternView)
  go(9);go(10);go(3)
  }
  }
@@ -1084,7 +1100,7 @@ renderer.setAnimationLoop(()=>{
  while(acc>=1/60){
  for(const r of lines)freightStep(r,1/60,()=>{
    return deliverMeal(r.crop+' field · '+r.worker+' → Depot',0xf4b24d)
-  })
+  },drainage.tank)
   swim(swimmers,ledger>>12&15,time,1/60,time-feeding<2.6)
  careStep()
  const beforeGoat=goatTick,beforePotter=personTick

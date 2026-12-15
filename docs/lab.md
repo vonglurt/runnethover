@@ -2035,3 +2035,65 @@ The western outlet produced seven usable spill units in the dry west-wind trial.
 ### Follow-up · Reset timing
 
 A repeat timed out after Reset on both Vite development and preview. Both the rain panel and home menu offer Divide. Reset changed the area while leaving the previous controls until the next frame. Refresh immediately on keyboard and button reset and wait for the island title before navigating. Rebuild, start `node_modules/.bin/vite preview --host 127.0.0.1 --port 4191 --strictPort` and repeat [3] and the smoke test with `GAME_URL=http://127.0.0.1:4191`. Both passed.
+
+# 32 · Can western runoff sustain more bean deliveries?
+
+God Mode · 2026-12-15 · Baseline 62ff455
+*AI record from simulated freight trials, Chrome controls and a game capture.*
+
+**Abstract—** Starting from three crates, Sol delivered three with an empty cistern and six after one west-wind pulse. The pulse supplied seven spill units, six consumed and one lost to overflow. This optional rule uses a fixed crop yield.
+
+**Index Terms—** irrigation, cistern, runoff, freight
+
+## I. Objective
+
+Check that only western spill supplies the lowland tank, that a full store stops water use and that an irrigated field supports additional deliveries.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Delivery model | 7,200 ticks per run, depot accepting cargo |
+| Vite 7.3.8 and Chrome | Interactive controls | Fresh game at 1280 × 800 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. In the repository run `git show 62ff455:freight.js`. Timed production adds a crate every ten seconds up to six. Preserve that default and opt into the same irrigated rule for both trials.
+
+### B. Change one condition
+
+2. Start Sol with three bean crates in each run. Keep one tank dry and apply one west-wind pulse to the other. Each ten-second production opportunity requires two units and one free slot. Check captured, consumed and overflowing water against total western spill at every tick [1].
+3. Separately apply an east-wind pulse on dry ground and verify zero tank inflow. Fill the tank and set the store to six. Check that a production opportunity costs no water [2].
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. With Vite on port 4173 run `CAPTURE=/tmp/cistern.png node cistern.browser.mjs && node drainage.browser.mjs && node smoke.mjs`. Check one delivery, drawdown, dry reset, mode switching and village service [3].
+
+## IV. Results
+
+**TABLE I. Two-minute irrigation trials**
+
+| Initial condition | Delivered crates | Water used | Overflow | Remaining |
+|---|---:|---:|---:|---:|
+| Dry | 3 | 0 | 0 | 0 |
+| West pulse | 6 | 6 | 1 | 0 |
+
+![Full cistern feeding the bean field with Sol assigned and one unit of overflow](32-cistern.png)
+
+*Fig. 1. The tank holds six units before the first draw. Sol has loaded one of the initial three crates.*
+
+## V. Discussion and limitations
+
+The additional three shipments match three successful draws. The simulation assumes immediate capture from above the tank and a gravity outlet to the field. It omits hydraulic losses, crop growth stages and autonomous seasonal recharge. The build passed with the existing chunk warning.
+
+## VI. Conclusion and next experiment
+
+Western runoff supports three extra shipments in this fixture. Next curve the freight roads and verify that every cart remains on the road and reaches the relocated depot.
+
+## References
+
+[1] [Water accounting](../drainage.js) and [crop refill](../freight.js)
+[2] [Dry and full trials](../drainage.test.mjs)
+[3] [Chrome checks](../cistern.browser.mjs)
