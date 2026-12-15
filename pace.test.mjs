@@ -17,9 +17,27 @@ for(const [lake,reverse] of [[false,false],[true,false],[true,true]]){
 }
 const r=newLap()
 setPace(r,sprint)
-for(let i=0;i<300;i++)advanceRace(r,1/60)
+while(r.speed===sprint)advanceRace(r,1/60)
 assert.equal(r.speed,4.6)
-assert.ok(r.energy<.001)
+assert.ok(r.energy<4/60)
 for(let i=0;i<601;i++)advanceRace(r,1/60)
 assert.ok(r.energy>=40)
 assert.equal(bests.size,3)
+function trial(lake,reverse,start,hz){
+ const r=newLap(lake,reverse)
+ setPace(r,4.6)
+ advanceRace(r,start/4.6)
+ setPace(r,sprint)
+ while(!r.result)advanceRace(r,1/hz)
+ return r.seconds
+}
+for(const [lake,reverse] of [[false,false],[true,false],[true,true]]){
+ const {length}=newLap(lake,reverse)
+ const easy=lake?length/8:10
+ const starts=[0,easy,length/2-easy,length-(32.5+easy)/2]
+ const times=starts.map(d=>trial(lake,reverse,d,60))
+ for(const [i,d] of starts.entries())for(const hz of [30,120])
+  assert.ok(Math.abs(trial(lake,reverse,d,hz)-times[i])<1e-8)
+ assert.ok(times[1]>times[0]&&times[2]<times[1])
+ console.log({lake,reverse,starts,times})
+}

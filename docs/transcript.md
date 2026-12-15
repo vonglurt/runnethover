@@ -197,3 +197,9 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (progress excerpts, chronological) — “I’ll check the backlog, set up five-minute progress updates, and start the shared pasture experiment.” “The five-minute timer is active on this device.” “I’ve added a limited sprint, recovery, distance remaining and splits against your best lap.” “Chrome finished Willow Lake in 33.21 seconds with one sprint, compared with 35.27 seconds at a steady canter.”
 
 **Assistant** (progress excerpts, chronological) — “The racing update is committed as `576a16f`.” “Over six simulated days, staying on one side left a 44-point feed shortage. Rotating daily avoided that shortage.”
+
+## 2026-12-15 · Scheduled racing check
+
+**Assistant** (progress excerpts, chronological) — “I’ll check the saved backlog and compare early and late sprints on the oval before changing the racing rules.” “The original oval gave the same time for all four sprint starts.” “The results matched at 30, 60 and 120 simulation steps per second.”
+
+**Assistant** (closing summary, paraphrased) — Sprinting on the long straight beat sprinting into the first bend. Automated tests and Chrome passed. Terrain and runoff are next.

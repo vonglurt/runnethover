@@ -1262,3 +1262,66 @@ The short trial supports rotation under these settings. Compare early and late r
 [1] [Pasture rules and rendering](../grazing.js)
 [2] [Six-day comparison](../grazing.test.mjs)
 [3] [Browser checks](../grazing.browser.mjs)
+
+# 20 · Where should Fern sprint?
+
+God Mode · 2026-12-15 · Baseline 7a2c259
+*Written by AI from pacing simulations and browser checks. Paul requested continued implementation and racing interface research.*
+
+**Abstract—** A single sprint on the oval’s long straight beat a sprint into a tight bend by 0.64 seconds. On Willow Lake the difference was 1.03 seconds in both directions. Saving a burst for the finish tied the opening burst on these symmetric courses.
+
+**Index Terms—** Energy cost, timing, course geometry, racing interface
+
+## I. Objective
+
+Test whether sprint placement changes a lap time without changing speed or total starting energy. Tell riders where the next cost change occurs.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 on macOS arm64 | Simulation | 30, 60 and 120 steps/s |
+| Chrome and Playwright Core 1.56.1 | Browser checks | 1280 × 800 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Use the project root. On a fresh checkout run `npm ci` and `make web`. This trial reused installed dependencies and care.wasm.
+2. At baseline, canter at 4.6 units/s and switch to Sprint once at distances 0, 12, 60.27 or 108. Each oval time was 28.485 seconds at 60 steps/s.
+
+### B. Change one condition
+
+3. Increase energy use from 20 to 40 points/s on the oval semicircles and the two tighter lake quarters. Split the time step at boundaries. The HUD names the section and distance to its end [1].
+4. Run `node pace.test.mjs`. Sprint once at the start, first tight turn, opposite straight or gentle arc, or a point calculated to exhaust energy at the finish. Repeat at three step rates [2].
+
+### C. Verify
+
+5. Run `make test` and `node_modules/.bin/vite build`. Start `node_modules/.bin/vite --host 127.0.0.1 --port 4173` and separately run `CAPTURE=/tmp/pace-turn.png node pace.browser.mjs`. Reload to clear records.
+
+## IV. Results
+
+**TABLE I. One-sprint lap times in simulation seconds**
+
+| Course | Opening | Tight turn | Opposite straight or gentle arc | Finish |
+|---|---:|---:|---:|---:|
+| Oval | 29.20 | 29.52 | 28.88 | 29.20 |
+| Lake clockwise | 33.60 | 34.24 | 33.21 | 33.60 |
+| Lake counterclockwise | 33.60 | 34.24 | 33.21 | 33.60 |
+
+![Fern leaving the beacon gate with the course and recovery indicators](21-turn-cost.png)
+
+*Fig. 1. The display separates remaining lap distance from distance until the bend ends.*
+
+## V. Discussion and limitations
+
+Chrome verified the double-cost cue, automatic recovery, 33.60-second lake finish and restart. The build passed with a bundle size warning. Times matched within 10⁻⁸ seconds across the tested rates. A longer low-cost section makes a burst last longer. Timing at the finish alone gave no advantage. The rule is a game design choice, and the trial did not test repeated bursts or human preferences.
+
+## VI. Conclusion and next experiment
+
+Keep the rider comprehension test open. Next implement a terrain fixture with conserved stones and water and compare runoff before and after tilling.
+
+## References
+
+[1] [Pacing rules](../pace.js)
+[2] [Timing fixtures](../pace.test.mjs) and [browser trial](../pace.browser.mjs)

@@ -61,7 +61,7 @@ At **Old town → Billy’s pasture**, choose **Watch shepherd**. After Billy dr
 
 In **Village → Village totals**, compare household resources and work. Choose **Trace water** to follow the potter’s shortage to the well. The water count covers one tracked resident. Shared meals are counted once, including meals in preparation.
 
-**Sprint** uses 20 energy per simulation second. Fern returns to a canter when empty. Cantering restores 4 points per second, walking 10. Sprint again at 40%. The upper display compares gate times with your fastest completed lap for this direction. Reset or reload clears the session records.
+**Sprint** uses 20 energy per simulation second on straights and gentle arcs, or 40 on tight turns. Fern returns to a canter when empty. Cantering restores 4 points per second, walking 10. Sprint again at 40%. The upper display compares gate times with your fastest completed lap for this direction. Reset or reload clears the session records.
 
 ## Shared pasture
 

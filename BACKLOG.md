@@ -1,6 +1,6 @@
 # Resume here
 
-**Next experiment — race strategy.** Compare sprinting early with saving energy for the finish. Test corner costs and recovery before adding opponents. Then return to terrain and runoff.
+**Next experiment — terrain and runoff.** Compare a sealed field before and after moving stones and tilling rows. Check water, soil and stone totals each step.
 
 ## P0 · Current sequence
 
@@ -13,7 +13,8 @@
 ## P1 · Riding world
 
 - [x] Compare horse-racing interfaces and add finite sprint energy, recovery, distance and best-lap splits.
-- [ ] Test early versus late sprint decisions on corners and straights. Ask riders to predict recovery and identify a split to improve before adding competitors.
+- [x] Test early versus late sprint decisions on corners and straights.
+- [ ] Ask riders to predict recovery and identify a split to improve before adding competitors.
 
 - [x] Animate mounting and dismounting. Verify rider clearance through a full lap and measure hoof slip during gait changes.
 

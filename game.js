@@ -1,5 +1,5 @@
 import {grazing,forecast,grazeDay,paddocks} from './grazing.js'
-import {advanceRace,paceHint,course,sprint,bests} from './pace.js'
+import {advanceRace,lineHint,paceHint,course,sprint,bests} from './pace.js'
 import {inspectVillage} from './inspection.js'
 import {careLog,exportCare} from './care.js'
 import {lakeScenery,lakePoint,lakeLength,landmarks} from './lake.js'
@@ -995,6 +995,7 @@ renderer.setAnimationLoop(()=>{
    $('charge').value=ride.energy
    $('energy').textContent='Energy '+Math.floor(ride.energy)+'%'
    $('remaining').textContent=Math.ceil(ride.length-ride.d)+' units left'
+   $('lineHint').textContent=lineHint(ride)
    $('paceHint').textContent=paceHint(ride)
    $('comparison').textContent=(best?'Best '+best[3].toFixed(2)+' s':'First attempt')+(ride.delta==null?'':' · '+Math.abs(ride.delta).toFixed(2)+' s '+(ride.delta<0?'ahead':ride.delta>0?'behind':'tied'))
    $('title').textContent=(ride.lake?'Willow Lake · ':'Grass oval · ')+(ride.result||(!ride.started?'Start':ride.speed===sprint?'Sprint':ride.speed>2?'Canter':ride.speed?'Walk':'Halt'))+' · '+ride.seconds.toFixed(2)+' s'
