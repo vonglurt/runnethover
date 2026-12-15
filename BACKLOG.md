@@ -1,6 +1,6 @@
 # Resume here
 
-**Next experiment — orchard provenance.** Trace one meal back to a specific harvest in the orchard simulation, preserving the original replay for comparison. Then vary worker proficiency.
+**Next experiment — orchard work speed.** Compare the original two-day lantern rule with one-day work at skill four. Keep the original replay available before adding mentorship.
 
 ## P0 · Current sequence
 
@@ -34,7 +34,8 @@ The sequence is provisional. Village scale informs human proportions, rider join
 - [ ] Extend household water records beyond the potter and model weaving output for the loft.
 - [x] Sheep and goats share grazing land. Test grass regrowth, crowding, water access and pasture rotation.
 - [x] Shape land. Remove and stack stones, till rows and redirect runoff. Check water and rock conservation.
-- [ ] Return to the orchard. Add meal provenance, skill-based work speed, mentorship, resistance and a day-nine storm.
+- [x] Identify orchard meals by harvest, picker and eater while preserving the original replay.
+- [ ] Compare skill-based work speed, mentorship, resistance and a day-nine storm with the original orchard replay.
 - [ ] Compare browser and native replays. Profile the 3D view on Mac and Linux.
 
 ## P2 · Explore

@@ -1,3 +1,23 @@
+use std::collections::VecDeque;
+
+#[derive(Debug, PartialEq)]
+struct Pear {
+    id: u32,
+    ripe_day: i32,
+}
+#[derive(Debug, PartialEq)]
+struct Harvest {
+    pear: Pear,
+    picker: &'static str,
+    day: i32,
+}
+#[derive(Debug, PartialEq)]
+struct Meal {
+    harvest: Harvest,
+    eater: &'static str,
+    day: i32,
+    via_pantry: bool,
+}
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Act {
     Wait,
@@ -15,9 +35,11 @@ struct Person {
 #[derive(Debug, PartialEq)]
 struct Village {
     people: [Person; 2],
-    pantry: i32,
-    reserve: i32,
-    fruit: i32,
+    pantry: VecDeque<Harvest>,
+    reserve: VecDeque<Pear>,
+    fruit: VecDeque<Pear>,
+    meals: Vec<Meal>,
+    grown: u32,
     thanks: i32,
     resistance: i32,
     lanterns: i32,
@@ -33,9 +55,11 @@ impl Village {
         };
         Self {
             people: [person("Ira", 3, 2), person("Sol", 5, -1)],
-            pantry: 0,
-            reserve: 0,
-            fruit: 4,
+            pantry: VecDeque::new(),
+            reserve: VecDeque::new(),
+            fruit: (1..=4).map(|id| Pear { id, ripe_day: 1 }).collect(),
+            meals: Vec::new(),
+            grown: 4,
             thanks: 0,
             resistance: 0,
             lanterns: 0,
@@ -45,18 +69,26 @@ impl Village {
         if day == 1 {
             match act {
                 Act::Offer => {
-                    self.pantry += self.fruit;
-                    self.fruit = 0
+                    self.pantry.extend(self.fruit.drain(..).map(|pear| Harvest {
+                        pear,
+                        picker: "Hand",
+                        day,
+                    }));
                 }
                 Act::Take => {
-                    self.reserve += self.fruit;
-                    self.fruit = 0
+                    self.reserve.append(&mut self.fruit);
                 }
                 Act::Wait => {}
             }
         }
         if day % 3 == 0 {
-            self.fruit = (self.fruit + 2).min(4)
+            for _ in 0..2.min(4 - self.fruit.len()) {
+                self.grown += 1;
+                self.fruit.push_back(Pear {
+                    id: self.grown,
+                    ripe_day: day,
+                });
+            }
         }
         let mut actions = ["rest"; 2];
         // Hunger gets first claim. Stable index breaks ties.
@@ -65,20 +97,34 @@ impl Village {
         for i in order {
             let p = &mut self.people[i];
             p.energy = (p.energy - 1).max(0);
-            actions[i] = if p.energy <= 2 && self.pantry > 0 {
-                self.pantry -= 1;
+            actions[i] = if p.energy <= 2 && !self.pantry.is_empty() {
+                self.meals.push(Meal {
+                    harvest: self.pantry.pop_front().unwrap(),
+                    eater: p.name,
+                    day,
+                    via_pantry: true,
+                });
                 p.energy += 4;
                 if act == Act::Offer && day <= 3 {
                     self.thanks += 1;
                     p.trust += 1;
                 }
                 "eat"
-            } else if p.energy <= 2 && self.fruit > 0 {
-                self.fruit -= 1;
+            } else if p.energy <= 2 && !self.fruit.is_empty() {
+                self.meals.push(Meal {
+                    harvest: Harvest {
+                        pear: self.fruit.pop_front().unwrap(),
+                        picker: p.name,
+                        day,
+                    },
+                    eater: p.name,
+                    day,
+                    via_pantry: false,
+                });
                 p.energy += 4;
                 "forage"
             } else if p.energy <= 2 {
-                if self.reserve > 0 && p.trust == 0 {
+                if !self.reserve.is_empty() && p.trust == 0 {
                     p.trust -= 1;
                     self.resistance += 1;
                 }
@@ -95,9 +141,12 @@ impl Village {
                 } else {
                     "practice"
                 }
-            } else if self.fruit > 0 {
-                self.fruit -= 1;
-                self.pantry += 1;
+            } else if !self.fruit.is_empty() {
+                self.pantry.push_back(Harvest {
+                    pear: self.fruit.pop_front().unwrap(),
+                    picker: p.name,
+                    day,
+                });
                 "gather"
             } else {
                 "rest"
@@ -113,9 +162,37 @@ mod tests {
         let mut v = Village::new();
         for d in 1..=8 {
             v.step(d, a);
-            assert!(v.pantry >= 0 && (0..=4).contains(&v.fruit));
+            assert!(v.fruit.len() <= 4);
+            let mut ids: Vec<_> = v
+                .fruit
+                .iter()
+                .chain(&v.reserve)
+                .chain(v.pantry.iter().map(|h| &h.pear))
+                .chain(v.meals.iter().map(|m| &m.harvest.pear))
+                .map(|p| p.id)
+                .collect();
+            ids.sort_unstable();
+            assert_eq!(ids, (1..=v.grown).collect::<Vec<_>>());
         }
         v
+    }
+    #[test]
+    fn origins() {
+        let offer = run(Act::Offer);
+        let first = &offer.meals[0];
+        assert_eq!(
+            (first.harvest.pear.id, first.harvest.picker, first.eater),
+            (1, "Hand", "Ira")
+        );
+        assert!(run(Act::Take).meals.iter().all(|m| m.harvest.pear.id > 4));
+        let wait = run(Act::Wait);
+        assert!(wait
+            .meals
+            .iter()
+            .any(|m| m.harvest.picker == "Sol" && m.via_pantry));
+        for m in wait.meals {
+            assert!(m.harvest.pear.ripe_day <= m.harvest.day && m.harvest.day <= m.day);
+        }
     }
     #[test]
     fn replay() {
@@ -130,7 +207,7 @@ mod tests {
     #[test]
     fn scarcity() {
         let v = run(Act::Take);
-        assert_eq!(v.reserve, 4);
+        assert_eq!(v.reserve.len(), 4);
         assert!(v.resistance > 0);
         assert_eq!(v.thanks, 0)
     }
@@ -153,9 +230,21 @@ pub fn orchard_cli() {
             std::process::exit(2)
         }
     };
+    let trace = std::env::args().nth(2).as_deref() == Some("--meals");
     let mut v = Village::new();
     for day in 1..=8 {
+        let before = v.meals.len();
         let actions = v.step(day, act);
+        if trace {
+            for meal in &v.meals[before..] {
+                let h = &meal.harvest;
+                println!(
+                    r#"{{"mode":"{act:?}","day":{day},"resident":"{}","pear":{},"ripe_day":{},"picker":"{}","picked_day":{},"via_pantry":{}}}"#,
+                    meal.eater, h.pear.id, h.pear.ripe_day, h.picker, h.day, meal.via_pantry
+                );
+            }
+            continue;
+        }
         for (p, a) in v.people.iter().zip(actions) {
             println!(
                 r#"{{"mode":"{act:?}","day":{day},"resident":"{}","action":"{a}","energy":{},"craft":{},"trust":{},"fruit":{},"pantry":{},"reserve":{},"thanks":{},"resistance":{},"lanterns":{}}}"#,
@@ -163,9 +252,9 @@ pub fn orchard_cli() {
                 p.energy,
                 p.craft,
                 p.trust,
-                v.fruit,
-                v.pantry,
-                v.reserve,
+                v.fruit.len(),
+                v.pantry.len(),
+                v.reserve.len(),
                 v.thanks,
                 v.resistance,
                 v.lanterns

@@ -571,7 +571,8 @@ function frame(dt){
 }
 let ledger,goatTick,personTick,goatClear,personClear,thirsty,time=0,acc=0,growth,feeding,drag,prev='',notice='',until=0
 const drawRoom=bakehouse({box,mesh,ball,sun})
-const queue=[]
+const queue=[],pearBasket=[]
+let harvestId=0
 let stage=0
 function enterStable(){cancel();area=26;notice='';drawStable??=stable(parts,sun)}
 function enterKitchen(){area=24;notice='';cancel()}
@@ -634,7 +635,7 @@ function reset(){
  log=careLog()
  horse=stableState()
  if(changes()){while(changes())undo();rebuild(tiles);atlas(places,paths,survey)}
- queue.length=0;stage=0
+ queue.length=0;pearBasket.length=0;harvestId=0;stage=0
  lines=routes();ledger=6+8192;thirsty=true;goatReset();personTick=0;personClear=false;block.position.set(7,.59,-3)
  swimmers.splice(0,8,...school());growth=0;feeding=-10;drag=null;focus(0)
 }
@@ -642,12 +643,19 @@ reset()
 function act(code){
  const next=farm(ledger,code)
  if(next===ledger)return
- if(code===2)queue.push({source:'Orchard · Pear',color:0xb3ce46})
+ // The highest visible tree loses its bunch on an accepted pick.
+ if(code===1)pearBasket.push({tree:ledger&15,id:++harvestId})
+ const pear=code===2||code===3?pearBasket.shift():null
+ if(code===2)queue.push({source:'Orchard · Tree '+pear.tree+' · Pear #'+pear.id,color:0xb3ce46})
  if(code===4)for(let i=0;i<2;i++)queue.push({source:'Fish farm · Fish',color:0xf09168})
  if(code===6){queue.shift();stage=0}
  ledger=next
  if(code===3)feeding=time
- notice=['','Picked a pear','One meal delivered','A new fish joins the school','Two meals delivered','','A villager lit a lantern'][code]
+ if(code===1)notice='Picked pear #'+harvestId+' from tree '+pearBasket.at(-1).tree
+ if(code===2)notice='Pear #'+pear.id+' delivered to the pantry'
+ if(code===3)notice='Pear #'+pear.id+' fed to a new fish'
+ if(code===4)notice='Two meals delivered'
+ if(code===6)notice='A villager lit a lantern'
  until=time+1.8
 }
 function refresh(){

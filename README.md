@@ -70,3 +70,7 @@ From **Old town → Billy’s pasture → Shared pasture**, choose a flock size 
 ## Runoff
 
 Choose **Farm belt → Runoff**. Run water over the untouched slope, then reset the water and stack three stones. Compare the cleared plot with the tilled row. The front bed includes the three marked plants and the center reading is part of that total. **Reset water** preserves the earthworks. **New plot** also restores the stones and soil.
+
+## Orchard meal trace
+
+Run `cargo run --offline --locked -- wait --meals` to see which fruit each resident ate, its ripening and picking days, its picker and whether it passed through the pantry. Substitute `offer` or `take` to compare. IDs restart per run. The separate island game tracks picks by tree and session number. The oldest pear in the basket is the next one shared or fed to fish.

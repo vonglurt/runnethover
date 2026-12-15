@@ -1388,3 +1388,68 @@ Use both target and neighboring readings when judging drainage. Next return to t
 
 [1] [Flow rules](../runoff.js) and [plot rendering](../field-view.js)
 [2] [Conservation checks](../runoff.test.mjs) and [browser trial](../runoff.browser.mjs)
+
+# 22 · Can we identify the harvest behind a meal without changing the replay?
+
+God Mode · 2026-12-15 · Baseline 4e0e4cc
+*Written by AI from orchard traces and the browser trial. Paul requested continued implementation and lab reports.*
+
+**Abstract—** The Wait run linked Ira’s day-five meal to a pear Sol picked on day two. All 48 original records matched byte for byte. A separate island test tracked a pear to the plate and excluded a pear used as fish feed.
+
+**Index Terms—** Provenance, replay testing, food storage
+
+## I. Objective
+
+Preserve the eight-day control across three choices. Identify who picked each meal and when, including direct foraging and stored food.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Rust 1.100.1 on macOS arm64 | Native replay | Wait, Offer and Take |
+| Chrome, Playwright Core 1.56.1 | Island UI | Fresh 1280 × 800 page |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. In the project root run `make -s compare > /tmp/pear-control.jsonl` then `cmp docs/traces.jsonl /tmp/pear-control.jsonl`. The original fixture matched [1].
+2. Replace counts with ordered stores. A pear retains its identity through harvest, reserve, pantry and consumption. Preserve the existing trust and action rules.
+
+### B. Change one condition
+
+3. Run `make test` and `target/debug/god-mode wait --meals`. The optional trace exposes picker and eater. The default command still emits the original schema [2].
+4. Run `make web` then `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Separately run `CAPTURE=/tmp/orchard-origin.png node bakehouse.test.mjs` and `node smoke.mjs`. Reset between the single and mixed harvests [3].
+
+### C. Verify
+
+5. Check all fruit IDs after every native day for duplication or loss. Compare all 48 records automatically. In Chrome compare the plate after leaving and returning, then feed one of two picks to fish and inspect the next delivery.
+
+## IV. Results
+
+**TABLE I. Wait mode meal trace**
+
+| Pear | Picker and day | Eater and day | Via pantry |
+|---|---|---|---|
+| 1 | Ira, 1 | Ira, 1 | No |
+| 2 | Sol, 1 | Sol, 3 | Yes |
+| 3 | Sol, 2 | Ira, 5 | Yes |
+| 4 | Sol, 4 | Sol, 7 | Yes |
+
+![Tree 6 and pear 1 shown on the bakehouse plate trace](23-pear-origin.png)
+
+*Fig. 1. The browser records the tree and pick number through plating. After reset the mixed-use trial delivered pear 2 from tree 5.*
+
+## V. Discussion and limitations
+
+The native and island experiments have separate clocks and identifiers. The island removes the highest visible bunch and uses the oldest basket item first. It does not propagate feed identity through later fish harvests. Tests and production build passed with the existing bundle size warning.
+
+## VI. Conclusion and next experiment
+
+Tracing preserved the control. Next compare one-day and two-day lantern completion at skill four with unchanged hunger rules.
+
+## References
+
+[1] [Baseline replay](traces.jsonl)
+[2] [Native simulation](../src/lib.rs) and [replay check](../tests/orchard_replay.rs)
+[3] [Bakehouse browser trial](../bakehouse.test.mjs)
