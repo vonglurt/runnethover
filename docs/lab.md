@@ -1517,3 +1517,67 @@ The faster rule preserves the default replay. Next test whether spending two tha
 [1] [Orchard design](design.md)
 [2] [Rules and tests](../src/lib.rs) and [default replay](../tests/orchard_replay.rs)
 [3] [Parity test](../orchard.test.mjs) and [workshop UI](../orchard.js)
+
+# 24 · Can Sol take a lesson without giving up a meal?
+
+God Mode · 2026-12-15 · Baseline e208ed5
+*Written by AI from Rust, WebAssembly and Chrome trials. Paul requested ongoing implementation and lab reports.*
+
+**Abstract—** In Offer, Sol ate on day three and received a lesson on day four. Spending two thanks raised Sol’s final skill from four to five and the village’s output from six to seven lanterns. The same invitation had no effect in Wait or Take.
+
+**Index Terms—** Mentorship, resource accounting, work selection
+
+## I. Objective
+
+Compare skilled crafting with and without the two-thanks invitation proposed in [1]. Preserve the original replay and allow the lesson only when Sol already chooses craft work.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Rust 1.100.1 on macOS arm64 | Native simulation | Eight days, three choices, three rules |
+| Node 26.15.0 and Playwright Core 1.56.1 | WebAssembly and Chrome | 1280 × 800 and 375 × 720 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the project root run `npm ci` on a fresh installation. This run reused installed packages. Run `make orchard-parity` to build the native program and WebAssembly, then check 72 snapshots [2].
+2. Compare `target/debug/god-mode offer --skilled` with `target/debug/god-mode offer --mentor`. Both enable the faster rule at skill four.
+
+### B. Change one condition
+
+3. Enable a single lesson granting one additional point. Require two earned thanks and an eligible workday. Run `make test` to compare meals, energy, trust, pantry contents, skill and costs each day [3].
+4. Start `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Separately run `CAPTURE=/tmp/sol-lesson.png node orchard.browser.mjs`. Compare days three, four and eight and both unfunded choices. Reopen the workshop to reset the invitation.
+
+### C. Verify
+
+5. The original replay, full suite and Chrome checks passed. The Vite build passed with a chunk size warning. Chrome retained the one pear in the island basket.
+
+## IV. Results
+
+**TABLE I. Day eight with skill-based work speed**
+
+| Choice | Lesson cost | Sol skill, solo → invited | Lanterns, solo → invited |
+|---|---:|---:|---:|
+| Wait | 0 | 0 → 0 | 4 → 4 |
+| Offer | 2 | 4 → 5 | 6 → 7 |
+| Take | 0 | 0 → 0 | 1 → 1 |
+
+![Offer workshop comparing original, skilled and mentored lantern counts](24-mentor.png)
+
+*Fig. 1. Offer on day eight shows five, six and seven lanterns respectively. The mentor replay has spent both thanks.*
+
+## V. Discussion and limitations
+
+In Offer the balance reached two on day three and fell to zero on day four. No meal changed. The additional point is a prototype assumption. The model does not charge a teacher’s time or test competing uses of thanks. The parity check compares five native readings and separately checks the expected lesson flag.
+
+## VI. Conclusion and next experiment
+
+A single paid lesson is feasible under Offer. Next isolate the resistance threshold and account for fruit kept in local storage after blocked access.
+
+## References
+
+[1] [Orchard proposal](design.md)
+[2] [Workshop comparison](../orchard.test.mjs) and [browser trial](../orchard.browser.mjs)
+[3] [Native rules and tests](../src/lib.rs)

@@ -1,6 +1,6 @@
 # Resume here
 
-**Next experiment — mentorship.** Compare an optional two-thanks invitation with unassisted skilled crafting. Check the mentor cost, pupil progress and preserved hunger choices before adding resistance and a storm.
+**Next experiment — resistance.** Test whether repeated blocked meals can trigger a local store at two resistance. Preserve the original replay, account for every pear and compare access before adding a day-nine storm.
 
 ## P0 · Current sequence
 
@@ -36,7 +36,8 @@ The sequence is provisional. Village scale informs human proportions, rider join
 - [x] Shape land. Remove and stack stones, till rows and redirect runoff. Check water and rock conservation.
 - [x] Identify orchard meals by harvest, picker and eater while preserving the original replay.
 - [x] Compare lantern work speed at skill four and verify workshop readings against native runs.
-- [ ] Compare mentorship, resistance and a day-nine storm with the original orchard replay.
+- [x] Compare an optional mentor with skilled solo work, including payment and hunger priorities.
+- [ ] Compare resistance and a day-nine storm with the original orchard replay.
 - [ ] Compare browser and native replays. Profile the 3D view on Mac and Linux.
 
 ## P2 · Explore

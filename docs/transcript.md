@@ -223,3 +223,9 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (progress excerpts, chronological) — “I’ll check the orchard baseline and test whether skilled residents can finish lanterns faster without changing hunger, food use or the original replay.” “The faster rule produced one extra lantern in Wait and Offer.” “All 48 workshop snapshots matched the native program.”
 
 **Assistant** (closing summary, paraphrased) — The workshop compares both crafting rules on each of eight days. The original replay remains available. Mentorship is next.
+
+## 2026-12-15 · Scheduled mentorship experiment
+
+**Assistant** (progress excerpts, chronological) — “I’ll check the backlog and compare a two-thanks mentor invitation with unassisted crafting.” “Sol ate on day three and took the lesson on day four.” “In Offer, the village finished with seven lanterns, compared with six without the mentor.”
+
+**Assistant** (closing summary, paraphrased) — The optional workshop lesson passed cost, food, native comparison and browser checks. Resistance is next.

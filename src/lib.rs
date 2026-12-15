@@ -35,6 +35,8 @@ struct Person {
 #[derive(Debug, PartialEq)]
 struct Village {
     skilled: bool,
+    mentor_requested: bool,
+    lesson_day: Option<i32>,
     people: [Person; 2],
     pantry: VecDeque<Harvest>,
     reserve: VecDeque<Pear>,
@@ -56,6 +58,8 @@ impl Village {
         };
         Self {
             skilled: false,
+            mentor_requested: false,
+            lesson_day: None,
             people: [person("Ira", 3, 2), person("Sol", 5, -1)],
             pantry: VecDeque::new(),
             reserve: VecDeque::new(),
@@ -138,8 +142,18 @@ impl Village {
             } else if p.curiosity + p.trust >= 0 {
                 // A faster workday requires four previous days at the bench.
                 let proficient = self.skilled && p.craft >= 4;
-                p.craft += 1;
-                if proficient || p.craft % 2 == 0 {
+                let before = p.craft;
+                // Spend only when Sol has independently chosen the bench.
+                let lesson = self.mentor_requested
+                    && i == 1
+                    && self.lesson_day.is_none()
+                    && self.thanks >= 2;
+                if lesson {
+                    self.thanks -= 2;
+                    self.lesson_day = Some(day);
+                }
+                p.craft += if lesson { 2 } else { 1 };
+                if proficient || p.craft / 2 > before / 2 {
                     self.lanterns += 1;
                     "hang_lantern"
                 } else {
@@ -160,20 +174,21 @@ impl Village {
     }
 }
 // Recompute an isolated orchard snapshot without touching the island ledger.
-// Four bytes: lantern count, Ira's skill, Sol's skill, pantry stock.
+// Low three bytes: lanterns and each skill. High byte: pantry, thanks, lesson flag.
 #[no_mangle]
-pub extern "C" fn orchard_day(mode: u32, day: u32, skilled: bool) -> u32 {
+pub extern "C" fn orchard_day(mode: u32, day: u32, rule: u32) -> u32 {
     let act = match mode {
         0 => Act::Wait,
         1 => Act::Offer,
         2 => Act::Take,
         _ => return u32::MAX,
     };
-    if day > 8 {
+    if day > 8 || rule > 2 {
         return u32::MAX;
     }
     let mut village = Village::new();
-    village.skilled = skilled;
+    village.skilled = rule >= 1;
+    village.mentor_requested = rule == 2;
     for d in 1..=day {
         village.step(d as i32, act);
     }
@@ -181,6 +196,8 @@ pub extern "C" fn orchard_day(mode: u32, day: u32, skilled: bool) -> u32 {
         | (village.people[0].craft as u32) << 8
         | (village.people[1].craft as u32) << 16
         | (village.pantry.len() as u32) << 24
+        | (village.thanks as u32) << 28
+        | (village.lesson_day.is_some() as u32) << 30
 }
 
 #[cfg(test)]
@@ -226,6 +243,31 @@ mod tests {
                 }
             }
             assert_eq!((a.lanterns, b.lanterns), (base, fast));
+        }
+    }
+    #[test]
+    fn lesson_costs_once_and_never_replaces_food() {
+        for act in [Act::Wait, Act::Offer, Act::Take] {
+            let mut a = Village::new();
+            let mut b = Village::new();
+            a.skilled = true;
+            b.skilled = true;
+            b.mentor_requested = true;
+            for d in 1..=8 {
+                a.step(d, act);
+                b.step(d, act);
+                assert_eq!(a.meals, b.meals);
+                assert_eq!(a.pantry, b.pantry);
+                let taught = act == Act::Offer && d >= 4;
+                assert_eq!(b.lesson_day, if taught { Some(4) } else { None });
+                assert_eq!(a.thanks - b.thanks, if taught { 2 } else { 0 });
+                assert_eq!(b.people[1].craft - a.people[1].craft, i32::from(taught));
+                for i in 0..2 {
+                    assert_eq!(a.people[i].energy, b.people[i].energy);
+                    assert_eq!(a.people[i].trust, b.people[i].trust);
+                }
+            }
+            assert_eq!(b.lanterns - a.lanterns, i32::from(act == Act::Offer));
         }
     }
     #[test]
@@ -288,8 +330,12 @@ pub fn orchard_cli() {
         match flag.as_str() {
             "--meals" => trace = true,
             "--skilled" => v.skilled = true,
+            "--mentor" => {
+                v.skilled = true;
+                v.mentor_requested = true;
+            }
             _ => {
-                eprintln!("expected --meals or --skilled");
+                eprintln!("expected --meals, --skilled or --mentor");
                 std::process::exit(2)
             }
         }

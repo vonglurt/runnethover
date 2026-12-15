@@ -80,3 +80,5 @@ Run `cargo run --offline --locked -- wait --meals` to see which fruit each resid
 Choose **Old town → Orchard → Lantern workshop**. Compare the original two-workday recipe with the skill bonus. Select Wait, Offer or Take and a day. After four workdays, the next lantern takes one workday. This replay is separate from the island inventory.
 
 Use `cargo run --offline --locked -- offer --skilled` for the alternative native run. Omit the flag for the original rule. `make orchard-parity` rebuilds the native program and WebAssembly module and compares the workshop’s four readings on all eight days.
+
+In **Lantern workshop**, select **Invite mentor** to compare a third replay. Sol spends two village thanks on the first eligible workday and earns one additional skill point. The invitation leaves the island ledger untouched. Use `cargo run --offline --locked -- offer --mentor` for the same rules in the native orchard. The flag includes skilled crafting.
