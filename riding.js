@@ -1,3 +1,4 @@
+import {ovalPoint} from './oval.js'
 import {CatmullRomCurve3,Vector3} from 'three/webgpu'
 
 const path=new CatmullRomCurve3([
@@ -25,6 +26,7 @@ export function advanceRide(r,dt){
  if(r.d===length&&r.dir===1||r.d===0&&r.dir===-1)r.speed=0
 }
 export function position(r,d=r.d){
+ if(r.oval)return ovalPoint(d)
  const p=point(d)
  if(r.dir<0)p.yaw+=Math.PI
  return p

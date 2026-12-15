@@ -1,3 +1,4 @@
+import {advanceLap,newLap,ovalPoint,lapLength} from './oval.js'
 import {length as rideLength,startRide,advanceRide,position as ridePosition,trees,lookout} from './riding.js'
 import {stops,cape} from './cape.js'
 import {stable,stableState,act as horseAct,tick as horseTick,options} from './stable.js'
@@ -473,6 +474,19 @@ for(let j=0;j<2;j++)for(let i=0;i<10;i++){
  box(fixed,wood,x,.76,z,.28,1.52,.28)
  if(i<9)for(const y of [.58,1.2])box(fixed,cream,x+1.75,y,z,3.5,.16,.13)
 }
+for(let i=0;i<4;i++){
+ const {x,z,yaw}=ovalPoint(lapLength*i/4)
+ const gate=group(fixed,x,0,z)
+ gate.rotation.y=yaw
+ for(const s of [-1,1]){
+  box(gate,wood,s*2.55,1.64,0,.14,3.28,.14)
+  box(gate,i?0x1c716c:0xb4402e,s*2.55,2.63,0,.67,1.26,.16)
+  for(let j=0;j<i;j++)box(gate,cream,s*2.55,2.63+(j-(i-1)/2)*.29,0,.42,.13,.185)
+  ball(gate,0xffc45b,s*2.55,3.35,0,.32,.32,.32)
+ }
+ if(!i)for(let u=0;u<14;u++)for(let v=0;v<2;v++)
+  box(gate,(u+v)%2?cream:0x273e40,(u-6.5)*.35,.006,(v-.5)*.35,.35,.012,.35)
+}
 // Roofed lookout beside the trail and a timber landing at the shore.
 const pavilion=group(fixed,lookout.x,0,lookout.z)
 for(const x of [-1,1])for(const z of [-1,1])box(pavilion,wood,x,1.65,z,.18,3.3,.18)
@@ -527,6 +541,9 @@ let stage=0
 function enterStable(){cancel();area=26;notice='';drawStable??=stable(parts,sun)}
 function enterKitchen(){area=24;notice='';cancel()}
 let ride=startRide()
+function enterRide(route){
+ area=28;follow=-1;ride=route;goalZoom=zoom=.175;goalAngle=angle=.68;prev=''
+}
 let stopIndex=0
 function visitCape(i){
  const [,x,z,scale]=stops[i]
@@ -596,7 +613,7 @@ function refresh(){
  const ripe=ledger&15,basket=ledger>>4&15,meals=ledger>>8&15,count=ledger>>12&15,thanks=ledger>>16&15
  const status=t=>t===240?'Thirst relieved':t>=150?'Drinking':t?'Walking to water':''
  const msg=notice&&time<until?notice:''
- const key=[...lines.map(r=>[r.active,r.load,r.stock,r.delivered,r.distance===r.length]),ledger,area,stage,horse.phase,horse.build,ride.speed,ride.dir,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
+ const key=[...lines.map(r=>[r.active,r.load,r.stock,r.delivered,r.distance===r.length]),ledger,area,stage,horse.phase,horse.build,ride.speed,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
  if(prev===key)return
  prev=key
  $('stock').innerHTML=[['Pears',basket],['Fish',count],['Meals',meals],['Thanks',thanks]].map(([n,v])=>'<span>'+n+' <b>'+v+'</b></span>').join('')
@@ -612,6 +629,20 @@ function refresh(){
  let tip=''
  switch(area){
  case 28:{
+  if(ride.oval){
+   tip='Gates '+ride.gates+'/3 · '+(ride.result?'Time trial ended.':ride.gates===3?'Cross the checkered line.':'Next gate '+(ride.gates+1)+'. The clock runs through halts.')
+   if(!ride.result){
+    button('Walk',()=>ride.speed=1.65,ride.speed===1.65)
+    button('Canter',()=>ride.speed=4.6,ride.speed===4.6)
+    if(ride.speed)button('Halt',()=>ride.speed=0)
+   }
+   if(!ride.speed){
+    if(ride.started)button('Restart lap',()=>enterRide(newLap()))
+    button('Return to ring',enterStable)
+   }
+   button('Turn view',()=>goalAngle+=pi/4)
+   break
+  }
   const end=ride.dir===1?ride.d===rideLength:ride.d===0
   tip=(end?(ride.dir===1?'Shore reached':'Stable reached'):ride.dir===1?'To the shore via the lookout':'Back to South stable')+' · '+Math.round(ride.d)+' / '+Math.round(rideLength)+' units from stable.'
   if(!end){
@@ -636,9 +667,10 @@ function refresh(){
   tip='Familiarity '+horse.bond+'/3 · '+hint
   if(['Ready','Mounted','Walking'].includes(horse.phase))tip+=' Rider '+(horse.build+1)+'.'
   for(const [label] of actions)button(label,()=>horseAct(horse,label))
-  if(horse.phase==='Mounted')button('Willow trail',()=>{
-   area=28;follow=-1;ride=startRide();goalZoom=zoom=.175;goalAngle=angle=.68
-  })
+  if(horse.phase==='Mounted'){
+   button('Willow trail',()=>enterRide(startRide()))
+   button('Time trial',()=>enterRide(newLap()))
+  }
   button('Turn view',()=>horse.angle+=Math.PI/4)
   go(3);break
  }
@@ -835,13 +867,17 @@ renderer.setAnimationLoop(()=>{
  })
  if(area!==23)cursor.visible=false
  if(area===28){
-  advanceRide(ride,dt)
+  if(ride.oval)advanceLap(ride,dt)
+  else advanceRide(ride,dt)
   const {x,z}=ridePosition(ride)
   dest.set(x,1.1,z);center.copy(dest)
  }
  if(area===26)horseTick(horse,dt)
  animateTown(time);if(follow>=0)dest.copy(carts[follow].position);frame(dt);refresh()
- if(area===28)drawStable(renderer,horse,time,ride,scene,camera)
+ if(area===28){
+  if(ride.oval)$('title').textContent='Grass oval · '+(ride.result||(!ride.started?'Start':ride.speed>2?'Canter':ride.speed?'Walk':'Halt'))+' · '+ride.seconds.toFixed(2)+' s'
+  drawStable(renderer,horse,time,ride,scene,camera)
+ }
  else if(area===26)drawStable(renderer,horse,time)
  else if(area===25){
   if(!paused)elapsed+=dt

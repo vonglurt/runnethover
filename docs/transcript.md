@@ -165,3 +165,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Paul** — “read nice. can we commit . and continue. implementing backlog. ”
 
 **Assistant** (progress excerpts, chronological) — “I’ll check the backlog and Git state, commit the verified work if the repository is available, then continue with Fern’s trail from the stable to the lookout and shore.” “This folder has no Git history.” “The baseline is committed locally as `743517b`.” “The route passed the first footing checks in both directions at a walk and canter.” “Fern reached the dock, returned to the stable and dismounted successfully in Chrome.”
+
+**Assistant** (progress excerpts, chronological) — “The trail is committed as `f6953a9`.” “The oval tests rejected five invalid gate sequences, including an early finish and a repeated gate.”
+
+**Assistant** (closing summary, paraphrased) — Local commits cover the baseline, guided Willow trail and timed grass oval. Chrome recorded 30.55 simulation seconds. The two-way lake race is next.

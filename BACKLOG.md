@@ -1,6 +1,6 @@
 # Resume here
 
-**Next experiment — time the grass oval.** Place the start and numbered gates, then reject out-of-order crossings before recording a lap.
+**Next experiment — Willow Lake race.** Place landmark gates, verify lap timing in both directions and reject missed gates before adding competitors.
 
 ## P0 · Current sequence
 
@@ -12,11 +12,11 @@
 
 ## P1 · Riding world
 
-- [ ] Animate mounting and dismounting. Measure hoof slip and rider clearance through a full lap before adding speed.
+- [ ] Animate mounting and dismounting. Verify rider clearance through a full lap and measure hoof slip during gait changes.
 
 6. [x] Expand the island. Reserve a lake, grass infield and trail corridors. Preserve current settlements and camera travel.
 7. [x] Connect stable, lookout and shore by horse trail. Check continuous footing and turning clearance at a walk and canter.
-8. [ ] Build a race circuit with a grass infield, start line, ordered gates and lap timing. Reject skipped checkpoints.
+8. [x] Build a race circuit with a grass infield, start line, ordered gates and lap timing. Reject skipped checkpoints.
 9. [ ] Add a scenic lake race past tourist landmarks. Verify a complete lap in both directions before adding competitors.
 
 The sequence is provisional. Village scale informs human proportions, rider joints set saddle geometry, and trail testing precedes timing.

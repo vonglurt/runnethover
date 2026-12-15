@@ -810,3 +810,69 @@ The approach supports a guided ride. For P1 item 8, time one complete circuit an
 
 [1] [Trail geometry](../riding.js) and [motion checks](../riding.test.mjs)
 [2] [Browser trial](../riding.browser.mjs)
+
+# 13 · Can the grass oval reject a skipped checkpoint?
+
+God Mode · 2026-12-15 · Trail revision f6953a9
+*Written by AI from the timing tests and Chrome run. Paul requested continued backlog work.*
+
+**Abstract—** Five invalid crossing sequences failed. Two valid simulated laps matched calculated times including a deliberate halt. A guided line controls the route, so the negative cases were injected into the gate logic.
+
+**Index Terms—** Race timing, gate order, regression testing
+
+## I. Objective
+
+Start timing on movement, include stationary time after the start and require three ordered gates before the finish.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 on macOS arm64 | Numeric trials | 60 Hz during travel |
+| Playwright Core 1.56.1 | Chrome trial | 1280 × 800 |
+| Oval [1] | Control distance | Two 20-unit straights and two radius-16 semicircles |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the project root use `npm ci` and `make web` on a clean checkout. This run used existing packages and care.wasm. The previous trail stopped at its endpoints without timing.
+2. Run `node oval.test.mjs`. Wait five seconds before moving, travel for a quarter second, halt for two seconds and resume at the same speed. Compare with (40 + 32π) / speed + 2 [2].
+
+### B. Change one condition
+
+3. Feed the gate checker sequences 2, 1–3, 1–2–4, 1–1 and 4 on fresh laps. Gate 4 denotes the finish.
+4. Run `node_modules/.bin/vite --host 127.0.0.1 --port 4173` and separately `CAPTURE=/tmp/oval-final.png node oval.browser.mjs` for the uninterrupted canter [3].
+
+### C. Verify
+
+5. Check gate counts, lap time, restart at zero and return to ring. Run `make test` and `node_modules/.bin/vite build`. Both passed. Vite retained its bundle size warning.
+
+## IV. Results
+
+**TABLE I. Lap checks [2]**
+
+| Condition | Result |
+|---|---:|
+| Walk with halt | 87.1703 s |
+| Canter with halt | 32.5502 s |
+| Invalid sequences rejected | 5 of 5 |
+| Maximum adjacent planted hoof target drift | Below 8 × 10⁻¹⁴ units |
+
+![Mounted finish on the grass oval](14-oval-finish.png)
+
+*Fig. 1. The finish display records 30.55 seconds for the uninterrupted canter after all three gates.*
+
+## V. Discussion and limitations
+
+The timer uses simulation time. A slower browser can take longer in real time. Players choose speed along a fixed path. Free steering, competitors and physical gate collisions remain outside this trial.
+
+## VI. Conclusion and next experiment
+
+For P1 item 9, mark lake landmarks and run one complete lap each way before adding competitors.
+
+## References
+
+[1] [Oval model](../oval.js)
+[2] [Timing checks](../oval.test.mjs)
+[3] [Browser trial](../oval.browser.mjs)

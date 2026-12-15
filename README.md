@@ -50,3 +50,5 @@ The headerless [baseline CSV](docs/pearlight-heights.csv) has 272 rows north to 
 ## Ride South Cape
 
 Open **South cape → South stable → Stable**. After mounting, select **Willow trail**. Choose Walk or Canter. Halt to turn around or return to the ring for dismounting. The guided trail stops at each end.
+
+Choose **Time trial** after mounting for a guided lap of the grass oval. Walking or cantering starts the clock. Halting keeps the clock running. Cross three gates in order, then finish at the checkered line. Restart the lap for another attempt or return to the ring.
