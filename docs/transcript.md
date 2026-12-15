@@ -289,3 +289,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled progress excerpts) — “The new ledges connect both western mines to the rim. All 34 directed walks passed, and Crater Lake still covers the same 1,257 cells.” “Chrome confirmed that copper and iron reached the foundry, and that leaving the trail kept the loaded backpack intact.”
 
 **Assistant** (closing summary, paraphrased) — The two western portals share their stock with the foundry. Next comes a footpath to the quartz vein.
+
+**Assistant** (scheduled progress excerpts) — “Paul, I’ll check the eastern rim for a dry route to the quartz vein, then test a sluice repair using only ore carried back on foot.” “The quartz trail adds a 36.5-unit walk from the rim. All 36 directed walks passed, and the inventory test confirmed that four carried lots pay for exactly one repair.”
+
+**Assistant** (closing summary, paraphrased) — Chrome confirmed a repair and two electrum lots remaining. The next experiment checks shared depot traffic.

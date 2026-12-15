@@ -43,14 +43,14 @@ for(const r of routes.filter(r=>r.kind==='mine')){
   assert.ok(road[idx(x,z)]||reserve[idx(x,z)])
   assert.ok(Math.abs(height(x,z)-y)<=.26)
   for(const offset of [-.5,0,.5])for(const dz of [-.5,0,.5])assert.ok(!caldera.has(idx(x+offset,z+dz)))
-  for(const site of sites.slice(0,2))assert.ok(Math.hypot(x-site.x,z-site.z)>2.45)
+  for(const site of sites)assert.ok(Math.hypot(x-site.x,z-site.z)>2.45)
  }
 }
 const s=foundry()
-for(const i of [0,1]){
+for(const i of [0,1,2]){
  const count=s.remaining[i]
  work(s,'pack',i)
- work(s,'pack',1-i)
+ work(s,'pack',(i+1)%3)
  assert.equal(s.carried,i)
  assert.equal(s.remaining[i],count-1)
  assert.equal(s.ore[i],0)
@@ -59,5 +59,12 @@ for(const i of [0,1]){
  assert.equal(s.ore[i],1)
  assert.equal(s.carried,null)
 }
-assert.deepEqual(s.remaining,[5,3,3])
-console.log('Both mine ledges and single-lot accounting passed')
+assert.deepEqual(s.remaining,[5,3,2])
+work(s,'pack',0)
+work(s,'unload')
+for(const action of ['trade','cast','smelt','repair','repair'])work(s,action)
+assert.deepEqual(s.remaining,[4,3,2])
+assert.deepEqual(s.ore,[0,0,0])
+assert.equal(s.sluices,1)
+assert.equal(s.tin+s.bronze+s.iron,0)
+console.log('Three mine ledges and four-trip repair passed')

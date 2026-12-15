@@ -66,7 +66,7 @@ export function mines(land,fixed,{group,box,mesh}){
    (s.sluices===3?' · Release spring water at Rice terraces.':' — Cast 2 copper ore lots with 1 tin shipment. Fit 1 bronze and 1 iron per sluice.')
  }
  function trailPanel(at,button,open){
-  const i=at==='iron'?1:at==='copper'?0:-1
+  const i=['copper','iron','quartz'].indexOf(at)
   if(i>=0)button('Pack '+sites[i].ore.toLowerCase()+' · '+s.remaining[i]+' left',()=>work(s,'pack',i),s.carried!==null||!s.remaining[i])
   if(at==='peak'){
    if(s.carried!==null)button('Unload ore',()=>work(s,'unload'))

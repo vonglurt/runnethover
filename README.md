@@ -10,7 +10,7 @@ Open **Divide** for the whole island, then select a pass to zoom in. On foot use
 
 Choose **Caldera → Mines & foundry**. For each of three sluices, collect two lots of copper ore, one of iron ore and one of electrum. Trade electrum for tin, cast bronze, smelt iron and repair the sluice. The lots represent shipments of different sizes. Open **Rice terraces** and release four units three times. Each full bed yields one meal when you choose **Harvest rice**. Try closing the middle gate before the first release. See the [geology notes](docs/geology.md).
 
-To walk to the rim, choose **Trails → Pear grove → High pass → Caldera rim**. Continue to **Iron mine → Copper mine**. Pack one lot at either entrance. Return to **Caldera rim → Unload ore → Foundry** to use it. On-foot collection and the foundry menu draw from the same finite deposits.
+To walk to the rim, choose **Trails → Pear grove → High pass → Caldera rim**. Choose **Iron mine → Copper mine** on the western ledge or **Quartz vein** on the eastern rim. Pack one lot per trip. A repair takes two copper trips, one iron trip and one electrum trip. Return to **Caldera rim → Unload ore → Foundry** to use it. On-foot collection and the foundry menu draw from the same finite deposits.
 
 Choose **Trails** from the island screen to start on foot in Old town. Pick a destination at each signpost. Open **Trail map** to pause and check your position. For Willow Lake, take Spring bridge → Mill gap → Farm lane → Sail club → South pier. **Island** leaves your walk in place until you return, reset or reload.
 

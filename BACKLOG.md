@@ -1,6 +1,6 @@
 # Resume here
 
-**Next experiment — eastern quartz trail.** Reach the quartz vein from the rim, carry electrum back for tin and complete one repair with ingredients from walking trips. Verify dry footing and one-time debits.
+**Next experiment — depot traffic.** Run three carts together, measure minimum separation on the shared approach and test yielding if the vehicles overlap. Verify that every driver can still deliver after a blocked depot reopens.
 
 - [ ] P1 · Test simultaneous cart encounters at the depot and add yielding if vehicles overlap.
 
@@ -15,7 +15,7 @@
 
 - [x] Caldera basin, curved ascent, three paddy levels, finite mines, tin trade and sluice repairs.
 - [x] Connect western iron and copper portals, verify 34 directed walks, preserve the lake and deliver both ores.
-- [ ] P0 · Complete foot access to the eastern quartz vein and test the full walking supply loop.
+- [x] Eastern quartz trail and four-trip repair with ore collected on foot. Verified 36 directed walks and 17 stops.
 - [x] Curve farm roads and verify static clearance, reverse traversal and all three deliveries.
 - [ ] P2 · Compare imported tin with a separate granite district. Test downstream placer formation only where an upstream metal source exists.
 

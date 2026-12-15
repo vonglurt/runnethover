@@ -2227,3 +2227,68 @@ The western route supplies the foundry. Add an eastern quartz approach, then use
 [1] [Terrain and approach curves](../terrain.js)
 [2] [Walking and inventory checks](../walks.test.mjs)
 [3] [Browser ore delivery](../mine-walk.browser.mjs), [trail regression](../walks.browser.mjs) and [irrigation](../geology.browser.mjs)
+
+# 35 · Can a walker supply a complete sluice repair?
+
+God Mode · 2026-12-15 · Baseline 5b5ffdf
+*AI record from terrain samples, inventory tests and a Chrome visit.*
+
+**Abstract—** A 36.49-unit eastern trail connected the quartz vein to the rim. Four carried lots supplied one repair and left two electrum lots underground. All 36 directed walks passed. The browser trial skipped travel time between stops.
+
+**Index Terms—** quartz, electrum, walking, inventory
+
+## I. Objective
+
+Supply the tin trade and a single repair using trail pickups. Preserve dry footing and reject a second repair with no materials left.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Geometry and stock | 0.025-unit route samples |
+| Chrome and Vite 7.3.8 | Interaction | Fresh 1280 × 800 game |
+| Foundry | Initial inventory | Six copper, four iron and three electrum lots underground |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. In the repository root inspect `git show 5b5ffdf:walks.js`. The two western portals were connected. The quartz vein had no footpath.
+
+### B. Change one condition
+
+2. Grade a cubic approach from the rim to the front of the eastern portal. Exclude wet cells, banks and protected pads. Extend the existing single-lot pack to electrum [1].
+3. Return with copper, iron, copper and electrum, unloading each lot. Exchange electrum for tin, cast bronze, smelt iron and repair a sluice [2].
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. With Vite on port 4173 run `CAPTURE=/tmp/quartz.png node mine-walk.browser.mjs && node walks.browser.mjs && node geology.browser.mjs`. Compare the foundry ledger with the independent inventory test [2, 3].
+
+## IV. Results
+
+**TABLE I. Supply and access checks**
+
+| Condition | Observation | Evidence |
+|---|---|---|
+| Trail samples | 17 stops, 36 directed walks, 1,257 lake cells preserved | [2] |
+| Before processing | Two copper, one iron and one electrum in the foundry | [3] |
+| After processing | One repair, zero processed stock, second repair unavailable | [2, 3] |
+| Remaining deposits | Four copper, three iron and two electrum | [2] |
+
+![Walker with a loaded pack at the eastern quartz portal above Crater Lake](35-quartz.png)
+
+*Fig. 1. Two electrum lots remain at the portal. The pack holds the third.*
+
+## V. Discussion and limitations
+
+The step tests covered travel in both directions. Chrome exercised inventory transitions using Skip to stop. The tests do not measure player travel time. The production build passed with the existing bundle size warning.
+
+## VI. Conclusion and next experiment
+
+The walker can supply all three ingredients. Next measure cart separation at the shared depot and test whether all drivers resume after a blockage.
+
+## References
+
+[1] [Approach geometry](../terrain.js)
+[2] [Walking and inventory tests](../walks.test.mjs)
+[3] [Browser repair](../mine-walk.browser.mjs)
