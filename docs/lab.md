@@ -1198,3 +1198,67 @@ Ask first-time riders to predict when Sprint will return and identify the split 
 [2] [Nintendo, Pocket Card Jockey manual, Homestretch](https://csassets.nintendo.com/noaext/image/private/t_KA_PDF_MIN/manual-3DS-pocket-card-jockey-en?_a=DATAg1AAZAA0#page=47)
 [3] [Microsoft, Xbox Accessibility Guideline 103](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/103)
 [4] [Pacing rules](../pace.js), [numeric comparisons](../pace.test.mjs) and [browser test](../pace.browser.mjs)
+
+# 19 · Can resting grass prevent a feed shortage?
+
+God Mode · 2026-12-15 · Baseline 576a16f
+*Written by AI from deterministic grazing tests and a Chrome trial. Paul requested implementation and lab reports.*
+
+**Abstract—** Billy and two sheep ran short by 44 feed points over six days in one paddock. Alternating paddocks removed the deficit over the same interval. With five sheep, two animals lacked water even with an open trough.
+
+**Index Terms—** Pasture rotation, regrowth, crowding, water access
+
+## I. Objective
+
+Separate the effects of available grass and trough capacity while preserving Billy’s original care demonstration.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 on macOS arm64 | Calculation | Two 100-point paddocks |
+| Playwright Core 1.56.1 | Chrome trial | Fresh 1280 × 800 page |
+| Prototype rules [1] | Daily demand | 8 points per animal, 16 restored on resting side, 4 drinking places |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Use the project root. For a fresh checkout run `npm ci` and `make web`. This run reused installed dependencies and care.wasm.
+2. Run `make test`. Graze three animals on the west side for six days [2].
+
+### B. Change one condition
+
+3. Repeat with daily rotation. In a separate fixture add three sheep. Compare open and closed water access.
+4. Start `node_modules/.bin/vite --host 127.0.0.1 --port 4173` and separately run `CAPTURE=/tmp/billy-graze.png node grazing.browser.mjs`. The UI trial uses six animals for three days and closes the trough on day two.
+
+### C. Verify
+
+5. Revisit the pasture and check the preserved counts. Select Start over to restore both fields. Run `node care.browser.mjs` to check the original transfer trial [3].
+
+## IV. Results
+
+**TABLE I. Simulation results [2]**
+
+| Six-day condition | West remaining | East remaining | Unmet feed |
+|---|---:|---:|---:|
+| Fixed west | 0 | 100 | 44 |
+| Daily rotation | 76 | 60 | 0 |
+
+![Billy and five sheep in the east paddock after rotation](20-shared-pasture.png)
+
+*Fig. 1. At the start of day four the resting west side has recovered to 20 points. The east side holds 52. Two of six animals exceed the open trough capacity.*
+
+## V. Discussion and limitations
+
+This is a separate, day-stepped experiment. Water access is counted in aggregate. No individual queues or persistent dehydration are modeled. Six days of rotation do not prove sustainability. Daily consumption exceeds daily regrowth.
+
+## VI. Conclusion and next experiment
+
+The short trial supports rotation under these settings. Compare early and late race sprints next, then return to land shaping and conservation.
+
+## References
+
+[1] [Pasture rules and rendering](../grazing.js)
+[2] [Six-day comparison](../grazing.test.mjs)
+[3] [Browser checks](../grazing.browser.mjs)

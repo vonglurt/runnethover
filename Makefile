@@ -15,6 +15,7 @@ test:
 	node mount.test.mjs
 	node care.test.mjs
 	node inspection.test.mjs
+	node grazing.test.mjs
 	node freight.test.mjs
 	node terrain.test.mjs
 run: build

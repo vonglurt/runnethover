@@ -1,6 +1,6 @@
 # Resume here
 
-**Next experiment — shared pasture.** Add sheep alongside Billy and compare grass recovery, crowding and access to water before and after rotating grazing areas.
+**Next experiment — race strategy.** Compare sprinting early with saving energy for the finish. Test corner costs and recovery before adding opponents. Then return to terrain and runoff.
 
 ## P0 · Current sequence
 
@@ -31,7 +31,7 @@ The sequence is provisional. Village scale informs human proportions, rider join
 
 - [x] Inspect homes, workplaces and village totals. Trace one shortage from household to inaccessible resource.
 - [ ] Extend household water records beyond the potter and model weaving output for the loft.
-- [ ] Sheep and goats share grazing land. Test grass regrowth, crowding, water access and pasture rotation.
+- [x] Sheep and goats share grazing land. Test grass regrowth, crowding, water access and pasture rotation.
 - [ ] Shape land. Remove and stack stones, till rows and redirect runoff. Check water and rock conservation.
 - [ ] Return to the orchard. Add meal provenance, skill-based work speed, mentorship, resistance and a day-nine storm.
 - [ ] Compare browser and native replays. Profile the 3D view on Mac and Linux.

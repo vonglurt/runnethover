@@ -195,3 +195,5 @@ See the [lab report](lab.md) for the results and design proposals.
 **Paul** — “keep going. and every 5 minutes on timer. give me an update. perahps lab reports and do implimentation. also research other games and good interfaces. figure out what makes a game good, when it comes to horse racing.”
 
 **Assistant** (progress excerpts, chronological) — “I’ll check the backlog, set up five-minute progress updates, and start the shared pasture experiment.” “The five-minute timer is active on this device.” “I’ve added a limited sprint, recovery, distance remaining and splits against your best lap.” “Chrome finished Willow Lake in 33.21 seconds with one sprint, compared with 35.27 seconds at a steady canter.”
+
+**Assistant** (progress excerpts, chronological) — “The racing update is committed as `576a16f`.” “Over six simulated days, staying on one side left a 44-point feed shortage. Rotating daily avoided that shortage.”

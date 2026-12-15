@@ -1,3 +1,4 @@
+import {grazing,forecast,grazeDay,paddocks} from './grazing.js'
 import {advanceRace,paceHint,course,sprint,bests} from './pace.js'
 import {inspectVillage} from './inspection.js'
 import {careLog,exportCare} from './care.js'
@@ -252,6 +253,7 @@ const parts={group,mesh,ball,box}
 let horse=stableState(),drawStable
 const shepherd=group(pasture,0,0,-1.3)
 const guide=resident(shepherd,1,parts)
+let pastureTrial=grazing(),drawPaddocks
 let villageOpen=false
 let log,demo=-1,transfer=false,inspection=false
 function demonstrate(){
@@ -560,7 +562,7 @@ function frame(dt){
  camera.lookAt(center);camera.updateProjectionMatrix();camera.updateMatrixWorld()
  for(const {el,pos,id} of marks){
  const v=pos.clone().project(camera)
- el.hidden=area===28||area===27||area===26||area===25||area===24||area===23||area===22?true:id>=14?(id<20?(area!==7||zoom<.83):zoom<1.5):zoom>2.1?!(id>=6&&id<=9):zoom<.53||id===6||(id>9&&zoom<.85&&area!==9)||(id<6&&zoom>1.47)
+ el.hidden=area===29||area===28||area===27||area===26||area===25||area===24||area===23||area===22?true:id>=14?(id<20?(area!==7||zoom<.83):zoom<1.5):zoom>2.1?!(id>=6&&id<=9):zoom<.53||id===6||(id>9&&zoom<.85&&area!==9)||(id<6&&zoom>1.47)
  el.style.left=(1+v.x)*50+'%';el.style.top=(1-v.y)*50+'%'
  }
 }
@@ -623,6 +625,7 @@ function goatReset(){
  goatTick=0;goatClear=false;rock.position.set(0,.59,0)
 }
 function reset(){
+ pastureTrial=grazing()
  bests.clear()
  log=careLog()
  horse=stableState()
@@ -669,10 +672,22 @@ function refresh(){
  const b=panel.children[used++]||document.createElement('button');b.textContent=name;b.disabled=off;b.onclick=()=>{fn();refresh()};if(!b.parentNode)panel.append(b)
  }
  function go(i){button(places[i][0],()=>focus(i))}
- document.body.classList.toggle('inside',area===28||area>=24&&area<=26)
- $('title').textContent=area===28?'Willow trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt'):area===27?stops[stopIndex][0]:area===26?'Fern · '+horse.phase:area===25?'Residents · '+exercise:area===24?'Bakehouse · '+['Pantry','Kitchen','Dinette'][stage]:area===23?'Shape earth':area===22?'Terrain survey':places[area][0]
+ document.body.classList.toggle('inside',area===29||area===28||area>=24&&area<=26)
+ $('title').textContent=area===29?'Shared pasture':area===28?'Willow trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt'):area===27?stops[stopIndex][0]:area===26?'Fern · '+horse.phase:area===25?'Residents · '+exercise:area===24?'Bakehouse · '+['Pantry','Kitchen','Dinette'][stage]:area===23?'Shape earth':area===22?'Terrain survey':places[area][0]
  let tip=''
  switch(area){
+ case 29:{
+  const s=pastureTrial,{short,waiting}=forecast(s)
+  const last=s.history.at(-1)
+  $('title').textContent='Day '+s.day+' · '+(s.side?'East':'West')+' pasture'
+  tip='Billy + '+s.sheep+' sheep · Grass west '+s.grass[0]+'%, east '+s.grass[1]+'%. Today · '+short+' feed short · '+waiting+' without water. '+(last?'Yesterday · '+last.served+' eaten · '+last.waiting+' missed water.':'Resting land regrows 16 points a day.')
+  button('Graze one day',()=>{grazeDay(s);prev=''})
+  button('Rotate',()=>{s.side=1-s.side;prev=''})
+  button(s.sheep===2?'Add 3 sheep':'Remove 3 sheep',()=>{s.sheep=s.sheep===2?5:2;prev=''})
+  button(s.water?'Close trough':'Open trough',()=>{s.water=!s.water;prev=''})
+  button('Start over',()=>{pastureTrial=grazing();prev=''})
+  go(2);break
+ }
  case 28:{
   if(ride.race){
    tip='Gates '+ride.gates+'/3 · '+(ride.result?'Time trial ended.':ride.gates===3?'Cross the checkered line.':'Next gate '+(ride.gates+1)+'. The clock runs through halts.')
@@ -754,6 +769,7 @@ function refresh(){
   button('End demonstration',goatReset)
  }else{
  button('Watch shepherd',demonstrate)
+ button('Shared pasture',()=>{cancel();area=29;notice='';drawPaddocks??=paddocks(parts,sun,goat)})
  tip=!thirsty?'Billy is hydrated. He stays where he is.':status(goatTick)||'Billy is thirsty. Drag the stone onto grass beside the path.'
  button(thirsty?'Try a hydrated goat':'Try a thirsty goat',()=>{thirsty=!thirsty;goatReset()})
  button('Replay',goatReset);go(3)
@@ -971,7 +987,8 @@ renderer.setAnimationLoop(()=>{
  lakeGates.visible=area===28&&ride.lake===true
  if(area===26)horseTick(horse,dt)
  animateTown(time);if(follow>=0)dest.copy(carts[follow].position);frame(dt);refresh()
- if(area===28){
+ if(area===29)drawPaddocks(renderer,pastureTrial,time)
+ else if(area===28){
   if(ride.race){
    const best=bests.get(course(ride))
    $('runProgress').value=ride.d/ride.length
