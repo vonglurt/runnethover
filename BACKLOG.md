@@ -1,8 +1,10 @@
 # Resume here
 
-**Next experiment — depot traffic.** Run three carts together, measure minimum separation on the shared approach and test yielding if the vehicles overlap. Verify that every driver can still deliver after a blocked depot reopens.
+**Next experiment — seasonal recharge.** Feed the bean cistern with optional seasonal rain. Compare a dry spell with manual pulses and measure deliveries, storage and overflow.
 
-- [ ] P1 · Test simultaneous cart encounters at the depot and add yielding if vehicles overlap.
+- [ ] P1 · Compare a depot passing bay with the single lane. Improve on 21 deliveries in 120 seconds while keeping at least three units between carts.
+
+- [x] Depot yielding and paused-driver recovery. Minimum sampled spacing 3.91 units across open and blocked trials.
 
 - [x] T-shaped mountain chain, hillside city on eastern bench, western depot and squash fields. 14 walking stops and both passes.
 - [x] Test equal rainfall and reversing crosswinds on two terrain traces. Check local storage and overflow separately.

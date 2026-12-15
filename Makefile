@@ -19,6 +19,7 @@ test:
 	node grazing.test.mjs
 	node runoff.test.mjs
 	node freight.test.mjs
+	node traffic.test.mjs
 	node terrain.test.mjs
 	node irrigation.test.mjs
 	node drainage.test.mjs

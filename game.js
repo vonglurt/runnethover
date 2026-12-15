@@ -21,7 +21,7 @@ import {bakehouse} from './bakehouse.js'
 import {surface,lakeLevel,height,trail,coastScale,sculpt,undo,changes,W,H} from './terrain.js'
 import {columns,atlas} from './atlas.js'
 import {civic,street,lots} from './districts.js'
-import {fields,depotX,depotBuildingX,barnOffset,routes,position,step as freightStep} from './freight.js'
+import {fields,depotX,depotBuildingX,barnOffset,routes,position,fleetStep} from './freight.js'
 import {homes} from './village.js'
 import {school,swim,shoreline} from './swimming.js'
 import {koi} from './koi.js'
@@ -458,7 +458,7 @@ for(let j=0;j<7;j++){
 lane([[-42,9],[-36,3],[-39,-11],[-52,-17],[-74,-11],[-98,-2]],1.72)
 path(-42,25.4,-42,9);path(-42,9,-21,9)
 let lines=routes()
-const carts=[],crates=[],painted=new Set()
+const carts=[],crates=[],waitingSigns=[],painted=new Set()
 for(const [i,line] of lines.entries()){
  const x=line.x,c=[0xedb841,0x72953d,0xe38332][i]
  path(x,36,x,48,2.1)
@@ -483,6 +483,9 @@ for(const [i,line] of lines.entries()){
  box(barn,timber,0,1.25,-1.67,2,2.48,.15)
  for(const s of [-1,1])box(barn,0x3e5757,s,3.35,0,2.55,.23,3.9).rotation.z=-s*.54
  const wagon=group(land,x,0,36);carts.push(wagon)
+ const sign=group(land,x,3.25,36);waitingSigns.push(sign)
+ mesh(sign,'gem',0xffb321,0,0,0,1.42,1.42,1.42)
+ for(const side of [-1,1])box(sign,0x553c28,side*.17,0,.59,.16,.62,.12)
  box(wagon,wood,0,.72,0,1.48,.36,1.75)
  for(const s of [-1,1])for(const k of [-1,1])ball(wagon,0x403c32,s*.71,.45,k*.6,.24,.89,.89)
  crates.push(box(wagon,c,0,1.29,0,1.32,.91,1.28))
@@ -511,6 +514,10 @@ function animateTown(t){
  coats.instanceMatrix.needsUpdate=faces.instanceMatrix.needsUpdate=true
  lines.forEach((r,i)=>{
   const [x,z]=position(r),cart=carts[i]
+  const sign=waitingSigns[i]
+  sign.visible=!!r.waiting
+  sign.position.set(x,3.25,z)
+  sign.rotation.y=angle
   const dx=x-cart.position.x,dz=z-cart.position.z
   if(dx||dz)cart.rotation.y=Math.atan2(dx,dz)
   cart.position.set(x,.05,z);crates[i].visible=!!r.load
@@ -755,7 +762,7 @@ function refresh(){
  const ripe=ledger&15,basket=ledger>>4&15,meals=ledger>>8&15,count=ledger>>12&15,thanks=ledger>>16&15
  const status=t=>t===240?'Thirst relieved':t>=150?'Drinking':t?'Walking to water':''
  const msg=notice&&time<until?notice:''
- const key=[...lines.map(r=>[r.active,r.load,r.stock,r.delivered,r.distance===r.length]),ledger,area,industry.cargo,lines[1].irrigated,drainage.tank.water,climate.state.mode,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
+ const key=[...lines.map(r=>[r.active,r.inside,!!r.waiting,r.load,r.stock,r.delivered,r.distance===r.length]),ledger,area,industry.cargo,lines[1].irrigated,drainage.tank.water,climate.state.mode,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
  if(prev===key)return
  prev=key
  $('stock').innerHTML=[['Pears',basket],['Fish',count],['Meals',meals],['Thanks',thanks]].map(([n,v])=>'<span>'+n+' <b>'+v+'</b></span>').join('')
@@ -997,18 +1004,27 @@ function refresh(){
  break
  case 22:tip='Elevation '+dest.y.toFixed(2)+' · Open Map to travel to another contour.';button('Next bend',climb);go(8);go(6);break
  case 8:tip='Crater Lake fills the collapsed basin. Follow the switchbacks or repair the rice terraces.';button('Lake view',()=>{dest.set(-50,lakeLevel,-57);goalZoom=.93});button('Mountains',()=>visitRange(-1));button('Mines & foundry',()=>visitMine(-1));button('Start climb',()=>{trailIndex=0;climb()});go(7);go(6);break
+ case 10:{
+  const owner=lines.find(r=>r.inside)
+  const waiting=lines.filter(r=>r.waiting).sort((a,b)=>b.waiting-a.waiting)
+  const status=!owner?'Lane clear':!owner.active?'Paused in lane · '+owner.worker:
+   owner.load&&owner.distance===owner.length?'Depot full · '+owner.worker:owner.worker+(owner.load?' inbound':' returning')
+  tip=status+' · Queue '+(waiting.map(r=>r.worker).join(' → ')||'empty')+
+   ' · Pantry '+meals+'/12. '+(meals===12?'Serve a meal in the village to make room.':'Returning carts clear the lane before the next arrival.')
+  for(const r of lines)button((r.active?'Pause ':'Assign ')+r.worker,()=>r.active=!r.active)
+  go(9);go(3);break
+ }
  case 9:
- case 10:
  tip='Choose a crop to assign a cart. Meals delivered · '+lines.map(r=>r.worker+' '+r.delivered+(r.active?' ●':' ○')).join('   ')
  button('Runoff',()=>{cancel();area=30;notice='';drawPlot??=fieldView(parts,sun)})
- go(11);go(12);go(13);go(3);break
+ go(11);go(12);go(13);button('Depot traffic',()=>{focus(10);dest.set(-32,1,25);goalZoom=.68});go(3);break
  default:{
  if(area>=14){
  tip=civic[area-14][4]
  button('Next landmark',()=>focus(area===21?14:area+1));go(7);go(9);break
  }
  const r=lines[area-11]
- const phase=!r.active?'Off duty':r.load&&r.distance===r.length?'Depot full':r.load?'Taking cargo to town':r.distance?'Returning':'At farm'
+ const phase=!r.active?'Off duty':r.waiting?'Waiting for lane':r.load&&r.distance===r.length?'Depot full':r.load?'Taking cargo to town':r.distance?'Returning':'At farm'
  tip=r.worker+' · '+phase+' · '+r.stock+' crates ready · '+r.delivered+' delivered. '+(r.irrigated?'Cistern '+drainage.tank.water+'/6 · Needs 2 per crate.':'Fields refill every 10 seconds.')
  button(r.active?'Pause '+r.worker:'Assign '+r.worker,()=>r.active=!r.active)
  button('Follow cart',()=>{follow=area-11;goalZoom=.32})
@@ -1110,7 +1126,7 @@ renderer.setAnimationLoop(()=>{
  $('perf').textContent=Math.round(1000/avg)+' fps · p95 '+p95.toFixed(1)+' ms';frames=[]
  }
  while(acc>=1/60){
- for(const r of lines)freightStep(r,1/60,()=>{
+ fleetStep(lines,1/60,r=>{
    return deliverMeal(r.crop+' field · '+r.worker+' → Depot',0xf4b24d)
   },drainage.tank)
   swim(swimmers,ledger>>12&15,time,1/60,time-feeding<2.6)

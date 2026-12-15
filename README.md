@@ -2,6 +2,8 @@
 
 ## Play Pearlight Isle
 
+Choose **Farm belt → Depot traffic** to assign drivers, see the queue and inspect pantry space. Amber markers indicate waiting carts. A paused cart in the shared lane keeps its place until you assign that driver again. If the pantry is full, serve a meal in the village.
+
 Try **Divide → Rain test → From west → Cistern → Use cistern → Assign Sol**. Western runoff fills up to six units. Two units grow one bean crate every ten seconds if there is room. The cart can ship existing crates while the tank is empty. Return through **Farm belt → Beans → Cistern**. Dry reset clears the water budget and leaves existing crates alone. Timed refill is the default.
 
 Choose **Divide → Rain test**. Release equal rain or select a wind direction. The green trace ends in the farm valley and the blue trace reaches the eastern plain. The budget accumulates with each pulse. Choose **Dry reset** between trials for the same starting conditions. This experiment runs separately from mountain weather and the irrigation spring.

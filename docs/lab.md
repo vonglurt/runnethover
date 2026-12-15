@@ -2292,3 +2292,67 @@ The walker can supply all three ingredients. Next measure cart separation at the
 [1] [Approach geometry](../terrain.js)
 [2] [Walking and inventory tests](../walks.test.mjs)
 [3] [Browser repair](../mine-walk.browser.mjs)
+
+# 36 · Can three carts share one depot approach?
+
+God Mode · 2026-12-15 · Baseline 4447557
+*AI record from freight simulation and a Chrome queue trial.*
+
+**Abstract—** Reserving the shared lane for one round trip at a time raised the smallest observed center separation from zero to 3.91 world units under blockage. All drivers delivered after reopening. Open-depot throughput fell from 27 to 21 deliveries in 120 seconds.
+
+**Index Terms—** depot, right of way, freight, throughput
+
+## I. Objective
+
+Keep cart centers at least three units apart and resume every route after a full depot reopens.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Matched trials | 7,200 ticks at 60 Hz, three drivers |
+| Vite 7.3.8 and Chrome | Interface check | 1280 × 800, empty pantry |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. In the project root run `node traffic.test.mjs`. The control calls the original independent step for each cart. Count each pair below three units once per tick. Test continuous acceptance and rejection for the first 30 seconds [1].
+
+### B. Change one condition
+
+2. Replace independent movement with shared lane control. Drivers stop 17 path units before the depot. The longest waiting active driver enters first. A returning driver retains access until clear. Repeat both schedules [2].
+3. Pause Ira inside the lane and let Sol and Mae queue. Separately pause a waiting driver, then resume both. Check position, deliveries and queue recovery [1].
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. With Vite on port 4173 run `CAPTURE=/tmp/depot.png node traffic.browser.mjs && node freight.browser.mjs`. Verify the displayed order and delivery counters [3].
+
+## IV. Results
+
+**TABLE I. Matched 120-second trials**
+
+| Lane rule and closure | Closest centers | Pair samples below 3 | Deliveries by Ira, Sol, Mae |
+|---|---:|---:|---|
+| Independent, open | 0.034 | 256 | 14, 8, 5 |
+| Queued, open | 3.908 | 0 | 10, 6, 5 |
+| Independent, 30 seconds closed | 0 | 4,421 | 12, 6, 5 |
+| Queued, 30 seconds closed | 3.908 | 0 | 8, 4, 4 |
+
+![Paused Ira beside the depot approach with amber markers above Sol and Mae](36-depot.png)
+
+*Fig. 1. The panel lists Sol before Mae. Chrome verified both entrances after Ira resumed.*
+
+## V. Discussion and limitations
+
+The exclusion rule trades six open-depot deliveries for clear spacing. Simulation acceptance is unlimited outside the closure. The actual pantry holds twelve meals. The tests cover fixed starts and selected pauses, not all schedules. A driver paused in the lane deliberately blocks traffic. The build passed with the existing chunk warning.
+
+## VI. Conclusion and next experiment
+
+The shared lane met the clearance and recovery criteria. Use its delivery counts as a baseline for a future passing bay. Next compare seasonal cistern recharge against manual pulses while keeping the queue rule fixed.
+
+## References
+
+[1] [Matched trials](../traffic.test.mjs)
+[2] [Lane controller](../freight.js)
+[3] [Queue interface](../traffic.browser.mjs) and [delivery regression](../freight.browser.mjs)

@@ -293,3 +293,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled progress excerpts) — “Paul, I’ll check the eastern rim for a dry route to the quartz vein, then test a sluice repair using only ore carried back on foot.” “The quartz trail adds a 36.5-unit walk from the rim. All 36 directed walks passed, and the inventory test confirmed that four carried lots pay for exactly one repair.”
 
 **Assistant** (closing summary, paraphrased) — Chrome confirmed a repair and two electrum lots remaining. The next experiment checks shared depot traffic.
+
+**Assistant** (scheduled excerpts) — “The carts overlapped in both baseline runs.” “The queue kept carts at least 3.91 units apart, including during a 30-second blockage. All drivers resumed.” “In the two-minute open-depot trial, deliveries fell from 27 to 21.”
+
+**Assistant** (progress excerpt) — “Chrome showed Sol and Mae waiting while Ira was paused in the lane. After I resumed Ira, both queued carts entered in order and all three drivers delivered.”

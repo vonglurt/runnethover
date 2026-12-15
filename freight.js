@@ -40,7 +40,7 @@ function road(x){
 }
 const roads=fields.map(([,x])=>road(x))
 export function routes(){
- return fields.map(([crop,x],i)=>({crop,x,worker:['Ira','Sol','Mae'][i],stock:3,irrigated:false,active:false,delivered:0,load:0,distance:0,...roads[i],clock:0}))
+ return fields.map(([crop,x],i)=>({crop,x,worker:['Ira','Sol','Mae'][i],waiting:0,inside:false,stock:3,irrigated:false,active:false,delivered:0,load:0,distance:0,...roads[i],clock:0}))
 }
 export function position(r){
  const d=r.distance>r.length?2*r.length-r.distance:r.distance
@@ -56,7 +56,29 @@ export function position(r){
  const [x,z]=r.points[a],[X,Z]=r.points[b]
  return [x+(X-x)*t,z+(Z-z)*t]
 }
-export function step(r,dt,deliver,tank){
+// Stop before the western merge. The returning driver keeps the shared
+// lane until the whole cart is safely back on its own branch.
+export const approach=17
+export function fleetStep(lines,dt,deliver,tank){
+ const owner=lines.find(r=>r.inside)
+ let next
+ for(const r of lines){
+  if(!r.active)r.waiting=0
+  else if(r.load&&!r.inside&&r.distance>=r.length-approach){
+   r.waiting++
+   if(!next||r.waiting>next.waiting)next=r
+  }
+ }
+ if(!owner&&next){
+  next.inside=true
+  next.waiting=0
+ }
+ for(const r of lines){
+  step(r,dt,()=>deliver(r),tank,r.inside?r.length:r.length-approach)
+  if(r.inside&&!r.load&&(r.distance>=r.length+approach||r.distance===0))r.inside=false
+ }
+}
+export function step(r,dt,deliver,tank,limit=r.length){
  r.clock+=dt
  if(r.clock>=10){
   r.clock-=10
@@ -68,7 +90,7 @@ export function step(r,dt,deliver,tank){
   if(!r.stock)return
   r.stock--;r.load=1
  }
- r.distance=Math.min(r.distance+dt*6,r.load?r.length:2*r.length)
+ r.distance=Math.min(r.distance+dt*6,r.load?limit:2*r.length)
  if(r.load&&r.distance===r.length&&deliver()){r.load=0;r.delivered++}
  if(r.distance===2*r.length)r.distance=0
 }
