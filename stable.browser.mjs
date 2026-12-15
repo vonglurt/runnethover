@@ -16,11 +16,17 @@ try{
  await click('Fit bridle','Fit saddle')
  for(let i=0;i<2;i++){
   if(i)await click('Switch rider')
-  await click('Mount','Walk')
+  await click('Mount')
+  await p.getByText('Fern · Mounting',{exact:true}).waitFor()
+  await p.waitForTimeout(1200)
+  if(process.env.CAPTURE)await p.screenshot({path:process.env.CAPTURE+'mount'+i+'.png'})
+  await click('Walk')
   await p.waitForTimeout(1100)
   assert.match(await p.locator('#tip').innerText(),new RegExp('Rider '+(i+1)))
   if(process.env.CAPTURE)await p.screenshot({path:process.env.CAPTURE+i+'.png'})
   await click('Halt','Dismount')
+  await p.getByText('Fern · Dismounting',{exact:true}).waitFor()
+  await p.getByText('Fern · Ready',{exact:true}).waitFor()
  }
  await p.locator('#reset').click()
  await click('Old town','Village','Stable')

@@ -65,7 +65,7 @@ export function resident(parent,build,{group,mesh,ball,box},seat=.255){
   }
  }
  const limbs=[-1,1].map(s=>{
-  if(seat>.255)ball(body,pants,s*.27,-.028,0,.42,.21,.22)
+  const hipCover=seat>.255?ball(body,pants,s*.27,-.028,0,.42,.21,.22):null
   const thigh=segment(pants,.199),shin=segment(pants,.158)
   const kneeCap=ball(parent,pants,0,0,0,.199,.199,.199)
   const foot=group(parent,0,0,0)
@@ -79,6 +79,11 @@ export function resident(parent,build,{group,mesh,ball,box},seat=.255){
   mesh(elbow,'disk',skin,0,-.135,0,.126,.27,.126)
   ball(elbow,skin,0,-.29,0,.134,.186,.145)
   return ({hip,knee,ankle},mode,bend)=>{
+   if(hipCover){
+    const x=hip.x-body.position.x
+    hipCover.position.x=x*.65
+    hipCover.scale.x=Math.max(.12,Math.abs(x)+.006)
+   }
    thigh(hip,knee);shin(knee,ankle);kneeCap.position.copy(knee)
    foot.position.copy(ankle)
    arm.rotation.x=mode==='Saddle'?-.32:ankle.z*1.35-.68*bend
@@ -86,8 +91,8 @@ export function resident(parent,build,{group,mesh,ball,box},seat=.255){
    elbow.rotation.x=mode==='Saddle'?-1.17:-.23-.38*bend
   }
  })
- return (mode,distance,bend=0,end=Infinity)=>{
-  const {pelvis,legs,travel}=pose(build,mode,distance,bend,end,seat)
+ return (mode,distance,bend=0,end=Infinity,custom)=>{
+  const {pelvis,legs,travel}=custom??pose(build,mode,distance,bend,end,seat)
   body.position.copy(pelvis);body.rotation.x=.78*bend
   limbs.forEach((update,i)=>update(legs[i],mode,bend))
   return travel

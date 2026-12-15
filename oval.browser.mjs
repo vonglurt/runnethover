@@ -17,6 +17,7 @@ try{
  await click('Restart lap')
  await p.getByText(/Start · 0.00 s/).waitFor()
  await click('Return to ring','Dismount')
+ await p.getByText('Fern · Ready',{exact:true}).waitFor()
  assert.deepEqual(errors,[])
  console.log('Gate order, finish, restart and dismount passed')
 }finally{await browser.close()}

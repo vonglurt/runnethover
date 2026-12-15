@@ -19,7 +19,10 @@ assert.equal(s.bond,3)
 for(const label of ['Fit bridle','Fit saddle'])act(s,label)
 for(let i=0;i<2;i++){
  assert.equal(s.build,i)
- act(s,'Mount');act(s,'Walk');act(s,'Dismount')
+ act(s,'Mount');act(s,'Walk')
+ assert.equal(s.phase,'Mounting')
+ wait(2.5)
+ act(s,'Walk');act(s,'Dismount')
  assert.equal(s.phase,'Walking')
  const before=s.distance
  wait(3)
@@ -30,6 +33,8 @@ for(let i=0;i<2;i++){
   assert.equal(Math.abs(ankle.x),.414)
  }
  act(s,'Halt');act(s,'Dismount')
+ assert.equal(s.phase,'Dismounting')
+ wait(2.5)
  assert.equal(s.phase,'Ready')
  act(s,'Switch rider')
 }

@@ -35,7 +35,7 @@ export function position(r,d=r.d){
  return p
 }
 // Anchor the hoof in world space for the stance portion of each beat.
-export function hoof(r,side,front){
+function strideTarget(r,side,front){
  const fast=r.speed>2,span=fast?2.6:1.24,stance=fast?.35:.6
  const offset=fast?(front>0?.42:0)+(side>0?.21:0):side*.25+(front>0?.25:0)
  const cycle=r.d*r.dir/span+offset,f=cycle-Math.floor(cycle)
@@ -48,4 +48,31 @@ export function hoof(r,side,front){
  }
  const a=foot(anchor),b=foot(anchor+span*r.dir),u=t*t*(3-2*t)
  return {x:a.x+(b.x-a.x)*u,z:a.z+(b.z-a.z)*u,lift:(fast?.25:.17)*Math.sin(Math.PI*t)**2,planted:f<=stance}
+}
+
+// Stagger the first swing of each leg when changing between moving gaits.
+export function setPace(r,speed){
+ const old=r.speed
+ if(old===speed)return
+ const feet=new Map()
+ if(old&&speed){
+  for(const side of [-1,1])for(const front of [-1,1]){
+   feet.set(side+front*3,hoof(r,side,front))
+  }
+ }
+ r.transition=feet.size?{feet,d:r.d}:null
+ r.speed=speed
+}
+export function hoof(r,side,front){
+ const target=strideTarget(r,side,front)
+ if(!r.transition)return target
+ const start=r.transition.feet.get(side+front*3)
+ const distance=Math.abs(r.d-r.transition.d)
+ const delay=start.planted?(.12+(side+front)*.06):0
+ if(distance<=delay)return start
+ const t=(distance-delay)/.56
+ if(t>=1)return target
+ const k=t*t*(3-2*t)
+ return {x:start.x+(target.x-start.x)*k,z:start.z+(target.z-start.z)*k,
+  lift:start.lift+(target.lift-start.lift)*k+.14*Math.sin(t*Math.PI)**2,planted:false}
 }

@@ -1,6 +1,6 @@
 # Resume here
 
-**Next experiment — mounting.** Animate the step into the stirrup and the return to the block, then check both builds through a lap and a speed change.
+**Next experiment — care transfer.** Demonstrate access at Billy’s trough, observe the unprompted potter trial and record the first action and drink.
 
 ## P0 · Current sequence
 
@@ -12,7 +12,7 @@
 
 ## P1 · Riding world
 
-- [ ] Animate mounting and dismounting. Verify rider clearance through a full lap and measure hoof slip during gait changes.
+- [x] Animate mounting and dismounting. Verify rider clearance through a full lap and measure hoof slip during gait changes.
 
 6. [x] Expand the island. Reserve a lake, grass infield and trail corridors. Preserve current settlements and camera travel.
 7. [x] Connect stable, lookout and shore by horse trail. Check continuous footing and turning clearance at a walk and canter.

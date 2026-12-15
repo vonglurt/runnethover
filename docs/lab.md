@@ -940,3 +940,65 @@ Chrome completed both directions at 35.27 s each. The oval control finished at 3
 [1] [Lake geometry and scenery](../lake.js)
 [2] [Motion and gate checks](../lake.test.mjs)
 [3] [Browser trial](../lake.browser.mjs)
+
+# 15 · Can both riders step into the saddle and change pace smoothly?
+
+God Mode · 2026-12-15 · Baseline adec2f4
+*Written by AI from pose samples and Chrome captures. Paul requested continued backlog work.*
+
+**Abstract—** Each rider completed a lake simulation with 16 gait changes. The initial instantaneous switch displaced some planted targets by up to 0.807 units. Staggered swings reduced measured drift between consecutive planted samples below 10⁻¹² units. Browser captures show the new mounting block and leg swing.
+
+**Index Terms—** Mounting, inverse kinematics, hoof contact
+
+## I. Objective
+
+Replace the immediate rider swap with a reversible step from a mounting block. Keep boot and knee targets clear during timed travel.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0, macOS arm64 | Pose sampling | 1,001 poses per build |
+| Chrome and Playwright Core 1.56.1 | UI checks | 1280 × 800 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the project root use `npm ci` and `make web` on a clean checkout. This run reused dependencies and care.wasm.
+2. Before editing, compare walking and cantering targets at each tenth of a unit from 0 to below 162 on the clockwise course. The maximum difference for a foot planted in both poses was 0.80652 units.
+
+### B. Change one condition
+
+3. Interpolate the moving feet through staggered swings. Animate the rider over 2.2 seconds in each direction. Early knee projection flipped abruptly during the swing. Bias the bend toward the outside of the horse and check adjacent samples [1].
+4. Run `make test`. Alternate pace every ten units starting at five. Compare adjacent planted samples, boot height and knee clearance on one lap per rider [2].
+
+### C. Verify
+
+5. Start `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Separately run `CAPTURE=/tmp/fern-step- node stable.browser.mjs` and `node lake.browser.mjs`. Reload for a fresh care sequence.
+
+## IV. Results
+
+**TABLE I. Sampled lap measurements**
+
+| Build | Changes | Maximum planted drift | Minimum lateral knee margin |
+|---|---:|---:|---:|
+| 1 | 16 | 7.82 × 10⁻¹⁴ | 0.009 units |
+| 2 | 16 | 7.82 × 10⁻¹⁴ | 0.009 units |
+
+![Rider swinging a boot over Fern above the block](16-mount.png)
+
+*Fig. 1. The left boot is supported by the stirrup while the other leg clears the saddle.*
+
+## V. Discussion and limitations
+
+The initial comparison sampled two independent poses at identical positions. The final test samples moving trajectories and excludes feet in swing. The knee margin uses a cylindrical barrel approximation. These checks do not establish full mesh clearance or cover every abrupt halt.
+
+## VI. Conclusion and next experiment
+
+Both Chrome mounting sequences passed and each lake direction again finished in 35.27 seconds. Next use the care event format to distinguish opening a route from drinking, then test the shepherd demonstration and unprompted potter encounter.
+
+## References
+
+[1] [Mount trajectory](../mount.js) and [gait changes](../riding.js)
+[2] [Pose and lap checks](../mount.test.mjs) and [stable trial](../stable.browser.mjs)

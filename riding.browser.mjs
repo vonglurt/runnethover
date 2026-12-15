@@ -19,6 +19,7 @@ try{
  await click('Turn around','Canter')
  await p.getByText(/Stable reached/).waitFor({timeout:90000})
  await click('Return to ring','Dismount')
+ await p.getByText('Fern · Ready',{exact:true}).waitFor()
  assert.equal(await p.locator('#title').innerText(),'Fern · Ready')
  assert.deepEqual(errors,[])
  console.log('Stable to shore, return and dismount passed')

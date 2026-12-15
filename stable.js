@@ -1,3 +1,4 @@
+import {duration,mountPose} from './mount.js'
 import {hoof as trailHoof,position} from './riding.js'
 import * as T from 'three/webgpu'
 import {resident} from './residents.js'
@@ -14,7 +15,9 @@ const steps={
  Return:[null,null,'Fern is walking back to you.'],
  Familiar:['Fit bridle','Bridled','Fern has come back on her own. She knows you now.'],
  Bridled:['Fit saddle','Ready','Bridle fitted. Set the blanket and saddle in place.'],
- Ready:['Mount','Mounted','Saddle secured. Pick a rider or mount.'],
+ Mounting:[null,null,'Left boot in the stirrup. Swing the right leg over.'],
+ Dismounting:[null,null,'Step down onto the block.'],
+ Ready:['Mount','Mounting','Saddle secured. Pick a rider or mount.'],
  Mounted:['Walk','Walking','Both boots are in the stirrups. Walk the ring or dismount.'],
  Walking:['Halt','Mounted','Walking the ring. Halt before dismounting.']
 }
@@ -22,7 +25,7 @@ export function options(s){
  const [action,next,hint]=steps[s.phase]
  const actions=action?[[action,next]]:[]
  if(s.phase==='Ready')actions.push(['Switch rider','Switch'])
- if(s.phase==='Mounted')actions.push(['Dismount','Ready'])
+ if(s.phase==='Mounted')actions.push(['Dismount','Dismounting'])
  return {actions,hint}
 }
 export function act(s,label){
@@ -35,6 +38,8 @@ export function tick(s,dt){
  s.age+=dt
  if(s.phase==='Walking')s.distance+=dt*1.15
  const advance=phase=>{s.phase=phase;s.age=0}
+ if(s.age>=duration&&s.phase==='Mounting')advance('Mounted')
+ if(s.age>=duration&&s.phase==='Dismounting')advance('Ready')
  if(s.phase==='Petting'&&s.age>=1.1){s.bond=1;advance('Brush')}
  if(s.phase==='Grooming'&&s.age>=1.6){s.bond=2;advance('Space')}
  if(s.phase==='Space'&&s.age>=3&&s.bond>=2)advance('Return')
@@ -99,10 +104,13 @@ export function stable(parts,sun){
   box(tack,leather,side*.365,1.29,.15,.035,.5,.075)
   box(tack,gold,side*.414,1.02,.18,.243,.04,.175)
  }
+ const block=group(root,-.95,0,0)
+ box(block,leather,0,.26,0,.68,.52,1)
+ box(block,0xc58943,0,.505,0,.71,.09,1.06)
+ box(block,0xc58943,-.51,.13,0,.32,.26,1.06)
  const riders=[0,1].map(i=>{
-  const node=group(tack,0,.59,0)
-  resident(node,i,parts,.414)('Saddle',0)
-  return node
+  const node=group(tack,0,0,0)
+  return {node,update:resident(node,i,parts,.414)}
  })
  const reins=[-1,1].map(side=>{
   const strap=disk(body,leather,0,0,0,.024,1,.024)
@@ -170,10 +178,18 @@ export function stable(parts,sun){
   brush.visible=phase==='Grooming';brush.position.z=.43*Math.cos(age*9)
   hand.visible=phase==='Petting';hand.position.y=2.03+.076*Math.sin(age*10)
   const mounted=phase==='Mounted'||phase==='Walking'
-  tack.visible=mounted||phase==='Ready';bridle.visible=tack.visible||phase==='Bridled'
+  const boarding=phase==='Mounting'||phase==='Dismounting'
+  block.visible=boarding||phase==='Ready'
+  tack.visible=mounted||block.visible;bridle.visible=tack.visible||phase==='Bridled'
   neck.updateMatrix();head.updateMatrix()
   reins.forEach(update=>update(mounted))
-  riders.forEach((m,i)=>m.visible=mounted&&s.build===i)
+  riders.forEach(({node,update},i)=>{
+   node.visible=tack.visible&&s.build===i
+   if(!node.visible)return
+   const t=mounted?1:phase==='Ready'?0:phase==='Mounting'?age/duration:1-age/duration
+   const frame=mountPose(i,t)
+   update('Saddle',0,frame.lean*.57,Infinity,frame)
+  })
   if(ride){
    world.add(root)
    renderer.render(world,view)

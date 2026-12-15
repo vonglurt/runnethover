@@ -175,3 +175,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Paul** — “do it. continue with the willow lake race both directions. commit and keep working through the backlog.”
 
 **Assistant** (progress excerpts, chronological) — “I’ll check the backlog and Git state, then build and test the Willow Lake race in both directions.” “I’ll start both lake laps at the south pier and reverse the landmark order for the return direction.” “The lake course now passes a beacon tower, sailboats and market stalls.” “The simulation crossed gates 1–2–3 clockwise and 3–2–1 counterclockwise.”
+
+**Assistant** (progress excerpts, chronological) — “Both lake laps passed in Chrome, and the grass oval still finished in 30.55 seconds.” “The race is committed locally as `adec2f4`.” “At some points on the lake course, switching from walk to canter moved a planted hoof by up to 0.81 world units in one step.” “Both rider builds completed a simulated lake lap with 16 gait changes each.”
+
+**Assistant** (progress excerpt) — “Chrome verified both riders mounting, walking, halting and dismounting.”

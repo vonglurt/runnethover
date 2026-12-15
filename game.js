@@ -1,6 +1,6 @@
 import {lakeScenery,lakePoint,lakeLength,landmarks} from './lake.js'
 import {physicalGate,advanceLap,newLap,ovalPoint,lapLength} from './oval.js'
-import {length as rideLength,startRide,advanceRide,position as ridePosition,trees,lookout} from './riding.js'
+import {setPace,length as rideLength,startRide,advanceRide,position as ridePosition,trees,lookout} from './riding.js'
 import {stops,cape} from './cape.js'
 import {stable,stableState,act as horseAct,tick as horseTick,options} from './stable.js'
 import {resident,practice,stride} from './residents.js'
@@ -639,9 +639,9 @@ function refresh(){
     tip=(ride.reverse?'Counterclockwise':'Clockwise')+' · Gates '+ride.gates+'/3 · '+(ride.result?'South pier':'Next stop · '+next)
    }
    if(!ride.result){
-    button('Walk',()=>ride.speed=1.65,ride.speed===1.65)
-    button('Canter',()=>ride.speed=4.6,ride.speed===4.6)
-    if(ride.speed)button('Halt',()=>ride.speed=0)
+    button('Walk',()=>setPace(ride,1.65),ride.speed===1.65)
+    button('Canter',()=>setPace(ride,4.6),ride.speed===4.6)
+    if(ride.speed)button('Halt',()=>setPace(ride,0))
    }
    if(!ride.speed){
     if(ride.started)button('Restart lap',()=>enterRide(newLap(ride.lake,ride.reverse)))
@@ -654,10 +654,10 @@ function refresh(){
   const end=ride.dir===1?ride.d===rideLength:ride.d===0
   tip=(end?(ride.dir===1?'Shore reached':'Stable reached'):ride.dir===1?'To the shore via the lookout':'Back to South stable')+' · '+Math.round(ride.d)+' / '+Math.round(rideLength)+' units from stable.'
   if(!end){
-   button('Walk',()=>ride.speed=1.65,ride.speed===1.65)
-   button('Canter',()=>ride.speed=4.6,ride.speed===4.6)
+   button('Walk',()=>setPace(ride,1.65),ride.speed===1.65)
+   button('Canter',()=>setPace(ride,4.6),ride.speed===4.6)
   }
-  if(ride.speed)button('Halt',()=>ride.speed=0)
+  if(ride.speed)button('Halt',()=>setPace(ride,0))
   else{
    button('Turn around',()=>ride.dir*=-1)
    button('Return to ring',enterStable)
