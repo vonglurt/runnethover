@@ -1,3 +1,4 @@
+import {mountainWeather} from './mountain-view.js'
 import {mines} from './mines.js'
 import * as hike from './walks.js'
 import {trailSigns,showTrails} from './walk-view.js'
@@ -15,7 +16,7 @@ import {stops,cape} from './cape.js'
 import {stable,stableState,act as horseAct,tick as horseTick,options} from './stable.js'
 import {resident,practice,stride} from './residents.js'
 import {bakehouse} from './bakehouse.js'
-import {height,trail,coastScale,sculpt,undo,changes,W,H} from './terrain.js'
+import {surface,lakeLevel,height,trail,coastScale,sculpt,undo,changes,W,H} from './terrain.js'
 import {columns,atlas} from './atlas.js'
 import {civic,street,lots} from './districts.js'
 import {routes,position,step as freightStep} from './freight.js'
@@ -121,6 +122,7 @@ const tiles=new Set()
 for(let j=0;j<H;j+=32)for(let i=0;i<W;i+=32)tiles.add(tile(j*W+i))
 rebuild(tiles)
 disc(fixed,0x2588aa,0,-1.28,0,1600,1600)
+const climate=mountainWeather(land)
 const paths=[]
 for(let i=0;i<340;i++){
  const [x,z]=rim(1.04+rnd()*1.35,rnd()*pi*2)
@@ -129,6 +131,15 @@ for(let i=0;i<340;i++){
 function path(x,z,X,Z,width=1.4){
  paths.push([x,z,X,Z])
  const d=Math.hypot(X-x,Z-z)
+ if(Math.max(x,X)>20&&Math.min(z,Z)<25){
+  const n=Math.ceil(d/.46)
+  for(let k=0;k<n;k++){
+   const t=(k+.5)/n,u=x+(X-x)*t,v=z+(Z-z)*t
+   box(fixed,0xdfbd7d,u,height(u,v)-.08,v,width,.23,d/n+.11).rotation.y=Math.atan2(X-x,Z-z)
+  }
+  disc(fixed,0xdfbd7d,x,height(x,z)+.026,z,width,width,.035)
+  return
+ }
  box(fixed,0xdfbd7d,(X+x)/2,.009,(Z+z)/2,width,.015,d).rotation.y=Math.atan2(X-x,Z-z)
  disc(fixed,0xdfbd7d,x,.014,z,width,width,.012)
 }
@@ -295,7 +306,7 @@ const vase=group(land,8,0,-1.4)
 ball(vase,0xc45f39,0,.64,0,1.15,1.25,1.15);disc(vase,0xffb566,0,1.16,0,.74,.74,.22)
 const pond=group(fixed,12,0,11)
 const swimmers=school(),shoal=group(land,12,0,11)
-function basin(scale,y,color){
+function pondBasin(scale,y,color){
  const shape=new T.Shape()
  for(let i=0;i<128;i++){
   const [x,z]=shoreline(i*pi/64)
@@ -305,8 +316,8 @@ function basin(scale,y,color){
  const surface=new T.Mesh(new T.ShapeGeometry(shape),new T.MeshStandardMaterial({color}))
  surface.rotation.x=-pi/2;surface.position.y=y;pond.add(surface)
 }
-basin(1.11,.055,0xe4c889);basin(1.045,.08,0x74cabc);basin(1,.115,0x329eaa)
-basin(.89,.13,0x207788)
+pondBasin(1.11,.055,0xe4c889);pondBasin(1.045,.08,0x74cabc);pondBasin(1,.115,0x329eaa)
+pondBasin(.89,.13,0x207788)
 for(let i=0;i<40;i++){
  const [x,z]=shoreline(i*pi/20),[X,Z]=shoreline((i+1)*pi/20)
  disc(pond,wood,x,.29,z,.18,.18,.66)
@@ -336,8 +347,9 @@ function lane(coords,width=1.45){
  for(let j=1;j<pts.length;j++)path(pts[j-1].x,pts[j-1].z,pts[j].x,pts[j].z,width)
 }
 for(const {x,z,yaw,i,a} of lots){
- const b=group(fixed,x,0,z),w=1.8+rnd()*.53,h=1.45+rnd()*1.56
+ const b=group(fixed,x,height(x,z),z),w=1.8+rnd()*.53,h=1.45+rnd()*1.56
  b.rotation.y=yaw
+ box(b,0x947960,0,-.46,0,w+.1,.95,2.3)
  const c=[0xb95137,0x25605c,0x507084,0xc57b38,0x984534][Math.floor(rnd()*5)]
  box(b,i%3?cream:0xe6b583,0,h/2,0,w,h,2.17)
  for(const s of [-1,1]){
@@ -352,10 +364,12 @@ for(const {x,z,yaw,i,a} of lots){
  if(rnd()>.3)pine(x-2.2*sin(yaw),z-2.2*cos(yaw),1.9+rnd()*2.15)
 }
 function landmark(i){
- const [,x,z,c]=civic[i],p=group(fixed,x,i===5?3.27:0,z)
+ const [,x,z,c]=civic[i],p=group(fixed,x,height(x,z-1),z)
+ box(p,0x947960,0,-.75,-1,7.05,1.52,4.7)
  if(i<5){
   for(let j=0;j<56;j++)path(...street(i,j*pi/28),...street(i,(j+1)*pi/28),1.57)
-  const w=group(p,0,0,3.95)
+  const w=group(p,0,height(x,z+3.95)-p.position.y,3.95)
+  disc(w,0x947960,0,-.42,0,4,4,.88)
   disc(w,0xe5c695,0,.039,0,4,4)
   disc(w,0xb68a61,0,.55,0,2.38,2.38,1.06)
   disc(w,0x46c6de,0,1.1,0,1.91,1.91)
@@ -363,11 +377,13 @@ function landmark(i){
   for(const s of [-1,1]){
    lane([[x,z+6.9],[x+s*2.38,z+4.6],[x+s*1.95,z+2.85],[x,z+1.2]],1)
    pine(x+s*4.5,z+1.6,2.8)
-   mesh(p,'gem',0x78a74d,s*4.7,.12,-2,2.6,1.37,3.5)
+   mesh(p,'gem',0x78a74d,s*4.7,height(x+s*4.7,z-2)-p.position.y+.12,-2,2.6,1.37,3.5)
   }
  }
  const facade=i===0?0xcd5234:i===4?0x7092ab:0xffe7bc
  box(p,facade,0,1.85,-1,6.9,3.7,4.5)
+ if(i<5)for(let j=0;j<4;j++)
+  box(p,0xd6ae74,0,-.09-j*.17,1.48+j*.21,i===0?6:2.1,.23,.28)
  box(p,c,0,3.81,-1,7.44,.4,4.99)
  box(p,wood,0,1.28,1.32,1.35,2.56,.22)
  for(const s of [-1,1]){
@@ -399,7 +415,7 @@ function landmark(i){
 }
 for(let i=0;i<6;i++)landmark(i)
 
-for(let i=0;i<16;i++)box(fixed,0xd2bc8b,47,3.28-i*.205,1+i*.41,2,.26,.52)
+for(let i=0;i<16;i++)box(fixed,0xd2bc8b,47,height(47,1+i*.41)+.04,1+i*.41,2,.26,.52)
 // A pair of three-way forks threads each gap between greens.
 const S=(i,q)=>street(i,q*pi/2)
 for(const a of [
@@ -412,7 +428,7 @@ for(const a of [
  [[21,5],[21,-5],[22,-11],S(0,2)], [S(2,1),[33,23],[30,26]]
 ])lane(a,1.69)
 for(const [x,z] of [[39,2],[55,-1],[47,-17],[73,0],[25,0],[37,-23],[67,21],[75,-5],[45,15]]){
- mesh(fixed,'gem',0x81a84f,x,.12,z,4.4,1.75,3.7)
+ mesh(fixed,'gem',0x81a84f,x,height(x,z)+.12,z,4.4,1.75,3.7)
  pine(x,z,4.1);pine(x+1,z+.88,2.6)
 }
 // Western bluff, lighthouse, waterfall and terraced rice.
@@ -476,7 +492,7 @@ function animateTown(t){
  for(let i=0;i<walkers;i++){
   const lot=lots[i>>1],phase=t*(.52+i%5*.04)+i*1.3
   const [x,z]=street(lot.i,lot.a+.26*sin(phase),i%2?.31:-.31)
-  dummy.position.set(x,.69+.045*sin(phase*14),z)
+  dummy.position.set(x,height(x,z)+.73+.045*sin(phase*14),z)
   dummy.scale.set(.84,1.36,.76);dummy.updateMatrix();coats.setMatrixAt(i,dummy.matrix)
   dummy.position.y+=.59;dummy.scale.set(.51,.56,.51);dummy.updateMatrix();faces.setMatrixAt(i,dummy.matrix)
  }
@@ -556,7 +572,7 @@ const places=[['Island',0,0],['Orchard',-11,-6],['Billy’s pasture',-10,5],['Vi
 const marks=places.slice(1).map(([name,x,z],i)=>{
  const el=document.createElement('button');el.className='marker';el.textContent=name
  el.onclick=()=>focus(i+1);document.body.append(el)
- return {el,id:i+1,pos:new T.Vector3(x,i+1===8?52:3,z)}
+ return {el,id:i+1,pos:new T.Vector3(x,i+1===8?52:height(x,z)+3,z)}
 })
 let area=0,angle=.18,goalAngle=.18,zoom=4.62,goalZoom=4.62
 const center=new T.Vector3(),dest=center.clone()
@@ -574,7 +590,7 @@ function frame(dt){
  camera.lookAt(center);camera.updateProjectionMatrix();camera.updateMatrixWorld()
  for(const {el,pos,id} of marks){
  const v=pos.clone().project(camera)
- el.hidden=area===8||area===32||area===31||area===30||area===29||area===28||area===27||area===26||area===25||area===24||area===23||area===22?true:id>=14?(id<20?(area!==7||zoom<.83):zoom<1.5):zoom>2.1?!(id>=6&&id<=9):zoom<.53||id===6||(id>9&&zoom<.85&&area!==9)||(id<6&&zoom>1.47)
+ el.hidden=area===33||area===8||area===32||area===31||area===30||area===29||area===28||area===27||area===26||area===25||area===24||area===23||area===22?true:id>=14?(id<20?(area!==7||zoom<.83):zoom<1.5):zoom>2.1?!(id>=6&&id<=9):zoom<.53||id===6||(id>9&&zoom<.85&&area!==9)||(id<6&&zoom>1.47)
  el.style.left=(1+v.x)*50+'%';el.style.top=(1-v.y)*50+'%'
  }
 }
@@ -607,8 +623,8 @@ function focus(i){
  villageOpen=false;inspection=false;transfer=false
  follow=-1
  stop=-1
- area=i;const [,x,z]=places[i];dest.set(x,i===8?17:i===20?7:i===19?4:i?1:0,z)
- goalZoom=i>=14?(i===20?.93:i===21?.91:.49):i===0?4.62:i>=6?[1,1.63,1.85,1.82,.64,.62,.62,.62][i-6]:i===3?.352:i===4?.265:i?.22:1;goalAngle=i===3?-.11:i===8?.44:.18;notice='';prev='';hand.visible=false
+ area=i;const [,x,z]=places[i];dest.set(x,i===8?17:i===20?7:i===7||i>=14&&i<=19?height(x,z)+1:i?1:0,z)
+ goalZoom=i>=14?(i===20?.93:i===21?.91:.49):i===0?4.62:i>=6?[1,1.63,1.85,1.82,.64,.62,.62,.62][i-6]:i===3?.352:i===4?.265:i?.22:1;goalAngle=i===3?-.11:i===8?.44:i===7?-.49:.18;notice='';prev='';hand.visible=false
 }
 let trailIndex=0,radius=3,brush=1,editMsg=''
 const cursor=ring.clone();cursor.visible=false;cursor.scale.setScalar(radius/.94);land.add(cursor)
@@ -638,6 +654,14 @@ function goatReset(){
  demo=-1;inspection=false;rock.rotation.x=.1
  goatTick=0;goatClear=false;rock.position.set(0,.59,0)
 }
+let basin=-1
+function visitRange(i){
+ focus(0);area=33;basin=i
+ const r=climate.state.basins[i]?.r
+ dest.set(r?r.x:0,r?r.level:21,r?r.lake:-77)
+ goalAngle=angle=r?.side===0?Math.PI:r?r.side*.76:.12
+ zoom=goalZoom=r?1.28:4.1
+}
 function visitMine(i){
  focus(0);area=32
  const site=industry.select(i)
@@ -648,6 +672,7 @@ function visitMine(i){
  goalAngle=angle=site?0:.27
 }
 function reset(){
+ climate.reset()
  industry.reset()
  walk=hike.journey()
  pastureTrial=grazing()
@@ -689,7 +714,7 @@ function refresh(){
  const ripe=ledger&15,basket=ledger>>4&15,meals=ledger>>8&15,count=ledger>>12&15,thanks=ledger>>16&15
  const status=t=>t===240?'Thirst relieved':t>=150?'Drinking':t?'Walking to water':''
  const msg=notice&&time<until?notice:''
- const key=[...lines.map(r=>[r.active,r.load,r.stock,r.delivered,r.distance===r.length]),ledger,area,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
+ const key=[...lines.map(r=>[r.active,r.load,r.stock,r.delivered,r.distance===r.length]),ledger,area,climate.state.mode,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
  if(prev===key)return
  prev=key
  $('stock').innerHTML=[['Pears',basket],['Fish',count],['Meals',meals],['Thanks',thanks]].map(([n,v])=>'<span>'+n+' <b>'+v+'</b></span>').join('')
@@ -712,10 +737,19 @@ function refresh(){
  }
  function go(i){button(places[i][0],()=>focus(i))}
  document.body.classList.toggle('inside',area===30||area===29||area===28||area>=24&&area<=26)
- document.body.classList.toggle('hiking',area===31||area===32)
- $('title').textContent=area===32?'Foundry':area===31?hike.stops[walk.route?hike.destination(walk):walk.at][0]:area===30?'Runoff · '+plot.tick+' / 40':area===29?'Shared pasture':area===28?'Willow trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt'):area===27?stops[stopIndex][0]:area===26?'Fern · '+horse.phase:area===25?'Residents · '+exercise:area===24?'Bakehouse · '+['Pantry','Kitchen','Dinette'][stage]:area===23?'Shape earth':area===22?'Terrain survey':places[area][0]
+ document.body.classList.toggle('hiking',area===31||area===32||area===33)
+ $('title').textContent=area===33?'Mountain weather':area===32?'Foundry':area===31?hike.stops[walk.route?hike.destination(walk):walk.at][0]:area===30?'Runoff · '+plot.tick+' / 40':area===29?'Shared pasture':area===28?'Willow trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt'):area===27?stops[stopIndex][0]:area===26?'Fern · '+horse.phase:area===25?'Residents · '+exercise:area===24?'Bakehouse · '+['Pantry','Kitchen','Dinette'][stage]:area===23?'Shape earth':area===22?'Terrain survey':places[area][0]
  let tip=''
  switch(area){
+ case 33:{
+  const w=climate.state
+  $('title').textContent=(w.basins[basin]?.r.name||'Northern range')+' · '+w.mode
+  for(const mode of ['Auto','Rain','Clear'])button(mode,()=>w.mode=mode,w.mode===mode)
+  w.basins.forEach(({r},i)=>button(r.name,()=>visitRange(i),i===basin))
+  if(basin>=0)button('Overview',()=>visitRange(-1))
+  button('Crater Lake',()=>focus(8))
+  break
+ }
  case 32:
   tip=industry.panel((label,action,off)=>button(label,()=>{action();prev=''},off),visitMine,$('title'),meals,
    level=>deliverMeal('Caldera · '+level+' terrace · Rice',0xffedbd),()=>focus(3))
@@ -831,7 +865,7 @@ function refresh(){
  case 0:
  $('title').textContent='A harvest to share'
  tip='85 homes · 160 city residents · 12 fields. Scroll to zoom, drag to pan, right-drag to orbit.'
- go(6);go(7);go(9);go(3);button('South cape',()=>visitCape(0));button('Trails',()=>{focus(0);area=31;zoom=goalZoom=.26});button('Caldera',()=>focus(8));break
+ go(6);go(7);go(9);go(3);button('South cape',()=>visitCape(0));button('Trails',()=>{focus(0);area=31;zoom=goalZoom=.26});button('Caldera',()=>focus(8));button('Mountains',()=>visitRange(-1));break
  case 1:
  tip=ripe+' of 6 trees ripe. Pick pears for Billy’s neighbors or feed the fish. One tree ripens every 12 seconds.'
  button('Lantern workshop',openWorkshop);button('Pick pear',()=>act(1),!ripe||basket>=8);button('Share 1 pear',()=>act(2),!basket||meals>=12);go(4);go(3);break
@@ -886,7 +920,7 @@ function refresh(){
  button('Feed 1 pear',()=>act(3),!basket||count>=8);button('Harvest pair',()=>act(4),count<4||meals>10);go(1);go(3);break
  case 5:tip='The spring flows beneath the timber bridge, west of Billy’s pasture.';go(2);go(1);break
  case 6:tip='The original village, pasture and fish pond. Select a destination to explore.';go(3);go(1);go(4);go(2);break
- case 7:tip='Five neighborhoods, five wells. Select a landmark or tour the winding streets.';go(19);go(14);go(9);break
+ case 7:tip='Five neighborhoods rise from the farm road to the courthouse ridge.';go(19);go(14);go(9);break
  case 23:
  tip=editMsg
  button(brush===1?'✓ Raise':'Raise',()=>{brush=1;prev=''})
@@ -897,7 +931,7 @@ function refresh(){
  button('Done',()=>survey(dest.x,height(dest.x,dest.z),dest.z))
  break
  case 22:tip='Elevation '+dest.y.toFixed(2)+' · Open Map to travel to another contour.';button('Next bend',climb);go(8);go(6);break
- case 8:tip='A collapsed volcano forms the basin. Follow the switchbacks or repair the rice terraces.';button('Mines & foundry',()=>visitMine(-1));button('Start climb',()=>{trailIndex=0;climb()});go(7);go(6);break
+ case 8:tip='Crater Lake fills the collapsed basin. Follow the switchbacks or repair the rice terraces.';button('Lake view',()=>{dest.set(-50,lakeLevel,-57);goalZoom=.93});button('Mountains',()=>visitRange(-1));button('Mines & foundry',()=>visitMine(-1));button('Start climb',()=>{trailIndex=0;climb()});go(7);go(6);break
  case 9:
  case 10:
  tip='Choose a crop to assign a cart. Meals delivered · '+lines.map(r=>r.worker+' '+r.delivered+(r.active?' ●':' ○')).join('   ')
@@ -932,7 +966,7 @@ function hit(e){
   const dir=ray.ray.direction
   for(let y=72;y>0;y-=.25){
    const x=point.x+y*dir.x/dir.y,z=point.z+y*dir.z/dir.y
-   if(height(x,z)>=y){point.set(x,y,z);break}
+   if(surface(x,z)>=y){point.set(x,y,z);break}
   }
  }
  return ray.intersectObjects([...(goatClear||demo>=0?[]:[rock]),...(personClear?[]:[block])],false)[0]?.object
@@ -1071,7 +1105,14 @@ renderer.setAnimationLoop(()=>{
   while(flowClock>=.13&&plot.running){flow(plot);flowClock-=.13}
  }
  if(area===26)horseTick(horse,dt)
+ climate.tick(dt)
  animateTown(time);if(follow>=0)dest.copy(carts[follow].position);frame(dt);refresh()
+ if(area===33){
+  const b=climate.state.basins[basin]
+  const tip=b?(b.r.side?'South':'North')+'bound · Rain '+b.rain.toFixed(2)+'/s · Stored '+b.storage.toFixed(1)+' · Outflow '+b.out.toFixed(2)+'/s':
+   'Moist winds rise from the south. Select a lake to track rain, storage and river flow.'
+  if($('tip').textContent!==tip)$('tip').textContent=tip
+ }
  if(area===31&&walk.route)$('title').textContent='To '+hike.stops[hike.destination(walk)][0]+' · '+Math.ceil(hike.left(walk))+' left'
  if(area===30)drawPlot(renderer,plot)
  else if(area===29)drawPaddocks(renderer,pastureTrial,time)

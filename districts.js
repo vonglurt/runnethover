@@ -22,3 +22,11 @@ for(let i=0;i<5;i++){
   lots.push({x,z,yaw:-a-PI/2+.19*sin(i+4*j),i,a})
  }
 }
+
+// South-facing apron. The western edge eases down into Old town and
+// the grade reaches zero before the depot and farm road.
+export function hillside(x,z){
+ const taper=t=>Math.max(0,Math.min(1,t))
+ const edge=taper((x-20)/13)*taper((109-x)/12)
+ return Math.min(13,Math.max(0,(25-z)*.25))*edge*taper((z+43)/16)
+}

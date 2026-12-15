@@ -1,25 +1,29 @@
-import {height,heights,trail,road,idx,W,H} from './terrain.js'
-import {lots} from './districts.js'
+import {height,heights,pads,surface,caldera,lakeLevel,trail,road,idx,W,H} from './terrain.js'
+import {lots,civic} from './districts.js'
 import assert from 'node:assert/strict'
 assert.equal(lots.length,80)
-for(const {x,z} of lots)assert.equal(height(x,z),0)
+for(const [i,{x,z}] of lots.entries())assert.equal(height(x,z),pads[i].level)
+assert.ok(height(62,-14)>height(62,11)+5)
+assert.equal(height(20,20),0)
+for(const [,x,z] of civic.slice(0,6))assert.ok(height(x,z)>0)
+for(let x=-42;x<=42;x++)assert.equal(height(x,26),0)
 for(const [x,,z] of trail)assert(road[idx(x,z)])
 console.log(W,H,'summit',Math.max(...heights)/4,'road cells',road.reduce((a,b)=>a+b))
 import {sculpt,undo,changes} from './terrain.js'
 const initial=heights.slice()
 assert.equal(sculpt(10,-3,1).length,0)
-assert(sculpt(-50,-51,1).length>0)
-assert(sculpt(-50,-51,-1).length>0)
+assert(sculpt(0,-55,1).length>0)
+assert(sculpt(0,-55,-1).length>0)
 assert.equal(changes(),2)
 for(let i=0;i<road.length;i++)if(road[i])assert.equal(initial[i],heights[i])
 undo();undo()
 assert.deepEqual(heights,initial)
 console.log('Terrain edit, protected cells and undo passed')
-const small=sculpt(-50,-51,1,1).length
+const small=sculpt(0,-55,1,1).length
 undo()
-const large=sculpt(-50,-51,1,6).length
+const large=sculpt(0,-55,1,6).length
 assert(large>small)
-const count=sculpt(-50,-51,0,6).length
+const count=sculpt(0,-55,0,6).length
 assert(count>0)
 undo();undo()
 assert.deepEqual(heights,initial)
@@ -33,7 +37,7 @@ let unchanged=0,gain=0,loss=0,water=0
 for(let i=0;i<W*H;i++){
  const z=Math.floor(i/W)-H/2
  const x=i%W-W/2
- if(z<55&&(Math.hypot(x+.5+50,z+.5+57)>49||z> -9)){
+ if(z>=-27&&z<55&&!(x>=20&&x<109&&z<25)&&(Math.hypot(x+.5+50,z+.5+57)>49||z> -9)){
   assert.equal(heights[i],baseline[i]*4)
   unchanged++
  }
@@ -79,3 +83,42 @@ assert.equal(stock.sluices,3)
 assert.deepEqual(stock.ore,[0,1,0])
 assert.equal(stock.bronze+stock.tin+stock.iron,0)
 console.log('Caldera, road grades, rice levels, hosts and finite stocks passed')
+
+import {rivers,channel,watershed,weatherStep} from './highlands.js'
+assert.equal(sculpt(-50,-51,1,6).length,0)
+assert.equal(surface(-50,-57),lakeLevel)
+assert.ok(caldera.size>1000)
+for(const i of caldera){
+ assert.ok(!road[i]&&!reserve[i]&&heights[i]<4*lakeLevel)
+ for(const j of [i-1,i+1,i-W,i+W])assert.ok(caldera.has(j)||heights[j]>=4*lakeLevel)
+}
+const footprint=heights.slice(0,(H/2-26)*W).filter(h=>h>=60).length
+// Measured with the same threshold and bounds on ff7ece0.
+assert.ok(Math.abs(footprint/5211-4)<.05)
+for(const r of rivers){
+ const dir=Math.sign(r.end-r.head)
+ let prev=Infinity,previousRow
+ for(let z=r.head+dir*.5;dir*(r.end-z)>0;z+=dir){
+  const p=channel(r,z),h=height(p.x,z)
+  assert.ok(h<=prev&&Math.abs(h-p.y)<=.125)
+  const row=new Set()
+  for(let x=Math.floor(p.x-p.width);x<=p.x+p.width;x++){
+   if(reserve[idx(x,z)]===0x329eba)row.add(x)
+  }
+  if(previousRow)assert.ok([...row].some(x=>previousRow.has(x)))
+  previousRow=row
+  prev=h
+ }
+ assert.equal(prev,sea)
+}
+const w=watershed(height)
+for(let i=0;i<1200;i++)weatherStep(w,.1)
+const [west,east,north]=w.basins
+const south=(west.total+east.total)/(west.total+east.total+north.total)
+assert.ok(south>.5&&south<1)
+w.mode='Clear'
+const before=west.out
+for(let i=0;i<60;i++)weatherStep(w,.1)
+assert.ok(west.out>0&&west.out<before)
+for(const b of w.basins)assert.ok(Math.abs(b.input-b.total-b.storage)<1e-8)
+console.log({footprint,south,lake:caldera.size})

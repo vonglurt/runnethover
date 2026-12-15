@@ -1,8 +1,10 @@
 # Resume here
 
-**Next experiment — mountain weather.** Expand the northern chain fourfold by footprint, model windward rain and fog, and verify mostly southern drainage through lakes.
+**Next experiment — T-shaped divide.** Separate East City, Old Town and the farm basin with a transverse spine and usable passes.
 
-- [ ] P0 · Measure mountain area, discharge direction and lake storage.
+- [x] Northern chain at 4.00 times its highland footprint. Verify southward drainage, lake storage, windward rain and fog.
+- [x] Raise East City on level pads and flood the caldera below the rim.
+- [ ] P1 · Route real catchment spill to irrigation. Compare seasonal lake levels.
 - [x] Trace spring releases into rice meals. Open and blocked gates verified.
 
 - [x] Caldera basin, curved ascent, three paddy levels, finite mines, tin trade and sluice repairs.

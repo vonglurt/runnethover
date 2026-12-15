@@ -1,3 +1,5 @@
+import {hillside,lots,civic} from './districts.js'
+import {uplift,cutRiver} from './highlands.js'
 import {relief,ascent,bench,host,sites} from './geology.js'
 import {cape} from './cape.js'
 // A column contains solid voxels from the floor through the stored top.
@@ -44,6 +46,14 @@ export const reserve=new Uint32Array(W*H)
 for(let i=0;i<heights.length;i++){
  const x=i%W-W/2+.5,z=Math.floor(i/W)-H/2+.5
  let y=earth(x,z)
+ if(z< -27){
+  const [level,water]=cutRiver(x,z,uplift(x,z,y))
+  y=level
+  if(water)reserve[i]=0x329eba
+ }
+ const rise=hillside(x,z)
+ if(rise&&z>=-27)y+=rise
+ else if(rise&&!reserve[i])y=max(y,rise)
  if(z>=55){
   const edge=hypot(max(0,abs(x)-42),z-88)
   const zone=cape(x,z)
@@ -54,6 +64,18 @@ for(let i=0;i<heights.length;i++){
   }
  }
  heights[i]=Math.round(4*y)
+}
+// Cut level foundations into the slope. The street can still follow the grade.
+export const pads=[...lots.map(({x,z,yaw})=>({x,z,yaw,w:1.2,d:1.15})),
+ ...civic.slice(0,6).map(([,x,z])=>({x,z:z-1,yaw:0,w:3.6,d:2.4}))]
+for(const p of pads){
+ const {x,z,yaw,w,d}=p
+ p.level=height(x,z)
+ for(let u=Math.floor(x)-5;u<=x+5;u++)for(let v=Math.floor(z)-5;v<=z+5;v++){
+  const dx=u+.5-x,dz=v+.5-z
+  if(abs(dx*cos(yaw)-dz*sin(yaw))<=w+.18&&abs(dx*sin(yaw)+dz*cos(yaw))<=d+.18)
+   heights[idx(u,v)]=4*p.level
+ }
 }
 // Grade a shelf into the mountain. Alternating arcs reverse at hairpins.
 export const trail=[]
@@ -86,9 +108,25 @@ for(const s of sites){
   reserve[i]=host(s.x+dx,s.z+dz)===s.rock?s.color:0x88775f
  }
 }
+// Flood only the connected basin. Keep the bed heights for depth and CSV.
+export const lakeLevel=16.5
+export const caldera=new Set()
+const banks=new Set()
+const front=[idx(-50,-57)]
+for(const i of front){
+ if(caldera.has(i))continue
+ if(heights[i]>=lakeLevel*4){banks.add(i);continue}
+ if(road[i]||reserve[i]||caldera.size>2000)throw Error('Caldera water escaped the basin')
+ caldera.add(i)
+ front.push(i-1,i+1,i-W,i+W)
+}
+export function surface(x,z){
+ return caldera.has(idx(x,z))?lakeLevel:height(x,z)
+}
 const rockColors={porphyry:0xac7760,skarn:0x4a5158,vein:0xf2ddbe}
 export function tint(i){
  const y=heights[i]/4
+ if(caldera.has(i))return y>14?0x5acdc6:y>11?0x32abb8:y>8?0x208da9:0x197897
  if(beds[i])return beds[i]===1?0x936b43:0xc79a61
  if(reserve[i])return reserve[i]
  if(road[i])return 0xe8bb74
@@ -114,7 +152,7 @@ export function sculpt(x,z,direction,radius=3){
  for(let u=Math.floor(x)-radius;u<=Math.floor(x)+radius;u++)
  for(let v=Math.floor(z)-radius;v<=Math.floor(z)+radius;v++){
   const d=hypot(u+.5-x,v+.5-z),i=idx(u,v)
-  if(d>=radius||u< -175||u>=175||v< -135||v>=135||road[i]||beds[i]||reserve[i]||heights[i]<0)continue
+  if(d>=radius||u< -175||u>=175||v< -135||v>=135||caldera.has(i)||banks.has(i)||road[i]||beds[i]||reserve[i]||heights[i]<0)continue
   if(v>=-26&&v<=50)continue
   const before=heights[i]
   const average=source?(source[i-1]+source[i+1]+source[i-W]+source[i+W])/4:0

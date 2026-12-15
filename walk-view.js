@@ -1,10 +1,10 @@
 import {routes,stops,sample,walker,journey} from './walks.js'
-import {W,H,tint} from './terrain.js'
+import {W,H,tint,height} from './terrain.js'
 
 export function trailSigns(parent,{box,group}){
  for(const id in stops){
   const {x,y,z}=walker(journey(id))
-  const pole=group(parent,x+.96,y,z+.46)
+  const pole=group(parent,x+.96,Math.max(y,height(x+.96,z+.46)),z+.46)
   box(pole,0x71462f,0,.77,0,.13,1.54,.13)
   box(pole,0x176356,0,1.22,0,.82,.38,.16)
   box(pole,0xffdc78,0,1.22,0,.2,.2,.18).rotation.z=Math.PI/4

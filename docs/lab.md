@@ -1835,3 +1835,69 @@ The gates now control production. Next measure mountain lake storage and souther
 
 [1] [Balance tests](../irrigation.test.mjs)
 [2] [Browser checks](../geology.browser.mjs)
+
+# 29 · Can a larger range retain water and drain mostly south?
+
+God Mode · 2026-12-15 · Baseline ff7ece0
+*AI record from terrain sampling, simulations and browser captures. Paul proposed the range, windward weather, hillside city and flooded caldera.*
+
+**Abstract—** Northern land at least 15 units above town increased from 5,211 to 20,864 cells. In 120 simulated seconds the two southbound rivers carried 92.4% of outflow. Terrain constrains the weather and lake outlines. Channels are authored.
+
+**Index Terms—** orographic rain, caldera, runoff, hillside
+
+## I. Objective
+
+Measure the requested fourfold expansion by highland area. Preserve roads and homes while adding weather, lake storage and a dry caldera rim.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Terrain and water balances | 352 × 272 cells |
+| Chrome and Vite 7.3.8 | Interaction | 1280 × 800 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. In the project root on ff7ece0 count quarter-height samples at least 60 in rows north of z = −26. The original range had 5,211 qualifying cells. Use the same bounds for both trials [1].
+
+### B. Change one condition
+
+2. Extend the northern uplift. Let moist air move north and measure rise across eight cells [2, 3]. Fill three lake stores and release a fraction each tick. A centerline check missed disconnected diagonal rows. Widen each tight bend to overlap its neighbor.
+3. Separately lift the city, level its building footprints and adjust streets and residents. Flood the connected crater from its center. An 18-unit trial escaped the rim. Select 16.5 and protect banks [4].
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. With Vite on port 4173 run `CAPTURE=/tmp/ node mountains.browser.mjs && node geology.browser.mjs && node walks.browser.mjs && node smoke.mjs`. Test 1,200 automatic steps of 0.1 seconds, then six dry seconds. Inspect the lake and city views separately [5].
+
+## IV. Results
+
+**TABLE I. Geographic checks**
+
+| Condition | Observation | Evidence |
+|---|---|---|
+| Northern footprint | 4.004 times baseline | [1] |
+| Outflow | 92.4% south, all three channels connected, discharge declined after clearing | [1] |
+| Caldera | 1,257 cells, no road or mine overlap | [1, 4] |
+| City | 80 home centers matched pads. Courthouse 10 units, library 3.5 | [1] |
+
+![Windward mist and rivers on the new northern range](29-range.png)
+
+*Fig. 1. The rain control exposes mist along rising terrain. The enclosed blue basin west of center is Crater Lake.*
+
+## V. Discussion and limitations
+
+The percentage is specific to this weather cycle and the selected channels. Condensation and storage are simplified. Crater Lake has a fixed level and the irrigation spring remains independent. The build passed with the existing size warning.
+
+## VI. Conclusion and next experiment
+
+The expanded range preserves the tested walking and farm routes. Test the new perpendicular divide for continuous crossings and freight access.
+
+## References
+
+[1] [Geographic checks](../terrain.test.mjs)
+[2] [Weather and channel model](../highlands.js)
+[3] [National Weather Service on orographic precipitation](https://www.weather.gov/media/owp/oh/hdsc/docs/TM7.pdf#page=66)
+[4] [Crater Lake capture](crater-lake.png)
+[5] [Browser sequence](../mountains.browser.mjs)

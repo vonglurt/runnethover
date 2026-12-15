@@ -90,3 +90,5 @@ Use `cargo run --offline --locked -- offer --skilled` for the alternative native
 In **Lantern workshop**, select **Invite mentor** to compare a third replay. Sol spends two village thanks on the first eligible workday and earns one additional skill point. The invitation leaves the island ledger untouched. Use `cargo run --offline --locked -- offer --mentor` for the same rules in the native orchard. The flag includes skilled crafting.
 
 Choose **Lantern workshop → Take** to compare pantry and local storage. With `cargo run --offline --locked -- take --local`, two blocked meals trigger local storage of the next surplus. Add `--meals` to follow the stored pear.
+
+Choose **Mountains** to follow Juniper, Cloudwater or North Beck. Auto cycles moisture. Rain and Clear let you compare the delayed flow out of each lake. **Caldera → Lake view** shows Crater Lake, which has a fixed water level. The CSV preserves the submerged bed.

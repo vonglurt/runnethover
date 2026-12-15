@@ -255,3 +255,17 @@ See the [lab report](lab.md) for the results and design proposals.
 **Paul** — “the mountain chain should be 4x as big. perhaps a natural fog and rain on the upward wide of the the wind moist air, we want to create somewhat dynamic rivers, but most of the rivers still flow south, because of the flow and lakes between the mountains.”
 
 **Assistant** (excerpt) — “For the mountain chain, I’ll treat “4×” as four times the land area, preserve the settled coast, and use moist winds from the south so the windward slopes feed mostly southbound rivers.”
+
+**Assistant** (excerpt) — “Two flow south through mountain lakes, and a shorter stream drains north.”
+
+**Paul** — “raise the city to be on a long sloping hillside.”
+
+**Assistant** (excerpt) — “I’ll lift East City onto a long slope descending toward the southern farms.”
+
+**Paul** — “can you fill the caldera with water”
+
+**Assistant** (excerpts) — “I’ll fill the caldera to a level below its lowest rim and check that the water stays inside the basin, clear of the mines and switchbacks.” “Crater Lake now fills 1,257 connected cells.”
+
+**Paul** — “can we additionally split the island with a t-shaped chain. where we split the island with a perpendicular to the current chain. and to seperate the down and tcity and the farm. esentially we are rearranging the whole island. to be more vast and geologically driven.”
+
+**Assistant** (excerpt) — “I’ll keep the northern range as the top of the T and add a spine running south between Old Town and East City.”
