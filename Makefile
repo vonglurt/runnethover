@@ -1,0 +1,26 @@
+MODE ?= offer
+.PHONY: build test run compare
+build:
+	cargo build --offline --locked
+test:
+	cargo test --offline --locked
+	node swimming.test.mjs
+	node village.test.mjs
+	node residents.test.mjs
+	node stable.test.mjs
+	node freight.test.mjs
+	node terrain.test.mjs
+run: build
+	@target/debug/god-mode $(MODE)
+compare: build
+	@for mode in wait offer take; do target/debug/god-mode $$mode || exit 1; done
+
+.PHONY: play web
+node_modules/.ready: package-lock.json
+	npm ci --cache target/npm --no-audit --no-fund
+	touch $@
+web: node_modules/.ready
+	sh wasm.sh
+	node_modules/.bin/vite build
+play: web
+	node_modules/.bin/vite preview --host 127.0.0.1 --open

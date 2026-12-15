@@ -1,0 +1,66 @@
+# Resume here
+
+**Next experiment — ride South Cape.** Connect Fern to the cape stable, lookout and shore. Check continuous footing and turn clearance at a walk before testing a canter.
+
+## P0 · Current sequence
+
+1. [x] Fish first. Two connected ovals, flexing bodies, flat forked tails, steering and feeding ripples. Verified through eight fish and one harvest.
+2. [x] Radial village. Center the well, stagger houses around a common green and face front doors toward the water. Vary footprints, heights, gables, roof pitches and eave counts. Keep the potter visible and routes open.
+3. [x] Household inspection. Prototype one kitchen and dinette with a pantry and table. Follow a meal from farm to plate.
+4. [x] Articulated residents. Build pelvis, torso, upper and lower legs, knees, arms and feet. Test varied adult male and female silhouettes walking, bending and sitting on a saddle without clipping.
+5. [x] Horse care and riding. Pet, groom and pause for voluntary return. Retain familiarity across visits. Fit tack and saddle, then mount and dismount with stable feet and knees. Recheck both builds for clipping on a moving horse.
+
+## P1 · Riding world
+
+- [ ] Animate mounting and dismounting. Measure hoof slip and rider clearance through a full lap before adding speed.
+
+6. [x] Expand the island. Reserve a lake, grass infield and trail corridors. Preserve current settlements and camera travel.
+7. [ ] Connect stable, lookout and shore by horse trail. Check continuous footing and turning clearance at a walk and canter.
+8. [ ] Build a race circuit with a grass infield, start line, ordered gates and lap timing. Reject skipped checkpoints.
+9. [ ] Add a scenic lake race past tourist landmarks. Verify a complete lap in both directions before adding competitors.
+
+The sequence is provisional. Village scale informs human proportions, rider joints set saddle geometry, and trail testing precedes timing.
+
+## P1 · Simulation follow-ups after the riding foundation
+
+- [ ] Reuse the event format for care. Add inspection, the shepherd demonstration and the unprompted [transfer test](docs/care.md).
+
+- [ ] Inspect homes, workplaces and village totals. Trace one shortage from household to inaccessible resource.
+- [ ] Sheep and goats share grazing land. Test grass regrowth, crowding, water access and pasture rotation.
+- [ ] Shape land. Remove and stack stones, till rows and redirect runoff. Check water and rock conservation.
+- [ ] Return to the orchard. Add meal provenance, skill-based work speed, mentorship, resistance and a day-nine storm.
+- [ ] Compare browser and native replays. Profile the 3D view on Mac and Linux.
+
+## P2 · Explore
+
+- [ ] Horse familiarity unlocks tack practice, saddling and optional pony barrel courses. Reward calm, clean turns as well as time.
+- [ ] Erosion, terraced paddies and seasonal irrigation.
+- [ ] Festival traditions, opposing mentors, inherited patterns and original gifts.
+
+## Owner decisions
+
+- [ ] Paul plans to create the repository, commit and push. MIT proposed. Confirm copyright attribution before adding license text.
+- [ ] Review session excerpts before public release.
+
+## Verified
+
+- [x] Orchard CLI, three scenarios, five tests, replay fixture, design criteria and three UML diagrams.
+
+## Island milestone
+- [x] Continuous island, camera travel, pan, zoom and orbit. Both stone encounters verified.
+- [x] Orchard, feed, fish harvest and meal service tested together.
+- [ ] P1 · Test fish growth over time and balance feed against direct sharing. Both routes currently yield one meal per pear.
+- [ ] P1 · Save island state and add terrain-aware placement and water flow.
+
+## Other verified foundations
+- [x] Orchard extracted into a library. All 48 replay records preserved.
+- [x] Blocked, thirsty and hydrated animal cases. Shared droplet cue for Billy and the potter. Ground drag works.
+- [ ] Improve fish spacing in crowded feeding turns. Check fin clearance separately from center containment.
+
+## Regional expansion and voxel edition
+- [x] Five well neighborhoods, 80 additional houses, 160 animated residents, five civic landmarks, hilltop estate and branching back roads.
+- [x] Three repeat cart assignments, cargo retention, camera follow and shared food storage.
+- [x] Lighthouse, cascade, paddies, elevation grid, mountain switchbacks, map travel, CSV export, sculpt and undo.
+- [ ] P0 · Verify a continuous cart-grade mountain route. Test slopes and hairpin radii before enabling mountain jobs.
+- [ ] P1 · Save and restore terrain edits. Add editable route stops, queue priorities and household demand. Give residents independent work schedules.
+- [ ] P1 · Connect paddy irrigation to rainfall and runoff. Current water is visual.

@@ -1,0 +1,112 @@
+import {cape} from './cape.js'
+// A column contains solid voxels from the floor through the stored top.
+// Each cell spans 1 x 1 horizontally and the vertical increment is 0.25.
+export const W=352,H=272,sea=-1.25
+export const heights=new Int16Array(W*H),road=new Uint8Array(W*H)
+export const idx=(x,z)=>Math.floor(z+H/2)*W+Math.floor(x+W/2)
+export const height=(x,z)=>Math.abs(x)>=W/2||Math.abs(z)>=H/2?sea:heights[idx(x,z)]/4
+const {sin,cos,hypot,PI,max,min,abs}=Math
+const sat=x=>min(1,max(0,x))
+export function coastScale(a){return 1+.065*sin(5*a)+.044*cos(8*a)+.022*sin(17*a)}
+const peaks=[]
+for(let j=0;j<5;j++)for(let i=0;i<12;i++){
+ const x=(i-5.5)*12+sin(i*43+j*81)*5,z=-36-j*8+3*cos(i*5-j)
+ const h=14+16*sin(i*67-j*87)**2+17*sin(j*PI/4)
+ peaks.push([x,z,h,16+5*cos(i*3+j)])
+}
+function earth(x,z){
+ const a=Math.atan2(z/104,x/140),r=hypot(x/140,z/104)/coastScale(a)
+ if(r>=1)return sea
+ const coast=sat((1-r)*14)
+ const crag=sin(x*.23+z*.55)+.62*cos(z*.99-x*.51)+.32*sin(x*1.85+z*1.9)
+ let h=0
+ if(z< -24){
+  let ridge=0
+  for(const [u,v,y,w] of peaks){
+   const d=hypot(x-u+1.55*sin(z*.37),z-v+cos(x*.31))
+   ridge=max(ridge,y*(1-d/w))
+  }
+  h=max(0,ridge+crag*1.52)*sat((-z-25)/13)*sat((.96-r)*8)
+ }
+ const summit=hypot(x+50,z+51)
+ if(summit<39)h=max(h,(1-summit/39)*59+crag*1.6)
+ if(z>49||x< -70||x>101){
+  const roll=3.5+2*sin(x*.11)+2*cos(z*.12)+crag*.34
+  h=max(h,roll*sat(max(z-49,-x-70,x-101)/16)*sat((.94-r)*9)*sat((abs(z)-18)/10))
+ }
+ h=max(h,3.25*sat((7.6-hypot(x-47,z+1))/3))
+ h=max(h,8*sat((11-hypot(x+110,(z+4)*1.2))/3.6))
+ for(let j=0;j<7;j++)if(hypot((x+59-j*1.5)/(12.5-j*.5),(z+10-j*4.25)/3)<1)h=max(h,(6-j)*.44)
+ return h*coast+sea*(1-coast)
+}
+export const reserve=new Uint32Array(W*H)
+for(let i=0;i<heights.length;i++){
+ const x=i%W-W/2+.5,z=Math.floor(i/W)-H/2+.5
+ let y=earth(x,z)
+ if(z>=55){
+  const edge=hypot(max(0,abs(x)-42),z-88)
+  const zone=cape(x,z)
+  if(zone){y=zone[0];reserve[i]=zone[1]}
+  else if(edge<41){
+   const ridge=(1.7+1.1*sin(x*.19)+.6*cos(z*.38))*sat((edge-31)/4)
+   y=max(y,min(1,(41-edge)/4)*ridge+sea*sat((edge-37)/4))
+  }
+ }
+ heights[i]=Math.round(4*y)
+}
+// Grade a shelf into the mountain. Alternating arcs reverse at hairpins.
+export const trail=[]
+function carve(x,z,y){
+ trail.push([x,y,z])
+ for(let X=Math.floor(x)-3;X<=x+3;X++)for(let Z=Math.floor(z)-3;Z<=z+3;Z++){
+  const d=hypot(X+.5-x,Z+.5-z),i=idx(X,Z)
+  if(d<1.26){road[i]=1;heights[i]=Math.round(y*4)}
+  else if(d<2.65&&!road[i])heights[i]=Math.round(heights[i]+(y*4-heights[i])*(2.65-d)/1.39)
+ }
+}
+for(let i=0;i<=120;i++)carve(-36-14*i/120,-12,0)
+for(let i=0;i<=2400;i++){
+ const t=i/2400,r=39-35*t,a=PI/2+1.68*sin(t*PI*5)
+ carve(-50+r*cos(a),-51+r*sin(a),t*53)
+}
+export function tint(i){
+ const y=heights[i]/4
+ if(reserve[i])return reserve[i]
+ if(road[i])return 0xe8bb74
+ if(y<=sea)return 0x287f9a
+ if(y<0)return 0xeaca87
+ if(y<.25)return 0x9ebe65
+ if(y<4)return 0x86ad59
+ if(y<9)return 0x62915a
+ if(y<16)return 0x4f795f
+ if(y<23)return 0x586b62
+ if(y<30)return 0x7a837c
+ if(y<36)return 0x9caaa6
+ if(y<42)return 0xc4d2ce
+ return 0xeef4f2
+}
+
+const history=[]
+export const changes=()=>history.length
+export function sculpt(x,z,direction,radius=3){
+ const edits=[]
+ const source=direction===0?heights.slice():null
+ for(let u=Math.floor(x)-radius;u<=Math.floor(x)+radius;u++)
+ for(let v=Math.floor(z)-radius;v<=Math.floor(z)+radius;v++){
+  const d=hypot(u+.5-x,v+.5-z),i=idx(u,v)
+  if(d>=radius||u< -175||u>=175||v< -135||v>=135||road[i]||reserve[i]||heights[i]<0)continue
+  if(v>=-26&&v<=50)continue
+  const before=heights[i]
+  const average=source?(source[i-1]+source[i+1]+source[i-W]+source[i+W])/4:0
+  const delta=source?Math.round((average-before)*(1-d/radius)):direction*Math.ceil((1-d/radius)*6)
+  const after=min(288,max(0,before+delta))
+  if(after!==before){edits.push([i,before]);heights[i]=after}
+ }
+ if(edits.length)history.push(edits)
+ return edits
+}
+export function undo(){
+ const edits=history.pop()||[]
+ for(const [i,v] of edits)heights[i]=v
+ return edits
+}

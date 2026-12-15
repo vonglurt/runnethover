@@ -1,0 +1,161 @@
+# 2026-12-14 · Game session
+
+Selected spoken excerpts in order. Speaker labels and punctuation edited for readability. Gaps between excerpts omit conversation. This is a partial record, not a full recording.
+
+**Paul**
+
+> I love UML diagrams, I love conceptualization.
+
+> So, propose a few game design criteria, create some diagrams, write all these files.
+
+**Assistant**
+
+> First thing to sort out is whether one gesture can nudge a villager's future without taking over.
+
+> The first run showed a hiccup: sharing fruit earned thanks, but changed nothing in the village. I'll see if it can open a new choice for the careful ones.
+
+**Paul**
+
+> It is important that at some point, I have a horse to pet and care for.
+
+> Even barrel riding, like as like a pony level, like there there could be some janky fun and progression with love.
+
+**Assistant**
+
+> For the horse, I'd add a “first grooming” moment as the next small test of care.
+
+**Paul**
+
+> I'm kind of bad at separating the tasks, so we're gonna have a lot of backlog, halfway incomplete tasks.
+
+> I'm gonna call it deity hand
+
+> I have a sheep, goats, uh and grass, uh and water and you know, I have to tend all of my environment uh to yield success.
+
+> We we could learn how to play the game by watching the citizens do their jobs for what they do uh to their animals.
+
+> Are you okay with an MIT license
+
+**Assistant**
+
+> “Deity Hand” works well. I’d make the shepherd your first teacher.
+
+See the [lab report](lab.md) for the results and design proposals.
+
+## Browser build · excerpts
+
+**Paul** — Tell me how to run the make file
+
+**Assistant** — It runs entirely in Terminal for now.
+
+**Paul** — Okay. So then what's next on the backlog
+
+**Assistant** — Top of the list is the stone blocking the goat's trough.
+
+**Paul** — Oh, that would be sweet. So what do we gotta do to do it? Do we got a tech stack and how do I build it
+
+**Assistant** — I'd put that behind one Make command so you can launch it from Terminal.
+
+**Paul** — Is it done
+
+**Assistant** — Want me to start setting that up?
+
+**Paul** — Yes
+
+**Assistant** — I tested both scenarios in the browser. The thirsty goat walked over and drank, and the hydrated goat stayed put.
+
+## Playtest excerpts
+
+**Paul** — In the notebook, can you take progress pics of what it generally looks like, the user interface, pretty much, like once per lab report
+
+**Paul** — I moved the rock, now the goat can get to the water
+
+**Paul** — Cool. If it's a hydrated goat, the goat just sits there. Hi, Billy
+
+**Paul** — We gotta get around this like way quicker, but this is a pretty sweet start
+
+**Assistant** — Your playtest confirmed the difference between thirsty and hydrated Billy.
+
+## Reporting standard · selected excerpts, overlapping voice turns consolidated
+
+**Paul** — “We name the equipment and what we use, the objective” … “summary of our findings” … “a long procedure of how we got there.”
+
+**Paul** — “We wanna be clear that, uh, this is a documentation of the process of this development” … “the lab report is, uh, AI written.”
+
+**Paul** — “We also need to take like a three-pass attempt” … “a reminder of, uh, uh, milestones of what we're learning and how and why that takes us to the next topic.”
+
+**Assistant** — “I’ll revise both entries in three passes for evidence, reproducibility, and narrative flow, then save that format for future reports.”
+
+**Paul** — “I want a general like template, a directive” … “And also do it for this application so we can review the example.”
+
+**Assistant** — “I’ll separate the reusable directives and blank template from the God Mode example, and link them from the project instructions so future sessions can follow them.”
+
+## Island milestone · voice excerpts
+
+**Paul** — “I wanna like a whole island of a world” … “how do we break this up so that you do work”
+
+**Assistant** — “Give me one playable milestone, and I’ll handle the smaller tasks, testing, and lab report together.”
+
+**Paul** — “Oh yeah, and and a fish farm too”
+
+**Assistant** — “The full route passed on the new build. Billy drank, the potter made a vessel, and serving a meal lit a lantern.”
+
+## Fish and world planning · selected excerpts
+
+**Paul** — “The fish too, they need to wiggle, they need to oscillate, they need to act like fish.” … “Their tail needs to be flat” … “the well should be in the center of the town.”
+
+**Paul, summarized** — Vary houses, eaves, kitchens and dining areas. Articulate residents for riding. Expand the island for horse trails, a grassy race infield and a scenic route around a lake.
+
+**Paul** — “Prioritize them how do you think, and start with fish.”
+
+**Assistant** — “The fish now steer toward food, slow into turns, and flex from head to tail.”
+
+## Village square · excerpts
+
+**Paul** — “Oh! Please start the village square”
+
+**Assistant** — “The well and potter are clear from the main view. The boathouse door faces away from the camera, so I’m adding a front-door tour that lets you inspect each house without manually lining up the camera.”
+
+## Island expansion · selected excerpts and summaries
+
+**Paul, summarized** — Increase the population and farms, create a field of mountains and provide repeat transportation tasks. Replace grid housing with small neighborhoods around wells, trees, terrain and Y-shaped roads. Include civic buildings, an estate, a lighthouse, waterfall and rice fields.
+
+**Paul** — “and map the whole island and its height map”
+
+**Assistant** — “The island now has a 352-by-272 elevation grid.”
+
+**Paul** — “Yeah, the voxel edition and continue working. That looks really good”
+
+**Assistant** — “In the browser, each brush click changed 24 columns at the test spot. Two undos restored the starting state.”
+
+## 2026-12-14 · Bakehouse
+
+**Paul** — “do it. next item please. ”
+
+**Assistant** (progress excerpts, chronological) — “I’ll read the backlog first and check what’s ready to tackle next.” “Paul, the radial village is verified.” “I’ll track their origins in delivery order and keep each meal in that total until it’s served.” “The room and meal controls are in place.” “The browser test passed.”
+
+**Assistant** (closing summary, paraphrased) — Enter the bakehouse from Village. One orchard meal survived a return visit and serving earned one Thanks. Articulated residents are next.
+
+## 2026-12-14 · Articulated residents
+
+**Paul** — “and more . continue. continue. update me”
+
+**Assistant** (progress excerpts, chronological) — “I’ll check the backlog, then continue with articulated residents.” “The potter currently slides toward the well on rigid legs.” “The jointed model is built.” “The first test caught a stop where the potter’s trailing boot would snap forward at the well.” “I checked all three poses in Chrome.”
+
+**Assistant** (closing summary, paraphrased) — Village now includes a Residents view. Both builds passed sampled foot checks and seated practice. Horse care comes next.
+
+## 2026-12-15 · Fern
+
+**Paul** — “do it. i lov eyour work. continue implimenting”
+
+**Assistant** (progress excerpts, chronological) — “I’ll check the backlog and pick up horse care, then test whether the horse returns on its own and remembers you on the next visit.” “Paul, both resident builds passed the stationary saddle test.” “Fern now responds to petting and brushing, steps away, then returns after a quiet pause.” “Foreground trees hid the first rider and part of Fern.” “Chrome also verified that familiarity survives a village visit, reset clears it, and both riders can halt and dismount.”
+
+**Assistant** (closing summary, paraphrased) — Fern is available through Village → Stable. Care and riding passed within one session. The return is timed and mounting switches poses. Island riding space is next.
+
+## 2026-12-15 · South Cape
+
+**Paul** — “continue. what do we do it keep you going”
+
+**Assistant** (progress excerpts, chronological) — “I’ll check the backlog and continue with the riding terrain.” “The island has room along its southern edge for a lake and an oval with a grass infield.” “South Cape now has four camera stops, including Willow Lake, the grass oval and a stable that opens Fern’s practice ring.” “The first terrain comparison caught 11 coastal cells that had turned into ocean. I corrected the shoreline and reran the test.”
+
+**Assistant** (closing summary, paraphrased) — South Cape passed terrain and navigation checks. Riding remains in the ring. Paul can specify a multi-item stopping point or request a recurring work schedule.

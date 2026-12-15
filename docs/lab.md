@@ -1,0 +1,748 @@
+# God Mode · Development laboratory notebook
+
+[Reporting directives](lab-directives.md) · [Blank template](lab-template.md) · [Session excerpts](transcript.md)
+
+# 01 · Can a shared harvest change how Sol spends the week?
+
+14 December 2026 · God Mode · Orchard  
+*AI-written development record based on Paul’s design brief, implementation notes and replay data.*
+
+**Abstract—** We varied access to four pears over eight simulated days. Sharing initially produced the same three lanterns as waiting. A follow-up experiment showed why. Sol needed both recognition of a meal on day three and permission to practice at a neutral score. With both conditions present, the village made five lanterns and ended with an empty pantry.
+
+**Index Terms—** Agent behavior, resource allocation, deterministic replay.
+
+## I. Objective
+
+Paul wanted the player to influence a resident’s vocation while leaving the decision to the resident. For a first test, we asked whether a single change in food access could lead Sol to practice a craft without a job assignment. The observable criterion was a higher final craft count for Sol after sharing than after waiting.
+
+## II. Equipment and materials
+
+| Item | Use |
+|---|---|
+| Apple silicon Mac, macOS 26.7.3, Terminal | Local development and replay |
+| Rust and Cargo 1.100.1, Make | Compile the native model and run tests offline |
+| Two residents, one orchard, eight days | Fixed starting conditions for each run |
+| JSON Lines, grep, cmp, sed | Inspect individual decisions, compare replays and vary two rules |
+
+## III. Procedure
+
+### A. Establish the control
+
+1. Start in the project root. Run `make test` and `make -s run MODE=wait`. The current suite includes the later goat tests. The original orchard suite contained five tests. The waiting condition leaves four pears on the tree and the pantry empty. Ira starts with three energy units and Sol with five.
+
+2. Follow the residents in the output. Each loses one energy unit per day. At two or below, eating takes precedence over craft. A meal restores four units. Every third day the tree regrows up to two pears, capped at four. Each second craft action completes a lantern [1].
+
+The control established that Ira could create without help. A higher village total alone would leave the maker’s identity uncertain. We therefore tracked Sol’s own craft count alongside the lantern total.
+
+### B. Change access to fruit
+
+3. Run `make -s compare > target/replay.jsonl` after the build. Each scenario starts fresh. Offer transfers all four pears to the pantry. Take moves them into an inaccessible reserve. Compare the file with `cmp target/replay.jsonl docs/traces.jsonl`. A successful match produces no output.
+
+4. Read the two records for each day. They contain individual actions and repeated village totals. Count shared resources once. In the first implementation, both Wait and Offer produced three lanterns. Sol’s energy fell from five to two on day three, one day after eligibility for gratitude expired.
+
+Extending recognition through day three gave Sol one trust point. With curiosity at minus one, the resulting score was zero. The original rule required a positive score, so the extra trust still could not change Sol’s job.
+
+### C. Isolate the two changes
+
+5. During development we changed both rules together. For this report we reconstructed the four combinations separately. Run `sh docs/rule-check.sh`. The script copies the current model into a temporary directory, changes only the meal cutoff and practice comparison, compiles each variant and prints Sol’s final Offer record [3].
+
+6. Inspect the current Offer trace with `grep '"resident":"Sol"' target/replay.jsonl | grep Offer`. Sol eats on day three, starts practicing on day four and hangs the first lantern on day five. The sequence ties the final count to an individual choice [2].
+
+## IV. Results
+
+**TABLE I. Follow-up experiment with four shared pears, measured on day eight**
+
+| Last eligible day | Practice score | Sol trust | Sol craft | Village lanterns |
+|---|---|---:|---:|---:|
+| 2 | Positive | 0 | 0 | 3 |
+| 2 | Zero or higher | 0 | 0 | 3 |
+| 3 | Positive | 1 | 0 | 3 |
+| 3 | Zero or higher | 1 | 4 | 5 |
+
+**TABLE II. Current model, day eight**
+
+| Action | Lanterns | Pantry | On tree | Held back | Thanks | Resistance |
+|---|---:|---:|---:|---:|---:|---:|
+| Wait | 3 | 3 | 1 | 0 | 0 | 0 |
+| Offer | 5 | 0 | 4 | 0 | 2 | 0 |
+| Take | 1 | 0 | 0 | 4 | 0 | 1 |
+
+The 48 records matched the saved fixture. Tables document this terminal-only milestone because no graphical interface existed yet.
+
+## V. Discussion and limitations
+
+Only the combined change enabled Sol to craft in this fixture. Sharing also changed where the food ended up. Four pears remained on the tree and none in storage. A player deciding whether to encourage craft might care about that distinction if a storm could destroy the crop. Weather remains a proposal.
+
+The model demonstrated a behavior change, but the player would have to read several records to understand it. That gap motivated a simpler visual test with an observable obstacle and a visible response.
+
+## VI. Conclusion and next experiment
+
+The intervention changed Sol’s week. It did not establish a lasting career. The next experiment holds a player gesture constant and varies a goat’s thirst to see whether a player recognizes why the animal acts.
+
+## References
+
+[1] [Rust decision rules](../src/lib.rs)  
+[2] [Three recorded runs](traces.jsonl)  
+[3] [Four-condition reproduction script](rule-check.sh)
+
+---
+
+# 02 · Can a player see why Billy chooses to drink?
+
+14 December 2026 · God Mode · The Spring  
+*AI-written development record based on build results, browser observations and Paul’s playtest.*
+
+**Abstract—** A player cleared the same path for a thirsty goat and a hydrated goat. Billy approached the trough only when thirsty. Paul noticed the difference. The scene demonstrates a conditional response, while the explicit interface labels leave open whether animation alone would communicate it.
+
+**Index Terms—** Human–computer interaction, game simulation, WebAssembly, playtesting.
+
+## I. Objective
+
+The orchard showed that a resource can change behavior. Here the question was whether the player could observe that relationship directly. Success required a blocked goat to wait, a thirsty goat to drink after clearance and a hydrated goat to stay put after the same gesture.
+
+## II. Equipment and materials
+
+| Item | Use |
+|---|---|
+| Apple silicon Mac, macOS 26.7.3, pointer and keyboard | Build, drag and reset |
+| Native Rust 1.100.1 and rustup stable 1.93.1 | Native regression tests and WebAssembly compilation respectively |
+| Node.js 26.15.0, npm, Vite 7.3.8, Three.js 0.180.0 | Bundle, serve and render the scene |
+| In-app browser and one human playtester | Observe the interaction and compare outcomes |
+
+## III. Procedure
+
+### A. Preserve the baseline
+
+1. Move orchard rules from the command-line entry point into the Rust library. Retain the original terminal commands. Run `make test` and repeat the byte comparison in Report 01. Add checks for blocked access, a satisfied animal and a completed drink that cannot repeat [1].
+
+2. Expose the care rule as a direct WebAssembly function. At each simulated tick the browser supplies elapsed progress, path access and thirst. The rule advances only when access and need coincide. At 60 ticks per second the first 150 ticks cover approach and the remaining 90 cover drinking [3].
+
+The native checks established what the goat should do. They could not establish whether a player could pick up the rock, read the feedback or recognize completion. That required the full browser interaction.
+
+### B. Build and open the scene
+
+3. From the project root run `make play`. On a clean checkout the first build requires network access. Make installs the locked browser dependencies. The build script checks the stable Rust target and, if absent, downloads the standard library, verifies its checksum and extracts it under the project’s build directory [2]. The original default Rust installation stays unchanged.
+
+4. Vite serves the built scene locally. The initial automated Chrome launch failed in the sandbox, so we verified the scene interactively in the in-app browser. Locate the blue drop above Billy, the stone in the fence opening and the water beyond it.
+
+The drop signals a need, while the stone explains why Billy has yet to act. Moving the stone tests whether removing an obstacle is sufficient. The second run removes the need itself.
+
+### C. Compare the two conditions
+
+5. Leave the path blocked long enough to observe the initial state. Drag the highlighted stone onto grass above or below the opening. Release and watch for approach, drinking and disappearance of the drop. The completion message shows one trust point. Reset starts another trial.
+
+6. Select **Try a hydrated goat** and clear the same path. Observe Billy’s position and the status text. Select **Try a thirsty goat** to restore the original condition. Stop the preview server with Control-C when finished.
+
+## IV. Results
+
+**TABLE I. Browser observations**
+
+| Initial state | Intervention | Observed response |
+|---|---|---|
+| Thirsty | Leave stone | Billy waits |
+| Thirsty | Clear path | Billy approaches, drinks and receives relief |
+| Hydrated | Clear path | Billy stays in place |
+
+All eight native tests passed, and the 48 orchard records remained unchanged. During his own trial Paul remarked, “If it's a hydrated goat, the goat just sits there.” [4]
+
+![Billy standing in the pasture during the hydrated trial](01-spring.jpg)
+
+*Fig. 1. The Spring during the hydrated trial. The status identifies the satisfied state. The stationary behavior was observed during play.*
+
+## V. Discussion and limitations
+
+Paul distinguished the two outcomes. The interface explicitly named the goat’s condition and explained the action. One informed player recognizing that difference gives us a working demonstration, but leaves open whether a new player can infer the rule unaided.
+
+The stone snaps to one of four positions. The model advances a fixed sequence and the trust indicator lasts one encounter. These constraints isolate the decision to drink. They also limit what we can infer about navigation, physical simulation and long-term relationships.
+
+## VI. Conclusion and next experiment
+
+Keep the same visual cue and change who needs help. Let a shepherd demonstrate the blocked trough, then show a potter beside a blocked cistern without a written hint. The proposed criterion is four of five new players clearing the route within 30 seconds and explaining why another click earns nothing [5]. That test remains open.
+
+## References
+
+[1] [Care rule and tests](../src/lib.rs)  
+[2] [Make targets](../Makefile) and [WebAssembly build](../wasm.sh)  
+[3] [Scene and interaction code](../game.js)  
+[4] [Playtest excerpts](transcript.md)  
+[5] [Transfer experiment](care.md) and [priority backlog](../BACKLOG.md)
+
+---
+
+# 03 · Can one harvest connect an island?
+
+14 December 2026 · Pearlight Isle  
+*AI-written development record from Paul’s brief, Rust tests and browser observations.*
+
+**Abstract—** We connected five destinations in one scene. Three pears produced three meals through two routes. Serving one meal left two in storage and earned one thanks. The fish farm works, but processing fruit through fish currently offers no yield advantage.
+
+**Index Terms—** Resource accounting, simulation, navigation, frame timing.
+
+## I. Objective
+
+Test whether a player can leave the orchard, raise and harvest fish, feed a villager and help both Billy and the potter without resetting the world. Require two fish to remain after harvest.
+
+## II. Equipment and materials
+
+| Equipment | Role |
+|---|---|
+| Apple silicon Mac, macOS 26.7.3 | Development host |
+| Rust 1.100.1 native, 1.93.1 WebAssembly | Tests and browser rules |
+| Node 26.15.0, Vite 7.3.8, Three.js 0.180.0 | Build and render the island |
+| In-app browser, 1449 × 1098 capture | Pointer trials and frame interval readings |
+
+## III. Procedure
+
+### A. Establish a common world
+
+1. From the project root run `make test`. Run `make -s compare | cmp - docs/traces.jsonl` to verify the independent orchard experiment. The browser uses a separate resource model [1].
+2. Build with `make play`. For this trial we rebuilt with `make web` and reloaded the running preview. Reset to six ripe trees, two fish and empty stores. The coast uses irregular concentric bands. Static repeated meshes share batches to reduce drawing work [2].
+
+A shared scene lets the camera move between encounters. The stronger test is whether a decision made at one destination changes what the player can do at another.
+
+### B. Follow three pears
+
+3. Choose Orchard, pick three pears and share one. Confirm two pears and one meal. Travel to Fish farm. Harvest should be unavailable with two fish.
+4. Feed one pear twice. The school grows to four. Harvest one pair, travel to Village and serve one meal. Check the final balance in Table I. A tree ripens every 12 simulated seconds up to six, so tree stock depends on timing.
+
+An early rapid sequence missed a harvest click. A nearby roof also hid the potter. We retained action buttons across refreshes, stabilized the text area and moved the house. Repeating the whole sequence produced the expected totals.
+
+### C. Reuse the care gesture
+
+5. Drag the stone away from the cistern path. Wait for the potter to drink and make a vessel. Visit Billy’s pasture and clear the gate. Check for thirst relief without spending a meal. Exercise orbit, zoom and ground drag. Reset to the overview.
+6. Read the frame display after warmup. Each window covers 120 animation callbacks. The display divides 1,000 by mean interval in milliseconds for fps and reports the 114th sorted interval for p95.
+
+## IV. Results
+
+**TABLE I. Browser inventory**
+
+| Checkpoint | Pears held | Fish | Meals | Thanks |
+|---|---:|---:|---:|---:|
+| Reset | 0 | 2 | 0 | 0 |
+| Share one of three | 2 | 2 | 1 | 0 |
+| Feed twice | 0 | 4 | 1 | 0 |
+| Harvest | 0 | 2 | 3 | 0 |
+| Serve | 0 | 2 | 2 | 1 |
+
+Ten tests passed and all 48 CLI records matched. Both water encounters completed. Warm browser samples showed about 60 fps with p95 intervals of 17.3–17.6 ms. This exceeds the proposed 16.7 ms frame budget. These samples describe one machine and scene, without a population stress test.
+
+![Pearlight Isle with the orchard, spring, pasture, village and fish pond](02-island.jpg)
+
+*Fig. 1. The reset island. The pond occupies the southeast shore and the shared inventory remains visible across destinations.*
+
+## V. Discussion and limitations
+
+The fish route and direct sharing both yield one meal per pear. The farm adds an interaction without a material reason to wait. A later trial could give growth a delay and compare how players use the two routes. Fish currently appear immediately. Water is decorative, stones snap to positions and refresh clears progress.
+
+## VI. Conclusion and next experiment
+
+The island supports the full route. For the next care experiment, test whether a horse voluntarily approaches again after a player pauses grooming. The shepherd demonstration and independent transfer study remain open [3].
+
+## References
+
+[1] [Rust ledger](../src/lib.rs)  
+[2] [Island scene](../game.js)  
+[3] [Backlog](../BACKLOG.md)
+
+---
+
+# 04 · Can a school of fish turn naturally in two connected ovals?
+
+14 December 2026 · Pearlight Isle  
+*AI-written development record based on Paul’s motion brief, simulation runs and browser inspection.*
+
+**Abstract—** A flexing body and flat forked tail replaced the rigid fish and cone. The pond now joins two ovals. All tested fish centers remained inside a buffered swimming region for 120 simulated seconds per trial. Close passes still produce occasional visual overlap.
+
+**Index Terms—** Procedural animation, steering, shoreline geometry.
+
+## I. Objective
+
+Keep the feeding and harvest rules while making the direction of travel visible in the fins and body. Require bounded turns, continuous movement and tail oscillation at two, four and eight fish.
+
+## II. Equipment and materials
+
+Apple silicon Mac running macOS 26.7.3, Node 26.15.0 for fixed-step motion tests, Rust 1.100.1 for the inventory tests, Three.js 0.180.0 and the in-app browser for visual inspection.
+
+## III. Procedure
+
+1. Start in the project root. Define two overlapping ellipses with radii 3.85 and 3.6 world units and centers 4.84 units apart. Use the outer intersection of each radial ray for the shoreline. Sample 360 directions just inside and outside the boundary [1].
+2. Replace uniform circular travel with a varying target. Slow into turns, cap heading change at 2.95 radians per second and steer away from neighbors. During feeding, redirect the school toward the inlet for 2.6 seconds.
+
+A fish could follow this route while still looking rigid. The next step coupled the stroke rate to the fish’s speed and delayed the wave toward the tail.
+
+3. Build nine cross sections per body. Offset the rear rings more strongly than those near the eyes. Attach a thin forked fin at the last ring and oscillate the paired side fins. Bank the body during turns [2].
+4. Run `make test`. The motion test advances 7,200 steps per school at 60 Hz with periodic feeding. It checks center containment, turn rate, step length, minimum travel and positive and negative beat extremes [3].
+
+These checks establish movement bounds. To judge the silhouette and confirm food still reaches the village, repeat the interaction in the rendered scene.
+
+5. Run `make play`, pick six pears and feed all six at the fish farm. Observe the inlet ripples and changes in heading. Harvest a pair and inspect the meal and fish totals.
+
+## IV. Results
+
+**TABLE I. Minimum individual distance traveled in 120 simulated seconds**
+
+| School size | World units | Center containment |
+|---|---:|---|
+| 2 | 143.3 | Passed |
+| 4 | 137.3 | Passed |
+| 8 | 117.7 | Passed |
+
+All ten Rust tests passed. Feeding raised the stock from two to eight. Harvest left six fish and delivered two meals. A warm browser sample with eight fish showed 60 fps and a 17.7 ms p95 frame interval.
+
+![The connected pond with eight fish, a dock and water lilies](03-koi.jpg)
+
+*Fig. 1. The two lobes share a narrow inlet. Different body bends and fin orientations are visible within the same frame.*
+
+## V. Discussion and limitations
+
+The model animates swimming without simulating fluid forces. The center test cannot prove full fin clearance. Fish can overlap during tight turns, and growth still occurs immediately on feeding.
+
+## VI. Conclusion and next experiment
+
+The school now changes course and visibly flexes in a shared pond. Next, apply the same attention to visibility in the village. Center the well and check that the potter and every inward-facing entrance remain visible from the main approach.
+
+## References
+
+[1] [Pond and steering](../swimming.js)  
+[2] [Animated fish mesh](../koi.js)  
+[3] [Motion test](../swimming.test.mjs)
+
+---
+
+# 05 · Can five houses share a well without blocking the potter?
+
+14 December 2026 · Pearlight Isle  
+*AI-written development record based on Paul’s brief, layout tests and browser inspection.*
+
+**Abstract—** Five buildings face a common well. A frontage tour makes each doorway visible, including the boathouse entrance hidden from the main camera. Clearing the stone still allowed the potter to reach water and make a vessel.
+
+**Index Terms—** Radial layout, camera placement, visibility.
+
+## I. Objective
+
+Replace the scattered houses with a common green. Vary the silhouettes, align every entrance to the well and keep the western approach playable.
+
+## II. Equipment
+
+Apple silicon Mac, macOS 26.7.3, Node 26.15.0, Rust and Cargo 1.100.1, Make, Three.js 0.180.0, Vite 7.3.8 and the in-app browser.
+
+## III. Procedure
+
+1. Place the well at ground coordinates (10, −3). Arrange five houses on an open arc at radii from 6.85 to 7.10 world units. Rotate each local front axis toward the center [1].
+2. Run `make test`. Extend each front axis by the home radius and check that it reaches the well. Transform 101 samples along the potter’s route into each house’s local coordinates. Check each against the main footprint plus a 0.52-unit allowance [2].
+
+A clear footprint does not guarantee a clear view. The first render hid the boathouse door behind its own side wall. We kept the radial arrangement and changed the viewpoint.
+
+3. Add a camera stop along each front axis. Build with `make play`, or rebuild a running preview with `make web` and reload. Choose Village and Tour homes. Advance through the pottery, bakehouse, weaver’s loft, pear cottage and boathouse. Inspect doors beneath the different rooflines.
+4. Return with Back to well. Drag the stone beside the western path onto the grass. Wait for the potter to reach the well and complete the vessel.
+
+## IV. Results
+
+**TABLE I. Verification**
+
+| Check | Result |
+|---|---|
+| Door axes intersect well | 5 of 5 |
+| Sampled main footprint conflicts | 0 of 505 |
+| Doorways visible on individual tour stops | 5 of 5 |
+| Potter completed vessel | Yes |
+| Regression checks | Ten Rust tests and three school sizes passed |
+
+![Houses grouped around a well, with the potter to the west](04-square.jpg)
+
+*Fig. 1. The main approach leaves the well and the blocked route visible. The blue boathouse is best viewed from its tour stop.*
+
+## V. Discussion and limitations
+
+The visual check covers the default approach and five selected camera stops. The numerical check excludes roof overhangs, extensions and landscaping. Interiors remain outside this milestone.
+
+## VI. Conclusion and next experiment
+
+The square preserves the original water encounter. The bakehouse is the next candidate for household inspection. Test whether a meal can move from pantry to table exactly once across repeated visits.
+
+## References
+
+[1] [House dimensions and orientation](../village.js)  
+[2] [Layout tests](../village.test.mjs)
+
+---
+
+# 06 · Can a larger island support repeat farm deliveries?
+
+14 December 2026 · Regional development  
+*AI-written development record from Paul’s brief, implementation tests and browser trials.*
+
+**Abstract—** Eighty new homes and 160 animated residents expanded the settlement. Three carts can independently collect and deliver meals. A full depot holds each loaded cart until capacity returns.
+
+**Index Terms—** Agent tasks, transport, procedural layout.
+
+## I. Objective
+
+Preserve the five original homes while growing the city. Test independent assignments, repeat travel and cargo retention. Replace the first rectangular layout with water-centered neighborhoods.
+
+## II. Equipment
+
+Apple silicon Mac, macOS 26.7.3, Node 26.15.0, Rust 1.100.1, Vite 7.3.8, Three.js 0.180.0 and in-app browser.
+
+## III. Procedure
+
+1. Run `make test`. In the route tests, advance each cart at 60 ticks per second. Hold the delivery callback closed, confirm the loaded cart waits at the depot, reopen it and check repeat delivery [1].
+2. Run `make play`. Choose Routes, Beans, Assign Sol and Follow cart. Watch the crop stock fall by one. The cart travels 36 units at six units per simulated second. Inspect the meal counter before and after arrival.
+
+This test made it possible to distinguish loading from delivery. A cart still on the road must not feed the village. We next paused one assignment and checked the other carts independently.
+
+3. Assign the wheat and squash workers. Pause Sol and compare delivery counters. Use Village to consume a meal when storage reaches its twelve-meal limit.
+4. The first city placed homes in rows. Following Paul’s feedback, we replaced the grid with five irregular loops. Each surrounds a public building and a well. Walkers follow the curves. Select East city and inspect the five landmarks, branching approaches and central estate [2].
+
+## IV. Results
+
+| Trial | Observation |
+|---|---|
+| Three independent routes | Pause, capacity and repeated trips passed in the model |
+| Bean delivery in browser | One meal credited and Sol returned |
+| Settlement layout | Five groups of sixteen new homes, plus five original homes |
+
+![Island overview with farms and highlands](05-districts.jpg)
+
+*Fig. 1. Southern farms feed the depot at the edge of East City.*
+
+![Five neighborhoods and the hilltop estate](07-wards.jpg)
+
+*Fig. 2. Each new neighborhood has a well and a civic building.*
+
+## V. Discussion and limitations
+
+The transport trials preceded the final neighborhood revision. Subsequent automated route tests passed. Routes have fixed endpoints and a designated worker. The 160 pedestrians animate along streets without individual household economies. The civic buildings are exterior landmarks.
+
+## VI. Conclusion and next experiment
+
+The depot receives food without repeated player commands. A useful next test is whether custom stops can handle one blocked destination without starving the others.
+
+## References
+
+[1] [Cart tasks](../freight.js) and [tests](../freight.test.mjs)  
+[2] [Neighborhood geometry](../districts.js)
+
+---
+
+# 07 · Can terrain, road cuts and the map share one elevation model?
+
+14 December 2026 · Voxel edition  
+*AI-written development record from Paul’s terrain brief and browser and model tests.*
+
+**Abstract—** A 352 × 272 column grid drives the terrain mesh, survey map and CSV. The summit reaches 57.75 units. Two edits followed by two undos restored the complete height array in a model test.
+
+**Index Terms—** Voxels, height fields, terrain editing, contour mapping.
+
+## I. Objective
+
+Replace individual mountain props with connected slopes. Verify that a map selection reaches a known elevation and that sculpting preserves the mountain road.
+
+## II. Equipment
+
+Same Mac and browser as Report 06. Node executes deterministic terrain tests. Three.js displays 32 × 32 cell chunks. The grid stores heights in quarter-unit increments [1].
+
+## III. Procedure
+
+1. Generate an irregular coastline, a ridge from sixty overlapping peak influences, a western summit and lower rolling ground. Carve alternating arcs into the western slope to reach an elevation of 53 units. Protect the road mask.
+2. Run `node terrain.test.mjs`. Verify that all 80 added home centers rest at zero and every trail sample falls within the road mask. Record the peak and number of road cells.
+
+The mask confirms where the road was drawn. It cannot establish whether a loaded cart can negotiate each turn. We therefore kept the existing delivery routes in the lowlands.
+
+3. Open Map. The first preview overlapped two labels and had dim controls. Remove the duplicate label and increase button contrast. Hover near the summit and select land. The survey camera reported 57.50 at the selected point. Compare a neighboring cell with the maximum before interpreting a difference as an error.
+4. Select Sculpt. Click a slope, switch to Lower, click again and choose Undo twice. Compare the complete initial and restored arrays in the test. The browser rebuilds affected chunks and refreshes map and export data after each operation [2].
+
+## IV. Results
+
+| Measurement | Result |
+|---|---:|
+| Stored cells | 95,744 |
+| Maximum elevation | 57.75 |
+| Mountain road cells | 933 |
+| Columns changed on each browser test click | 24 |
+| Undo operations to restore baseline | 2 |
+
+![North-up island contour map](06-map.jpg)
+
+*Fig. 1. Five-unit contour intervals and the highlighted switchbacks.*
+
+![Editing the summit](08-sculpt.jpg)
+
+*Fig. 2. The brush modifies exposed columns around the summit.*
+
+## V. Discussion and limitations
+
+One top height per column permits stepped cuts and fills. Caves and overhangs require additional volume data. The brush covers the northern and southern undeveloped bands. The model protects the settled middle and mountain road. The waterfall and paddy water remain decorative. Reopening the game resets terrain. The CSV captures ground heights only.
+
+## VI. Conclusion and next experiment
+
+The geometry and export share one editable array. Next measure maximum grade between adjacent road cells and minimum turning radius before allowing carts onto the climb.
+
+## References
+
+[1] [Elevation model](../terrain.js) and [baseline CSV](pearlight-heights.csv)  
+[2] [Terrain renderer and contour map](../atlas.js) and [tests](../terrain.test.mjs)
+
+# 08 · Can a meal survive a visit to the bakehouse?
+
+God Mode · 2026-12-14  
+*Written by AI from the game source and browser tests. Paul requested the next backlog experiment.*
+
+**Abstract—** One orchard meal stayed in shared stock across a kitchen exit and return. Serving consumed it once and earned one Thanks. The trial used idle carts.
+
+**Index Terms—** Household inspection, meal provenance, inventory
+
+## I. Objective
+
+Follow a delivery to a visible plate. Check that crossing the doorway preserves all four displayed counters.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| macOS arm64, Node 26.15.0 | Host | Vite 7.3.8 |
+| Chrome, Playwright Core 1.56.1 | Browser trial | 1280 × 800, fresh page |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the project root run `npm ci`, `make web` and `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. This trial reused the installed dependencies and care.wasm.
+2. Run `node smoke.mjs` for the existing mixed harvest control. The packed meal count alone cannot identify origins [1].
+
+### B. Change one condition
+
+3. Keep a delivery-order queue alongside the shared count. Move its first meal between shelf, counter and table. Both serving controls use the same ledger action [1].
+4. Run `node bakehouse.test.mjs`. Pick and share one pear, tour the second house, prepare, leave, return, plate and serve. Reload to reset [2].
+
+### C. Verify
+
+5. The sandbox blocked local serving and Chrome launch. With local access, the browser trial ran with `CAPTURE=docs/09-bakehouse.png node bakehouse.test.mjs`, followed by the control. Both passed. `node_modules/.bin/vite build` passed with a chunk size warning.
+
+## IV. Results
+
+**TABLE I. Displayed units [2]**
+
+| State | Pears | Fish | Meals | Thanks |
+|---|---:|---:|---:|---:|
+| Mixed harvest control after serving | 0 | 2 | 2 | 1 |
+| First entry | 0 | 2 | 1 | 0 |
+| Return and plate | 0 | 2 | 1 | 0 |
+| Serve and revisit | 0 | 2 | 0 | 1 |
+
+![Pear meal on the bakehouse table with its orchard history](09-bakehouse.png)
+
+*Fig. 1. The pantry is empty while the plated pear still counts as one shared meal.*
+
+## V. Discussion and limitations
+
+The queue records delivery order for this session. The village can still serve the first meal. Active carts can change stock independently. The interior trial covered one pear and left mixed delivery order untested.
+
+## VI. Conclusion and next experiment
+
+Doorway travel preserved the prepared meal. For P0 item 4, inspect one walker through a full stride and check that each planted foot stays fixed against the ground.
+
+## References
+
+[1] [Ledger integration](../game.js) and [room](../bakehouse.js)  
+[2] [Interior test](../bakehouse.test.mjs) and [control](../smoke.mjs)
+
+# 09 · Can two residents plant their feet and fit a saddle?
+
+God Mode · 2026-12-14  
+*Written by AI from the source, test logs and Chrome captures. Paul requested continued work along the backlog.*
+
+**Abstract—** Two articulated adults completed a simulated 4.25-unit approach with zero measured planted-foot drift. A fixed saddle supported both builds at the same stirrup height. Live riding remains untested.
+
+**Index Terms—** Inverse kinematics, gait, foot contact, saddle fit
+
+## I. Objective
+
+Replace the potter’s rigid legs. Preserve the approach to the well, maintain limb lengths and inspect walking, bending and seated poses on two builds [1].
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| macOS arm64, Node 26.15.0 | Numeric tests | Three.js 0.180.0 |
+| Chrome, Playwright Core 1.56.1 | Visual checks | 1280 × 800 |
+| Two adult rigs | Pose comparison | 0.49 or 0.46 units per leg segment |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. The earlier potter moved two rigid boxes with the body. In the project root, use `npm ci` and `make web` for a clean build. This run reused installed packages and care.wasm.
+2. Model the planted ankle in world coordinates and solve the knee from the two equal segment lengths. Sample 1,201 positions per build per pose with `node residents.test.mjs` [2].
+
+### B. Change one condition
+
+3. The first endpoint assertion found a trailing ankle 0.265625 units behind the body. Add a half beat at each end so both boots can settle within the existing 150 ticks.
+4. Run `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. In another terminal run `CAPTURE=/tmp/resident- node residents.browser.mjs`, then `node bakehouse.test.mjs` and `node smoke.mjs`. Each opens a fresh page. Inspect the three PNGs [3].
+
+### C. Verify
+
+5. After the browser trial, match pelvis height at the approach endpoints to standing height. Rerun `make test` and `node_modules/.bin/vite build`. Both passed with a bundle size warning during build. The final approach adjustment was checked numerically only.
+
+## IV. Results
+
+**TABLE I. Measured outcomes for both builds**
+
+| Check | Result | Evidence |
+|---|---|---|
+| Maximum sampled stance drift | 0 world units | [2] |
+| Segment length error | Below 1e-10 units | [2] |
+| Boot sole and stirrup top | Both 0.45 units above ground | [2] |
+| Walk, bend, saddle, pause, turn, return | Browser sequence passed | [3] |
+
+![Two residents seated on practice saddles with boots on stirrups](10-residents-saddle.png)
+
+*Fig. 1. The turned view exposes the bent knees and boot placement on the stationary stands.*
+
+## V. Discussion and limitations
+
+The sampled poses showed no obvious clipping. The numeric checks cover leg lengths, lateral knee clearance and sole height. They do not detect every mesh intersection. The comparison view uses moving ground marks. Only the potter uses the new rig in the village.
+
+## VI. Conclusion and next experiment
+
+The fixed stand supports both builds. Start P0 item 5 by offering grooming, pausing input and recording whether a horse returns voluntarily and retains familiarity on a repeat visit.
+
+## References
+
+[1] [Resident rig](../residents.js) and [village integration](../game.js)  
+[2] [Motion checks](../residents.test.mjs)  
+[3] [Browser sequence](../residents.browser.mjs)
+
+# 10 · Will Fern return after grooming and carry both riders?
+
+God Mode · 2026-12-15  
+*Written by AI from the implementation, numeric checks and Chrome trials. Paul requested continued implementation.*
+
+**Abstract—** Grooming triggered a timed return without another command. Familiarity stayed at 3/3 on re-entry. Both residents rode the ring and dismounted after a halt. The trial measured a scripted interaction in one browser session.
+
+**Index Terms—** Horse care, familiarity, riding, stirrup alignment
+
+## I. Objective
+
+Keep tack unavailable until a return, preserve familiarity across village visits and check boots and knees on a walking mount [1].
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| macOS arm64, Node 26.15.0 | Simulation | 60 updates per second in test |
+| Three.js 0.180.0, Vite 7.3.8 | Ring | Two resident builds |
+| Playwright Core 1.56.1, Chrome | UI trial | Fresh 1280 × 800 page |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the project root use `npm ci` and `make web` on a clean checkout. This trial reused installed packages and care.wasm.
+2. Run `make test`. Attempt early grooming, tack and riding. Wait ten simulated seconds. Then pet and wait five seconds [2].
+
+### B. Change one condition
+
+3. Groom once. Sample at two, five and seven seconds. Check that an early bridle attempt fails and that walking prevents dismounting.
+4. Start `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Run `CAPTURE=/tmp/fern-track- node stable.browser.mjs` in another terminal [3]. Revisit through Village, fit tack, ride, halt and dismount twice with different riders. Reset and re-enter.
+
+### C. Verify
+
+5. The original outside camera put trees between rider and viewer. Move inside the ring and push trees back. Repeat with `node residents.browser.mjs`, `node bakehouse.test.mjs` and `node smoke.mjs` for regressions. The second framing clipped the track foreground. Reduce the near distance from 5.55 to 4.65. A narrow strip remained. Repeat at 3.4 with the capture prefix `/tmp/fern-edge-`.
+
+## IV. Results
+
+**TABLE I. Care and riding observations**
+
+| Condition | Observation | Evidence |
+|---|---|---|
+| Wait alone, then pet alone | Familiarity 0, then 1 | [2] |
+| Seconds after grooming command, 2 / 5 / 7 | Away / returning / familiar | [2] |
+| Revisit, then reset | 3/3, then 0/3 | [3] |
+| Both builds | Sole and stirrup top at local height 1.04 | [2] |
+| Controls | Two rides and dismounts passed | [3] |
+
+![Fern walking the ring with a mounted resident](11-fern-ring.png)
+
+*Fig. 1. The moving saddle, reins and near stirrup are visible after the camera correction.*
+
+## V. Discussion and limitations
+
+The return follows a timer after care. It demonstrates an unprompted transition, with no independent preference model. Leaving pauses the ring. Reload and reset clear progress. Mount and dismount switch poses immediately. The stirrup and rider share a moving parent. Numeric checks cover local reference points and the screenshots sample two poses, leaving full collision and hoof-slip testing open.
+
+## VI. Conclusion and next experiment
+
+The ring provides a controlled setting for both riders. For P1 item 6, reserve a lake, infield and connected trail space on the island. Compare existing settlement elevations and camera destinations before and after the change.
+
+## References
+
+[1] [Stable and care sequence](../stable.js) and [resident rig](../residents.js)  
+[2] [Care and stirrup checks](../stable.test.mjs)  
+[3] [Browser trial](../stable.browser.mjs)
+
+# 11 · Can the island grow without moving the settlements?
+
+God Mode · 2026-12-15  
+*Written by AI from terrain comparisons and browser trials. Paul requested continued implementation.*
+
+**Abstract—** South Cape added 4,769 non-ocean cells within the existing grid. All 67,232 elevations north of the change matched the saved terrain. The lake and oval have level corridors. Riding still takes place in the separate ring.
+
+**Index Terms—** Terrain generation, coastline, regression testing, camera travel
+
+## I. Objective
+
+Reserve space for mounted travel while preserving settled terrain, the graded mountain road and existing navigation [1].
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| macOS arm64, Node 26.15.0 | Terrain checks | 352 × 272 cells, quarter-unit heights |
+| Chrome, Playwright Core 1.56.1 | Travel trial | Fresh 1280 × 800 page |
+| Original elevation CSV [1] | Control | 95,744 samples |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. In the project root use `npm ci` and `make web` for a clean build. This run reused dependencies and care.wasm. Before editing, compare the saved CSV with the generated heights divided by four. There were zero mismatches.
+2. Keep the grid and all terrain north of Z = 55 fixed. Extend the southern coast around two level loops [2].
+
+### B. Change one condition
+
+3. Run `make test`. The first blend submerged 11 existing coastal cells. Keep the higher elevation in the outer transition band and repeat. Sample three radii at 720 angles for each loop. Attempt sculpting in the lake, infield and central lane [3].
+4. Start `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Run `node smoke.mjs` and `CAPTURE=/tmp/cape-view.png node cape.browser.mjs`. Reload for a fresh world.
+
+### C. Verify
+
+5. Widen the overview after the first capture cropped the oval. Repeat the cape browser trial, checking the four stops, stable, village and old town [4].
+
+## IV. Results
+
+**TABLE I. Terrain comparison [3]**
+
+| Measure | Cells |
+|---|---:|
+| Unchanged north of expansion | 67,232 |
+| Ocean converted to non-ocean | 4,769 |
+| Non-ocean lost after correction | 0 |
+| Lake surface | 1,045 |
+
+![South Cape with Willow Lake, the central lane, stable and grass oval](12-south-cape.png)
+
+*Fig. 1. The overview shows the reserved paths and striped infield south of the farms.*
+
+## V. Discussion and limitations
+
+The lake is a colored surface in the elevation grid. The sampled lanes were level, but the checks omit hoof placement, obstacles and rider turning clearance. The travel trial covers selected destinations. The baseline CSV remains unchanged for future comparisons.
+
+## VI. Conclusion and next experiment
+
+For P1 item 7, place Fern on the cape and walk from the stable to a lookout and shore. Check the path for terrain gaps and collisions before increasing speed.
+
+## References
+
+[1] [Baseline CSV](pearlight-heights.csv)  
+[2] [Cape layout](../cape.js) and [terrain](../terrain.js)  
+[3] [Terrain tests](../terrain.test.mjs)  
+[4] [Travel test](../cape.browser.mjs)

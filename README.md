@@ -1,0 +1,48 @@
+# God Mode · Festival of First Light
+
+## Play Pearlight Isle
+
+Run `make play` to build and open the local browser scene. Click a destination or the ground to travel. Drag to pan, scroll to zoom, right-drag to orbit. Escape returns to the island. R resets all progress. Pick three pears, share one, feed two to the fish, harvest a pair and serve a meal in the village. Clear both stones by dragging toward grass. Progress lasts until reload or reset. Stop the server with Ctrl-C. Use `make web` for static output in dist.
+
+Visit **Old town → Village → Stable** to meet Fern. Pet her, groom her and wait for her to return. Fit the bridle and saddle, then mount and walk the ring. Halt to dismount and switch riders. Leaving the stable pauses the session. Reset or reload clears familiarity.
+
+Requires Rust stable via rustup, Node 22.12+ with npm, Make, curl, tar and shasum. First build downloads locked packages and optionally a checksum-verified Rust target under target/. The care rule uses a direct WebAssembly export. Three.js handles rendering and picking. The island has a separate farm ledger. The orchard remains a separate CLI experiment.
+
+At dusk, Sol hangs a lantern beside Ira’s. Did the hand make that happen? Replay the week without it.
+
+[Design and playtest](docs/design.md) · [UML and technology decision](docs/architecture.md) · [Recorded runs](docs/traces.jsonl)
+
+## Run the experiment
+
+Requires Rust, Cargo and Make. The simulation has no external crates. From this directory run
+
+    make test
+    make -s run MODE=offer
+    make -s compare | grep '"day":8'
+
+Compare runs wait, offer and take. Each starts from identical conditions. Standard output is JSON Lines with one record per resident per day. Shared counts are end-of-day snapshots repeated on both records. Count them once. Rebuild the fixture with `make -s compare > docs/traces.jsonl`.
+
+| Day 8 | Lanterns | Sol's craft | Pantry | On tree | Held by hand | Thanks | Resistance |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Wait | 3 | 0 | 3 | 1 | 0 | 0 | 0 |
+| Offer | 5 | 4 | 0 | 4 | 0 | 2 | 0 |
+| Take | 1 | 0 | 0 | 0 | 4 | 0 | 1 |
+
+The shared harvest shifts Sol from gathering to making. Now the village has more lights but no stored meals. A storm that strips the orchard tomorrow would change the value of today's decision.
+
+The orchard is a headless rules experiment. The camera, hand, physics, artwork, weather and spending powers below are proposed work. The numbers demonstrate consequences of chosen rules. Playtesting determines whether people care about them.
+
+## Session notebook
+
+[Resume here](BACKLOG.md) · [Care and terrain](docs/care.md) · [Transcript excerpts](docs/transcript.md) · [Lab reports](docs/lab.md)
+
+[Reusable reporting directives](docs/lab-directives.md) · [Blank lab template](docs/lab-template.md)
+Choose Village → Tour homes → Next house to see the five exteriors. Back to well restores the plaza view.
+
+## Voxel edition
+
+Run `make play` with Node, npm and Rust installed. Use Old town for the original encounters. Choose East city and select a landmark. Routes → Beans → Assign Sol → Follow cart starts a repeat job. Choose another route to assign its worker independently. Each delivery adds one meal up to 12. Serve meals in Village to free capacity.
+
+Map shows five-unit contours. Hover for height, select land to travel or Save CSV for the current elevation grid. Sculpt opens the mountain brush. Click to raise or lower, drag to pan and use Undo to reverse edits. Editable bands are north of Z −26 and south of Z 50. Roads on the mountain are protected. Reload or Reset loses edits and game progress. Export before leaving.
+
+The headerless [baseline CSV](docs/pearlight-heights.csv) has 272 rows north to south and 352 columns west to east. Zero-based cell (column, row) starts at (column − 176, row − 136) in X,Z. One horizontal unit per cell and 0.25 vertical increments. Town ground is zero. Ocean cells use −1.25. Buildings and decorative water are separate from ground heights.
