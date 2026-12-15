@@ -1642,3 +1642,66 @@ The comparison passed. Paul prioritized independent island trails. A day-nine st
 
 [1] [Simulation](../src/lib.rs)
 [2] [Comparison tests](../orchard.test.mjs)
+
+# 26 · Can a resident explore the island without visiting the stable?
+
+God Mode · 2026-12-15 · Baseline 6147361
+*AI development record from code, test runs and a Chrome capture. Paul requested island trails alongside the horse area.*
+
+**Abstract—** A network of guided footpaths reached 12 stops from Old town. All 24 directed trips passed sampled movement checks. Chrome verified a return to town, a map pause and access to the stable. Scenery clearance still needs visual review along the longer paths.
+
+**Index Terms—** walking, route graph, terrain, navigation
+
+## I. Objective
+
+Reach the summit, lake and village on foot, reverse course and retain access to Fern.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Route checks | Original island terrain |
+| Vite 7.3.8 and Chrome | Interactive check | Playwright, 1280 × 800 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the repository root run `git show 6147361:game.js | grep "South cape"`. The island menu offered the cape. There was no walking network.
+
+### B. Change one condition
+
+2. Link signposts on existing terrain and follow a resident with the island camera [1]. Sampling the summit at 0.05 world unit intervals revealed a 1.75 unit jump. A short local smoothing window still left a 0.65 unit change during one tick. Apply forward and backward grade limits to the whole climb.
+3. In Chrome a goat animation variable shadowed the journey state. Rename it and target the visible title separately from the hidden town marker. The bridge capture then showed disconnected path ends. Add sloped planks and repeat.
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. Start `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. From another shell run `CAPTURE=/tmp/walk.png node walks.browser.mjs && node smoke.mjs`. Each browser script opens a fresh page [2], [3].
+
+## IV. Results
+
+**TABLE I. Route and browser checks**
+
+| Condition | Observation | Evidence |
+|---|---|---|
+| Walk at 0.04 s ticks | 24 trips completed with successive elevation changes below 0.35 world units | [1] |
+| Browser navigation | Six stops counted including skipped legs. Distance display held while the map was open | [2] |
+| Return to other activities | Stable opened and village delivery passed | [2], [3] |
+
+![Resident beside the Spring bridge sign with two destinations and map controls](26-spring-walk.png)
+
+*Fig. 1. The second visited stop offers Old town and Rice terraces. Planks connect the crossing to both banks.*
+
+## V. Discussion and limitations
+
+The route checks cover position and arrival. They do not measure foot contact, camera occlusion or every tree along the route. The build passed with a chunk size warning.
+
+## VI. Conclusion and next experiment
+
+Guided travel works independently of horse care. The P1 visual check will follow the summit and lakeshore on a narrow screen and record any point where scenery hides the walker.
+
+## References
+
+[1] [Route model](../walks.js) and [movement checks](../walks.test.mjs)
+[2] [Browser journey](../walks.browser.mjs)
+[3] [Village smoke test](../smoke.mjs)

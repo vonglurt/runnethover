@@ -42,6 +42,13 @@ dialog{background:#123b3b;color:ivory;border:none;padding:16px;border-radius:18p
 #storeTrial td{padding:4px;color:#bce5d8;font-weight:700}
 #storeTrial #storeOutcome{margin:8px 0 0}
 #lanternStudy:has(#storeTrial:not([hidden])) :is(#mentorToggle,#lesson,#ruleNote){display:none}
+.hiking>canvas{pointer-events:none}
+.hiking :is(#stock,#perf,#shape,#transport,#atlasBtn){display:none}
+#walkMap canvas{width:min(70vw,44vh);height:auto;cursor:default;border-radius:12px}
+#walkMap section{display:flex;align-items:center;gap:10px;margin:12px 0;flex-wrap:wrap}
+#walkMap ol{line-height:1.85;padding-left:26px;margin:0}
+#walkMap button{color:#153e37}
+@media(max-width:580px){#walkMap ol{columns:2;font-size:12px;line-height:1.6}#walkMap section{justify-content:center}}
 </style>
 <header><small>GOD MODE　 /　03</small><h1>Pearlight Isle</h1></header>
 <aside id="stock"></aside><div id="perf">Starting…</div>
@@ -53,4 +60,7 @@ dialog{background:#123b3b;color:ivory;border:none;padding:16px;border-radius:18p
 <nav><button id="shape">Sculpt</button><button id="atlasBtn">Map</button><button id="transport">Routes</button><button id="home">Island</button><button id="plus" aria-label="Zoom in">＋</button><button id="minus" aria-label="Zoom out">−</button><button id="spin">Orbit ↻</button><button id="reset">Reset</button></nav>
 <section id="villagePanel" hidden aria-label="Village inspection"></section>
 <footer><strong id="title">Raising the island…</strong><p id="tip" aria-live="polite"></p><div id="actions"></div></footer>
+<dialog id="walkMap" aria-label="Island trails"><strong>Island trails</strong>　 North ↑
+<section><canvas width="704" height="832" aria-label="Red circle marks your location"></canvas><ol></ol></section>
+<form method="dialog">Red ring · You　 ✓ Visited　 <button>Back</button></form></dialog>
 <dialog id="atlas"><b>Height map · North ↑</b><span id="coords">Select land to travel</span><canvas id="map"></canvas>Contours every 5 units · Gold roads　<button id="csv">Save CSV</button> <button id="closeMap">Close</button></dialog><script type="module" src="/game.js"></script></html>

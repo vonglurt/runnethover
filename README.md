@@ -2,6 +2,8 @@
 
 ## Play Pearlight Isle
 
+Choose **Trails** from the island screen to start on foot in Old town. Pick a destination at each signpost. Open **Trail map** to pause and check your position. For Willow Lake, take Spring bridge → Rice terraces → Farm lane → Sail club → South pier. **Island** leaves your walk in place until you return, reset or reload.
+
 Run `make play` to build and open the local browser scene. Click a destination or the ground to travel. Drag to pan, scroll to zoom, right-drag to orbit. Escape returns to the island. R resets all progress. Pick three pears, share one, feed two to the fish, harvest a pair and serve a meal in the village. Clear both stones by dragging toward grass. Progress lasts until reload or reset. Stop the server with Ctrl-C. Use `make web` for static output in dist.
 
 Visit **Old town → Village → Stable** to meet Fern. Pet her, groom her and wait for her to return. Fit the bridle and saddle, then mount and walk the ring. Halt to dismount and switch riders. Leaving the stable pauses the session. Reset or reload clears familiarity.

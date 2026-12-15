@@ -9,6 +9,7 @@ test:
 	node residents.test.mjs
 	node stable.test.mjs
 	node riding.test.mjs
+	node walks.test.mjs
 	node oval.test.mjs
 	node pace.test.mjs
 	node lake.test.mjs

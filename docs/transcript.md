@@ -237,3 +237,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Paul** — “afternoon. you are worthy. lets continue coding. also, can we have in addition to the horse area can we have trails to explore the island.”
 
 **Assistant** (progress excerpt) — “I’ll make them walkable from the island menu without needing to visit the stable.”
+
+**Assistant** (progress excerpts) — “I found routes that can use the existing spring bridge, rice terraces and mountain switchbacks.” “The terrain check found a drop at the spring bridge and steep steps on the summit climb.” “Trails is now in the island menu.” “All 24 directed walks passed the route tests.”
+
+**Assistant** (closing summary, paraphrased) — The guided walks connect 12 stops independently of the stable. Browser checks passed after adding bridge ramps. Long-route camera clearance remains to be checked.

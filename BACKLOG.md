@@ -1,6 +1,9 @@
 # Resume here
 
-**Next experiment — island walks.** Add mapped footpaths, a walking resident and route choices independent of the stable. Verify travel in both directions.
+**Next experiment — day-nine storm.** Replay the same orchard under fair weather and a storm. Record the first divergent meal and compare stores.
+
+- [x] Island walks · 12 stops, 24 directed trips, map and walking resident independent of the stable.
+- [ ] P1 · Inspect the summit and lakeshore on a narrow screen for obstructed camera views and scenery collisions.
 
 ## P0 · Current sequence
 
