@@ -58,3 +58,5 @@ For the **Lake race**, mount Fern and choose the course in the stable. Start at 
 ## Water access
 
 At **Old town → Billy’s pasture**, choose **Watch shepherd**. After Billy drinks, **Visit potter** opens a trial without written hints. End the visit to resume normal village controls. Use **Inspect Billy** or **Inspect potter** for need, supply and access. **Save events** downloads local JSON Lines. Reset clears the session.
+
+In **Village → Village totals**, compare household resources and work. Choose **Trace water** to follow the potter’s shortage to the well. The water count covers one tracked resident. Shared meals are counted once, including meals in preparation.

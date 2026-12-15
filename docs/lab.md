@@ -1066,3 +1066,66 @@ The mechanics and export passed. Keep the five-player study open. Next trace one
 [1] [Study design](care.md)
 [2] [Event model](../care.js) and [tests](../care.test.mjs)
 [3] [Browser trial](../care.browser.mjs)
+
+# 17 · Does a village shortage trace back to the blocked well?
+
+God Mode · 2026-12-15 · Baseline 0609391
+*Written by AI from the inspection model and Chrome trial. Paul requested continued backlog work.*
+
+**Abstract—** The panel linked the potter’s household to a full but inaccessible well. The count stayed at one while drinking and reached zero on relief. Water tracking covers one resident.
+
+**Index Terms—** Village inspection, water access, shared stock
+
+## I. Objective
+
+Trace the same need through village totals, a household and its workplace. Preserve shared meal totals during preparation.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| macOS arm64, Node 26.15.0 | State checks | Five homes, three cart routes |
+| Playwright Core 1.56.1 | UI test | Chrome, 1280 × 800 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Use `npm ci` and `make web` in a clean checkout. This run reused the installed dependencies and care.wasm.
+2. Run `make test`. Compare blocked, drinking and relieved fixtures. In the meal fixture one plated meal should leave zero in the pantry [1].
+
+### B. Change one condition
+
+3. Start `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. In another terminal run `CAPTURE=/tmp/god-village.png node inspection.browser.mjs`.
+4. On a fresh page inspect Village totals, select Trace water and drag the stone clear. Wait for drinking to finish and reopen the panel. Check Pottery on the house tour [2].
+
+### C. Verify
+
+5. Run `node bakehouse.test.mjs` and `node care.browser.mjs` on fresh pages. Both passed. The production build passed with a bundle size warning.
+
+## IV. Results
+
+**TABLE I. One tracked resident [1], [2]**
+
+| Condition | Unmet needs | Work |
+|---|---:|---|
+| Blocked path | 1 | Waiting for water |
+| Drinking fixture | 1 | Waiting for completion |
+| Drink complete | 0 | One vessel made |
+
+![Village totals beside the potter’s blocked route](18-village-totals.png)
+
+*Fig. 1. The panel identifies the Pottery shortage and shows current shared stock before intervention.*
+
+## V. Discussion and limitations
+
+The summary reads the same supply and movement state as the game. The five homes are associated with workplaces for inspection. The loft has no production record and the other households have no simulated thirst. The water result cannot be extrapolated to the whole population.
+
+## VI. Conclusion and next experiment
+
+The inspection traced a single shortage through resolution. Next compare grass recovery and reachable water in a shared pasture before and after grazing rotation.
+
+## References
+
+[1] [Village summary](../inspection.js) and [fixtures](../inspection.test.mjs)
+[2] [Browser test](../inspection.browser.mjs)

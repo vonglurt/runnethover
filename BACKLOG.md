@@ -1,6 +1,6 @@
 # Resume here
 
-**Next experiment — village inspection.** Trace a shortage across home, workplace and village views to the inaccessible resource.
+**Next experiment — shared pasture.** Add sheep alongside Billy and compare grass recovery, crowding and access to water before and after rotating grazing areas.
 
 ## P0 · Current sequence
 
@@ -26,7 +26,8 @@ The sequence is provisional. Village scale informs human proportions, rider join
 - [x] Reuse the event format for care. Add inspection, the shepherd demonstration and the unprompted [transfer test](docs/care.md).
 - [ ] Run the transfer study with five new players. Record explanations and test the four-of-five criterion in docs/care.md.
 
-- [ ] Inspect homes, workplaces and village totals. Trace one shortage from household to inaccessible resource.
+- [x] Inspect homes, workplaces and village totals. Trace one shortage from household to inaccessible resource.
+- [ ] Extend household water records beyond the potter and model weaving output for the loft.
 - [ ] Sheep and goats share grazing land. Test grass regrowth, crowding, water access and pasture rotation.
 - [ ] Shape land. Remove and stack stones, till rows and redirect runoff. Check water and rock conservation.
 - [ ] Return to the orchard. Add meal provenance, skill-based work speed, mentorship, resistance and a day-nine storm.

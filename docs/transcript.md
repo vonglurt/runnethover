@@ -183,3 +183,9 @@ See the [lab report](lab.md) for the results and design proposals.
 ## 2026-12-15 · Care transfer
 
 **Assistant** (progress excerpts, chronological) — “The rider update is committed as `8b35b2b`.” “The first browser run caught two issues. The shepherd rolled the stone into the fence, and the test drag missed the potter’s stone.” “The corrected demonstration passed.” “The 2.5-second clearance was an automated drag, so I’ll keep the human playtest open.”
+
+## 2026-12-15 · Village inspection
+
+**Assistant** (progress excerpts, chronological) — “The village panel now shows all five homes and their associated work.” “The panel showed one unmet need while the route was blocked and zero after the potter drank.” “The bakehouse and shepherd checks also passed.”
+
+**Assistant** (closing summary, paraphrased) — Both lake directions, boarding animations, care transfer mechanics and the village summary were committed locally. The human study remains open. The next implementation experiment is shared pasture.

@@ -1,3 +1,4 @@
+import {inspectVillage} from './inspection.js'
 import {careLog,exportCare} from './care.js'
 import {lakeScenery,lakePoint,lakeLength,landmarks} from './lake.js'
 import {physicalGate,advanceLap,newLap,ovalPoint,lapLength} from './oval.js'
@@ -250,6 +251,7 @@ const parts={group,mesh,ball,box}
 let horse=stableState(),drawStable
 const shepherd=group(pasture,0,0,-1.3)
 const guide=resident(shepherd,1,parts)
+let villageOpen=false
 let log,demo=-1,transfer=false,inspection=false
 function demonstrate(){
  thirsty=true;goatReset();demo=0;prev=''
@@ -585,7 +587,7 @@ function visit(){
  goalZoom=.172;notice='';prev=''
 }
 function focus(i){
- inspection=false;transfer=false
+ villageOpen=false;inspection=false;transfer=false
  follow=-1
  stop=-1
  area=i;const [,x,z]=places[i];dest.set(x,i===8?25:i===20?7:i===19?4:i?1:0,z)
@@ -643,11 +645,21 @@ function refresh(){
  const ripe=ledger&15,basket=ledger>>4&15,meals=ledger>>8&15,count=ledger>>12&15,thanks=ledger>>16&15
  const status=t=>t===240?'Thirst relieved':t>=150?'Drinking':t?'Walking to water':''
  const msg=notice&&time<until?notice:''
- const key=[...lines.map(r=>[r.active,r.load,r.stock,r.delivered,r.distance===r.length]),ledger,area,stage,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
+ const key=[...lines.map(r=>[r.active,r.load,r.stock,r.delivered,r.distance===r.length]),ledger,area,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
  if(prev===key)return
  prev=key
  $('stock').innerHTML=[['Pears',basket],['Fish',count],['Meals',meals],['Thanks',thanks]].map(([n,v])=>'<span>'+n+' <b>'+v+'</b></span>').join('')
  fruit.forEach((f,i)=>f.visible=i<ripe);lamps.forEach((l,i)=>l.visible=i<thanks)
+ const report=area===3?inspectVillage({clear:personClear,tick:personTick,ripe,basket,fish:count,meals,stage,thanks,lines}):null
+ const summary=$('villagePanel')
+ summary.hidden=!villageOpen||area!==3||transfer||stop>=0
+ if(!summary.hidden){
+  summary.innerHTML='<h2>Village totals</h2><p>'+report.summary+'<br>'+report.needs+'</p>'+
+   report.rows.map(r=>'<div><b>'+r.name+'</b><br>'+r.home+'<span>'+r.work+'</span></div>').join('')+
+   '<button id="traceWell">Trace water</button><button id="closeVillage">Close</button>'
+  $('traceWell').onclick=()=>{villageOpen=false;inspection=true;refresh()}
+  $('closeVillage').onclick=()=>{villageOpen=false;refresh()}
+ }
  const panel=$('actions')
  let used=0
  function button(name,fn,off=false){
@@ -762,12 +774,16 @@ function refresh(){
  }
  if(stop>=0){
   $('title').textContent=homes[stop].name+' · '+(stop+1)+' / 5'
-  tip=['A sheltered porch beside the potter’s path.','A wide awning and a low side wing.','A second floor beneath the steepest gable.','A shallow green roof with a side extension.','A blue roof facing the well above the pond.'][stop]
+  const architecture=['A sheltered porch beside the potter’s path.','A wide awning and a low side wing.','A second floor beneath the steepest gable.','A shallow green roof with a side extension.','A blue roof facing the well above the pond.'][stop]
+  const row=report.rows[stop]
+  tip=architecture+' '+row.home+' · '+row.work
+  if(stop===0)button('Trace water',()=>{focus(3);inspection=true})
   if(stop===1)button('Enter bakehouse',enterKitchen)
   button('Next house',visit);button('Back to well',()=>focus(3));break
  }
  tip=personTick===240?'The potter made a new vessel. Serve meals to light the houses.':status(personTick)||'The potter keeps looking at the well. What is in the way?'
- if(inspection)tip=log.inspect('Potter',true,personClear,personTick)
+ if(inspection)tip=report.trace+' '+log.inspect('Potter',true,personClear,personTick).split(' · ').at(-1)
+ button('Village totals',()=>{villageOpen=true;inspection=false})
  button(inspection?'Close inspection':'Inspect potter',()=>inspection=!inspection)
  if(log.events.length)button('Save events',()=>exportCare(log))
  button('Stable',enterStable)
