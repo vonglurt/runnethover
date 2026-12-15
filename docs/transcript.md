@@ -269,3 +269,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Paul** — “can we additionally split the island with a t-shaped chain. where we split the island with a perpendicular to the current chain. and to seperate the down and tcity and the farm. esentially we are rearranging the whole island. to be more vast and geologically driven.”
 
 **Assistant** (excerpt) — “I’ll keep the northern range as the top of the T and add a spine running south between Old Town and East City.”
+
+**Assistant** (progress excerpts) — “To make room for the perpendicular ridge, I’ll move East City farther east and group the farms west of the divide.” “Chrome showed that a foreground peak hid the walker at Wind Pass.” “Chrome now shows the walker at Wind Pass, and Mae delivered squash from the relocated farm to the depot.”
+
+**Assistant** (closing summary, paraphrased) — The Divide overview, 14 stops, 30 directed walks, relocated farm deliveries and stable entry passed. The world uses the existing grid. Separate drainage for the new spine is next.

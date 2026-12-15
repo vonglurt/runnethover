@@ -1,3 +1,4 @@
+import {cityShift,divide} from './divide.js'
 import {hillside,lots,civic} from './districts.js'
 import {uplift,cutRiver} from './highlands.js'
 import {relief,ascent,bench,host,sites} from './geology.js'
@@ -36,7 +37,7 @@ function earth(x,z){
   const roll=3.5+2*sin(x*.11)+2*cos(z*.12)+crag*.34
   h=max(h,roll*sat(max(z-49,-x-70,x-101)/16)*sat((.94-r)*9)*sat((abs(z)-18)/10))
  }
- h=max(h,3.25*sat((7.6-hypot(x-47,z+1))/3))
+ h=max(h,3.25*sat((7.6-hypot(x-47-cityShift,z+1))/3))
  h=max(h,8*sat((11-hypot(x+110,(z+4)*1.2))/3.6))
  for(let j=0;j<7;j++)if(hypot((x+59-j*1.5)/(12.5-j*.5),(z+10-j*4.25)/3)<1)h=max(h,(6-j)*.44)
  return h*coast+sea*(1-coast)
@@ -51,8 +52,9 @@ for(let i=0;i<heights.length;i++){
   y=level
   if(water)reserve[i]=0x329eba
  }
+ if(!reserve[i])y=divide(x,z,y)
  const rise=hillside(x,z)
- if(rise&&z>=-27)y+=rise
+ if(rise&&z>=-27)y=rise+3.25*sat((7.6-hypot(x-47-cityShift,z+1))/3)
  else if(rise&&!reserve[i])y=max(y,rise)
  if(z>=55){
   const edge=hypot(max(0,abs(x)-42),z-88)

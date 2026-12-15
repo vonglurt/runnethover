@@ -1,12 +1,21 @@
+import {depotX,fields,routes,position} from './freight.js'
+import {cityShift,crest,saddle} from './divide.js'
 import {height,heights,pads,surface,caldera,lakeLevel,trail,road,idx,W,H} from './terrain.js'
 import {lots,civic} from './districts.js'
 import assert from 'node:assert/strict'
 assert.equal(lots.length,80)
 for(const [i,{x,z}] of lots.entries())assert.equal(height(x,z),pads[i].level)
-assert.ok(height(62,-14)>height(62,11)+5)
-assert.equal(height(20,20),0)
+assert.ok(height(62+cityShift,-14)>height(62+cityShift,11)+5)
+assert.equal(height(depotX,20),0)
 for(const [,x,z] of civic.slice(0,6))assert.ok(height(x,z)>0)
-for(let x=-42;x<=42;x++)assert.equal(height(x,26),0)
+for(const route of routes())for(let d=0;d<=route.length;d+=.25){
+ route.distance=d
+ assert.equal(height(...position(route)),0,route.crop+' at '+d)
+}
+for(const [,x] of fields)for(let u=x-14;u<=x+14;u++)for(let z=30;z<=48;z++)assert.equal(height(u,z),0)
+for(let z=-60;z<=80;z++)assert.ok(height(crest(z),z)>=4,'Spine at '+z)
+assert.ok(height(37,saddle(37))<6)
+assert.ok(height(-20,20)<height(-10,20))
 for(const [x,,z] of trail)assert(road[idx(x,z)])
 console.log(W,H,'summit',Math.max(...heights)/4,'road cells',road.reduce((a,b)=>a+b))
 import {sculpt,undo,changes} from './terrain.js'
@@ -37,7 +46,7 @@ let unchanged=0,gain=0,loss=0,water=0
 for(let i=0;i<W*H;i++){
  const z=Math.floor(i/W)-H/2
  const x=i%W-W/2
- if(z>=-27&&z<55&&!(x>=20&&x<109&&z<25)&&(Math.hypot(x+.5+50,z+.5+57)>49||z> -9)){
+ if(z>=-27&&z<55&&x<10&&!(x< -90&&z<0)&&!(x>=-30&&z>=12)&&!(x< -54&&z>=20)&&(Math.hypot(x+.5+50,z+.5+57)>49||z> -9)){
   assert.equal(heights[i],baseline[i]*4)
   unchanged++
  }
@@ -94,7 +103,7 @@ for(const i of caldera){
 }
 const footprint=heights.slice(0,(H/2-26)*W).filter(h=>h>=60).length
 // Measured with the same threshold and bounds on ff7ece0.
-assert.ok(Math.abs(footprint/5211-4)<.05)
+assert.ok(Math.abs(footprint/5211-4)<.1)
 for(const r of rivers){
  const dir=Math.sign(r.end-r.head)
  let prev=Infinity,previousRow

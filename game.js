@@ -1,3 +1,4 @@
+import {cityShift,crest} from './divide.js'
 import {mountainWeather} from './mountain-view.js'
 import {mines} from './mines.js'
 import * as hike from './walks.js'
@@ -19,7 +20,7 @@ import {bakehouse} from './bakehouse.js'
 import {surface,lakeLevel,height,trail,coastScale,sculpt,undo,changes,W,H} from './terrain.js'
 import {columns,atlas} from './atlas.js'
 import {civic,street,lots} from './districts.js'
-import {routes,position,step as freightStep} from './freight.js'
+import {fields,depotX,routes,position,step as freightStep} from './freight.js'
 import {homes} from './village.js'
 import {school,swim,shoreline} from './swimming.js'
 import {koi} from './koi.js'
@@ -145,7 +146,7 @@ function path(x,z,X,Z,width=1.4){
 }
 for(const a of [[-10,0,-11,-6],[-10,0,-5,3],[-5,3,1,2],[1,2,4,-3],[1,2,8,7],[8,7,12,8],[-11,-6,-3,-4],[-3,-4,1,2],[10,-3,10,4],[10,4,8,7]])path(...a)
 function pine(x,z,h){
- if(x> -71&&x< -30&&z< -11)return
+ if(x> -71&&x< -30&&z< -11||x<15&&x> -100&&z>24&&z<50||x>52&&x<134&&z<25&&z> -26&&h>4)return
  const y=height(x,z);if(y<0||y>13||z< -26||z>50)return
  if(y===0)shadow(fixed,x,z,h*.54,h*.38)
  box(fixed,wood,x,y+h*.2,z,.27,h*.4,.27)
@@ -415,19 +416,23 @@ function landmark(i){
 }
 for(let i=0;i<6;i++)landmark(i)
 
-for(let i=0;i<16;i++)box(fixed,0xd2bc8b,47,height(47,1+i*.41)+.04,1+i*.41,2,.26,.52)
+for(let i=0;i<16;i++)box(fixed,0xd2bc8b,47+cityShift,height(47+cityShift,1+i*.41)+.04,1+i*.41,2,.26,.52)
 // A pair of three-way forks threads each gap between greens.
-const S=(i,q)=>street(i,q*pi/2)
+function S(i,q){
+ const [x,z]=street(i,q*pi/2)
+ return [x-cityShift,z]
+}
 for(const a of [
  [S(0,1),[33,-1],S(2,3)],[[33,-1],[37,-3],[40,-8],[44,-11],S(0,0)],
  [[44,-11],[49,-12],S(1,2)],[[49,-12],[51,-9],[55,-5],[62,-1]],
  [S(1,1),[62,-1],S(3,3)], [S(2,0),[45,10],[50,10],S(3,2)],
  [[45,10],[47,8],[47,7]],[[50,10],[51,6],[55,2],[62,-1]],
  [S(1,0),[75,-14],[79,-8],[80,-1]], [S(3,0),[74,11],[79,6],[80,-1]],
- [[80,-1],S(4,2)], [S(2,2),[21,12],[20,20]],[[21,12],[21,5],[17,3],[10,4]],
+ [[80,-1],S(4,2)], [S(2,2),[21,12],[20,20]],[[21,12],[21,5],[18,3]],
  [[21,5],[21,-5],[22,-11],S(0,2)], [S(2,1),[33,23],[30,26]]
-])lane(a,1.69)
-for(const [x,z] of [[39,2],[55,-1],[47,-17],[73,0],[25,0],[37,-23],[67,21],[75,-5],[45,15]]){
+])lane(a.map(([x,z])=>[x+cityShift,z]),1.69)
+for(const [u,z] of [[39,2],[55,-1],[47,-17],[73,0],[25,0],[37,-23],[67,21],[75,-5],[45,15]]){
+ const x=u+cityShift
  mesh(fixed,'gem',0x81a84f,x,height(x,z)+.12,z,4.4,1.75,3.7)
  pine(x,z,4.1);pine(x+1,z+.88,2.6)
 }
@@ -450,7 +455,7 @@ for(let j=0;j<7;j++){
  mesh(fixed,'cone',0xaec753,x+m,y+.67,z+k,.62,1.19,.62)
 }
 lane([[-42,9],[-36,3],[-39,-11],[-52,-17],[-74,-11],[-98,-2]],1.72)
-path(20,20,20,26,2.5);path(-42,26,42,26,2.5)
+path(depotX,20,depotX,26,2.5);path(-84,26,0,26,2.5)
 path(-42,26,-42,9);path(-42,9,-21,9)
 let lines=routes()
 const carts=[],crates=[]
@@ -477,9 +482,9 @@ for(const [i,line] of lines.entries()){
  box(wagon,0x39627b,0,1,.96,.68,.87,.54);ball(wagon,0xe5ab79,0,1.75,.97,.62,.65,.65)
  disc(wagon,c,0,2,.97,.94,.94,.16)
 }
-box(fixed,0xe7b865,17,1.62,20,4,3.24,4)
-box(fixed,0x285650,17,3.37,20,4.6,.48,4.5)
-box(fixed,wood,19,1.16,20,.18,2.3,2.7)
+box(fixed,0xe7b865,depotX-3,1.62,20,4,3.24,4)
+box(fixed,0x285650,depotX-3,3.37,20,4.6,.48,4.5)
+box(fixed,wood,depotX-1,1.16,20,.18,2.3,2.7)
 const walkers=lots.length*2,dummy=new T.Object3D()
 const crowd=(g,color)=>{
  const m=new T.InstancedMesh(geo[g],new T.MeshStandardMaterial({color}),walkers)
@@ -568,7 +573,7 @@ for(const ms of sets.values())if(ms.length>1){
  ms.forEach((m,i)=>{batch.setMatrixAt(i,m.matrixWorld);m.removeFromParent()})
  land.add(batch)
 }
-const places=[['Island',0,0],['Orchard',-11,-6],['Billy’s pasture',-10,5],['Village',10,-3],['Fish farm',12,11],['Spring',-20,3],['Old town',0,0],['East city',58,-1],['Highlands',-50,-50],['Farm belt',0,32],['Depot',20,20],['Wheat',-42,36],['Beans',0,36],['Squash',42,36],...civic.map(([name,x,z])=>[name,x,z])]
+const places=[['Island',0,0],['Orchard',-11,-6],['Billy’s pasture',-10,5],['Village',10,-3],['Fish farm',12,11],['Spring',-20,3],['Old town',0,0],['East city',58+cityShift,-1],['Highlands',-50,-50],['Farm belt',-42,32],['Depot',depotX,20],...fields.map(([name,x])=>[name,x,36]),...civic.map(([name,x,z])=>[name,x,z])]
 const marks=places.slice(1).map(([name,x,z],i)=>{
  const el=document.createElement('button');el.className='marker';el.textContent=name
  el.onclick=()=>focus(i+1);document.body.append(el)
@@ -586,11 +591,20 @@ function frame(dt){
  center.lerp(dest,t);zoom+=(goalZoom-zoom)*t;angle+=(goalAngle-angle)*t
  const a=innerWidth/innerHeight,h=Math.max(24,35/a)*zoom
  Object.assign(camera,{left:-a*h,right:a*h,top:h,bottom:-h})
- camera.position.copy(center).add(new T.Vector3(250*sin(angle),190+Math.min(zoom,2)*90,250*cos(angle)))
+ const elevation=190+Math.min(zoom,2)*90
+ let distance=area===34?87:250
+ // Shorten the horizontal camera offset when a nearby ridge blocks the walker.
+ if(area===31||(area===34&&zoom<2)){
+  for(let d=.75;d<=62;d+=.5){
+   const above=surface(center.x+d*sin(angle),center.z+d*cos(angle))-center.y+1.4
+   if(above>0)distance=Math.min(distance,elevation*d/above)
+  }
+ }
+ camera.position.copy(center).add(new T.Vector3(distance*sin(angle),elevation,distance*cos(angle)))
  camera.lookAt(center);camera.updateProjectionMatrix();camera.updateMatrixWorld()
  for(const {el,pos,id} of marks){
  const v=pos.clone().project(camera)
- el.hidden=area===33||area===8||area===32||area===31||area===30||area===29||area===28||area===27||area===26||area===25||area===24||area===23||area===22?true:id>=14?(id<20?(area!==7||zoom<.83):zoom<1.5):zoom>2.1?!(id>=6&&id<=9):zoom<.53||id===6||(id>9&&zoom<.85&&area!==9)||(id<6&&zoom>1.47)
+ el.hidden=area===34||area===33||area===8||area===32||area===31||area===30||area===29||area===28||area===27||area===26||area===25||area===24||area===23||area===22?true:id>=14?(id<20?(area!==7||zoom<.83):zoom<1.5):zoom>2.1?!(id>=6&&id<=9):zoom<.53||id===6||(id>9&&zoom<.85&&area!==9)||(id<6&&zoom>1.47)
  el.style.left=(1+v.x)*50+'%';el.style.top=(1-v.y)*50+'%'
  }
 }
@@ -624,7 +638,7 @@ function focus(i){
  follow=-1
  stop=-1
  area=i;const [,x,z]=places[i];dest.set(x,i===8?17:i===20?7:i===7||i>=14&&i<=19?height(x,z)+1:i?1:0,z)
- goalZoom=i>=14?(i===20?.93:i===21?.91:.49):i===0?4.62:i>=6?[1,1.63,1.85,1.82,.64,.62,.62,.62][i-6]:i===3?.352:i===4?.265:i?.22:1;goalAngle=i===3?-.11:i===8?.44:i===7?-.49:.18;notice='';prev='';hand.visible=false
+ goalZoom=i>=14?(i===20?.93:i===21?.91:.49):i===0?4.62:i>=6?[1,1.63,1.85,1.82,.64,.62,.62,.62][i-6]:i===3?.352:i===4?.265:i?.22:1;goalAngle=i===3?-.11:i===8?.44:i===7?.46:.18;notice='';prev='';hand.visible=false
 }
 let trailIndex=0,radius=3,brush=1,editMsg=''
 const cursor=ring.clone();cursor.visible=false;cursor.scale.setScalar(radius/.94);land.add(cursor)
@@ -655,6 +669,12 @@ function goatReset(){
  goatTick=0;goatClear=false;rock.position.set(0,.59,0)
 }
 let basin=-1
+function divideView(){
+ focus(0);area=34
+ dest.set(8,10,0);center.copy(dest)
+ goalAngle=angle=0
+ goalZoom=zoom=Math.max(133/Math.max(24,35/(innerWidth/innerHeight)),176/Math.max(24*innerWidth/innerHeight,35))
+}
 function visitRange(i){
  focus(0);area=33;basin=i
  const r=climate.state.basins[i]?.r
@@ -737,17 +757,24 @@ function refresh(){
  }
  function go(i){button(places[i][0],()=>focus(i))}
  document.body.classList.toggle('inside',area===30||area===29||area===28||area>=24&&area<=26)
- document.body.classList.toggle('hiking',area===31||area===32||area===33)
- $('title').textContent=area===33?'Mountain weather':area===32?'Foundry':area===31?hike.stops[walk.route?hike.destination(walk):walk.at][0]:area===30?'Runoff · '+plot.tick+' / 40':area===29?'Shared pasture':area===28?'Willow trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt'):area===27?stops[stopIndex][0]:area===26?'Fern · '+horse.phase:area===25?'Residents · '+exercise:area===24?'Bakehouse · '+['Pantry','Kitchen','Dinette'][stage]:area===23?'Shape earth':area===22?'Terrain survey':places[area][0]
+ document.body.classList.toggle('hiking',area===31||area===32||area===33||area===34)
+ $('title').textContent=area===34?'The Great Divide':area===33?'Mountain weather':area===32?'Foundry':area===31?hike.stops[walk.route?hike.destination(walk):walk.at][0]:area===30?'Runoff · '+plot.tick+' / 40':area===29?'Shared pasture':area===28?'Willow trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt'):area===27?stops[stopIndex][0]:area===26?'Fern · '+horse.phase:area===25?'Residents · '+exercise:area===24?'Bakehouse · '+['Pantry','Kitchen','Dinette'][stage]:area===23?'Shape earth':area===22?'Terrain survey':places[area][0]
  let tip=''
  switch(area){
+ case 34:
+  tip='Wind pass connects Old Town and East City. Mill gap opens south to the farms.'
+  button('Wind pass',()=>{dest.set(crest(4),5,4);goalZoom=.99})
+  button('Mill gap',()=>{dest.set(-20,3,20);goalZoom=.92})
+  button('Whole island',divideView)
+  go(6);go(7);go(9)
+  break
  case 33:{
   const w=climate.state
   $('title').textContent=(w.basins[basin]?.r.name||'Northern range')+' · '+w.mode
   for(const mode of ['Auto','Rain','Clear'])button(mode,()=>w.mode=mode,w.mode===mode)
   w.basins.forEach(({r},i)=>button(r.name,()=>visitRange(i),i===basin))
   if(basin>=0)button('Overview',()=>visitRange(-1))
-  button('Crater Lake',()=>focus(8))
+  button('Crater Lake',()=>focus(8));button('Divide',divideView)
   break
  }
  case 32:
@@ -865,7 +892,7 @@ function refresh(){
  case 0:
  $('title').textContent='A harvest to share'
  tip='85 homes · 160 city residents · 12 fields. Scroll to zoom, drag to pan, right-drag to orbit.'
- go(6);go(7);go(9);go(3);button('South cape',()=>visitCape(0));button('Trails',()=>{focus(0);area=31;zoom=goalZoom=.26});button('Caldera',()=>focus(8));button('Mountains',()=>visitRange(-1));break
+ go(6);go(7);go(9);go(3);button('South cape',()=>visitCape(0));button('Trails',()=>{focus(0);area=31;zoom=goalZoom=.26});button('Caldera',()=>focus(8));button('Mountains',()=>visitRange(-1));button('Divide',divideView);break
  case 1:
  tip=ripe+' of 6 trees ripe. Pick pears for Billy’s neighbors or feed the fish. One tree ripens every 12 seconds.'
  button('Lantern workshop',openWorkshop);button('Pick pear',()=>act(1),!ripe||basket>=8);button('Share 1 pear',()=>act(2),!basket||meals>=12);go(4);go(3);break
@@ -920,7 +947,7 @@ function refresh(){
  button('Feed 1 pear',()=>act(3),!basket||count>=8);button('Harvest pair',()=>act(4),count<4||meals>10);go(1);go(3);break
  case 5:tip='The spring flows beneath the timber bridge, west of Billy’s pasture.';go(2);go(1);break
  case 6:tip='The original village, pasture and fish pond. Select a destination to explore.';go(3);go(1);go(4);go(2);break
- case 7:tip='Five neighborhoods rise from the farm road to the courthouse ridge.';go(19);go(14);go(9);break
+ case 7:tip='Five neighborhoods rise from the eastern shore to the courthouse ridge.';go(19);go(14);go(9);break
  case 23:
  tip=editMsg
  button(brush===1?'✓ Raise':'Raise',()=>{brush=1;prev=''})
@@ -995,7 +1022,7 @@ function pointer(e){
  hand.position.y=1.8
  }else if(drag.orbit)goalAngle=drag.start-dx*.009
  else{
- dest.copy(center).add(drag.anchor).sub(point);dest.y=center.y;dest.x=clamp(dest.x,-139,139);dest.z=clamp(dest.z,-103,130)
+ dest.copy(center).add(drag.anchor).sub(point);dest.y=center.y;dest.x=clamp(dest.x,-170,170);dest.z=clamp(dest.z,-133,130)
  }
 }
 canvas.onpointermove=pointer
@@ -1021,7 +1048,7 @@ canvas.onpointerup=e=>{
  if(area===23){updateEarth(sculpt(point.x,point.z,brush,radius));drag=null;return}
  let best=0,d=Infinity
  places.forEach(([,x,z],i)=>{const r=Math.hypot(point.x-x,point.z-z);if(i&&r<d){best=i;d=r}})
- if(height(point.x,point.z)>6&&best!==20)survey(point.x,height(point.x,point.z),point.z)
+ if(surface(point.x,point.z)>6&&!(best>=14&&best<=20&&d<7.6))survey(point.x,surface(point.x,point.z),point.z)
  else if(d<7.6)focus(best)
  else if(cape(point.x,point.z))visitCape(point.x< -5?1:point.x>10?2:3)
  else if(Math.hypot(point.x/140,point.z/104)<1){area=0;dest.set(point.x,height(point.x,point.z),point.z);goalZoom=.37}

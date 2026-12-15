@@ -1,8 +1,10 @@
 # Resume here
 
-**Next experiment — T-shaped divide.** Separate East City, Old Town and the farm basin with a transverse spine and usable passes.
+**Next experiment — divide drainage.** Trace a rain pulse from opposite sides of the new ridge. Verify separate outlets and account for the water that reaches the farm valley.
 
-- [x] Northern chain at 4.00 times its highland footprint. Verify southward drainage, lake storage, windward rain and fog.
+- [x] T-shaped mountain chain, hillside city on eastern bench, western depot and squash fields. 14 walking stops and both passes.
+- [ ] P0 · Model east and west catchments. Test rain shadow, local storage and overflow separately.
+- [x] Initial northern chain at 4.00 times its highland footprint. Verify southward drainage, lake storage, windward rain and fog.
 - [x] Raise East City on level pads and flood the caldera below the rim.
 - [ ] P1 · Route real catchment spill to irrigation. Compare seasonal lake levels.
 - [x] Trace spring releases into rice meals. Open and blocked gates verified.
@@ -12,7 +14,7 @@
 - [ ] P1 · Extend curved roads to the farm belt while preserving all freight deliveries.
 - [ ] P2 · Compare imported tin with a separate granite district. Test downstream placer formation only where an upstream metal source exists.
 
-- [x] Island walks · 12 stops, 24 directed trips, map and walking resident independent of the stable.
+- [x] Original island walks · 12 stops, 24 directed trips, map and walking resident independent of the stable.
 - [ ] P1 · Inspect the caldera rim and lakeshore on a narrow screen for obstructed camera views and scenery collisions.
 
 ## P0 · Current sequence

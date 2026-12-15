@@ -53,7 +53,7 @@ export function atlas(places,paths,travel){
  for(const [label,x,z] of stops.slice(1)){
   ctx.strokeText(label,x,z);ctx.fillText(label,x,z)
  }
- for(const [name,x,z] of [['Crater Lake',-50,-55],...sites.map(s=>[s.ore,s.x,s.z])]){
+ for(const [name,x,z] of [['Crater Lake',-50,-55],['Wind pass',37,4],['Mill gap',-20,20],...sites.map(s=>[s.ore,s.x,s.z])]){
   ctx.strokeText(name,x,z);ctx.fillText(name,x,z)
  }
  function read(e){

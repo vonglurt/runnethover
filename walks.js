@@ -1,3 +1,4 @@
+import {cityShift,saddle,farmGap} from './divide.js'
 import {height,trail} from './terrain.js'
 import {lakePoint,lakeLength} from './lake.js'
 
@@ -11,7 +12,9 @@ export const stops={
  rice:['Rice terraces',-37,9,'Seven flooded steps descend the western slope.'],
  falls:['Beacon falls',-94,8,'The lighthouse stands above the cascade to the west.'],
  koi:['Pond bend',6,6,'Watch the koi below the village green.'],
- library:['East library',26,12,'The library garden opens onto the city lanes.'],
+ divide:['Wind pass',37,saddle(37),'Old Town lies west. The hillside city opens to the east.'],
+ gap:['Mill gap',farmGap,20,'The road drops south to the farms below the spur.'],
+ library:['East library',26+cityShift,12,'The library garden opens onto the city lanes.'],
  fields:['Farm lane',-20,38,'Wheat grows to the west and beans to the east.'],
  sails:['Sail club',-34,65,'Two sails mark the north shore of Willow Lake.'],
  pier:['South pier',-34,113,'The timber pier reaches back into the lake.']
@@ -24,13 +27,16 @@ const links=[
  ['town','pears',[[-5,-2],[-9,-2.6],[-13.3,-3.1]]],
  ['town','spring',[[-6,.3],[-10,0],[-14,.6],[-15.1,4],[-16.1,4]]],
  ['town','koi',[[1,2],[3.4,4.6]]],
- ['koi','library',[[9,4],[15,3.3],[17,3],[21,5],[21,12]]],
+ ['koi','divide',[[9,4],[15,3.3],[17,3],...[20,23,26,29,32,35].map(x=>[x,saddle(x)])]],
+ ['divide','library',[...[40,43,46,49,52].map(x=>[x,saddle(x)]),[55,5],[55,12]]],
  ['pears','fork',[[-17,-7.1],[-21,-11],[-27,-9],[-33,-10]]],
  ['fork','peak',trail.slice(1,-1).map(([x,,z])=>[x,z]),'mountain'],
  ['spring','rice',[[-22.6,4],[-23.6,4],[-26,6.7],[-30,9]]],
  ['rice','fork',[[-36,3],[-38,-4]]],
  ['rice','falls',[[-38,15],[-42,20],[-55,21],[-65,18],[-75,12],[-87,10]]],
- ['rice','fields',[[-32,13],[-25,18],[-20,24]]],
+ ['rice','gap',[[-32,13],[-23,14],[-20,17]]],
+ ['spring','gap',[[-22.6,4],[-23.6,4],[-24,10],[-20,15]]],
+ ['gap','fields',[[-20,24]]],
  ['fields','sails',[[-20,46],[-20,61],[-25,64]],'boardwalk'],
  ['sails','pier',halfLake,'lake']
 ]
@@ -90,14 +96,18 @@ function sampleGround(r,d){
 }
 // The protected switchbacks sometimes cross a taller voxel at a hairpin.
 // Bound the grade in both directions on a common 0.05 unit sampling grid.
-const climb=routes.find(r=>r.kind==='mountain')
-const profile=Array.from({length:Math.ceil(climb.length*20)+1},(_,i)=>sampleGround(climb,i/20))
-for(let i=1;i<profile.length;i++)profile[i]=Math.max(profile[i],profile[i-1]-.05)
-for(let i=profile.length-2;i>=0;i--)profile[i]=Math.max(profile[i],profile[i+1]-.05)
+for(const route of routes){
+ if(route.kind!=='mountain'&&route.from!=='divide'&&route.to!=='divide')continue
+ const profile=Array.from({length:Math.ceil(route.length*20)+1},(_,i)=>sampleGround(route,i/20))
+ for(let i=1;i<profile.length;i++)profile[i]=Math.max(profile[i],profile[i-1]-.05)
+ for(let i=profile.length-2;i>=0;i--)profile[i]=Math.max(profile[i],profile[i+1]-.05)
+ route.profile=profile
+}
 export function sample(r,d){
  const {x,z,yaw}=horizontal(r,d)
  let y=Math.max(height(x,z),deck(x,z))
- if(r===climb){
+ if(r.profile){
+  const {profile}=r
   const i=Math.floor(d*20)
   y=profile[i]+((profile[i+1]??profile[i])-profile[i])*(d*20-i)
  }

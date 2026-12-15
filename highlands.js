@@ -50,7 +50,7 @@ export function cutRiver(x,z,h){
   const p=channel(r,z),distance=abs(x-p.x)-p.width
   if(distance>=10)continue
   if(distance<=0)return [p.y,true]
-  const bank=p.y+min(1,distance)*.65+distance*1.15
+  const bank=p.y+(min(1,distance)*.65+distance*1.15)*ease(abs(r.end-z)/12)
   return [bank+(h-bank)*ease(distance/10),false]
  }
  return [h,false]

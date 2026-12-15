@@ -1,12 +1,13 @@
-export const fields=[['Wheat',-42],['Beans',0],['Squash',42]]
+export const depotX=-32
+export const fields=[['Wheat',-42],['Beans',0],['Squash',-84]]
 export function routes(){
- return fields.map(([crop,x],i)=>({crop,x,worker:['Ira','Sol','Mae'][i],stock:3,active:false,delivered:0,load:0,distance:0,length:16+Math.abs(x-20),clock:0}))
+ return fields.map(([crop,x],i)=>({crop,x,worker:['Ira','Sol','Mae'][i],stock:3,active:false,delivered:0,load:0,distance:0,length:16+Math.abs(x-depotX),clock:0}))
 }
 export function position(r){
  const d=r.distance>r.length?2*r.length-r.distance:r.distance
  if(d<10)return [r.x,36-d]
- if(d<r.length-6)return [r.x+Math.sign(20-r.x)*(d-10),26]
- return [20,20+r.length-d]
+ if(d<r.length-6)return [r.x+Math.sign(depotX-r.x)*(d-10),26]
+ return [depotX,20+r.length-d]
 }
 export function step(r,dt,deliver){
  r.clock+=dt

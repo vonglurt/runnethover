@@ -1901,3 +1901,70 @@ The expanded range preserves the tested walking and farm routes. Test the new pe
 [3] [National Weather Service on orographic precipitation](https://www.weather.gov/media/owp/oh/hdsc/docs/TM7.pdf#page=66)
 [4] [Crater Lake capture](crater-lake.png)
 [5] [Browser sequence](../mountains.browser.mjs)
+
+# 30 · Can a transverse range separate three districts and preserve travel?
+
+God Mode · 2026-12-15 · Baseline 1fe9e3c
+*AI record from the terrain model, route tests and Chrome. Paul proposed a T-shaped chain separating town, city and farm.*
+
+**Abstract—** An axial ridge now extends south from the northern range. East City moved 34 units east and the depot and squash fields moved west. Thirty directed walks completed and Mae delivered from the new farm. The relief is authored. Catchment behavior on the new divide remains untested.
+
+**Index Terms—** transverse ridge, mountain pass, farm freight, terrain camera
+
+## I. Objective
+
+Give each district a distinct setting and keep the two crossings, three freight routes and riding loops usable.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Elevation and transport | Quarter-height voxels |
+| Chrome and Vite 7.3.8 | Player check | 1280 × 800 fresh session |
+| Existing terrain | Control | Northern range and cape retained |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the repository root run `git show 1fe9e3c:freight.js`. The eastern squash fields and depot would overlap the proposed spine.
+
+### B. Change one condition
+
+2. Add the perpendicular ridge and a shorter spur. Move the five neighborhoods together and reconnect their roads. Move squash to x = −84 and the depot to x = −32. Leave Willow Lake and the racing oval in place [1].
+3. Reroute pedestrians over Wind Pass and through Mill Gap. Initial sampling found a one-unit step. Apply the climbing route’s grade limits. The first camera view hid the walker behind a peak. Sample foreground elevations and shorten the horizontal camera offset. Round the southern headland.
+4. The first freight browser assertion looked for the delivery count after the label. Correct the test to match the rendered order and repeat.
+
+### C. Verify
+
+5. Run `make test` and `node_modules/.bin/vite build`. With Vite running on port 4173, run `CAPTURE=/tmp/final- node divide.browser.mjs`. Compare the overview, walker and farm captures. Check the cargo counter after assigning Mae [2].
+
+## IV. Results
+
+**TABLE I. Post-relocation checks**
+
+| Condition | Observation | Evidence |
+|---|---|---|
+| Walking graph | 14 stops and 30 directed traversals | [3] |
+| Freight | Every sampled cart position at grade zero. All three routes delivered and repeated | [4] |
+| Browser | Both passes visited. Squash delivery registered | [2] |
+| Northern highland | 21,101 qualifying cells including the junction | [4] |
+
+![Whole island showing the northern peaks, southward ridge, eastern neighborhoods, lowland farms and riding cape](30-divide.png)
+
+*Fig. 1. The Divide overview looks north. A low saddle connects town and city above the smaller spur enclosing the farms.*
+
+## V. Discussion and limitations
+
+The footprint rose to 4.05 times the original northern count as the spine joined the range. This is a rearrangement within the existing grid. The three northern rivers still use their original catchments. Freight travel stops at the depot and pantry delivery is immediate. The production build retained the bundle size warning.
+
+## VI. Conclusion and next experiment
+
+The new relief preserves walking and delivery access. Release equal rain pulses on opposite sides of the divide and compare outlet volumes before linking river spill to the rice gates.
+
+## References
+
+[1] [Divide model](../divide.js) and [freight routes](../freight.js)
+[2] [Chrome crossing and delivery test](../divide.browser.mjs)
+[3] [Walking checks](../walks.test.mjs)
+[4] [Terrain checks](../terrain.test.mjs) and [freight checks](../freight.test.mjs)
