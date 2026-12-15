@@ -1,6 +1,6 @@
 # Resume here
 
-**Next experiment — ride South Cape.** Connect Fern to the cape stable, lookout and shore. Check continuous footing and turn clearance at a walk before testing a canter.
+**Next experiment — time the grass oval.** Place the start and numbered gates, then reject out-of-order crossings before recording a lap.
 
 ## P0 · Current sequence
 
@@ -15,7 +15,7 @@
 - [ ] Animate mounting and dismounting. Measure hoof slip and rider clearance through a full lap before adding speed.
 
 6. [x] Expand the island. Reserve a lake, grass infield and trail corridors. Preserve current settlements and camera travel.
-7. [ ] Connect stable, lookout and shore by horse trail. Check continuous footing and turning clearance at a walk and canter.
+7. [x] Connect stable, lookout and shore by horse trail. Check continuous footing and turning clearance at a walk and canter.
 8. [ ] Build a race circuit with a grass infield, start line, ordered gates and lap timing. Reject skipped checkpoints.
 9. [ ] Add a scenic lake race past tourist landmarks. Verify a complete lap in both directions before adding competitors.
 

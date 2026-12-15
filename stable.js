@@ -1,3 +1,4 @@
+import {hoof as trailHoof,position} from './riding.js'
 import * as T from 'three/webgpu'
 import {resident} from './residents.js'
 
@@ -124,11 +125,19 @@ export function stable(parts,sun){
   const hoof=group(joint,0,0,0)
   disk(hoof,cream,0,.176,0,.141,.18,.141)
   disk(hoof,mane,0,.068,.015,.18,.136,.221)
-  legs.push((d,motion,bob)=>{
+  legs.push((d,motion,bob,ride)=>{
    const f=((d/1.24+side*.25+(front>0?.25:0))%1+1)%1
    const t=Math.max(0,(f-.6)/.4)
-   const z=(.3-f+t*t*(3-2*t))*1.24*motion,y=.19+.17*Math.sin(Math.PI*t)*motion
-   hoof.position.set(0,y-.19,z)
+   let z=(.3-f+t*t*(3-2*t))*1.24*motion,y=.19+.17*Math.sin(Math.PI*t)*motion
+   let x=0
+   if(ride?.speed){
+    const foot=trailHoof(ride,side,front)
+    const dx=foot.x-root.position.x,dz=foot.z-root.position.z,yaw=root.rotation.y
+    z=dx*Math.sin(yaw)+dz*Math.cos(yaw)-joint.position.z
+    x=dx*Math.cos(yaw)-dz*Math.sin(yaw)-joint.position.x
+    y=.19+foot.lift
+   }
+   hoof.position.set(x,y-.19,z)
    const kneeY=(y+1.18+bob)/2,kneeZ=z*.5+front*(.08+.14*Math.sin(Math.PI*t)*motion)
    function bone(m,a,b,c,e){
     m.position.set(0,(a+c)/2,(b+e)/2)
@@ -136,20 +145,26 @@ export function stable(parts,sun){
     m.rotation.x=Math.atan2(b-e,a-c)
    }
    bone(upper,1.18+bob,0,kneeY,kneeZ);bone(lower,kneeY,kneeZ,y,z)
+   lower.position.x=x/2
+   lower.rotation.z=Math.atan2(x,kneeY-y)
   })
  }
  const brush=group(body,.35,1.4,0)
  box(brush,cream,0,0,0,.081,.137,.24);box(brush,leather,.055,0,0,.046,.16,.253)
  const hand=ball(body,0xe6a273,.23,2.08,1.1,.14,.16,.24)
- return (renderer,s,time)=>{
+ return (renderer,s,time,ride,world,view)=>{
   const {phase,age}=s
   const away=phase==='Space'?Math.min(1,age/1.5):phase==='Return'?1-age/1.5:0
-  const d=s.distance-away*1.72,a=d/3.8
+  const d=ride?ride.d:s.distance-away*1.72,a=d/3.8
   root.position.set(3.8*Math.cos(a),0,3.8*Math.sin(a));root.rotation.y=-a
-  const moving=phase==='Walking'||(away>0&&away<1)
-  const bob=moving?.034*Math.sin(d*10):0
+  if(ride){
+   const p=position(ride)
+   root.position.set(p.x,0,p.z);root.rotation.y=p.yaw
+  }
+  const moving=ride?ride.speed>0:phase==='Walking'||(away>0&&away<1)
+  const bob=ride?.speed>2?.077*Math.sin(d*2*Math.PI/2.6):moving?.034*Math.sin(d*10):0
   body.position.y=bob
-  legs.forEach(update=>update(d,Number(moving),bob))
+  legs.forEach(update=>update(d,Number(moving),bob,ride))
   tail.rotation.z=.19*Math.sin(time*2)
   neck.rotation.x=.04*Math.sin(time*2)+(phase==='Petting'?.16:0)+bob
   brush.visible=phase==='Grooming';brush.position.z=.43*Math.cos(age*9)
@@ -159,6 +174,12 @@ export function stable(parts,sun){
   neck.updateMatrix();head.updateMatrix()
   reins.forEach(update=>update(mounted))
   riders.forEach((m,i)=>m.visible=mounted&&s.build===i)
+  if(ride){
+   world.add(root)
+   renderer.render(world,view)
+   scene.add(root)
+   return
+  }
   const aspect=innerWidth/innerHeight,h=Math.max(2.31,2.54/aspect)
   Object.assign(camera,{left:-aspect*h,right:aspect*h,top:h,bottom:-h})
   const v=s.angle-s.distance/3.8

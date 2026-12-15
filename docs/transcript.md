@@ -159,3 +159,9 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (progress excerpts, chronological) — “I’ll check the backlog and continue with the riding terrain.” “The island has room along its southern edge for a lake and an oval with a grass infield.” “South Cape now has four camera stops, including Willow Lake, the grass oval and a stable that opens Fern’s practice ring.” “The first terrain comparison caught 11 coastal cells that had turned into ocean. I corrected the shoreline and reran the test.”
 
 **Assistant** (closing summary, paraphrased) — South Cape passed terrain and navigation checks. Riding remains in the ring. Paul can specify a multi-item stopping point or request a recurring work schedule.
+
+## 2026-12-15 · Local Git history and riding
+
+**Paul** — “read nice. can we commit . and continue. implementing backlog. ”
+
+**Assistant** (progress excerpts, chronological) — “I’ll check the backlog and Git state, commit the verified work if the repository is available, then continue with Fern’s trail from the stable to the lookout and shore.” “This folder has no Git history.” “The baseline is committed locally as `743517b`.” “The route passed the first footing checks in both directions at a walk and canter.” “Fern reached the dock, returned to the stable and dismounted successfully in Chrome.”

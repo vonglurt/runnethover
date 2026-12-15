@@ -746,3 +746,67 @@ For P1 item 7, place Fern on the cape and walk from the stable to a lookout and 
 [2] [Cape layout](../cape.js) and [terrain](../terrain.js)  
 [3] [Terrain tests](../terrain.test.mjs)  
 [4] [Travel test](../cape.browser.mjs)
+
+# 12 · Can Fern reach the shore and return on level ground?
+
+God Mode · 2026-12-15 · Baseline 743517b
+*Written by AI from numeric and browser trials. Paul requested a local commit and continued implementation.*
+
+**Abstract—** Fern completed a guided 63.675-unit trail to Willow Lake and back. Four simulated traversals kept hoof targets on level terrain. The browser trial included one speed change and a return to the ring.
+
+**Index Terms—** Gait, stance, terrain, trail riding
+
+## I. Objective
+
+Connect the stable, lookout and dock. Test level footing and clearance on turns before starting the racecourse.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| macOS arm64, Node 26.15.0 | Motion checks | 60 samples per simulated second |
+| Three.js 0.180.0, Playwright Core 1.56.1 | Chrome trial | 1280 × 800 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. The project had no local Git history. Save the working game as 743517b. At that point Fern rode only in the ring.
+2. From the project root use `npm ci` and `make web` on a clean checkout. This run reused installed packages and care.wasm.
+
+### B. Change one condition
+
+3. Put the existing horse on a distance-sampled curve. Anchor planted hooves in world coordinates. Run `make test` to traverse both ways at 1.65 and 4.6 units per second [1].
+4. Run `node_modules/.bin/vite --host 127.0.0.1 --port 4173` and separately `CAPTURE=/tmp/ride- node riding.browser.mjs`. The fresh page starts with no familiarity [2].
+
+### C. Verify
+
+5. Walk, halt, canter past the lookout, stop at shore, reverse, return and dismount. Inspect the two captures. Reload to reset.
+
+## IV. Results
+
+**TABLE I. Four simulated traversals [1]**
+
+| Measure | Observation |
+|---|---:|
+| Ground elevation under sampled hooves | 0 |
+| Maximum stance drift per sample | Below 2 × 10⁻¹² units |
+| Maximum heading change per sample | 0.0397 radians |
+| Minimum distance to tested tree or lookout center | 4.11 units |
+
+![Mounted rider passing the timber lookout](13-willow-trail.png)
+
+*Fig. 1. Fern canters past the lookout at 39 displayed units from the stable.*
+
+## V. Discussion and limitations
+
+The browser completed the return and dismount. The numeric tests measure targets during steady movement and center distances. They omit mesh intersections, instant reversals and transitions between speeds. The player controls pace and direction along a fixed line.
+
+## VI. Conclusion and next experiment
+
+The approach supports a guided ride. For P1 item 8, time one complete circuit and reject a finish with a missing gate.
+
+## References
+
+[1] [Trail geometry](../riding.js) and [motion checks](../riding.test.mjs)
+[2] [Browser trial](../riding.browser.mjs)
