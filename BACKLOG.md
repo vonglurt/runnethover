@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — Passing on the eastern stairs (P0).** Survey a passing place and distinct waiting positions beside the narrow trail. Replay opposite arrivals with pauses and reversals. Require at least 0.8 units between walkers, clear carts, unblocked exits and completion. Keep live freight off.
+**Next experiment — Staggered eastern departures (P0).** Test separate exit bays and release rules so a walker can finish before an opposing traveler arrives. Compare the 68-second maximum stop with delayed and absent partners. Preserve spacing, clear carts and both exits. Keep live freight off.
+
+- [x] Added a two-walker passing place and close replay under Fit treads. All 336 paired trials finished with minimum gaps of 1.223 between walkers and 3.082 to carts. The trial assumes a known pair.
 
 - [x] Matched 288 solo trips between Quartz holds on the shared and eastern routes. Eastern walkers finished sooner in every trial. All 288 simultaneous opposing controls had walker conflicts. Added Fit treads → Compare times.
 

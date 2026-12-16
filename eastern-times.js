@@ -2,7 +2,7 @@ import {quartzHolds} from './quartz-trip.js'
 import {dt,pace,cartTrip,throughWalk,refugeWalk,refugeQueue} from './mountain-dispatch.js'
 
 // Match the horizontal walking pace used on the shared road.
-function resample(path){
+export function resample(path){
  const lengths=[0]
  for(let i=1;i<path.length;i++){
   const a=path[i-1],b=path[i]

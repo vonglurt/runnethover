@@ -1,3 +1,5 @@
+import {easternPassing} from './eastern-passing.js'
+import {dt as queueStep} from './mountain-dispatch.js'
 import {easternTimes} from './eastern-times.js'
 import {easternFooting} from './eastern-footing.js'
 import {refugeBypass} from './refuge-bypass.js'
@@ -938,7 +940,50 @@ function timeEastern(up=true,action='walk',late=false){
  eastTiming={east,road,opposing,up,action,late}
  prev=''
 }
+let passingTrial,passingGroup,passingActors,passingRun
+function showPassing(action='walk'){
+ if(!passingTrial){
+  passingTrial=easternPassing(freightFit,eastFit,bypassFit.ground)
+  passingGroup=group(eastView,0,0,0)
+  // Keep both merges coral where the deck edges overlap.
+  const {spur,supports}=passingTrial
+  const trim=Math.ceil(spur.length/3)
+  addStairs(passingGroup,{path:spur.slice(0,trim+1),supports,tint:0xf18c63})
+  addStairs(passingGroup,{path:spur.slice(trim,-trim),supports:[],tint:0x58daca})
+  addStairs(passingGroup,{path:spur.slice(-trim-1),supports:[],tint:0xf18c63})
+  passingActors=[0,1].map(i=>{
+   const actor=group(passingGroup,0,0,0)
+   return {actor,stride:resident(actor,i,parts)}
+  })
+ }
+ const result=passingTrial.replay(action)
+ passingRun={...result,action,meeting:result.meetings.at(-1),offset:0,playing:false}
+ passingGroup.visible=true
+ dest.set(-21.6,15.4,-39.1)
+ center.copy(dest)
+ goalZoom=zoom=.18
+ goalAngle=angle=.24
+ playPassing(0)
+ prev=''
+}
+function playPassing(delta){
+ const r=passingRun
+ if(r.playing){
+  r.offset=Math.min(2,r.offset+delta)
+  if(r.offset===2){r.playing=false;prev=''}
+ }
+ for(const [i,{actor,stride}] of passingActors.entries()){
+  const path=r.paths[i],tick=r.meeting+r.offset/queueStep
+  const j=Math.floor(tick),p=path[j],q=path[j+1],t=tick-j
+  actor.position.set(p.x+(q.x-p.x)*t,p.y+.05+(q.y-p.y)*t,p.z+(q.z-p.z)*t)
+  const moving=p.x!==q.x||p.z!==q.z
+  const a=moving?p:path[r.meeting],b=moving?q:path[r.meeting+1]
+  actor.rotation.y=Math.atan2(b.x-a.x,b.z-a.z)
+  stride(r.playing&&moving?'Walk':'Stand',tick*queueStep*1.85)
+ }
+}
 function inspectEastFit(){
+ if(passingGroup)passingGroup.visible=false
  eastTiming=null
  if(!eastFit){
   eastFit=easternFooting(eastSurvey,eastern,joinedRoad,bypassFit,freightFit)
@@ -1453,6 +1498,20 @@ function refresh(){
     button('Back to bypass',()=>inspectSupports(true,true))
     break
    }
+   if(scanMode===14&&passingGroup?.visible){
+    const r=passingRun
+    $('title').textContent='Eastern passing place · '+({walk:'Walk',pause:'Pause',reverse:'Return'})[r.action]
+    tip='Minimum gaps · Walkers '+r.peopleGap.toFixed(2)+' · Carts to walkers '+r.walkerGap.toFixed(2)+
+     ' · Stop times '+r.waitAtStop.map(n=>n.toFixed(1)).join(' / ')+' s · Two-walker trial'
+    button(r.playing?'Freeze':'Replay passing',()=>{
+     if(!r.playing)r.offset=-2
+     r.playing=!r.playing
+     prev=''
+    })
+    button(({walk:'Try pause',pause:'Try return',reverse:'Try walk'})[r.action],()=>showPassing(r.action==='walk'?'pause':r.action==='pause'?'reverse':'walk'))
+    button('Back to treads',inspectEastFit)
+    break
+   }
    if(scanMode===14&&eastTiming){
     const {up,action,late,road,east,opposing}=eastTiming
     const labels={walk:'Walk',pause:'6 s pause',reverse:'Return after 6 s'}
@@ -1470,6 +1529,7 @@ function refresh(){
     $('title').textContent='Eastern footpath · Tread fit'
     tip='Coral stairs · '+supports.length+' posts · '+runs.filter(r=>r.every(n=>!n)).length+'/18 loaded runs clear · Pack gaps '+packs.map(n=>n.toFixed(2)).join(' / ')+
      ' · Channel cover '+eastSurvey.cover.toFixed(2)+' · Trial only'
+    button('Passing place',()=>showPassing())
     button('Compare times',()=>timeEastern())
     button('Eastern survey',surveyEast)
     button('Back to bypass',()=>inspectSupports(true,true))
@@ -2049,6 +2109,7 @@ renderer.setAnimationLoop(()=>{
   r.visible=age>=0&&age<1.8;r.scale.setScalar(Math.max(.01,age*1.12))
  })
  if(area!==23)cursor.visible=false
+ if(area===37&&scanMode===14&&passingGroup?.visible)playPassing(dt)
  if(area===37&&scanMode===13)playQuartzRun(dt)
  if((area===37&&scanMode===12)||(area===38&&islandWalking)){
   if(area===38)islandPack.visible=!!industry.cargo

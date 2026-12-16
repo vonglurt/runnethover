@@ -64,7 +64,17 @@ try{
      await p.waitForTimeout(500)
      await p.screenshot({path:process.env.TREADS})
     }
-    await click('Compare times')
+    await click('Passing place')
+    assert.match(await tip(),/Walkers 1.25 .*Stop times 2.0 \/ 0.0/)
+    if(process.env.PASSING){
+     await p.waitForTimeout(600)
+     await p.screenshot({path:process.env.PASSING})
+    }
+    await click('Replay passing','Freeze','Try pause')
+    assert.match(await tip(),/Stop times 8.0 \/ 6.0/)
+    await click('Try return')
+    assert.match(await tip(),/Walkers 1.22/)
+    await click('Back to treads','Compare times')
     assert.match(await tip(),/Eastern stairs 57.60 s .*Shared road 165.25 s .*Opposing walkers conflict/)
     if(process.env.TIMING)await p.screenshot({path:process.env.TIMING})
     await click('From Rim','6 s pause','Late carts')

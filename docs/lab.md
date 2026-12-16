@@ -5415,3 +5415,72 @@ Survey a passing place with separate waiting positions. Test whether opposing wa
 [2] [Matched itineraries](../eastern-times.js)
 [3] [Schedule matrix](../mountain-staging.test.mjs)
 [4] [Browser checks](../dispatch.browser.mjs)
+
+# 83 · Can opposing walkers pass below the eastern hairpin?
+
+God Mode · 2026-12-16 · Baseline d1429d9
+*AI development record from paired simulations and Chrome inspection.*
+
+**Abstract—** A second lane with a separate waiting position cleared all 336 paired schedules. Minimum walker spacing was 1.223 units. The longest stop reached 68 seconds because the trial waits for both walkers to arrive.
+
+**Index Terms—** mountain stairs, passing place, walker spacing, dispatch
+
+## I. Objective
+
+Keep walkers at least 0.8 units apart while two people and three carts finish their trips. Check the two exits and preserve cart order.
+
+## II. Equipment and materials
+
+| Item and version | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Paired simulations | 0.05 s samples at 1.85 horizontal units/s |
+| Experiment 82 | Control | Unmodified eastern stairs between Quartz holds |
+| Vite 7.3.8 and Playwright Core 1.56.1 | Replay | Chrome 1280 × 800 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the repository root run `node mountain-staging.test.mjs`. Retain the narrow-trail controls. All 288 simultaneous opposing controls recorded walker conflicts [1].
+
+### B. Change one condition
+
+2. Widen the outside of the traverse with a curved lane on six posts. Keep the original inside line. Release both walkers from separate stops once both are present. On a return each retraces the same lane [2].
+3. Vary start offsets by 0, ±2, ±12 and ±60 seconds. Test continuous walking, six seconds at the passing place and reversal after six seconds at the far end. Use eight cart direction combinations and two cart schedules.
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. Check both stop positions, final coordinates, all five finishes, vehicle order, terrain and 18 loaded sweeps [1].
+5. With Vite on port 4173 run `PASSING=/tmp/pass83b.png node dispatch.browser.mjs`. Open Fit treads → Passing place. Replay, freeze, pause, try the return and exit. After the first capture use coral at the overlapping joins and keep the outer stop teal. Repeat the walkthrough [3].
+
+## IV. Results
+
+**TABLE I. Paired trial**
+
+| Check | Result |
+|---|---|
+| Completed schedules | 336 of 336 |
+| Minimum walker separation | 1.223 units |
+| Minimum walker to cart separation | 3.082 units |
+| Longest cumulative stop per walker | 68 s |
+| Loaded sweeps clear | 18 of 18 |
+
+The suite, production build and Chrome walkthrough passed.
+
+![Two residents waiting on distinct coral and teal lanes below the hairpin](83-passing.png)
+
+*Fig. 1. The two residents occupy separate positions just before release in the simultaneous departure case.*
+
+## V. Discussion and limitations
+
+The schedule assumes both walkers are known in advance. An early arrival can spend longer waiting than a full solo trip. The replay shows four seconds around release. Fixed samples do not establish clearance for arbitrary arrivals or mid-trail changes of mind. Live freight stays off.
+
+## VI. Conclusion and next experiment
+
+Test separate exit bays with late or absent partners. Aim to reduce the 68-second maximum while preserving completion, walker spacing and cart clearance.
+
+## References
+
+[1] [Control and passing tests](../mountain-staging.test.mjs)
+[2] [Passing geometry and schedules](../eastern-passing.js)
+[3] [Chrome controls](../dispatch.browser.mjs)

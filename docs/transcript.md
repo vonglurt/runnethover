@@ -485,3 +485,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled updates, paraphrased) — Compared walking between the Quartz holds with three carts. Eastern walkers were faster in all 288 matched trials. A continuous walk took 57.6 seconds against 82.45 to 165.25 seconds via the shared road. Simultaneous opposing walkers conflicted every time.
 
 **Assistant** (closing updates, paraphrased) — Chrome verified the comparison controls. The suite and build passed. Next survey a passing place for opposing walkers. Live freight stays off.
+
+**Assistant** (scheduled updates, paraphrased) — Surveyed a passing place below the eastern hairpin. Opposing walkers cleared the first trials. All 336 simulated trips completed with no sampled conflicts. The longest stop was 68 seconds. Verified replay controls and corrected the colors where the lanes join.
+
+**Assistant** (closing update, paraphrased) — The tests, build and Chrome walkthrough passed. The preview assumes a known pair. Next test delayed and absent partners with separate exits.

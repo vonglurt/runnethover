@@ -402,3 +402,34 @@ for(const action of ['walk','pause','reverse']){
 }
 console.log('Matched travel seconds',timing)
 assert.deepEqual(before,heights)
+
+import {easternPassing} from './eastern-passing.js'
+const passing=easternPassing(joined,fitted,bypass.ground)
+assert.equal(passing.cut,0)
+assert.equal(passing.protected,false)
+assert.equal(passing.space.terrain+passing.space.posts+passing.space.overhead,0)
+assert.ok(passing.runs.length===18&&passing.runs.every(run=>run.every(n=>n===0)))
+let pairsPassed=0,minPassing=Infinity,minCartGap=Infinity,maxPassingWait=0
+for(const action of ['walk','pause','reverse'])for(const delay of [-60,-12,-2,0,2,12,60])
+for(let mask=0;mask<8;mask++)for(const late of [false,true]){
+ const q=passing.replay(action,delay,mask,late)
+ assert.ok(q.done&&q.contacts===0&&q.peopleGap>=.8&&q.walkerGap>=2.6)
+ assert.deepEqual(q.order,late?[3,1,2]:[2,3,1])
+ assert.equal(q.events.filter(e=>e.finish).length,5)
+ assert.equal(q.meetings.length,action==='reverse'?2:1)
+ for(const [i,path] of q.paths.entries()){
+  const end=path.at(-1),goal=q.paths[action==='reverse'?i:1-i][0]
+  assert.ok(Math.hypot(end.x-goal.x,end.z-goal.z)<1e-6)
+  for(const tick of q.meetings){
+   const p=path[tick-Math.round(q.arrivals[i]/.05)],s=passing.lanes[i].stop
+   assert.ok(Math.hypot(p.x-s.x,p.z-s.z)<1e-6)
+  }
+ }
+ pairsPassed++
+ minPassing=Math.min(minPassing,q.peopleGap)
+ minCartGap=Math.min(minCartGap,q.walkerGap)
+ maxPassingWait=Math.max(maxPassingWait,...q.waitAtStop)
+}
+assert.equal(pairsPassed,336)
+assert.deepEqual(before,heights)
+console.log('Eastern turnout',passing.supports.length,{pairsPassed,minPassing,minCartGap,maxPassingWait})
