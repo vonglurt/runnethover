@@ -772,7 +772,7 @@ function refresh(){
  const ripe=ledger&15,basket=ledger>>4&15,meals=ledger>>8&15,count=ledger>>12&15,thanks=ledger>>16&15
  const status=t=>t===240?'Thirst relieved':t>=150?'Drinking':t?'Walking to water':''
  const msg=notice&&time<until?notice:''
- const key=[lines[1].bay,...lines.map(r=>[r.active,r.inside,!!r.waiting,r.load,r.stock,r.delivered,r.distance===r.length]),ledger,area,industry.cargo,lines[1].irrigated,drainage.tank.water,area===35||area===36?drainage.status:null,climate.state.mode,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
+ const key=[lines[1].bay,...lines.map(r=>[r.active,r.inside,!!r.waiting,r.load,r.stock,r.delivered,r.distance===r.length]),ledger,area,industry.cargo,lines[1].irrigated,drainage.tank.water,drainage.tank.capacity,area===35||area===36?drainage.status:null,climate.state.mode,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
  if(prev===key)return
  prev=key
  $('stock').innerHTML=[['Pears',basket],['Fish',count],['Meals',meals],['Thanks',thanks]].map(([n,v])=>'<span>'+n+' <b>'+v+'</b></span>').join('')
@@ -797,7 +797,7 @@ function refresh(){
  document.body.classList.toggle('inside',area===30||area===29||area===28||area>=24&&area<=26)
  $('tip').style.whiteSpace=area===35?'pre-line':''
  document.body.classList.toggle('hiking',area===36||area===35||area===31||area===32||area===33||area===34)
- $('title').textContent=area===36?'Bean cistern · '+drainage.tank.water+' / 6':area===35?'Divide · Rain test':area===34?'The Great Divide':area===33?'Mountain weather':area===32?'Foundry':area===31?hike.stops[walk.route?hike.destination(walk):walk.at][0]:area===30?'Runoff · '+plot.tick+' / 40':area===29?'Shared pasture':area===28?'Willow trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt'):area===27?stops[stopIndex][0]:area===26?'Fern · '+horse.phase:area===25?'Residents · '+exercise:area===24?'Bakehouse · '+['Pantry','Kitchen','Dinette'][stage]:area===23?'Shape earth':area===22?'Terrain survey':places[area][0]
+ $('title').textContent=area===36?'Bean cistern · '+drainage.tank.water+' / '+drainage.tank.capacity:area===35?'Divide · Rain test':area===34?'The Great Divide':area===33?'Mountain weather':area===32?'Foundry':area===31?hike.stops[walk.route?hike.destination(walk):walk.at][0]:area===30?'Runoff · '+plot.tick+' / 40':area===29?'Shared pasture':area===28?'Willow trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt'):area===27?stops[stopIndex][0]:area===26?'Fern · '+horse.phase:area===25?'Residents · '+exercise:area===24?'Bakehouse · '+['Pantry','Kitchen','Dinette'][stage]:area===23?'Shape earth':area===22?'Terrain survey':places[area][0]
  let tip=''
  switch(area){
  case 36:{
@@ -806,6 +806,7 @@ function refresh(){
    (r.irrigated?'Every 10 seconds, 2 water grow 1 crate if space allows.':'Timed refill active. Use the cistern to grow beans from runoff.')
   tip+=' '+drainage.status+'.'
   drainage.toggle(button)
+  drainage.storage(button)
   button(r.irrigated?'Use timed refill':'Use cistern',()=>{r.irrigated=!r.irrigated;r.clock=0})
   button('Rain test',rainTest)
   button(r.active?'Pause Sol':'Assign Sol',()=>r.active=!r.active)
@@ -1038,7 +1039,7 @@ function refresh(){
  }
  const r=lines[area-11]
  const phase=!r.active?'Off duty':r.waiting?'Waiting for lane':r.load&&r.distance===r.length?'Depot full':r.load?'Taking cargo to town':r.distance?'Returning':'At farm'
- tip=r.worker+' · '+phase+' · '+r.stock+' crates ready · '+r.delivered+' delivered. '+(r.irrigated?'Cistern '+drainage.tank.water+'/6 · Needs 2 per crate.':'Fields refill every 10 seconds.')
+ tip=r.worker+' · '+phase+' · '+r.stock+' crates ready · '+r.delivered+' delivered. '+(r.irrigated?'Cistern '+drainage.tank.water+'/'+drainage.tank.capacity+' · Needs 2 per crate.':'Fields refill every 10 seconds.')
  button(r.active?'Pause '+r.worker:'Assign '+r.worker,()=>r.active=!r.active)
  button('Follow cart',()=>{follow=area-11;goalZoom=.32})
  if(area===12)button('Cistern',cisternView)

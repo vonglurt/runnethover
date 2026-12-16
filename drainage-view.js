@@ -1,4 +1,4 @@
-import {catchments,pulse,tankCapacity,season,advanceSeason,rainStatus,raining} from './drainage.js'
+import {catchments,pulse,tankCapacity,toggleTank,season,advanceSeason,rainStatus,raining} from './drainage.js'
 
 export function drainageView(land,{group,box,mesh}){
  const root=group(land,0,0,0)
@@ -9,14 +9,20 @@ export function drainageView(land,{group,box,mesh}){
   box(showers,0x92e8f6,11+12*((i*.618)%1),0,24+11*((i*.413)%1),.04,.66,.04))
  // The inlet taps the western path above the field. The pipe slopes
  // from the bottom of the tank to the eastern edge of the beans.
- const tank=group(land,18.5,0,26.5)
- mesh(tank,'disk',0x765a44,0,.42,0,4.8,.84,4.8)
- for(let i=0;i<24;i++){
-  const a=i*Math.PI/12
-  box(tank,0xb79065,2.16*Math.sin(a),1.65,2.16*Math.cos(a),.63,1.74,.29).rotation.y=a
+ function buildTank(x,z){
+  const body=group(land,x,0,z)
+  mesh(body,'disk',0x765a44,0,.42,0,4.8,.84,4.8)
+  for(let i=0;i<24;i++){
+   const a=i*Math.PI/12
+   box(body,0xb79065,2.16*Math.sin(a),1.65,2.16*Math.cos(a),.63,1.74,.29).rotation.y=a
+  }
+  const water=mesh(body,'disk',0x39bcda,0,1,0,4.15,.12,4.15)
+  return {body,water}
  }
- const water=mesh(tank,'disk',0x39bcda,0,1,0,4.15,.12,4.15)
- const pipe=group(tank,0,0,0)
+ const first=buildTank(18.5,26.5),second=buildTank(19.5,32.5)
+ const connector=box(second.body,0xb8723f,-.5,.86,-3,.42,.38,2.2)
+ connector.rotation.y=Math.atan2(1,6)
+ const pipe=group(first.body,0,0,0)
  pipe.rotation.y=-Math.atan2(4.5,6)
  box(pipe,0xb8723f,0,.61,4.7,.42,.38,5.6).rotation.x=.1
  const views=basins.map(({path},i)=>{
@@ -34,9 +40,11 @@ export function drainageView(land,{group,box,mesh}){
   return {g,pool,bead}
  })
  function tick(active,time){
-  const stored=basins[0].tank.water
-  water.visible=stored>0
-  water.position.y=.85+stored/tankCapacity*1.55
+  const {water,capacity}=basins[0].tank
+  second.body.visible=capacity>tankCapacity
+  // Both connected tanks share one water level.
+  first.water.visible=second.water.visible=water>0
+  first.water.position.y=second.water.position.y=.85+water/capacity*1.55
   showers.visible=raining(weather)
   if(showers.visible)drops.forEach((drop,i)=>drop.position.y=2+(1-(i*.41+time*1.7)%1)*9)
   root.visible=active
@@ -59,11 +67,21 @@ export function drainageView(land,{group,box,mesh}){
   button('From west',()=>pulse(basins,-1))
   button('From east',()=>pulse(basins,1))
   toggle(button)
-  button('Dry reset',reset)
+  button('Dry reset',()=>{
+   const capacity=basins[0].tank.capacity
+   reset()
+   basins[0].tank.capacity=capacity
+  })
   button('Cistern',visit)
   button('Divide',back)
   return basins.map((b,i)=>(i?'East plain':'Farm valley')+' · In '+b.input+' · Soil '+b.soil+' · Held '+b.held+' · Spill '+b.spill).join('\n')+
-   '\nCistern '+basins[0].tank.water+'/6 · Overflow '+basins[0].tank.overflow+' · '+rainStatus(weather)
+   '\nCistern '+basins[0].tank.water+'/'+basins[0].tank.capacity+' · Overflow '+basins[0].tank.overflow+' · '+rainStatus(weather)
  }
- return {tick,reset,panel,toggle,advance:()=>advanceSeason(weather,basins),get status(){return rainStatus(weather)},get tank(){return basins[0].tank}}
+ function storage(button){
+  const tank=basins[0].tank
+  const locked=tank.water>tankCapacity
+  const name=locked?'Drain to 6 to unlink':tank.capacity===tankCapacity?'Link second tank':'Unlink tank'
+  button(name,()=>toggleTank(tank),locked)
+ }
+ return {tick,reset,panel,toggle,storage,advance:()=>advanceSeason(weather,basins),get status(){return rainStatus(weather)},get tank(){return basins[0].tank}}
 }

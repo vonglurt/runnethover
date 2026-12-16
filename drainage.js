@@ -36,12 +36,16 @@ export function trace(x,z){
 
 // This crosswind experiment has its own budget, separate from the northern lakes.
 export const tankCapacity=6
+export function toggleTank(tank){
+ if(tank.water>tankCapacity)return
+ tank.capacity=tank.capacity===tankCapacity?2*tankCapacity:tankCapacity
+}
 export function catchments(){
  const z=26,top=Math.round(crest(z))
  return [-1,1].map(side=>{
   const x=top+side*6,path=trace(x,z)
   const rise=height(x,z)-height(x+side*8,z)
-  return {side,path,rise,tank:side<0?{water:0,used:0,overflow:0}:null,soil:0,held:0,spill:0,input:0,last:0}
+  return {side,path,rise,tank:side<0?{capacity:tankCapacity,water:0,used:0,overflow:0}:null,soil:0,held:0,spill:0,input:0,last:0}
  })
 }
 export function pulse(basins,wind=0){
@@ -59,7 +63,7 @@ export function pulse(basins,wind=0){
   const excess=runoff-retained
   b.spill+=excess
   if(b.tank){
-   const captured=Math.min(excess,tankCapacity-b.tank.water)
+   const captured=Math.min(excess,b.tank.capacity-b.tank.water)
    b.tank.water+=captured
    b.tank.overflow+=excess-captured
   }

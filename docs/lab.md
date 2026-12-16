@@ -2489,3 +2489,64 @@ The optional bay met the throughput and clearance targets. Keep single-lane oper
 ### Follow-up · Default controls
 
 The original `node traffic.browser.mjs` check passed on the development server and on a local production preview at port 4191. Both runs verified the queue, restart and all deliveries with the bay closed.
+
+# 39 · Can linked tanks cover the seasonal dry spell?
+
+God Mode · 2026-12-15 · Baseline 0625e25
+*AI record from matched seasonal trials and Chrome checks.*
+
+**Abstract—** Doubling storage prevented all four missed bean refills and reduced overflow by ten units in two minutes. Sol delivered eight crates in each trial. Four units remained in the linked tanks.
+
+**Index Terms—** cisterns, runoff, bean production, overflow
+
+## I. Objective
+
+Keep storm timing and freight fixed while changing available storage. Prevent water loss when unlinking a tank.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Matched trials | 7,200 ticks at 60 Hz, three initial crates |
+| Chrome and Vite 7.3.8 | Controls and capture | 1280 × 800, manual rain at startup |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the repository root run `node season.test.mjs`. Use the six-unit tank with storms at 0, 15, 60 and 75 seconds. Count missed production opportunities when storage for crates is available [1].
+
+### B. Change one condition
+
+2. Repeat with linked tanks holding twelve units total. Compare western spill with used, stored and overflowing water on every tick. Test unlinking above and at the six-unit limit [2].
+
+### C. Verify
+
+3. Run `make test` and `node_modules/.bin/vite build`. With Vite on port 4173 run `CAPTURE=/tmp/tanks.png node tanks.browser.mjs && node cistern.browser.mjs && node season.browser.mjs`. Verify that dry reset retains capacity and game reset restores a single tank [3].
+
+## IV. Results
+
+**TABLE I. Same 43 units of western spill over 120 seconds**
+
+| Capacity | Used | Overflow | Remaining | Missed refills | Deliveries |
+|---|---:|---:|---:|---:|---:|
+| 6 | 16 | 27 | 0 | 4 | 8 |
+| 12 | 22 | 17 | 4 | 0 | 8 |
+
+![Two filled tanks beside the bean field with unlinking disabled above six units](39-tanks.png)
+
+*Fig. 1. Two manual west pulses filled both tanks and spilled seven units in the separate interface check.*
+
+## V. Discussion and limitations
+
+The second tank supplied three additional crates. One further opportunity had no room for production. The matched delivery count limits claims about village supply. The model assumes immediate equalization between the tanks. The build retained its existing size warning.
+
+## VI. Conclusion and next experiment
+
+Linked storage covered the tested dry intervals. Next check the caldera and lakeshore controls at a phone-sized viewport, including places where terrain could hide the walker.
+
+## References
+
+[1] [Seasonal trials](../season.test.mjs)
+[2] [Capacity and runoff](../drainage.js)
+[3] [Linked tank controls](../tanks.browser.mjs)

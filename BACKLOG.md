@@ -1,8 +1,8 @@
 # Resume here
 
-**Next experiment — second cistern.** Test whether an optional second tank prevents the four missed bean refills under clustered rain. Compare storage, spill, water use and deliveries against the single tank.
+**Next experiment — narrow-screen exploration.** Inspect the caldera rim and Willow Lake on a phone-sized viewport. Check walker visibility, scenery clearance and access to map and walking controls.
 
-- [ ] P1 · Test an optional second tank against the four missed bean refills under clustered rain.
+- [x] Linked cisterns prevented four missed refills in the two-minute seasonal trial. Deliveries remained at eight.
 
 - [x] Eastern depot bay increased open deliveries from 21 to 24 and blocked deliveries from 16 to 19. Minimum observed spacing stayed at 3.91 units.
 

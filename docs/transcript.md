@@ -305,3 +305,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled excerpts) — “The first bay trial reached 24 deliveries, up from 21. After a 30-second blockage, deliveries rose from 16 to 19.” “Chrome confirmed that Sol can wait in the marked bay, enter while Ira returns, and finish the delivery after the bay closes.”
 
 **Assistant** (closing summary, paraphrased) — The optional bay improved throughput and both browser modes passed. The second cistern is next.
+
+**Assistant** (scheduled excerpts) — “Paul, I’ll check the latest checkout and compare one cistern with two under the same storms.” “Two tanks prevented all four missed refills and cut overflow from 27 to 17 units. Sol still delivered eight crates in both trials.”
+
+**Assistant** (closing summary, paraphrased) — The browser verified the capacity guard and both reset modes. Next comes a narrow-screen trail check.
