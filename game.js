@@ -1,3 +1,5 @@
+import {supportedRoad} from './supported-road.js'
+import {supportedView} from './supported-view.js'
 import {refugeFooting} from './refuge-footing.js'
 import {parkingDeck,throughFreight} from './parking-deck.js'
 import {approaches} from './mountain-approach.js'
@@ -821,6 +823,18 @@ function inspectParking(id){
  goalAngle=angle=.08
 }
 let freightFit
+let joinedRoad,joinedView,rimDetail
+function inspectSupports(detail=false){
+ joinedRoad??=supportedRoad(freightFit)
+ joinedView??=supportedView(joinedRoad,freightFit)
+ rimDetail=detail
+ survey(...(detail?[-37,20,-34]:[-45,10,-22]))
+ area=37
+ scanMode=11
+ center.copy(dest)
+ goalZoom=zoom=detail?.42:1.25
+ goalAngle=angle=detail?-.55:0
+}
 let footing,footingView
 function inspectFooting(){
  footing??=refugeFooting(holdTrial.turnout,freightFit)
@@ -1182,6 +1196,16 @@ function refresh(){
     button('Back to refuge',()=>inspectThrough(holdTrial.action,true))
     break
    }
+   if(scanMode===11){
+    const {off,cross,cover,access,supports}=joinedRoad
+    const quartz=access.find(r=>r.to==='quartz')
+    $('title').textContent=rimDetail?'Rim · Quartz crossing':'Supported road · Trial'
+    tip=supports.length+' posts · Off deck '+off+' · Wheel gap '+cross.toFixed(2)+' · Channel cover '+cover.toFixed(2)+
+     ' · Red marks Quartz step '+quartz.step.toFixed(2)
+    button(rimDetail?'Full road':'Quartz crossing',()=>inspectSupports(!rimDetail))
+    button('Route map',()=>inspectThrough())
+    break
+   }
    if(scanMode===9){
     const {runs,cut,fill,blocked}=freightFit
     $('title').textContent='High pass to Rim · Bay 1 to 1'
@@ -1232,7 +1256,10 @@ function refresh(){
      button(split?'Whole route':'Try refuge',()=>inspectThrough(action,!split))
      button(action==='reverse'?'Try pause':'Turn back',()=>inspectThrough(action==='reverse'?'pause':'reverse',!!split))
      button('Route map',()=>inspectThrough())
-    }else button('Walker holds',()=>inspectThrough('reverse'))
+    }else{
+     button('Built road',()=>inspectSupports())
+     button('Walker holds',()=>inspectThrough('reverse'))
+    }
     button('Back to bay',()=>inspectBay(landing,bayNumber,true))
     button('Dispatch trial',()=>inspectDispatch())
     break
@@ -1779,5 +1806,5 @@ renderer.setAnimationLoop(()=>{
   if(!paused)elapsed+=dt
   drawPractice(renderer,exercise,elapsed,view)
  }else if(area===24)drawRoom(renderer,queue,stage)
- else renderer.render(area===37&&scanMode===10?footingView.scene:area===37&&scanMode===5?foundation.scene:scene,camera)
+ else renderer.render(area===37&&scanMode===11?joinedView:area===37&&scanMode===10?footingView.scene:area===37&&scanMode===5?foundation.scene:scene,camera)
 })

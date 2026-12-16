@@ -38,7 +38,14 @@ try{
     assert.match(await tip(),/18\/18 runs clear of terrain.*Protected conflicts 0/)
     await p.waitForTimeout(500)
     if(process.env.THROUGH)await p.screenshot({path:process.env.THROUGH})
-    await click('Walker holds')
+    await click('Built road')
+    assert.match(await tip(),/Off deck 0 .*Channel cover 5.10 .*Quartz step 5.25/)
+    await click('Quartz crossing')
+    if(process.env.BUILT){
+     await p.waitForTimeout(500)
+     await p.screenshot({path:process.env.BUILT})
+    }
+    await click('Full road','Route map','Walker holds')
     assert.match(await tip(),/Cart waits .*with hold 0 .*without 19/)
     if(process.env.HOLDS){
      await p.waitForTimeout(500)

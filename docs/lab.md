@@ -4313,3 +4313,71 @@ Keep scheduling in preview. Assemble the supported road on copied terrain and ve
 [1] [Matched schedules](../mountain-dispatch.test.mjs)
 [2] [Edge survey and queue logic](../mountain-dispatch.js)
 [3] [Replay checks](../dispatch.browser.mjs)
+
+# 67 · Does the joined freight deck preserve wheel contact and Rim access?
+
+God Mode · 2026-12-15 · Baseline a28740e
+*AI development record from surface sampling and Chrome inspection.*
+
+**Abstract—** A triangular road surface with 280 modeled posts supported all sampled wheel locations on 18 directed trips. The channel retained 5.10 units of cover. A 5.25-unit break on the Quartz approach prevents live integration.
+
+**Index Terms—** freight deck, wheel contact, irrigation, mine access
+
+## I. Objective
+
+Verify that the combined grade and refuge support the carts without isolating the Rim trails or exposing irrigation.
+
+## II. Equipment and materials
+
+| Item and version | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Geometry | Darwin arm64, copied quarter-unit terrain |
+| Vite 7.3.8 and Playwright Core 1.56.1 | Preview | Chrome 1280 × 800 |
+| Joined road | Control | Six bays and 18 directed trips |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the repository root run `node mountain-staging.test.mjs`. The prior trial covered 516 cells and checked loaded body clearance. It lacked wheel checks against a joined mesh [1].
+
+### B. Change one condition
+
+2. Assemble strips and pads with shared apron endpoints over the refuge grading. Index triangles by voxel and project each wheel onto the highest intersecting face. Use the existing 0.25-unit crossfall limit [2].
+3. Sample three Rim routes every 0.05 units against the proposed deck or graded ground. Flag raw steps above one unit for investigation. Measure cover at the affected conduit cells.
+
+### C. Verify
+
+4. Repeat staging tests through `make test` and run `node_modules/.bin/vite build`. With Vite on port 4173 run `BUILT=/tmp/built67.png node dispatch.browser.mjs`. Inspect Built road and Quartz crossing before returning to the route map [3].
+
+## IV. Results
+
+**TABLE I. Surface survey, world units unless counted**
+
+| Measure | Result |
+|---|---:|
+| Off-deck samples across 18 trips | 0 |
+| Maximum crossfall | 0.176 |
+| Minimum affected channel cover | 5.10 |
+| Maximum High pass and Iron route steps | 0.75 each |
+| Maximum Quartz route step | 5.25 |
+
+Tests, production build and Chrome walkthrough passed. The regression explicitly detects the unresolved Quartz break.
+
+![Red marker on the Quartz hillside above the three Rim parking branches](67-supported.png)
+
+*Fig. 1. The red marker locates the break near x = −35.96 and z = −36.58 on the copied hillside.*
+
+## V. Discussion and limitations
+
+Wheel projection checks deck coverage and crossfall. It does not simulate suspension or structural loads. Raw centerline steps identify hazards without proving full-width pedestrian access. No live terrain or dispatch changes were made.
+
+## VI. Conclusion and next experiment
+
+Restore Quartz access around the parking cut and check walker clearance from posts and deck before integration.
+
+## References
+
+[1] [Staging checks](../mountain-staging.test.mjs)
+[2] [Supported surface](../supported-road.js)
+[3] [Browser verification](../dispatch.browser.mjs)

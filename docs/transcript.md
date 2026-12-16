@@ -421,3 +421,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled updates, paraphrased) — Checked opposing approaches against the curved road and all parking edges. Across 384 opposing schedules the average saving was 3.42 seconds. The maximum across 640 schedules fell to 253.30 seconds. Tests, build and Chrome replay passed.
 
 **Assistant** (closing update, paraphrased) — The worst delay remains high. Keep dispatch in preview while checking the supported road on copied terrain.
+
+**Assistant** (scheduled updates, paraphrased) — Built the supported road on copied terrain. All 18 wheel sweeps stayed on the deck. The Rim-to-Quartz trail showed a 5.25-unit drop. The preview marks the crossing in red.
+
+**Assistant** (closing update, paraphrased) — Tests, build and Chrome checks passed. Channel cover measured 5.10 units. Quartz access needs correction before integration.

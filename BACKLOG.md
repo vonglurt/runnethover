@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — supported road integration (P0).** Assemble the joined freight surface, grade and supports on a terrain copy. Verify wheel contact through both aprons and refuge, irrigation cover and rim trail access before changing live terrain. Keep freight dispatch in preview while delays remain high.
+**Next experiment — restore Quartz access (P0).** Resolve the 5.25-unit grade break beside the Rim parking branches on copied terrain. Test a contour bypass or raised trail, full-width walker clearance from posts and deck, irrigation cover and all 18 wheel sweeps. Keep live terrain unchanged until verified.
+
+- [x] Assembled a supported freight road trial with 280 posts. All 18 wheel sweeps remained on deck. Channel cover measured 5.10. Rim access survey found a Quartz trail break.
 
 - [x] Tested closer stops outside lane and pad edges after carts park. All 384 opposing cases improved. Maximum wait across 640 schedules fell from 254.55 to 253.30 seconds.
 

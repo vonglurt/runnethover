@@ -90,3 +90,14 @@ for(const {points,hits,walkerSamples} of joined.runs){
 }
 assert.deepEqual(before,heights)
 console.log('Through runs, cells, cut, fill',joined.runs.length,joined.floor.size,joined.cut,joined.fill)
+
+import {supportedRoad} from './supported-road.js'
+const built=supportedRoad(joined)
+console.log(built.off,built.cross,built.supports.length,built.access)
+assert.equal(built.off,0)
+assert.ok(built.cross<=limits.cross)
+assert.ok(built.supports.length>0&&built.supports.every(p=>p.rise>0&&p.base===built.ground(p.x,p.z)))
+assert.ok(Number.isFinite(built.cover)&&built.cover>=4)
+assert.equal(built.footing.blocked.size,0)
+assert.deepEqual(built.access.filter(r=>r.step>1).map(r=>r.to),['quartz'])
+assert.deepEqual(before,heights)
