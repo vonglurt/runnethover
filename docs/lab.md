@@ -5207,3 +5207,73 @@ A four-minute maximum persists. Survey a separate footpath on copied terrain and
 [1] [Paired schedules](../mountain-dispatch.test.mjs)
 [2] [Queue rules](../mountain-dispatch.js)
 [3] [Replay checks](../dispatch.browser.mjs)
+
+# 80 · Can a footpath avoid the refuge by following the eastern stairs?
+
+God Mode · 2026-12-16 · Baseline 14936e8
+*AI development record from terrain samples and Chrome inspection.*
+
+**Abstract—** A 106.52-unit survey line connects the two Quartz waiting points via the eastern stairs. Shifting the Rim approach north raised the minimum sampled cart centerline gap from 2.21 to 3.08 units. The preview needs supports and loaded vehicle checks before timing trials.
+
+**Index Terms—** caldera, footpath, freight clearance, stair grade
+
+## I. Objective
+
+Find a route outside the shared refuge with at least 2.6 units of horizontal separation from all 18 freight centerlines. Retain the two endpoints, caldera and rice channel cover.
+
+## II. Equipment and materials
+
+| Item and version | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Survey | 0.85-unit tread width on copied terrain |
+| Experiment 79 | Fixture | Quartz holds, eastern stairs and Rim boardwalk |
+| Vite 7.3.8 and Playwright Core 1.56.1 | Chrome | 1280 × 800 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the repository root run `node mountain-staging.test.mjs`. Follow the stairs to their junction with the Quartz route and turn toward the Rim. Skip the mine dead end. Six unadjusted centerlines fell below the gap target [1].
+
+### B. Change one condition
+
+2. Bend the approach north by up to 0.95 units with a squared cosine taper. Raise the sampled path to clear the tread footprint, taper the additional 0.03-unit allowance at the ends and limit grade in both directions [2].
+3. Overlay the candidate in the bypass scene. The first Chrome run timed out because moving the camera selected another scene. Restore the survey scene after moving the camera and isolate marker materials.
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. Check point-to-segment distance against all runs, footprint intersections, endpoint equality and unchanged terrain [1].
+5. With Vite on port 4173 run `EAST=/tmp/e80.png node dispatch.browser.mjs`. Open Eastern survey from the Quartz bypass, return to traffic and exit to walking [3].
+
+## IV. Results
+
+**TABLE I. Adjusted survey**
+
+| Check | Observation |
+|---|---|
+| Samples and horizontal length | 1,071 over 106.52 units |
+| Centerlines meeting threshold | 18 of 18 |
+| Minimum sampled gap | 3.08 units |
+| Peak grade and largest sample rise | 56% and 0.056 units |
+| Terrain penetration and caldera overlap | None detected |
+| Existing channel cover | 5.10 units |
+
+The suite, production build and corrected Chrome walkthrough passed.
+
+![Rose survey line along the eastern switchbacks between two white waiting points](80-eastern.png)
+
+*Fig. 1. The proposed eastern route bends north of the gold cart approaches. White squares mark the surveyed endpoints.*
+
+## V. Discussion and limitations
+
+The survey reuses existing trails and assumes stairs on steep slopes. It leaves the terrain and channel untouched. Centerline separation does not test a loaded cart body against posts or treads. The line ends at waiting points, so it establishes neither complete town access nor a time saving.
+
+## VI. Conclusion and next experiment
+
+Fit supports on copied terrain. Require clear pack travel both ways, 18 clear loaded sweeps and unchanged protected ground before timing. Live mountain freight remains off.
+
+## References
+
+[1] [Route tests](../mountain-staging.test.mjs)
+[2] [Survey geometry](../refuge-bypass.js)
+[3] [Browser walkthrough](../dispatch.browser.mjs)

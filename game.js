@@ -1,3 +1,4 @@
+import {refugeBypass} from './refuge-bypass.js'
 import {showMountainMap,quartzAhead} from './mountain-map.js'
 import {advanceSwitchback,connectedHike,startLeg,mountainLoop,completedLoop,trailStation} from './switchback-walk.js'
 import {islandRoad} from './island-road.js'
@@ -927,7 +928,32 @@ function inspectTrip(dir){
  goalAngle=angle=-2.45
  prev=''
 }
+let eastSurvey,eastMarkers
+function surveyEast(){
+ trialTrip??=quartzTrip(bypassFit,joinedRoad,freightFit)
+ if(!eastSurvey){
+  eastSurvey=refugeBypass(freightFit,trialTrip,bypassFit)
+  eastMarkers=group(bypassView,0,0,0)
+  const points=eastSurvey.path
+  const inks=[0xc43461,0xffffff].map(color=>new T.MeshBasicMaterial({color,depthTest:false,depthWrite:false}))
+  for(let i=0;i<points.length;i+=4){
+   const p=points[i],end=!i||i+4>=points.length
+   const marker=box(eastMarkers,end?0xffffff:0xc43461,p.x,p.y+.24,p.z,end?1.3:.42,.16,end?1.3:.42)
+   marker.material=inks[Number(end)]
+   marker.renderOrder=65
+  }
+ }
+ eastMarkers.visible=true
+ survey(-32,14,-34)
+ area=37
+ center.copy(dest)
+ goalZoom=zoom=1.44
+ goalAngle=angle=0
+ prev=''
+}
 function inspectSupports(detail=false,bypass=false){
+ if(eastMarkers)eastMarkers.visible=false
+ prev=''
  if(trialHiker)trialHiker.visible=false
  if(trafficPins)trafficPins.visible=false
  joinedRoad??=supportedRoad(freightFit)
@@ -1399,6 +1425,14 @@ function refresh(){
     button('Back to bypass',()=>inspectSupports(true,true))
     break
    }
+   if(scanMode===11&&eastMarkers?.visible){
+    const s=eastSurvey
+    $('title').textContent='Eastern footpath · Survey'
+    tip='White trailheads · '+s.length.toFixed(1)+' units · '+s.runs.filter(g=>g>=2.6).length+'/18 cart routes clear · Minimum gap '+Math.min(...s.runs).toFixed(2)+
+     ' · Peak grade '+Math.round(100*s.grade)+'% · Channel cover '+s.cover.toFixed(2)+' · Survey only'
+    button('Back to bypass',()=>inspectSupports(true,true))
+    break
+   }
    if(scanMode===11){
     const {off,cross,cover,access,supports}=joinedRoad
     const quartz=access.find(r=>r.to==='quartz')
@@ -1406,6 +1440,7 @@ function refresh(){
     tip=supports.length+' posts · Off deck '+off+' · Wheel gap '+cross.toFixed(2)+' · Channel cover '+cover.toFixed(2)+
      ' · Red marks Quartz step '+quartz.step.toFixed(2)
     if(showBypass){
+     button('Eastern survey',surveyEast)
      button('Quartz traffic',()=>inspectQuartzRun('reverse'))
      button('Walk to mine',()=>inspectTrip(1))
      button('Walk to Rim',()=>inspectTrip(-1))

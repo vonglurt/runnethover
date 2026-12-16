@@ -473,3 +473,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled updates, paraphrased) — Traced the worst walker delay to the single refuge reservation. Following a returning walker helped 384 schedules. An extended approach overlap failed the queue checks. A half-second adjustment combined with following helped 704 schedules but the maximum still reached 252 seconds.
 
 **Assistant** (closing update, paraphrased) — Kept following optional in the Quartz replay. The next experiment surveys a separate footpath on copied terrain. Live mountain freight stays off.
+
+**Assistant** (scheduled updates, paraphrased) — Surveyed an eastern route between the Quartz holds. Six cart runs came within 2.21 units. Bending the route north increased minimum separation to 3.08. The peak grade is 56 percent. Fixed a camera scene switch found in Chrome and isolated the overlay colors.
+
+**Assistant** (closing update, paraphrased) — The suite, build and Chrome survey passed. The route is a preview. Physical supports and loaded clearances are next.

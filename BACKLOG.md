@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — Separate walking path (P0).** On copied mountain terrain, survey a parallel footpath around the single refuge bottleneck. Measure walker clearance against all loaded cart runs and check slopes, caldera protection and rice channel cover before a timing trial. Keep live freight off.
+**Next experiment — Eastern footpath supports (P0).** Fit treads and supports to the surveyed route on copied terrain. Check both walking directions with packs, all 18 loaded vehicle envelopes, existing stairs, protected ground and water cover before testing timings. Keep live freight off.
+
+- [x] Surveyed a 106.52-unit eastern footpath between Quartz holds. Minimum sampled cart centerline gap rose from 2.21 to 3.08. Checked 18 runs, tread width, grade, caldera and channel cover. Added Eastern survey to the Quartz bypass view.
 
 - [x] Split walker waits by pad and road. Following improved 704 of 768 paired schedules. The worst wait fell only from 252.5 to 252 s, all for the pad. Added the comparison to Quartz reversal replay.
 

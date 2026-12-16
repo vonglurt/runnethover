@@ -51,7 +51,14 @@ try{
      await p.waitForTimeout(500)
      await p.screenshot({path:process.env.BYPASS})
     }
-    await click('Quartz traffic','Pause','Next release')
+    await click('Eastern survey')
+    await p.getByText(/18\/18 cart routes clear/).waitFor()
+    assert.match(await tip(),/Minimum gap 3.08 .*Channel cover 5.10/)
+    if(process.env.EAST){
+     await p.waitForTimeout(500)
+     await p.screenshot({path:process.env.EAST})
+    }
+    await click('Back to bypass','Quartz traffic','Pause','Next release')
     assert.match(await tip(),/White from Quartz .*Clearance breaches 0/)
     const padWait=async()=>Number((await tip()).match(/pad ([0-9.]+) s/)[1])
     const before=await padWait()

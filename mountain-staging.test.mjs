@@ -333,3 +333,18 @@ for(const dir of [1,-1]){
  w.d=loop.rim
  assert.match(deliveryGuide(w,'Electrum').text,/Unload/)
 }
+
+import {refugeBypass} from './refuge-bypass.js'
+const controlPath=refugeBypass(joined,trip,bypass,false)
+const alternate=refugeBypass(joined,trip,bypass)
+const {path:surveyed,...metrics}=alternate
+console.log('Eastern refuge bypass',surveyed.length,metrics)
+assert.equal(controlPath.runs.filter(g=>g<2.6).length,6)
+assert.equal(alternate.runs.length,18)
+assert.ok(alternate.runs.every(g=>g>=2.6))
+assert.ok(alternate.grade<=.561&&alternate.step<.1)
+assert.equal(alternate.cut,0)
+assert.equal(alternate.lake,false)
+assert.equal(alternate.cover,built.cover)
+for(const i of [0,surveyed.length-1])assert.deepEqual(surveyed[i],controlPath.path[i])
+assert.deepEqual(before,heights)
