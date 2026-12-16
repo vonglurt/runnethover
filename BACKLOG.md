@@ -1,6 +1,9 @@
 # Resume here
 
-**Next experiment — cart body clearance (P0).** Sweep the loaded wagon and driver along the proposed deck in both directions. Locate terrain and walking trail conflicts before committing earthworks.
+**Next experiment — mountain road earthworks (P0).** Simulate cuts and supports on a terrain copy. Recheck the cart envelope, end aprons and protected lake, rice and lift cells before touching live terrain.
+
+- [x] Bidirectional loaded cart and trail sweep. Uphill 499 possible terrain contacts and 1,877 trail overlaps in 2,521 samples.
+- [ ] P1 · Compare timed exclusive access with a separated walking route along shared traverses.
 
 - [x] Seven proposed sections passed wheel, radius and grade checks in both directions. Preview road is available in Cart survey.
 - [ ] P1 · Design supports, cuts, end aprons and shared path crossings. Preserve rice irrigation and the rim trail.

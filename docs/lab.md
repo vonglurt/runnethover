@@ -2936,3 +2936,65 @@ Keep the proposal in survey mode. Sweep the loaded cart and driver against terra
 [1] [Proposed deck](../mountain-deck.js)
 [2] [Comparison tests](../mountain-freight.test.mjs)
 [3] [Preview navigation](../mountain-freight.browser.mjs)
+
+# 46 · Where would a loaded mountain cart meet terrain or walkers?
+
+God Mode · 2026-12-15 · Baseline bc33f97
+*AI record from geometry tests and Chrome survey views.*
+
+**Abstract—** A loaded cart on the proposed deck could encounter terrain at 499 uphill and 484 downhill stations. The walking corridor overlaps more than 1,870 stations in each direction. These results apply to the unmodified hillside.
+
+**Index Terms—** clearance, pedestrian routes, voxel terrain, mountain freight
+
+## I. Objective
+
+Locate potential body, cargo and driver conflicts missed by the wheel check in experiment 45. Keep the survey separate from live deliveries.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Geometry checks | 2,521 cart stations per direction |
+| Chrome and Vite 7.3.8 | Direction and overlay checks | 1280 × 800 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. In the project root run `node mountain-freight.test.mjs`. The proposed deck supports all wheel samples in both directions. Use the wagon, crate and driver dimensions from game.js.
+
+### B. Change one condition
+
+2. Project each component along the local slope. Test its enclosing rectangle against terrain columns using separating axes [1]. Include the driver's hat and the wagon's 0.05 vertical offset.
+3. Sample the walking profiles every 0.1 unit. Allow a 0.4 radius and 2.2 height for a walker. Compare vertically overlapping samples with the component footprints. Repeat in reverse and align the results to the uphill preview.
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. Start `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Run `CAPTURE=/tmp/scan- node mountain-freight.browser.mjs`. Compare both directions via Caldera → Cart survey → Preview road → Check uphill.
+
+## IV. Results
+
+**TABLE I. Station counts before excavation**
+
+| Direction | Body | Crate | Driver | Any terrain | Walking corridor | Both |
+|---|---:|---:|---:|---:|---:|---:|
+| Uphill | 471 | 100 | 167 | 499 | 1,877 | 342 |
+| Downhill | 471 | 100 | 144 | 484 | 1,880 | 353 |
+
+![Uphill preview with shared traverses in gold and terrain conflicts near the bends](46-clearance.png)
+
+*Fig. 1. Red marks terrain, gold marks walking paths and purple marks segments with both warnings. Teal segments have no sampled warning.*
+
+## V. Discussion and limitations
+
+Flat ground, raised terrain, walker overlap and a vertically separated walker passed the fixture checks. Browser navigation, tests and build passed. Component counts overlap. Station spacing varies. The conservative bounds can flag near misses. Walking routes describe possible occupancy, independent of timing. Each displayed segment combines neighboring samples.
+
+## VI. Conclusion and next experiment
+
+Leave freight disabled. Simulate excavation and supports on a terrain copy, then compare conflicts and protected cells. Shared traverses also need an access plan.
+
+## References
+
+[1] [Clearance model](../cart-clearance.js)
+[2] [Simulation checks](../mountain-freight.test.mjs)
+[3] [Browser checks](../mountain-freight.browser.mjs)

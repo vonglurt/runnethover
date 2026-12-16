@@ -337,3 +337,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled excerpts) — “I’ll test wider turns against the seven-section survey and check how much room they leave for rice beds, trails and the lake.” “The first design clipped 17 paddy-edge cells.” “All seven proposed sections passed the wheel, grade and turn checks in both directions.”
 
 **Assistant** (closing summary, paraphrased) — The preview preserves the live walking route. Loaded cart and pedestrian clearance remain open.
+
+**Assistant** (scheduled excerpts) — “I’ll check the loaded cart and driver against the hillside and walking trails in both directions.” “The uphill sweep flagged possible terrain contact at 499 of 2,521 positions.” “Chrome verified both directions and the return to the walking trail.”
+
+**Assistant** (closing summary, paraphrased) — The new preview marks possible terrain and walking conflicts. Earthworks will be tested on a copy before changing the island.

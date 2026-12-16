@@ -25,3 +25,21 @@ for(const path of [plan,[...plan].reverse()]){
  assert.ok(f.shared>0&&f.cut>0&&f.fill>0)
  console.log('Proposed deck',f)
 }
+
+import {sweep} from './cart-clearance.js'
+import {idx} from './terrain.js'
+const flat=[[.5,0,.5],[.5,0,.6]]
+const empty=new Map()
+assert.deepEqual(sweep(flat,()=>0,empty).count,[0,0,0,0])
+assert.deepEqual(sweep(flat,()=>1,empty).count,[2,2,2,0])
+const person={x:.5,z:.5,y:0}
+const walkers=new Map([[idx(.5,.5),[person]]])
+assert.deepEqual(sweep(flat,()=>0,walkers).count,[0,0,0,2])
+person.y=3
+assert.deepEqual(sweep(flat,()=>0,walkers).count,[0,0,0,0])
+for(const [path,expected,total] of [[plan,[471,100,167,1877],499],[[...plan].reverse(),[471,100,144,1880],484]]){
+ const {count,flags}=sweep(path)
+ assert.deepEqual(count,expected)
+ assert.equal(flags.filter(f=>f&7).length,total)
+ console.log('Cart, crate, driver, trail',count,'both',flags.filter(f=>(f&7)&&(f&8)).length)
+}

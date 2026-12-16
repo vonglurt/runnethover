@@ -29,7 +29,15 @@ try{
   }
   await click('Next section')
  }
- await click('Walking trail','Previous','Caldera','Start climb','Next bend')
+ await click('Check uphill')
+ assert.match(await p.locator('#tip').innerText(),/terrain 499 .*Gold trail 1877/)
+ if(process.env.CAPTURE){
+  await p.waitForTimeout(500)
+  await p.screenshot({path:process.env.CAPTURE+'sweep.png'})
+ }
+ await click('Check downhill')
+ assert.match(await p.locator('#tip').innerText(),/terrain 484 .*Gold trail 1880/)
+ await click('Section view','Walking trail','Previous','Caldera','Start climb','Next bend')
  assert.match(await p.locator('#tip').innerText(),/Elevation/)
  assert.deepEqual(errors,[])
 }finally{await browser.close()}

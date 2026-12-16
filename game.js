@@ -1,3 +1,4 @@
+import {sweep} from './cart-clearance.js'
 import {alignment,contact,footprint,halfWidth} from './mountain-deck.js'
 import {surveyClimb} from './mountain-freight.js'
 import {drainageView} from './drainage-view.js'
@@ -706,7 +707,9 @@ overlay.frustumCulled=false
 land.add(overlay)
 function compareDeck(){
  const path=alignment(),sections=surveyClimb(path,contact)
- proposal={sections,...footprint(path)}
+ proposal={sections,...footprint(path),scans:[sweep(path),sweep([...path].reverse())]}
+ proposal.scans[1].flags.reverse()
+ scanMode=0
  const plate=new T.Object3D()
  for(let i=0;i<420;i++){
   const [x,y,z]=path[i*6],[X,Y,Z]=path[i*6+6]
@@ -719,7 +722,7 @@ function compareDeck(){
  overlay.instanceMatrix.needsUpdate=true
  inspectClimb(leg)
 }
-let deckMode=false
+let deckMode=false,scanMode=0
 function inspectClimb(index){
  if(index===undefined){
   climbReport=surveyClimb()
@@ -733,7 +736,16 @@ function inspectClimb(index){
   center.copy(dest)
   goalAngle=angle=0
   goalZoom=zoom=1.06
-  for(let i=0;i<420;i++)overlay.setColorAt(i,new T.Color(Math.floor(i/60)===leg?0xffb631:0x39ddd3))
+  const flags=proposal.scans[scanMode-1]?.flags
+  for(let i=0;i<420;i++){
+   let color=Math.floor(i/60)===leg?0xffb631:0x39ddd3
+   if(flags){
+    let hits=0
+    for(let j=i*6;j<=i*6+6;j++)hits|=flags[j]
+    color=hits&7?(hits&8?0xd567ed:0xff553b):hits&8?0xffcb40:0x39ddd3
+   }
+   overlay.setColorAt(i,new T.Color(color))
+  }
   overlay.instanceColor.needsUpdate=true
   return
  }
@@ -870,13 +882,28 @@ function refresh(){
    tip='Gold section · Grade '+Math.round(p.grade*100)+'% · Radius '+p.radius.toFixed(2)+' · Wheel gap '+p.cross.toFixed(2)+
     '. Whole route · '+proposal.shared+' shared road cells · Cut '+proposal.cut.toFixed(1)+' · Fill '+proposal.fill.toFixed(1)+' · Paddy overlap '+proposal.rice+'. Preview only.'
   }
+  if(deckMode){
+   if(scanMode){
+    const {flags,count}=proposal.scans[scanMode-1]
+    $('title').textContent=(scanMode===1?'Uphill':'Downhill')+' · Clearance'
+    tip='Possible contacts in '+flags.length+' samples · Red terrain '+flags.filter(v=>v&7).length+
+     ' (body '+count[0]+', crate '+count[1]+', driver '+count[2]+') · Gold trail '+count[3]+
+     ' · Purple both · Teal clear. Before earthworks.'
+   }
+   button(['Check uphill','Check downhill','Section view'][scanMode],()=>{
+    scanMode=(scanMode+1)%3
+    inspectClimb(leg)
+   })
+  }
   button(deckMode?'Walking trail':'Preview road',()=>{
    deckMode=!deckMode
    if(deckMode)compareDeck()
    else inspectClimb(leg)
   })
-  button('Next section',()=>inspectClimb((leg+1)%climbReport.length))
-  button('Previous',()=>inspectClimb((leg+climbReport.length-1)%climbReport.length))
+  if(!deckMode||!scanMode){
+   button('Next section',()=>inspectClimb((leg+1)%climbReport.length))
+   button('Previous',()=>inspectClimb((leg+climbReport.length-1)%climbReport.length))
+  }
   button('Caldera',()=>focus(8))
   break
  }
