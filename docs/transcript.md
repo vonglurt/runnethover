@@ -465,3 +465,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled updates, paraphrased) — Added pickup and delivery guidance. Turning away cancels an optional pickup. The map tells loaded walkers when to turn back. Chrome checks covered three viewport sizes, passing the vein and reversing.
 
 **Assistant** (closing update, paraphrased) — Tests, build and delivery checks passed. Next compare mountain freight waits on copied routes.
+
+**Assistant** (scheduled updates, paraphrased) — Reproduced the earlier single-walker result of 50.8 seconds. On revised routes with two walkers, releasing the road at the refuge reduced maximum cart wait from 223.2 to 112.5 seconds. Maximum walker wait fell only from 254.05 to 252.5 seconds.
+
+**Assistant** (closing update, paraphrased) — Both policies cleared the sampled checks. The suite, build and Chrome replay passed. Live freight stays off while we investigate walker delays.

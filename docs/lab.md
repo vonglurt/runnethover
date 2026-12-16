@@ -5065,3 +5065,74 @@ The map preserves the next landmark while showing the collection goal. Compare w
 [3] [Map checks](../mountain-map.browser.mjs)
 [4] [Delivery checks](../quartz-collection.browser.mjs)
 [5] [Island walkthrough](../island-road.browser.mjs)
+
+# 78 · Who benefits when walkers release the road at the refuge?
+
+God Mode · 2026-12-16 · Baseline c8a3a04
+*AI development record from queue traces, tests and Chrome inspection.*
+
+**Abstract—** Across 768 matched schedules, refuge release reduced maximum cart wait from 223.20 to 112.50 seconds. Maximum walker wait fell by only 1.55 seconds. All schedules completed without sampled clearance breaches. Walker delay still limits live use.
+
+**Index Terms—** mountain freight, pedestrian access, simulation, queue delay
+
+## I. Objective
+
+Measure cart and walker delays separately while preserving cart order, single refuge occupancy and clearance on copied mountain routes.
+
+## II. Equipment and materials
+
+| Item and version | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Queue simulation | 0.05 s step, three carts and two walkers |
+| Quartz bypass | Route fixture | Revised holds and supported road |
+| Vite 7.3.8 and Playwright Core 1.56.1 | Replay | Chrome 1280 × 800 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Run `node mountain-dispatch.test.mjs` from the repository root. Reproduce the 54 single-walker trials [1]. Their maximum of 50.8 s belongs to a different crossing. Use the revised two-walker fixture for both sides of the comparison.
+
+### B. Change one condition
+
+2. Hold the road through the walk or release it at refuge stops [2]. Keep the single pad, approach rules, arrival times and cart order checks. Test second arrivals at 0, 12, 60 and 180 s with four cart direction combinations and two dispatch schedules. Include 640 reversal cases and 128 additional Quartz and rice cases with pauses or reversals [1].
+
+### C. Verify
+
+3. Run `make test` and `node_modules/.bin/vite build`. Check terrain against the starting copy and sample all pairs against walker, mixed and cart thresholds of 0.8, 2.6 and 3.1 units respectively.
+4. With Vite on port 4173 run `QRUN=/tmp/dispatch78.png node dispatch.browser.mjs`. Step the reversal replay, hold the whole road, change to a pause, restore refuge release and return to walking [3].
+
+## IV. Results
+
+**TABLE I. Matched queue outcomes**
+
+| Measure | Whole road | Refuge release |
+|---|---:|---:|
+| Completed schedules | 768 | 768 |
+| Maximum cart wait (s) | 223.20 | 112.50 |
+| Maximum walker wait (s) | 254.05 | 252.50 |
+| Mean sum of five waits per schedule (s) | 628.14 | 475.55 |
+| Minimum cart to walker distance | 3.602 | 3.500 |
+| Minimum walker pair distance | 3.579 | 3.579 |
+| Minimum cart pair distance | 3.281 | 3.281 |
+| Sampled breaches | 0 | 0 |
+
+Cart order and single occupancy held. The suite, build and Chrome replay passed.
+
+![Quartz traffic replay paused at a refuge release with walker and cart waits](78-reservations.png)
+
+*Fig. 1. The first release occurs at 33.0 s in this reversal replay. The displayed waits apply to this schedule alone.*
+
+## V. Discussion and limitations
+
+The second walker needs the single pad before joining the road queue. Current totals combine both waits, so the cause of the longest delay remains uncertain. The model samples horizontal distances at fixed intervals. It does not establish continuous clearance or behavior under sustained arrivals.
+
+## VI. Conclusion and next experiment
+
+Keep automatic freight disabled. Separate pad and road waits, then test whether the longest walker wait can fall below 252.5 s while preserving clearance, completion and order.
+
+## References
+
+[1] [Schedule matrix](../mountain-dispatch.test.mjs)
+[2] [Reservation rules](../mountain-dispatch.js)
+[3] [Chrome replay checks](../dispatch.browser.mjs)

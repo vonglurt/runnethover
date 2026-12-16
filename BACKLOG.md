@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — Mountain freight waits (P0).** Reproduce whole-road reservations on copied routes, then compare shorter reservations with repeated walker arrivals. Record worst waits, completion and clearance before considering live freight. Keep automatic freight disabled.
+**Next experiment — Walker delays at the refuge (P0).** Separate waits for the refuge pad from waits for the road in the 768 paired schedules. Identify the worst delay and test one change against the 252.5 s walker maximum. Require completion, cart order and clearance. Keep live freight off.
+
+- [x] Compared whole-road and refuge release on 768 paired schedules per policy and added a Quartz traffic replay toggle. Maximum cart wait fell from 223.2 to 112.5 s. Walker maximum remained 252.5 s.
 
 - [x] Highlighted Quartz pickup and loaded Rim delivery on the map. Checked cancellation, both directions, passing Quartz and reversing, plus three viewport sizes.
 

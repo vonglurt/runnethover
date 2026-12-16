@@ -223,10 +223,23 @@ const revised=[...arms.fork,...arms.peak].map(a=>{
 })
 const revisedHolds=new Map(revised.map(w=>[w,closerHold(w,fit)]))
 let checked=0,conflicts=0,maxQuartz=0,quartzGap=Infinity,footGap=Infinity
+const policiesByGate=['whole','refuge'].map(policy=>({policy,done:0,cart:0,walker:0,total:0,gap:Infinity,people:Infinity,carts:Infinity}))
 function checkQueue(first,second,arrival,mask,late){
  const convoy=[0,1,2].map(i=>trips[8*i+((mask>>i)&1)])
- const q=refugeQueue(first,convoy,late?[60,70,55]:[4,1,2],0,true,3,
-  {turnout:second,arrival,share:true,near:revisedHolds.get(second)})
+ const [whole,q]=policiesByGate.map(stats=>{
+  const result=refugeQueue(first,convoy,late?[60,70,55]:[4,1,2],0,true,3,
+   {turnout:second,arrival,share:true,near:revisedHolds.get(second)},null,stats.policy==='refuge')
+  assert.ok(result.done&&result.maxOccupancy===1&&result.contacts===0)
+  stats.done++
+  stats.cart=Math.max(stats.cart,...result.wait.slice(1,4))
+  stats.walker=Math.max(stats.walker,result.wait[0],result.wait[4])
+  stats.total+=result.wait.reduce((a,b)=>a+b)
+  stats.gap=Math.min(stats.gap,result.walkerGap)
+  stats.people=Math.min(stats.people,result.peopleGap)
+  stats.carts=Math.min(stats.carts,result.cartGap)
+  return result
+ })
+ assert.deepEqual(whole.order,q.order)
  assert.ok(q.done&&q.maxOccupancy===1)
  assert.deepEqual(q.order,late?[3,1,2]:[2,3,1])
  assert.equal(q.events.filter(e=>e.finish).length,5)
@@ -257,3 +270,8 @@ for(const action of ['pause','reverse']){
 }
 console.log({checked,conflicts,maxQuartz,quartzGap,footGap})
 assert.equal(conflicts,0)
+
+assert.equal(checked,768)
+console.log(policiesByGate.map(p=>({...p,meanTotal:p.total/p.done})))
+assert.ok(policiesByGate[1].cart<policiesByGate[0].cart)
+assert.deepEqual(heights,original)

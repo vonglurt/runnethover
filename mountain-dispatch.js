@@ -216,7 +216,7 @@ export function closerHold(walk,fit){
 
 // All vehicles occupy their bays before requesting and after release.
 // At the return stop only, limit how many queued carts precede the walker.
-export function refugeQueue(turnout,carts,arrivals,walkArrival=0,returnStop=false,passLimit=carts.length,second=null,record=null){
+export function refugeQueue(turnout,carts,arrivals,walkArrival=0,returnStop=false,passLimit=carts.length,second=null,record=null,releaseAtRefuge=true){
  const gate=crossing(),order=[],events=[]
  const travelers=[turnout.path,...carts].map((path,id)=>({
   id,path,index:0,arrival:Math.round((id?arrivals[id-1]:walkArrival)/dt),wait:0
@@ -278,7 +278,7 @@ export function refugeQueue(turnout,carts,arrivals,walkArrival=0,returnStop=fals
     t.secondStop=t.index+t.walk.spur.length
    }
    const finish=t.index===t.path.length-1
-   if(finish||t.walk&&(t.index===t.walk.stop||t.index===t.secondStop)){
+   if(finish||releaseAtRefuge&&t.walk&&(t.index===t.walk.stop||t.index===t.secondStop)){
     release=t.id
     if(!t.walk)order.push(t.id)
     else if(finish)pad.leave(t.id)

@@ -875,9 +875,10 @@ function startIslandWalk(dir,route=trialTrip.route,previous){
  prev=''
 }
 let quartzRun,trafficPins
-function inspectQuartzRun(action){
+function inspectQuartzRun(action,releaseAtRefuge=true){
+ prev=''
  trialTrip??=quartzTrip(bypassFit,joinedRoad,freightFit)
- quartzRun=quartzReplay(freightFit,trialTrip,action)
+ quartzRun=quartzReplay(freightFit,trialTrip,action,releaseAtRefuge)
  if(!trafficPins){
   trafficPins=group(bypassView,0,0,0)
   for(const [i,color] of [0xffffff,0x2461db,0x8137cb,0xf05726,0x76ff36].entries()){
@@ -1366,7 +1367,9 @@ function refresh(){
    if(scanMode===13){
     const r=quartzRun
     tip='White from Quartz · Green from rice · Closest cart to walker '+r.walkerGap.toFixed(2)+
-     ' · Clearance breaches '+r.contacts+' · 12× replay'
+     ' · Clearance breaches '+r.contacts+' · 12× replay · '+(r.releaseAtRefuge?'Refuge release':'Whole road')+
+     ' · Longest wait · Cart '+Math.max(...r.wait.slice(1,4)).toFixed(1)+' s · Walker '+Math.max(r.wait[0],r.wait[4]).toFixed(1)+' s'
+    button(r.releaseAtRefuge?'Hold whole road':'Release at refuge',()=>inspectQuartzRun(r.action,!r.releaseAtRefuge))
     button(r.time===r.end?'Replay':r.paused?'Resume':'Pause',()=>{
      if(r.time===r.end){r.time=0;r.paused=false}
      else r.paused=!r.paused
@@ -1377,7 +1380,7 @@ function refresh(){
      r.paused=true
      prev=''
     })
-    button(r.action==='reverse'?'Try pause':'Try reversal',()=>inspectQuartzRun(r.action==='reverse'?'pause':'reverse'))
+    button(r.action==='reverse'?'Try pause':'Try reversal',()=>inspectQuartzRun(r.action==='reverse'?'pause':'reverse',r.releaseAtRefuge))
     button('Back to bypass',()=>inspectSupports(true,true))
     break
    }
