@@ -417,3 +417,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled updates, paraphrased) — Tested overlapping departure on distinct approach paths. Same-side walkers saved 3.25 seconds on average in 256 cases. Opposing waits were unchanged. Fixed a missing duration binding found during Chrome testing.
 
 **Assistant** (closing update, paraphrased) — All 640 comparisons, the build and browser replay passed. Next test closer waiting points for opposing arrivals.
+
+**Assistant** (scheduled updates, paraphrased) — Checked opposing approaches against the curved road and all parking edges. Across 384 opposing schedules the average saving was 3.42 seconds. The maximum across 640 schedules fell to 253.30 seconds. Tests, build and Chrome replay passed.
+
+**Assistant** (closing update, paraphrased) — The worst delay remains high. Keep dispatch in preview while checking the supported road on copied terrain.

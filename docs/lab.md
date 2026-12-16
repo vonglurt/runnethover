@@ -4245,3 +4245,71 @@ Investigate closer off-road waiting points for opposing arrivals. Compare overal
 [1] [Matched schedules](../mountain-dispatch.test.mjs)
 [2] [Approach timing](../mountain-dispatch.js)
 [3] [Browser comparison](../dispatch.browser.mjs)
+
+# 66 · Can opposing walkers wait closer to the junction?
+
+God Mode · 2026-12-15 · Baseline 67aefe9
+*AI development record from matched queue tests and Chrome inspection.*
+
+**Abstract—** Moving an opposing walker forward on the approach after carts parked saved 3.42 seconds on average in 384 opposing cases. The maximum across all schedules fell by 1.25 seconds. Long waits remain a limitation.
+
+**Index Terms—** pedestrian clearance, freight, waiting points, switchbacks
+
+## I. Objective
+
+Reduce maximum waiting without changing cart order, first-walker timing or exclusive pad use. Keep waiting walkers clear of freight lanes and parking pads.
+
+## II. Equipment and materials
+
+| Item and version | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Simulation | Darwin arm64, 0.05 s steps |
+| Vite 7.3.8 and Playwright Core 1.56.1 | Replay | Chrome 1280 × 800 |
+| Experiment 65 | Control | 640 schedules with same-side overlap |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the repository root run `node mountain-dispatch.test.mjs`. The control maximum was 254.55 seconds. Opposing walkers waited at the outer holds [1].
+
+### B. Change one condition
+
+2. Permit forward movement once carts park and the reversing leader clears the far junction. An initial one-unit junction buffer omitted nearby curved lanes. Replace it with distances to all road and approach segments and six pad rectangles [2].
+3. Stop before the first sample with less than 0.4 units of walker radius plus 0.0925 units of travel to an edge. Retain the original reservation for the shared climb.
+
+### C. Verify
+
+4. Repeat the matrix through `make test` and run `node_modules/.bin/vite build`. With Vite on port 4173 run `NEAR=/tmp/near66.png node dispatch.browser.mjs`. Toggle Closer stop and Outer stop and check the existing replay controls [3].
+
+## IV. Results
+
+**TABLE I. Matched schedule results [1]**
+
+| Measure | Observation |
+|---|---:|
+| Completed with cart order and exclusive pad use | 640 of 640 |
+| Opposing schedules improved | 384 of 384 |
+| Aggregate opposing savings | 1,312 s |
+| Maximum wait before / after | 254.55 / 253.30 s |
+| Minimum walker separation | 3.579 units |
+
+No sampled clearance breaches occurred. Cart and first-walker waits were unchanged. Tests, build and Chrome replay passed.
+
+![Green walker at the closer Rim stop after the white walker returned](66-near.png)
+
+*Fig. 1. The illustrated opposing trip saved 5.60 seconds.*
+
+## V. Discussion and limitations
+
+Approach travel accounts for little of the overall delay. The trial uses static horizontal lane edges and fixed speeds. It leaves live traffic unchanged. The remaining wait exceeds four minutes in the worst case.
+
+## VI. Conclusion and next experiment
+
+Keep scheduling in preview. Assemble the supported road on copied terrain and verify wheels, irrigation and trail access before live integration.
+
+## References
+
+[1] [Matched schedules](../mountain-dispatch.test.mjs)
+[2] [Edge survey and queue logic](../mountain-dispatch.js)
+[3] [Replay checks](../dispatch.browser.mjs)

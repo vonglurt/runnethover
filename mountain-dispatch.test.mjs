@@ -90,7 +90,7 @@ for(const up of [true,false]){
 }
 assert.deepEqual(heights,original)
 
-import {refugeQueue} from './mountain-dispatch.js'
+import {refugeQueue,closerHold} from './mountain-dispatch.js'
 const policies=[1,2,3].map(limit=>({limit,n:0,walker:0,cart:0,total:0,finish:0,maxCart:0}))
 let worst,after=0,changed=0,lateGap=Infinity,lateCart=Infinity,walkerWait=0
 let queues=0,walkerGap=Infinity,cartGap=Infinity,longestQueue=0
@@ -156,6 +156,9 @@ const walkers=[...fit.fork.holds,...fit.peak.holds].map(a=>{
  const b=up?fit.peak.holds[0]:fit.fork.holds[0]
  return refugeWalk(throughWalk(a,b,up,'reverse'))
 })
+const holds=new Map(walkers.map(w=>[w,closerHold(w,fit)]))
+for(const h of holds.values())assert.ok(h.index>0&&h.gap>=.49)
+let nearMax=0,nearSaved=0,nearCount=0,nearGap=Infinity
 let saved=0,improved=0,sharedMax=0,sameMax=0,sameBefore=0,sharedGap=Infinity
 let pairs=0,minPeople=Infinity,minVehicle=Infinity,minCarts=Infinity,maxDelay=0
 for(const first of walkers)for(const second of walkers){
@@ -185,6 +188,17 @@ for(const first of walkers)for(const second of walkers){
   saved+=shared.shared
   sharedMax=Math.max(sharedMax,...shared.wait)
   sharedGap=Math.min(sharedGap,shared.peopleGap)
+  const near=refugeQueue(first,convoy,late?[60,70,55]:[4,1,2],0,true,3,{turnout:second,arrival,share:true,near:holds.get(second)})
+  assert.ok(near.done&&near.contacts===0&&near.maxOccupancy===1)
+  assert.deepEqual(near.order,shared.order)
+  assert.deepEqual(near.wait.slice(0,4),shared.wait.slice(0,4))
+  const gain=shared.wait[4]-near.wait[4]
+  assert.ok(Math.abs(shared.events.at(-1).time-near.events.at(-1).time-gain)<1e-6)
+  if(first.up===second.up)assert.equal(gain,0)
+  else if(gain>0)nearCount++
+  nearMax=Math.max(nearMax,...near.wait)
+  nearSaved+=gain
+  nearGap=Math.min(nearGap,near.peopleGap)
   pairs++
  }
 }
@@ -192,3 +206,5 @@ console.log({pairs,minPeople,minVehicle,minCarts,maxDelay})
 assert.equal(pairs,640)
 console.log({improved,saved,sharedMax,sameBefore,sameMax,sharedGap})
 assert.ok(improved>0&&sameMax<sameBefore)
+console.log({nearCount,nearSaved,nearMax,nearGap})
+assert.ok(nearMax<sharedMax)

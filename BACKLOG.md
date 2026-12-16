@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — opposing arrivals (P0).** Test whether opposite-side walkers can wait off the shared road closer to the junction after carts park. Compare the 254.55 s worst wait, protect the single pad and verify all 640 schedules before integration.
+**Next experiment — supported road integration (P0).** Assemble the joined freight surface, grade and supports on a terrain copy. Verify wheel contact through both aprons and refuge, irrigation cover and rim trail access before changing live terrain. Keep freight dispatch in preview while delays remain high.
+
+- [x] Tested closer stops outside lane and pad edges after carts park. All 384 opposing cases improved. Maximum wait across 640 schedules fell from 254.55 to 253.30 seconds.
 
 - [x] Tested overlapping travel on distinct same-side approach paths after carts parked. Saved 3.25 s on average in 256 cases. Opposing waits unchanged.
 

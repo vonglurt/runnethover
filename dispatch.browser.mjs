@@ -70,7 +70,13 @@ try{
      }
      await click(label==='Green returned'?'Replay':'Next release')
     }
-    await click('Same side')
+    await click('Closer stop')
+    assert.match(await tip(),/Closer stop .*Saved [1-9].*Peak pad occupancy 1/)
+    if(process.env.NEAR){
+     await p.waitForTimeout(500)
+     await p.screenshot({path:process.env.NEAR})
+    }
+    await click('Outer stop','Same side')
     assert.match(await tip(),/Rice and pears .*Shared departure [1-9].*Peak pad occupancy 1/)
     assert.match(await p.locator('#title').innerText(),/Walker returned/)
     if(process.env.SHARED){

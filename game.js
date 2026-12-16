@@ -2,7 +2,7 @@ import {refugeFooting} from './refuge-footing.js'
 import {parkingDeck,throughFreight} from './parking-deck.js'
 import {approaches} from './mountain-approach.js'
 import {staging} from './mountain-staging.js'
-import {refugeQueue,refugeWalk,refuge,dispatchTrial,throughWalk,throughTrial,cartTrip} from './mountain-dispatch.js'
+import {closerHold,refugeQueue,refugeWalk,refuge,dispatchTrial,throughWalk,throughTrial,cartTrip} from './mountain-dispatch.js'
 import {installStairs} from './stair-install.js'
 import {foundationView,addStairs} from './stair-view.js'
 import {accessTrial,stairProfile} from './mountain-access.js'
@@ -854,6 +854,7 @@ function inspectThrough(action,staged=false,eventIndex=null,late=false,passLimit
     fork.holds.find(h=>h.from==='pears'),peak.holds.find(h=>h.from==='iron'),true,'reverse'))}
     :paired?{arrival:12,turnout:refugeWalk(throughWalk(
     peak.holds.find(h=>h.from==='quartz'),fork.holds.find(h=>h.from==='pears'),false,'reverse'))}:null
+   if(paired==='near')second.near=closerHold(second.turnout,freightFit)
    const queue=refugeQueue(turnout,trips,times,0,late,passLimit,second)
    const baseline=late?refugeQueue(turnout,trips,times):null
    holdTrial.queue={...queue,eventIndex,convoy,late,baseline,passLimit,paired}
@@ -1201,6 +1202,9 @@ function refresh(){
      }
      if(paired)tip='Green starts at 12 s · Wait '+wait[4].toFixed(1)+' s · Peak pad occupancy '+maxOccupancy+
       ' · Walker spacing '+peopleGap.toFixed(2)+' · Cart to walker '+walkerGap.toFixed(2)
+     if(paired==='near')tip='Closer stop · Green wait '+(wait[4]+shared).toFixed(2)+' → '+wait[4].toFixed(2)+
+      ' s · Saved '+shared.toFixed(2)+' s · Peak pad occupancy '+maxOccupancy
+     if(paired===true||paired==='near')button(paired==='near'?'Outer stop':'Closer stop',()=>inspectThrough('reverse',true,4,false,3,paired==='near'?true:'near'))
      if(paired==='same')tip='Rice and pears · Green wait '+(wait[4]+shared).toFixed(2)+' → '+wait[4].toFixed(2)+
       ' s · Shared departure '+shared.toFixed(2)+' s · Walker spacing '+peopleGap.toFixed(2)+' · Peak pad occupancy '+maxOccupancy
      if(paired)button(paired==='same'?'Opposite sides':'Same side',()=>inspectThrough('reverse',true,4,false,3,paired==='same'?true:'same'))

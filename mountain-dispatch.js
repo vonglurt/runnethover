@@ -1,4 +1,5 @@
-import {alignment} from './mountain-deck.js'
+import {distance} from './mountain-staging.js'
+import {alignment,halfWidth} from './mountain-deck.js'
 import {routes,sample} from './walks.js'
 
 const dt=.05,pace=1.85,clearance=2.6
@@ -116,6 +117,7 @@ export function throughWalk(a,b,up,action){
  leg(a.d,d=>entry(a.d-d))
  const approachSteps=path.length
  leg(climb.length,d=>sample(climb,up?d:climb.length-d))
+ const junctionSteps=path.length
  const stop=exit(0)
  if(action!=='walk')for(let i=0;i<120;i++)path.push(stop)
  if(action==='reverse')path.push(...path.slice(0,-120).reverse())
@@ -123,7 +125,7 @@ export function throughWalk(a,b,up,action){
   leg(b.d,exit)
   path.push(exit(b.d))
  }
- return Object.assign(path,{approachSteps,up})
+ return Object.assign(path,{approachSteps,junctionSteps,up})
 }
 
 export function cartTrip({points}){
@@ -192,7 +194,24 @@ export function refugeWalk(walk){
  // A reversing walk retraces the same samples in reverse order.
  const mirror=walk.length-1-at
  const returnAt=mirror>at&&walk[mirror]===start?mirror+detour.length:null
- return {approachSteps:walk.approachSteps,up:walk.up,spur,start,treads,stop:at+spur.length,path,returnAt,detour}
+ return {approachSteps:walk.approachSteps,junctionSteps:walk.junctionSteps,up:walk.up,spur,start,treads,stop:at+spur.length,path,returnAt,detour}
+}
+
+// Three matching bay pairs cover the trunk, both aprons and all branches.
+export function closerHold(walk,fit){
+ const lines=[0,8,16].map(i=>fit.runs[i].points.map(([x,,z])=>[x,z]))
+ const pads=[...fit.fork.pads,...fit.peak.pads]
+ let index=0,gap=Infinity
+ for(let i=1;i<walk.approachSteps;i++){
+  const {x,z}=walk.path[i]
+  const edge=Math.min(...lines.map(line=>distance(x,z,line)-halfWidth),
+   ...pads.map(p=>Math.hypot(Math.max(0,Math.abs(x-p.x)-p.w),Math.max(0,Math.abs(z-p.z)-p.h))))
+  // Allow a walker radius and one sample of travel between measurements.
+  if(edge<.4+pace*dt)break
+  index=i
+  gap=Math.min(gap,edge)
+ }
+ return {index,gap}
 }
 
 // All vehicles occupy their bays before requesting and after release.
@@ -214,6 +233,10 @@ export function refugeQueue(turnout,carts,arrivals,walkArrival=0,returnStop=fals
  // Only overlap the separate approach arms. Leave one unit of travel
  // before the shared junction, and keep the road closed to carts.
  const overlap=share?Math.min(turnout.approachSteps,second.turnout.approachSteps)-Math.ceil(1/(pace*dt)):0
+ // Opposing travelers can approach only once the leader has turned
+ // and cleared the far junction. Stop on the incoming trail outside it.
+ const opposing=second?.near&&second.arrival>=walkArrival&&turnout.returnAt!==null&&turnout.up!==second.turnout.up
+ const nearIndex=opposing?second.near.index:0
  const limit=turnout.detour.length+(second?.turnout.detour.length??0)+Math.max(...travelers.map(t=>t.arrival))+travelers.reduce((n,t)=>n+t.path.length,0)
  let walkerGap=Infinity,cartGap=Infinity,contacts=0,done=false
  for(let tick=0;tick<=limit;tick++){
@@ -231,7 +254,8 @@ export function refugeQueue(turnout,carts,arrivals,walkArrival=0,returnStop=fals
   }
   if(travelers.every(t=>t.index===t.path.length-1)){done=true;break}
   const remaining=leader.path.length-1-leader.index
-  const together=remaining>0&&remaining<=overlap&&tick>=follower.arrival&&
+  const advance=opposing&&remaining<turnout.junctionSteps-Math.ceil(2/(pace*dt))&&follower.index<nearIndex
+  const together=remaining>0&&(remaining<=overlap||advance)&&tick>=follower.arrival&&
    travelers.every(t=>t.walk||t.index===t.path.length-1)
   let release
   for(const t of travelers){
