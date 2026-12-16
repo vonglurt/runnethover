@@ -1,3 +1,4 @@
+import {easternFooting} from './eastern-footing.js'
 import {refugeBypass} from './refuge-bypass.js'
 import {showMountainMap,quartzAhead} from './mountain-map.js'
 import {advanceSwitchback,connectedHike,startLeg,mountainLoop,completedLoop,trailStation} from './switchback-walk.js'
@@ -928,8 +929,26 @@ function inspectTrip(dir){
  goalAngle=angle=-2.45
  prev=''
 }
-let eastSurvey,eastMarkers
+let eastSurvey,eastMarkers,eastFit,eastView
+function inspectEastFit(){
+ if(!eastFit){
+  eastFit=easternFooting(eastSurvey,eastern,joinedRoad,bypassFit,freightFit)
+  // Replace the boardwalk beyond the Rim hold in this isolated scene.
+  const n=bypassFit.length.findIndex(d=>d>=trialTrip.hold.d)
+  const path=bypassFit.path.slice(0,n).concat(eastFit.path.at(-1))
+  const supports=bypassFit.supports.filter(p=>path.some(q=>q.x===p.x&&q.z===p.z))
+  eastView=supportedView(joinedRoad,freightFit,{...bypassFit,path,supports})
+  addStairs(eastView,{...eastFit,tint:0xf18c63})
+ }
+ scanMode=14
+ dest.set(-30,22,-39)
+ center.copy(dest)
+ goalZoom=zoom=.79
+ goalAngle=angle=-.32
+ prev=''
+}
 function surveyEast(){
+ scanMode=11
  trialTrip??=quartzTrip(bypassFit,joinedRoad,freightFit)
  if(!eastSurvey){
   eastSurvey=refugeBypass(freightFit,trialTrip,bypassFit)
@@ -1425,11 +1444,21 @@ function refresh(){
     button('Back to bypass',()=>inspectSupports(true,true))
     break
    }
+   if(scanMode===14){
+    const {runs,supports,packs}=eastFit
+    $('title').textContent='Eastern footpath · Tread fit'
+    tip='Coral stairs · '+supports.length+' posts · '+runs.filter(r=>r.every(n=>!n)).length+'/18 loaded runs clear · Pack gaps '+packs.map(n=>n.toFixed(2)).join(' / ')+
+     ' · Channel cover '+eastSurvey.cover.toFixed(2)+' · Trial only'
+    button('Eastern survey',surveyEast)
+    button('Back to bypass',()=>inspectSupports(true,true))
+    break
+   }
    if(scanMode===11&&eastMarkers?.visible){
     const s=eastSurvey
     $('title').textContent='Eastern footpath · Survey'
     tip='White trailheads · '+s.length.toFixed(1)+' units · '+s.runs.filter(g=>g>=2.6).length+'/18 cart routes clear · Minimum gap '+Math.min(...s.runs).toFixed(2)+
      ' · Peak grade '+Math.round(100*s.grade)+'% · Channel cover '+s.cover.toFixed(2)+' · Survey only'
+    button('Fit treads',inspectEastFit)
     button('Back to bypass',()=>inspectSupports(true,true))
     break
    }
@@ -2078,5 +2107,5 @@ renderer.setAnimationLoop(()=>{
   if(!paused)elapsed+=dt
   drawPractice(renderer,exercise,elapsed,view)
  }else if(area===24)drawRoom(renderer,queue,stage)
- else renderer.render(area===37&&(scanMode===12||scanMode===13)?bypassView:area===37&&scanMode===11?(showBypass?bypassView:joinedView):area===37&&scanMode===10?footingView.scene:area===37&&scanMode===5?foundation.scene:scene,camera)
+ else renderer.render(area===37&&scanMode===14?eastView:area===37&&(scanMode===12||scanMode===13)?bypassView:area===37&&scanMode===11?(showBypass?bypassView:joinedView):area===37&&scanMode===10?footingView.scene:area===37&&scanMode===5?foundation.scene:scene,camera)
 })

@@ -477,3 +477,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled updates, paraphrased) — Surveyed an eastern route between the Quartz holds. Six cart runs came within 2.21 units. Bending the route north increased minimum separation to 3.08. The peak grade is 56 percent. Fixed a camera scene switch found in Chrome and isolated the overlay colors.
 
 **Assistant** (closing update, paraphrased) — The suite, build and Chrome survey passed. The route is a preview. Physical supports and loaded clearances are next.
+
+**Assistant** (scheduled updates, paraphrased) — Fitted the eastern path on copied terrain. The first pass logged 26 terrain contacts. Raised treads at bends and rechecked 4,279 standing samples. Chrome showed the 109-post preview and returned to walking. Pack gaps measured 0.63 and 0.53 units.
+
+**Assistant** (closing update, paraphrased) — All 18 loaded runs cleared the proposed treads and posts. Next compare walking times between the same waiting points. Live mountain freight stays off.

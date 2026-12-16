@@ -36,15 +36,7 @@ export function quartzTrip(bypass,model,fit){
   }
   return {min,where}
  })
- const obstacles=bypass.supports.map(p=>({
-  ...p,u:1,v:0,width:.06,reach:.06,radius:.09,bottom:p.base,top:p.base+p.rise
- }))
- for(let i=1;i<path.length;i++){
-  const a=path[i-1],b=path[i],dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz)
-  const reach=d/2+.03+.06*Math.abs(b.y-a.y)/d,width=stairWidth/2
-  obstacles.push({x:(a.x+b.x)/2,z:(a.z+b.z)/2,u:dx/d,v:dz/d,reach,width,
-   radius:Math.hypot(reach,width),bottom:Math.min(a.y,b.y)-.09,top:Math.max(a.y,b.y)+.09})
- }
+ const obstacles=treadObstacles(path,bypass.supports)
  const waits=new Map([[idx(hold.x,hold.z),[hold]]])
  const runs=fit.runs.map(r=>sweep(r.points,ground,waits,obstacles).count)
  return {route,eastern,joint,hold,clearance,runs}
@@ -57,4 +49,17 @@ export function quartzHolds(fit,trip){
   peak:fit.peak.holds.map(h=>h.from==='quartz'?{...trip.hold,from:h.from,route:trip.route}:h),
   fork:fit.fork.holds.map(h=>h.from==='quartz'?{...h,route:trip.eastern}:h)
  }
+}
+
+export function treadObstacles(path,supports){
+ const obstacles=supports.map(p=>({
+  ...p,u:1,v:0,width:.06,reach:.06,radius:.09,bottom:p.base,top:p.base+p.rise
+ }))
+ for(let i=1;i<path.length;i++){
+  const a=path[i-1],b=path[i],dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz)
+  const reach=d/2+.03+.06*Math.abs(b.y-a.y)/d,width=stairWidth/2
+  obstacles.push({x:(a.x+b.x)/2,z:(a.z+b.z)/2,u:dx/d,v:dz/d,reach,width,
+   radius:Math.hypot(reach,width),bottom:Math.min(a.y,b.y)-.09,top:Math.max(a.y,b.y)+.09})
+ }
+ return obstacles
 }

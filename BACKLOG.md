@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — Eastern footpath supports (P0).** Fit treads and supports to the surveyed route on copied terrain. Check both walking directions with packs, all 18 loaded vehicle envelopes, existing stairs, protected ground and water cover before testing timings. Keep live freight off.
+**Next experiment — Eastern walking times (P0).** Compare walking between the same Quartz holds via the fitted eastern path and via the shared road. Measure both directions, pauses and reversals with carts. Check endpoint access and report any walker conflicts separately. Keep live freight off.
+
+- [x] Fitted 109 posts and eastern treads in the isolated trial. Verified 4,279 standing samples, both pack directions, 18 loaded runs, protected ground and unchanged channel cover. Eastern survey → Fit treads opens the preview.
 
 - [x] Surveyed a 106.52-unit eastern footpath between Quartz holds. Minimum sampled cart centerline gap rose from 2.21 to 3.08. Checked 18 runs, tread width, grade, caldera and channel cover. Added Eastern survey to the Quartz bypass view.
 

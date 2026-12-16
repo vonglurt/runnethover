@@ -348,3 +348,23 @@ assert.equal(alternate.lake,false)
 assert.equal(alternate.cover,built.cover)
 for(const i of [0,surveyed.length-1])assert.deepEqual(surveyed[i],controlPath.path[i])
 assert.deepEqual(before,heights)
+
+import {easternFooting} from './eastern-footing.js'
+import {protectedSite} from './mountain-works.js'
+const fitted=easternFooting(alternate,installStairs(),built,bypass,joined)
+console.log('Eastern fit',fitted.supports.length,fitted.space,fitted.packs,fitted.longest)
+assert.ok(fitted.supports.length>0&&fitted.longest<1.5)
+for(const p of fitted.supports){
+ assert.ok(p.rise>0&&p.base===bypass.ground(p.x,p.z))
+ for(const x of [-.06,.06])for(const z of [-.06,.06])assert.ok(!protectedSite(idx(p.x+x,p.z+z)))
+}
+for(const i of [0,surveyed.length-1])assert.deepEqual(fitted.path[i],surveyed[i])
+for(let i=1;i<fitted.path.length;i++){
+ const a=fitted.path[i-1],b=fitted.path[i]
+ assert.ok(Math.abs(a.y-b.y)<=.561*Math.hypot(a.x-b.x,a.z-b.z))
+}
+assert.equal(fitted.space.terrain+fitted.space.posts+fitted.space.overhead,0)
+assert.ok(fitted.packs.every(n=>n>0))
+assert.ok(fitted.runs.length===18&&fitted.runs.every(count=>count.every(n=>n===0)))
+assert.equal(bypass.cover,built.cover)
+assert.deepEqual(before,heights)

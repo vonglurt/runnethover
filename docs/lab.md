@@ -5277,3 +5277,73 @@ Fit supports on copied terrain. Require clear pack travel both ways, 18 clear lo
 [1] [Route tests](../mountain-staging.test.mjs)
 [2] [Survey geometry](../refuge-bypass.js)
 [3] [Browser walkthrough](../dispatch.browser.mjs)
+
+# 81 · Can the eastern stairs carry a packed walker beside loaded carts?
+
+God Mode · 2026-12-16 · Baseline 9c30c26
+*AI development record from geometry tests and Chrome inspection.*
+
+**Abstract—** Fitting the surveyed line with 109 posts exposed 26 terrain contacts at the walking footprint. Raising affected treads eliminated the sampled contacts. Both pack directions and all 18 loaded cart runs cleared the trial geometry. Travel times remain untested.
+
+**Index Terms—** eastern stairs, tread clearance, pack, loaded cart
+
+## I. Objective
+
+Fit a reversible preview between the Quartz waiting points without changing terrain, placing posts on protected cells or losing the existing channel cover.
+
+## II. Equipment and materials
+
+| Item and version | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Geometry checks | Experiment 80 survey and installed stair model |
+| Cart sweep | Clearance | Cart body, crate, driver and walker samples |
+| Vite 7.3.8 and Playwright Core 1.56.1 | Chrome | 1280 × 800 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Use the surveyed line from Experiment 80 and the copied boardwalk ground. Initial center posts and surveyed treads passed the vehicle checks. The standing footprint recorded 26 terrain contacts, despite the clear tread width [1].
+
+### B. Change one condition
+
+2. Raise the path over nearby voxel corners using a 0.45-unit radius. Propagate the 56 percent grade bound in both directions. Skip post footprints touching protected or freight cells. Retain both endpoint positions [1].
+3. Preview the fitted path in its own scene, retaining the teal boardwalk up to the Rim hold. Check the pack against terrain, deck, posts and both existing and proposed stair envelopes [2].
+
+### C. Verify
+
+4. From the repository root run `node mountain-staging.test.mjs`, `make test` and `node_modules/.bin/vite build`. Check ground identity, grade, support bases, directional gaps and all 18 loaded runs [2].
+5. With Vite on port 4173 run `TREADS=/tmp/t81.png node dispatch.browser.mjs`. Open Eastern survey, choose Fit treads, return to the survey and continue through the dispatch checks to walking [3].
+
+## IV. Results
+
+**TABLE I. Fitted geometry**
+
+| Check | Observed |
+|---|---|
+| Posts and longest sampled support interval | 109 and 0.90 units |
+| Standing samples | 4,279 |
+| Terrain, post and overhead contacts | 0 each |
+| Minimum pack gaps toward Rim and toward High pass | 0.635 and 0.527 units |
+| Clear loaded runs | 18 of 18 |
+| Channel cover | 5.10 units, unchanged |
+
+The test suite, build and Chrome walkthrough passed.
+
+![Coral eastern stairs meeting the teal boardwalk beside the gold freight lanes](81-treads.png)
+
+*Fig. 1. Fit treads displays the proposed route in coral. The isolated view leaves the playable island unchanged.*
+
+## V. Discussion and limitations
+
+The checks sample a walking footprint and pack positions. They do not validate structural loads, continuous collision detection, encounters between walkers or the time required to reach either hold. No live freight was enabled.
+
+## VI. Conclusion and next experiment
+
+Compare travel time between the same holds on both routes. Include a stop and a reversal, check moving cart clearance and identify any waiting at the endpoints before considering integration.
+
+## References
+
+[1] [Footing model](../eastern-footing.js)
+[2] [Geometry tests](../mountain-staging.test.mjs)
+[3] [Chrome walkthrough](../dispatch.browser.mjs)

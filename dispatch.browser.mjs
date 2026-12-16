@@ -58,7 +58,13 @@ try{
      await p.waitForTimeout(500)
      await p.screenshot({path:process.env.EAST})
     }
-    await click('Back to bypass','Quartz traffic','Pause','Next release')
+    await click('Fit treads')
+    assert.match(await tip(),/109 posts .*18\/18 loaded runs clear .*Pack gaps 0.63 \/ 0.53 .*Channel cover 5.10/)
+    if(process.env.TREADS){
+     await p.waitForTimeout(500)
+     await p.screenshot({path:process.env.TREADS})
+    }
+    await click('Eastern survey','Back to bypass','Quartz traffic','Pause','Next release')
     assert.match(await tip(),/White from Quartz .*Clearance breaches 0/)
     const padWait=async()=>Number((await tip()).match(/pad ([0-9.]+) s/)[1])
     const before=await padWait()
