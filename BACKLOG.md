@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — refuge queues (P0).** Test staggered arrivals with a reversing walker and three loaded carts, including parked and waiting positions. Require FIFO release, no stranded travelers and zero sampled clearance breaches before live use.
+**Next experiment — long queue waits (P0).** Identify which requests cause the 153.5 s maximum and trial an earlier return to the refuge when carts arrive late. Compare identical schedules, preserve cart FIFO and require completion with zero sampled clearance breaches.
+
+- [x] Replayed three loaded carts and a reversing walker across 384 schedules and route combinations. All completed in cart request order with parked positions included.
 
 - [x] Fitted the refuge on copied ground. Checked 84 walker samples, 18 loaded runs and 1,296 timing pairs with the sloped approach.
 

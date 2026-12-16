@@ -397,3 +397,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled updates, paraphrased) — Fitted the standing pad on copied terrain. Merging two road cells removed 15 terrain intrusions. All 84 walker samples and 18 loaded runs cleared. Corrected a duplicate preview block caught by the build.
 
 **Assistant** (closing update, paraphrased) — Tests, build and Chrome checks passed. The sloped trial reached 82.75 seconds of combined waiting. Three-cart queues are next.
+
+**Assistant** (scheduled updates, paraphrased) — Tested three carts and a reversing walker with parked positions included. All 384 trials completed in cart request order. Added a five-step replay and verified the suite, build and Chrome walkthrough.
+
+**Assistant** (closing update, paraphrased) — The maximum individual wait was 153.5 seconds. Next investigate late arrivals and a second refuge stop.

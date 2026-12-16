@@ -89,3 +89,25 @@ for(const up of [true,false]){
  for(let i=1;i<path.length;i++)assert.ok(Math.abs(path[i].y-path[i-1].y)<.15)
 }
 assert.deepEqual(heights,original)
+
+import {refugeQueue} from './mountain-dispatch.js'
+let queues=0,walkerGap=Infinity,cartGap=Infinity,longestQueue=0
+for(const a of fit.fork.holds)for(const b of fit.peak.holds)for(const up of [true,false]){
+ const turnout=refugeWalk(throughWalk(up?a:b,up?b:a,up,'reverse'))
+ for(let mask=0;mask<8;mask++){
+  // One cart per matching bay pair. Each bit selects the downhill trip.
+  const convoy=[0,1,2].map(i=>trips[8*i+((mask>>i)&1)])
+  for(const [start,...times] of [[0,4,1,2],[1,0,2,3],[0,60,70,55],[0,0,0,0]]){
+   const q=refugeQueue(turnout,convoy,times,start)
+   assert.ok(q.done&&q.events.length===5)
+   assert.deepEqual(q.order,[1,2,3].sort((i,j)=>times[i-1]-times[j-1]))
+   assert.equal(q.contacts,0)
+   walkerGap=Math.min(walkerGap,q.walkerGap)
+   cartGap=Math.min(cartGap,q.cartGap)
+   longestQueue=Math.max(longestQueue,...q.wait)
+   queues++
+  }
+ }
+}
+assert.equal(queues,384)
+console.log({queues,walkerGap,cartGap,longestQueue})

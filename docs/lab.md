@@ -3911,3 +3911,71 @@ Keep live terrain unchanged. Test three staggered carts and a reversing walker f
 [2] [Travel model](../mountain-dispatch.js)
 [3] [Footing model](../refuge-footing.js)
 [4] [Browser checks](../dispatch.browser.mjs)
+
+# 61 · Can three freight carts share the refuge with a reversing walker?
+
+God Mode · 2026-12-15 · Baseline c398082
+*AI development record from queue simulations and Chrome inspection.*
+
+**Abstract—** Three loaded carts and a reversing walker completed all 384 trials in cart request order. Sampled center spacing stayed above the design thresholds. A 153.5-second individual wait warrants further scheduling tests.
+
+**Index Terms—** freight queues, refuge, pedestrian priority, dispatch
+
+## I. Objective
+
+Require completion and first-in-first-out cart release while maintaining 3.1 units between carts and 2.6 between a walker and a cart, including parked positions.
+
+## II. Equipment and materials
+
+| Item and version | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Simulation | Darwin arm64, 0.05 s steps |
+| Vite 7.3.8 and Playwright Core 1.56.1 | UI | Chrome 1280 × 800 |
+| Experiment 60 | Control | One walker and one cart |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the repository root run `node mountain-dispatch.test.mjs`. The paired trial measured a minimum walker gap of 2.966 units. It excluded other parked carts [1].
+
+### B. Change one condition
+
+2. Assign one loaded cart to each matching bay pair. Test eight direction combinations, twelve directed walks and four schedules covering early, staggered, late and simultaneous requests [1].
+3. Keep all travelers present before requests and after arrival. Sample every pair each tick. At the refuge release the road and requeue the walker behind pending requests [2].
+
+### C. Verify
+
+4. Repeat the dispatch tests. Run `make test` and `node_modules/.bin/vite build`. With Vite on port 4173 run `QUEUE=/tmp/queue61.png node dispatch.browser.mjs`. Step through five releases, replay and return to walking [3].
+
+## IV. Results
+
+**TABLE I. Three-cart queue matrix [1]**
+
+| Measure | Observation |
+|---|---:|
+| Completed in cart request order | 384 of 384 |
+| Sampled clearance breaches | 0 |
+| Minimum cart spacing | 3.281 units |
+| Minimum walker spacing | 2.966 units |
+| Longest individual wait | 153.5 s |
+
+Tests, build and Chrome checks passed.
+
+![Purple cart parked beside waiting carts while the white walker holds inside the hairpin](61-queue.png)
+
+*Fig. 1. At 73.3 seconds the purple cart has parked at High pass. Orange and blue are still waiting.*
+
+## V. Discussion and limitations
+
+The maximum measures individual waiting time. Experiment 60 reported combined waiting time for a pair. The replay shows release positions. It excludes continuous collision checks, arbitrary bay assignments and a second walker. Live freight remains off.
+
+## VI. Conclusion and next experiment
+
+Trace the longest queue and test a second opportunity to yield on the return walk. Preserve cart order and clearance while reducing maximum individual waiting.
+
+## References
+
+[1] [Queue matrix](../mountain-dispatch.test.mjs)
+[2] [Queue model](../mountain-dispatch.js)
+[3] [Browser replay](../dispatch.browser.mjs)

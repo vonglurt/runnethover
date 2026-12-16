@@ -2,7 +2,7 @@ import {refugeFooting} from './refuge-footing.js'
 import {parkingDeck,throughFreight} from './parking-deck.js'
 import {approaches} from './mountain-approach.js'
 import {staging} from './mountain-staging.js'
-import {refugeWalk,refuge,dispatchTrial,throughWalk,throughTrial,cartTrip} from './mountain-dispatch.js'
+import {refugeQueue,refugeWalk,refuge,dispatchTrial,throughWalk,throughTrial,cartTrip} from './mountain-dispatch.js'
 import {installStairs} from './stair-install.js'
 import {foundationView,addStairs} from './stair-view.js'
 import {accessTrial,stairProfile} from './mountain-access.js'
@@ -833,7 +833,7 @@ function inspectFooting(){
  goalAngle=angle=.8
 }
 let holdTrial
-function inspectThrough(action,staged=false){
+function inspectThrough(action,staged=false,eventIndex=null){
  freightFit??=throughFreight()
  const {points,flags}=freightFit.runs[0]
  holdTrial=null
@@ -844,6 +844,11 @@ function inspectThrough(action,staged=false){
   const turnout=refugeWalk(walk)
   const split=staged?throughTrial(walk,cart,false,true,turnout):null
   holdTrial={action,split,turnout,...throughTrial(walk,cart,false),control:throughTrial(walk,cart,false,false).contacts}
+  if(eventIndex!==null){
+   const convoy=[runs[0],runs[9],runs[16]]
+   const queue=refugeQueue(turnout,convoy.map(cartTrip),[4,1,2])
+   holdTrial.queue={...queue,eventIndex,convoy}
+  }
  }
  const plate=new T.Object3D()
  let n=0
@@ -856,6 +861,22 @@ function inspectThrough(action,staged=false){
   worksLayer.setMatrixAt(n,plate.matrix)
   const overlap=!action&&flags.subarray(i,i+5).some(f=>f&8)
   worksLayer.setColorAt(n++,new T.Color(overlap?0xfd5583:0xffc344))
+ }
+ if(holdTrial?.queue){
+  // Only the bay branches differ. The shared trunk is already drawn.
+  for(const run of holdTrial.queue.convoy.slice(1)){
+   const line=run.points
+   for(let i=0;i<line.length-1;i+=8){
+    if(i>=300&&i<line.length-301)continue
+    const [x,y,z]=line[i],[X,Y,Z]=line[Math.min(i+8,line.length-1)]
+    plate.position.set((x+X)/2,(y+Y)/2,(z+Z)/2)
+    plate.lookAt(X,Y,Z)
+    plate.scale.set(1.2,.05,Math.hypot(X-x,Y-y,Z-z)+.05)
+    plate.updateMatrix()
+    worksLayer.setMatrixAt(n,plate.matrix)
+    worksLayer.setColorAt(n++,new T.Color(0xffc344))
+   }
+  }
  }
  if(staged){
   const {start}=holdTrial.turnout
@@ -879,6 +900,17 @@ function inspectThrough(action,staged=false){
   plate.updateMatrix()
   worksLayer.setMatrixAt(n,plate.matrix)
   worksLayer.setColorAt(n++,new T.Color(0x20eced))
+ }
+ if(holdTrial?.queue){
+  const {events,eventIndex}=holdTrial.queue
+  for(const [i,p] of events[eventIndex].positions.entries()){
+   plate.position.set(p.x,p.y??12,p.z)
+   plate.rotation.set(0,i?0:Math.PI/4,0)
+   plate.scale.set(i?2.1:1.25,.2,i?2.1:1.25)
+   plate.updateMatrix()
+   worksLayer.setMatrixAt(n,plate.matrix)
+   worksLayer.setColorAt(n++,new T.Color([0xffffff,0x2461db,0x8137cb,0xf05726][i]))
+  }
  }
  worksLayer.count=n
  worksLayer.instanceMatrix.needsUpdate=true
@@ -1144,6 +1176,17 @@ function refresh(){
     $('title').textContent='High pass to Rim · Bay 1 to 1'
     tip=runs.filter(r=>!r.hits).length+'/18 runs clear of terrain · Cut '+cut+' · Fill '+fill+
      ' · Protected conflicts '+blocked.size+' · Pink marks shared walking routes. Trial only.'
+    if(holdTrial?.queue){
+     const {events,eventIndex,cartGap,walkerGap,order}=holdTrial.queue
+     const {id,finish,time}=events[eventIndex]
+     const label=id?['','Blue','Purple','Orange'][id]+' cart parked':finish?'Walker returned':'Walker at refuge'
+     $('title').textContent=(eventIndex+1)+' / '+events.length+' · '+label+' · '+time.toFixed(1)+' s'
+     tip='White walker · Cart order '+order.map(i=>['','blue','purple','orange'][i]).join(' → ')+
+      ' · Closest carts '+cartGap.toFixed(2)+' · Walker gap '+walkerGap.toFixed(2)
+     button(eventIndex===events.length-1?'Replay':'Next release',()=>inspectThrough('reverse',true,(eventIndex+1)%events.length))
+     button('Back to holds',()=>inspectThrough(holdTrial.action,true))
+     break
+    }
     if(holdTrial){
      const {action,wait,contacts,control,nearest}=holdTrial
      $('title').textContent='Rice trail to Rim · '+(action==='reverse'?'Turn back':'Pause')
@@ -1155,7 +1198,10 @@ function refresh(){
       tip='Pink spur · Cart wait '+wait.toFixed(1)+' → '+split.cartWait.toFixed(1)+' s · Walker waits '+
        split.walkWait.toFixed(1)+' s · Closest '+split.nearest.toFixed(2)+' · Below 2.6 '+split.contacts+' · Timing trial'
      }
-     if(split)button('Footing',inspectFooting)
+     if(split){
+      button('Footing',inspectFooting)
+      if(action==='reverse')button('Three carts',()=>inspectThrough(action,true,0))
+     }
      button(split?'Whole route':'Try refuge',()=>inspectThrough(action,!split))
      button(action==='reverse'?'Try pause':'Turn back',()=>inspectThrough(action==='reverse'?'pause':'reverse',!!split))
      button('Route map',()=>inspectThrough())

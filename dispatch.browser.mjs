@@ -50,7 +50,17 @@ try{
      await p.waitForTimeout(500)
      await p.screenshot({path:process.env.REFUGE})
     }
-    await click('Footing')
+    await click('Three carts')
+    assert.match(await tip(),/purple → orange → blue/)
+    for(const label of ['Walker at refuge','Purple cart parked','Orange cart parked','Blue cart parked','Walker returned']){
+     assert.ok((await p.locator('#title').innerText()).includes(label))
+     if(label==='Purple cart parked'&&process.env.QUEUE){
+      await p.waitForTimeout(500)
+      await p.screenshot({path:process.env.QUEUE})
+     }
+     await click(label==='Walker returned'?'Replay':'Next release')
+    }
+    await click('Back to holds','Footing')
     assert.match(await tip(),/Loaded runs clear 18\/18/)
     if(process.env.FOOTING){
      await p.waitForTimeout(500)

@@ -188,3 +188,38 @@ export function refugeWalk(walk){
  }
  return {spur,start,treads,stop:at+spur.length,path:walk.slice(0,at+1).concat(spur,spur.slice(0,-1).reverse(),walk.slice(at))}
 }
+
+// All vehicles occupy their bays before requesting and after release.
+// A walker rejoins the FIFO at the refuge behind existing requests.
+export function refugeQueue(turnout,carts,arrivals,walkArrival=0){
+ const gate=crossing(),order=[],events=[]
+ const travelers=[turnout.path,...carts].map((path,id)=>({
+  id,path,index:0,arrival:Math.round((id?arrivals[id-1]:walkArrival)/dt),wait:0
+ }))
+ const limit=Math.max(...travelers.map(t=>t.arrival))+travelers.reduce((n,t)=>n+t.path.length,0)
+ let walkerGap=Infinity,cartGap=Infinity,contacts=0,done=false
+ for(let tick=0;tick<=limit;tick++){
+  for(const a of travelers)for(let j=a.id+1;j<travelers.length;j++){
+   const b=travelers[j],p=a.path[a.index],q=b.path[b.index]
+   const gap=Math.hypot(p.x-q.x,p.z-q.z)
+   if(a.id)cartGap=Math.min(cartGap,gap)
+   else walkerGap=Math.min(walkerGap,gap)
+   if(gap<(a.id?3.1:clearance))contacts++
+  }
+  if(travelers.every(t=>t.index===t.path.length-1)){done=true;break}
+  let release
+  for(const t of travelers){
+   if(tick<t.arrival||t.index===t.path.length-1)continue
+   if(!gate.request(t.id)){t.wait++;continue}
+   t.index++
+   const finish=t.index===t.path.length-1
+   if(finish||!t.id&&t.index===turnout.stop){
+    release=t.id
+    if(t.id)order.push(t.id)
+    events.push({time:(tick+1)*dt,id:t.id,finish,positions:travelers.map(v=>v.path[v.index])})
+   }
+  }
+  if(release!==undefined)gate.leave(release)
+ }
+ return {done,order,events,contacts,walkerGap,cartGap,wait:travelers.map(t=>t.wait*dt)}
+}
