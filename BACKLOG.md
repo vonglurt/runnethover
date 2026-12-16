@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — through-route walker holds (P0).** Test paused and reversing walkers against loaded trips across both junctions. Require zero simultaneous contacts and eventual release in both directions before enabling live traffic.
+**Next experiment — shorter freight waits (P0).** Find a passing refuge on the switchbacks and compare staged reservations with the 164.55 s whole-route wait. Require release, zero sampled clearance breaches and shorter worst wait before live use.
+
+- [x] Tested walker holds across both freight junctions. All 1,296 guarded pairs finished with at least 2.96 units of sampled center clearance.
 
 - [x] Joined High pass, switchbacks and Rim on copied terrain. Checked all 18 directed bay pairings and mapped shared walking stretches.
 

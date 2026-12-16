@@ -77,7 +77,7 @@ export function approaches(id){
   for(let d=.1;d<r.length;d+=.1){
    const p=sample(r,r.from===id?d:r.length-d)
    if(gap(p.x,p.z)<3.6)continue
-   holds.push({...p,gap:gap(p.x,p.z),from:r.from===id?r.to:r.from})
+   holds.push({...p,d,gap:gap(p.x,p.z),from:r.from===id?r.to:r.from})
    break
   }
  }

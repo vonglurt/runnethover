@@ -38,7 +38,15 @@ try{
     assert.match(await tip(),/18\/18 runs clear of terrain.*Protected conflicts 0/)
     await p.waitForTimeout(500)
     if(process.env.THROUGH)await p.screenshot({path:process.env.THROUGH})
-    await click('Back to bay')
+    await click('Walker holds')
+    assert.match(await tip(),/Cart waits .*with hold 0 .*without 19/)
+    if(process.env.HOLDS){
+     await p.waitForTimeout(500)
+     await p.screenshot({path:process.env.HOLDS})
+    }
+    await click('Try pause')
+    assert.match(await tip(),/with hold 0/)
+    await click('Route map','Back to bay')
    }
    if(i===3&&process.env.BAY){
     await p.waitForTimeout(500)

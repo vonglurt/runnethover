@@ -98,3 +98,61 @@ export function dispatchTrial(from,action,guard=true,arrival=1){
  }
  return {closest,order,done,walkWait,wait:carts.map(c=>c.wait),contacts,nearest,exit:dir===1?b.r.to:a.r.to}
 }
+
+// Between outer holds the whole switchback is a single shared corridor.
+// Keep both waiting and arrived travelers in the clearance check.
+export function throughWalk(a,b,up,action){
+ const climb=routes.find(r=>r.kind==='mountain')
+ function arm(id,hold){
+  const r=routes.find(r=>r.from===id&&r.to===hold.from||r.to===id&&r.from===hold.from)
+  return d=>sample(r,r.from===id?d:r.length-d)
+ }
+ const entry=arm(up?'fork':'peak',a),exit=arm(up?'peak':'fork',b)
+ const path=[]
+ function leg(length,at){
+  const n=Math.ceil(length/(pace*dt))
+  for(let i=0;i<n;i++)path.push(at(length*i/n))
+ }
+ leg(a.d,d=>entry(a.d-d))
+ leg(climb.length,d=>sample(climb,up?d:climb.length-d))
+ const stop=exit(0)
+ if(action!=='walk')for(let i=0;i<120;i++)path.push(stop)
+ if(action==='reverse')path.push(...path.slice(0,-120).reverse())
+ else{
+  leg(b.d,exit)
+  path.push(exit(b.d))
+ }
+ return path
+}
+
+export function cartTrip({points}){
+ const distances=[0]
+ for(let i=1;i<points.length;i++){
+  const [x,,z]=points[i],[a,,b]=points[i-1]
+  distances.push(distances.at(-1)+Math.hypot(x-a,z-b))
+ }
+ const length=distances.at(-1),road={points:points.map(([x,,z])=>[x,z]),distances,length}
+ const steps=Math.ceil(length/(6*dt))
+ return Array.from({length:steps+1},(_,i)=>sample(road,length*i/steps))
+}
+
+export function throughTrial(walk,cart,cartFirst,guard=true){
+ const gate=crossing(),order=cartFirst?['cart','walk']:['walk','cart']
+ const paths={walk,cart},index={walk:0,cart:0}
+ let nearest=Infinity,contacts=0,wait=0
+ for(let tick=0;tick<walk.length+cart.length;tick++){
+  const a=walk[index.walk],b=cart[index.cart]
+  const gap=Math.hypot(a.x-b.x,a.z-b.z)
+  nearest=Math.min(nearest,gap)
+  if(gap<clearance)contacts++
+  if(index.walk===walk.length-1&&index.cart===cart.length-1)return {nearest,contacts,wait,done:true}
+  let finished
+  for(const id of order){
+   if(index[id]===paths[id].length-1)continue
+   if(guard&&!gate.request(id)){wait+=dt;continue}
+   if(++index[id]===paths[id].length-1)finished=id
+  }
+  if(finished)gate.leave(finished)
+ }
+ return {nearest,contacts,wait,done:false}
+}

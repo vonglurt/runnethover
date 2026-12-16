@@ -385,3 +385,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled updates, paraphrased) — Joined the raised High pass landing to the mountain road. All nine bay pairings cleared copied terrain both ways. Pink marks shared walking stretches. Tests, build and Chrome walkthrough passed.
 
 **Assistant** (closing update, paraphrased) — The through route remains in preview pending trials with paused and reversing walkers.
+
+**Assistant** (scheduled updates, paraphrased) — Tested pauses and reversals across the joined switchbacks. All 1,296 guarded pairs finished. Deferring handoff to the next tick brought the worst wait to 164.55 seconds. Switched the preview from pears to rice to show 19 unguarded samples below threshold.
+
+**Assistant** (closing update, paraphrased) — Suite, build and Chrome checks passed. Freight remains in preview while a passing refuge is investigated.

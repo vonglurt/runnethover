@@ -29,3 +29,29 @@ for(const from of ['iron','quartz'])for(const action of ['walk','pause','reverse
  }
 }
 console.log({trials,nearest,longest})
+
+import {installStairs} from './stair-install.js'
+import {throughFreight} from './parking-deck.js'
+import {throughWalk,cartTrip,throughTrial} from './mountain-dispatch.js'
+installStairs()
+const fit=throughFreight(),trips=fit.runs.map(cartTrip)
+let total=0,failed=0,control=0,min=Infinity,maxWait=0
+for(const a of fit.fork.holds)for(const b of fit.peak.holds)
+for(const up of [true,false])for(const action of ['walk','pause','reverse']){
+ const walk=throughWalk(up?a:b,up?b:a,up,action)
+ for(const cart of trips){
+  if(throughTrial(walk,cart,false,false).contacts)control++
+  for(const first of [true,false]){
+   const t=throughTrial(walk,cart,first)
+   assert.ok(t.done&&t.wait>0)
+   if(t.contacts)failed++
+   min=Math.min(min,t.nearest)
+   maxWait=Math.max(maxWait,t.wait)
+   total++
+  }
+ }
+}
+console.log({total,failed,min,maxWait,control})
+assert.equal(total,1296)
+assert.equal(failed,0)
+assert.ok(control>0)

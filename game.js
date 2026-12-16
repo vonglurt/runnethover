@@ -1,7 +1,7 @@
 import {parkingDeck,throughFreight} from './parking-deck.js'
 import {approaches} from './mountain-approach.js'
 import {staging} from './mountain-staging.js'
-import {dispatchTrial} from './mountain-dispatch.js'
+import {dispatchTrial,throughWalk,throughTrial,cartTrip} from './mountain-dispatch.js'
 import {installStairs} from './stair-install.js'
 import {foundationView,addStairs} from './stair-view.js'
 import {accessTrial,stairProfile} from './mountain-access.js'
@@ -820,9 +820,17 @@ function inspectParking(id){
  goalAngle=angle=.08
 }
 let freightFit
-function inspectThrough(){
+let holdTrial
+function inspectThrough(action){
  freightFit??=throughFreight()
  const {points,flags}=freightFit.runs[0]
+ holdTrial=null
+ if(action){
+  const {fork,peak,runs}=freightFit
+  const cart=cartTrip(runs[0])
+  const walk=throughWalk(fork.holds.find(h=>h.from==='rice'),peak.holds.find(h=>h.from==='iron'),true,action)
+  holdTrial={action,...throughTrial(walk,cart,false),control:throughTrial(walk,cart,false,false).contacts}
+ }
  const plate=new T.Object3D()
  let n=0
  for(let i=0;i<points.length-1;i+=4){
@@ -832,8 +840,16 @@ function inspectThrough(){
   plate.scale.set(halfWidth*2,.05,Math.hypot(X-x,Y-y,Z-z)+.05)
   plate.updateMatrix()
   worksLayer.setMatrixAt(n,plate.matrix)
-  const overlap=flags.subarray(i,i+5).some(f=>f&8)
+  const overlap=!action&&flags.subarray(i,i+5).some(f=>f&8)
   worksLayer.setColorAt(n++,new T.Color(overlap?0xfd5583:0xffc344))
+ }
+ if(action)for(const p of [...freightFit.fork.holds,...freightFit.peak.holds]){
+  plate.position.set(p.x,p.y+.1,p.z)
+  plate.rotation.set(0,Math.PI/4,0)
+  plate.scale.set(1.65,.15,1.65)
+  plate.updateMatrix()
+  worksLayer.setMatrixAt(n,plate.matrix)
+  worksLayer.setColorAt(n++,new T.Color(0x20eced))
  }
  worksLayer.count=n
  worksLayer.instanceMatrix.needsUpdate=true
@@ -1091,6 +1107,14 @@ function refresh(){
     $('title').textContent='High pass to Rim · Bay 1 to 1'
     tip=runs.filter(r=>!r.hits).length+'/18 runs clear of terrain · Cut '+cut+' · Fill '+fill+
      ' · Protected conflicts '+blocked.size+' · Pink marks shared walking routes. Trial only.'
+    if(holdTrial){
+     const {action,wait,contacts,control,nearest}=holdTrial
+     $('title').textContent='Rice trail to Rim · '+(action==='reverse'?'Turn back':'Pause')
+     tip='Teal walker stops · Cart waits '+wait.toFixed(1)+' s · Closest '+nearest.toFixed(2)+
+      ' · Samples below 2.6 with hold '+contacts+' / without '+control
+     button(action==='reverse'?'Try pause':'Turn back',()=>inspectThrough(action==='reverse'?'pause':'reverse'))
+     button('Route map',()=>inspectThrough())
+    }else button('Walker holds',()=>inspectThrough('reverse'))
     button('Back to bay',()=>inspectBay(landing,bayNumber,true))
     button('Dispatch trial',()=>inspectDispatch())
     break
@@ -1108,7 +1132,7 @@ function refresh(){
       (rim?' · Channel cover '+fit.cover.toFixed(2):' · Shared stair cells '+fit.stairs.size)+
       ' · Terrain hits '+hits+' across 6 loaded runs · Protected conflicts '+fit.blocked.size
     }
-    if(fit)button('Through route',inspectThrough)
+    if(fit)button('Through route',()=>inspectThrough())
     button(fit?'Centerlines':'Deck fit',()=>inspectBay(landing,bayNumber,!fit))
     button('Next bay',()=>inspectBay(landing,(bayNumber+1)%3))
     button(rim?'High pass':'Rim approaches',()=>inspectBay(rim?'fork':'peak'))

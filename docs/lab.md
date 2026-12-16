@@ -3710,3 +3710,68 @@ Test walker holds with pauses and reversals. Require eventual release and zero s
 [2] [Combined grading and sweeps](../parking-deck.js)
 [3] [Geometry checks](../mountain-staging.test.mjs)
 [4] [Browser walkthrough](../dispatch.browser.mjs)
+
+# 58 · Can a walker turn back without meeting a loaded cart?
+
+God Mode · 2026-12-15 · Baseline 661d1cf
+*AI development record from paired simulations and Chrome inspection.*
+
+**Abstract—** Reserving the entire climb until exit kept all 1,296 traveler pairs above the 2.6-unit threshold. The worst wait reached 164.55 seconds, motivating a passing refuge before live use.
+
+**Index Terms—** dispatch, switchbacks, pedestrian clearance, waiting time
+
+## I. Objective
+
+Require both travelers to finish and maintain at least 2.6 units between sampled centers during walking, pauses and reversals.
+
+## II. Equipment and materials
+
+| Item and version | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Simulation | Darwin arm64, 0.05 s steps |
+| Vite 7.3.8 and Playwright Core 1.56.1 | Preview | Chrome 1280 × 800 |
+| Experiment 57 | Routes | 18 freight trips, five outer holds |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. In the repository root run `node mountain-dispatch.test.mjs`. The prior 54 Rim cases passed with minimum spacing 2.88. Those trips omitted the joined parking approaches [1].
+
+### B. Change one condition
+
+2. Pair each cart trip with six walker endpoint combinations in both directions. Walk through, pause six seconds or pause and reverse at the far junction. Use speeds of 1.85 and 6 units per second for walking and freight respectively [2].
+3. Compare simultaneous unguarded starts against both priority orders with a shared reservation. Keep waiting and arrived travelers present. Defer release until the end of each step to prevent same-step handoff. The initial pear example had zero unguarded breaches, so use rice for the visible comparison.
+
+### C. Verify
+
+4. Repeat `node mountain-dispatch.test.mjs`, then run `make test` and `node_modules/.bin/vite build`. With Vite on port 4173 run `HOLDS=/tmp/holds58b.png node dispatch.browser.mjs`. Exercise both actions and return to walking [3].
+
+## IV. Results
+
+**TABLE I. Paired trips with any sampled separation below 2.6 units**
+
+| Condition | Pairs below threshold | Evidence |
+|---|---:|---|
+| Simultaneous starts | 495 of 648 | [1] |
+| Whole-route reservation | 0 of 1,296 | [1] |
+
+All guarded pairs finished. Minimum measured spacing was 2.966 units. Maximum wait was 164.55 seconds. Suite, build and Chrome checks passed.
+
+![Five teal waiting points beside the gold switchbacks](58-holds.png)
+
+*Fig. 1. The rice trail reversal produced 19 samples below threshold without a hold and zero with one.*
+
+## V. Discussion and limitations
+
+The trial measures horizontal center spacing every 0.05 seconds with one cart and one walker. It omits crowds and continuous collision detection. Waiting for an entire round trip could leave freight idle for nearly three minutes.
+
+## VI. Conclusion and next experiment
+
+Keep freight in preview. Test a passing refuge against the same matrix and require a shorter maximum wait without clearance failures or stranded travelers.
+
+## References
+
+[1] [Dispatch matrix](../mountain-dispatch.test.mjs)
+[2] [Traveler simulation](../mountain-dispatch.js)
+[3] [Chrome checks](../dispatch.browser.mjs)
