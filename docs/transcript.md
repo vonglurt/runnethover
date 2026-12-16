@@ -301,3 +301,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled excerpts) — “Paul, I’ll check the checkout for changes since the depot work, then compare seasonal rain with manual watering under the same delivery conditions.” “Both rain schedules produced eight deliveries in two minutes, but the clustered storms spilled eight more water units and missed four growing opportunities.”
 
 **Assistant** (closing summary, paraphrased) — Seasonal watering is optional. Chrome verified both storms, pause and reset. The depot passing bay is next.
+
+**Assistant** (scheduled excerpts) — “The first bay trial reached 24 deliveries, up from 21. After a 30-second blockage, deliveries rose from 16 to 19.” “Chrome confirmed that Sol can wait in the marked bay, enter while Ira returns, and finish the delivery after the bay closes.”
+
+**Assistant** (closing summary, paraphrased) — The optional bay improved throughput and both browser modes passed. The second cistern is next.

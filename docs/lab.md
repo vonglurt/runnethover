@@ -2420,3 +2420,72 @@ The tank cannot sustain every draw through a 45-second dry spell. A second tank 
 [1] [Matched trials](../season.test.mjs)
 [2] [Rain clock and storage](../drainage.js)
 [3] [Browser controls](../season.browser.mjs)
+
+# 38 · Can an eastern passing bay improve depot throughput?
+
+God Mode · 2026-12-15 · Baseline 2fa41cd
+*AI record from matched fleet runs and a browser traffic trial.*
+
+**Abstract—** An optional bay raised open-depot deliveries from 21 to 24 in two minutes. With a 30-second blockage, deliveries rose from 16 to 19. The smallest measured separation stayed at 3.91 units in both comparisons.
+
+**Index Terms—** freight, passing bay, clearance, throughput
+
+## I. Objective
+
+Beat the single-lane result while maintaining three units of separation and preserving service for every driver after closure.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Matched schedules | 7,200 ticks at 60 Hz |
+| Chrome and Vite 7.3.8 | Controls and capture | 1280 × 800, three assigned carts |
+| Existing depot | Control | Single lane, 17-unit approach |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. In the project root run `node traffic.test.mjs`. With the bay closed, compare immediate acceptance with a depot that rejects every delivery for 30 seconds [1].
+
+### B. Change one condition
+
+2. Enable an eight-unit staging point on the eastern road. Leave the western gate at 17 units because two drivers share that branch. Admit a waiting driver when the opposite cart has returned eight units from the depot [2].
+3. Repeat each schedule. Separately stagger assignments, pause drivers and switch modes in transit. Check that no vehicle jumps backward and measure pairwise spacing on every tick.
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. With Vite on port 4173 run `CAPTURE=/tmp/bay.png node bay.browser.mjs`. Pause Ira, inspect the queue, resume and close the bay while Sol enters. Check all three delivery counters [3].
+
+## IV. Results
+
+**TABLE I. Deliveries over 120 seconds**
+
+| Schedule | Ira | Sol | Mae | Total |
+|---|---:|---:|---:|---:|
+| Single lane | 10 | 6 | 5 | 21 |
+| Bay | 12 | 7 | 5 | 24 |
+| Single lane, blocked | 8 | 4 | 4 | 16 |
+| Bay, blocked | 9 | 6 | 4 | 19 |
+
+![Sol waiting between marked posts east of the depot while Ira is paused and Mae waits west](38-bay.png)
+
+*Fig. 1. Amber markers identify the waiting carts. Sol is first in the displayed queue.*
+
+## V. Discussion and limitations
+
+The bay improves traffic by allowing two carts to occupy separate branches at once. The staggered run delivered 8, 4 and 3 crates with no spacing violation. These are selected schedules with an accepting depot after reopening. The village pantry still has a twelve-meal limit. The build passed with its existing chunk warning.
+
+## VI. Conclusion and next experiment
+
+The optional bay met the throughput and clearance targets. Keep single-lane operation as the control. Next compare one and two cisterns against the same clustered rain schedule.
+
+## References
+
+[1] [Traffic trials](../traffic.test.mjs)
+[2] [Approach controller](../freight.js)
+[3] [Browser trial](../bay.browser.mjs)
+
+### Follow-up · Default controls
+
+The original `node traffic.browser.mjs` check passed on the development server and on a local production preview at port 4191. Both runs verified the queue, restart and all deliveries with the bay closed.

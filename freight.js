@@ -40,7 +40,7 @@ function road(x){
 }
 const roads=fields.map(([,x])=>road(x))
 export function routes(){
- return fields.map(([crop,x],i)=>({crop,x,worker:['Ira','Sol','Mae'][i],waiting:0,inside:false,stock:3,irrigated:false,active:false,delivered:0,load:0,distance:0,...roads[i],clock:0}))
+ return fields.map(([crop,x],i)=>({crop,x,worker:['Ira','Sol','Mae'][i],waiting:0,inside:false,bay:false,stock:3,irrigated:false,active:false,delivered:0,load:0,distance:0,...roads[i],clock:0}))
 }
 export function position(r){
  const d=r.distance>r.length?2*r.length-r.distance:r.distance
@@ -59,23 +59,32 @@ export function position(r){
 // Stop before the western merge. The returning driver keeps the shared
 // lane until the whole cart is safely back on its own branch.
 export const approach=17
+// East of the merge Sol can stage eight units from the depot. The west
+// branch still needs the full approach because Ira and Mae share it.
+export const bayDistance=8
+export const gate=r=>r.bay&&r.crop==='Beans'?bayDistance:approach
 export function fleetStep(lines,dt,deliver,tank){
- const owner=lines.find(r=>r.inside)
+ const owners=lines.filter(r=>r.inside)
  let next
  for(const r of lines){
-  if(!r.active)r.waiting=0
-  else if(r.load&&!r.inside&&r.distance>=r.length-approach){
+  if(!r.active||r.distance<r.length-gate(r))r.waiting=0
+  else if(r.load&&!r.inside&&r.distance>=r.length-gate(r)){
    r.waiting++
    if(!next||r.waiting>next.waiting)next=r
   }
  }
- if(!owner&&next){
+ // A cart on the opposite branch may enter once the returning cart
+ // has cleared the junction, even if it stops immediately afterwards.
+ if(next&&owners.every(r=>r.bay&&next.bay&&!r.load&&
+    r.distance>=r.length+bayDistance&&(r.crop==='Beans')!==(next.crop==='Beans'))){
   next.inside=true
   next.waiting=0
  }
  for(const r of lines){
-  step(r,dt,()=>deliver(r),tank,r.inside?r.length:r.length-approach)
-  if(r.inside&&!r.load&&(r.distance>=r.length+approach||r.distance===0))r.inside=false
+  // Closing the bay never moves an approaching cart backwards.
+  const limit=r.inside?r.length:Math.max(r.distance,r.length-gate(r))
+  step(r,dt,()=>deliver(r),tank,limit)
+  if(r.inside&&!r.load&&(r.distance>=r.length+gate(r)||r.distance===0))r.inside=false
  }
 }
 export function step(r,dt,deliver,tank,limit=r.length){

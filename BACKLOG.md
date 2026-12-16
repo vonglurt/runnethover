@@ -1,10 +1,10 @@
 # Resume here
 
-**Next experiment — depot passing bay.** Compare a short passing bay against the single-lane control. Require three units of cart spacing, recovery after a blocked depot and more than 21 deliveries in 120 seconds.
+**Next experiment — second cistern.** Test whether an optional second tank prevents the four missed bean refills under clustered rain. Compare storage, spill, water use and deliveries against the single tank.
 
 - [ ] P1 · Test an optional second tank against the four missed bean refills under clustered rain.
 
-- [ ] P1 · Compare a depot passing bay with the single lane. Improve on 21 deliveries in 120 seconds while keeping at least three units between carts.
+- [x] Eastern depot bay increased open deliveries from 21 to 24 and blocked deliveries from 16 to 19. Minimum observed spacing stayed at 3.91 units.
 
 - [x] Depot yielding and paused-driver recovery. Minimum sampled spacing 3.91 units across open and blocked trials.
 

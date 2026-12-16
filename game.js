@@ -21,7 +21,7 @@ import {bakehouse} from './bakehouse.js'
 import {surface,lakeLevel,height,trail,coastScale,sculpt,undo,changes,W,H} from './terrain.js'
 import {columns,atlas} from './atlas.js'
 import {civic,street,lots} from './districts.js'
-import {fields,depotX,depotBuildingX,barnOffset,routes,position,fleetStep} from './freight.js'
+import {fields,bayDistance,depotX,depotBuildingX,barnOffset,routes,position,fleetStep} from './freight.js'
 import {homes} from './village.js'
 import {school,swim,shoreline} from './swimming.js'
 import {koi} from './koi.js'
@@ -458,6 +458,15 @@ for(let j=0;j<7;j++){
 lane([[-42,9],[-36,3],[-39,-11],[-52,-17],[-74,-11],[-98,-2]],1.72)
 path(-42,25.4,-42,9);path(-42,9,-21,9)
 let lines=routes()
+const [bayX,bayZ]=position({...lines[1],distance:lines[1].length-bayDistance})
+const bayPad=group(land,bayX,.03,bayZ)
+box(bayPad,0xcfaa72,0,0,0,4.4,.04,4.4)
+for(const side of [-1,1]){
+ box(bayPad,0xffefbe,0,.04,side*1.78,3.8,.025,.14)
+ box(bayPad,wood,1.83,.64,side*2,.16,1.3,.16)
+ box(bayPad,0x218580,1.83,1.22,side*2,.38,.44,.38)
+}
+for(let j=-1;j<=1;j++)box(bayPad,0xffefbe,-1.58,.04,j*.86,.22,.025,.57)
 const carts=[],crates=[],waitingSigns=[],painted=new Set()
 for(const [i,line] of lines.entries()){
  const x=line.x,c=[0xedb841,0x72953d,0xe38332][i]
@@ -512,6 +521,7 @@ function animateTown(t){
   dummy.position.y+=.59;dummy.scale.set(.51,.56,.51);dummy.updateMatrix();faces.setMatrixAt(i,dummy.matrix)
  }
  coats.instanceMatrix.needsUpdate=faces.instanceMatrix.needsUpdate=true
+ bayPad.visible=lines[1].bay
  lines.forEach((r,i)=>{
   const [x,z]=position(r),cart=carts[i]
   const sign=waitingSigns[i]
@@ -762,7 +772,7 @@ function refresh(){
  const ripe=ledger&15,basket=ledger>>4&15,meals=ledger>>8&15,count=ledger>>12&15,thanks=ledger>>16&15
  const status=t=>t===240?'Thirst relieved':t>=150?'Drinking':t?'Walking to water':''
  const msg=notice&&time<until?notice:''
- const key=[...lines.map(r=>[r.active,r.inside,!!r.waiting,r.load,r.stock,r.delivered,r.distance===r.length]),ledger,area,industry.cargo,lines[1].irrigated,drainage.tank.water,area===35||area===36?drainage.status:null,climate.state.mode,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
+ const key=[lines[1].bay,...lines.map(r=>[r.active,r.inside,!!r.waiting,r.load,r.stock,r.delivered,r.distance===r.length]),ledger,area,industry.cargo,lines[1].irrigated,drainage.tank.water,area===35||area===36?drainage.status:null,climate.state.mode,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
  if(prev===key)return
  prev=key
  $('stock').innerHTML=[['Pears',basket],['Fish',count],['Meals',meals],['Thanks',thanks]].map(([n,v])=>'<span>'+n+' <b>'+v+'</b></span>').join('')
@@ -1007,12 +1017,13 @@ function refresh(){
  case 22:tip='Elevation '+dest.y.toFixed(2)+' · Open Map to travel to another contour.';button('Next bend',climb);go(8);go(6);break
  case 8:tip='Crater Lake fills the collapsed basin. Follow the switchbacks or repair the rice terraces.';button('Lake view',()=>{dest.set(-50,lakeLevel,-57);goalZoom=.93});button('Mountains',()=>visitRange(-1));button('Mines & foundry',()=>visitMine(-1));button('Start climb',()=>{trailIndex=0;climb()});go(7);go(6);break
  case 10:{
-  const owner=lines.find(r=>r.inside)
+  const owners=lines.filter(r=>r.inside),bay=lines[1].bay
   const waiting=lines.filter(r=>r.waiting).sort((a,b)=>b.waiting-a.waiting)
-  const status=!owner?'Lane clear':!owner.active?'Paused in lane · '+owner.worker:
-   owner.load&&owner.distance===owner.length?'Depot full · '+owner.worker:owner.worker+(owner.load?' inbound':' returning')
+  const status=!owners.length?'Lane clear':owners.map(owner=>!owner.active?'Paused in lane · '+owner.worker:
+   owner.load&&owner.distance===owner.length?'Depot full · '+owner.worker:owner.worker+(owner.load?' inbound':' returning')).join(' + ')
   tip=status+' · Queue '+(waiting.map(r=>r.worker).join(' → ')||'empty')+
-   ' · Pantry '+meals+'/12. '+(meals===12?'Serve a meal in the village to make room.':'Returning carts clear the lane before the next arrival.')
+   ' · Pantry '+meals+'/12. '+(meals===12?'Serve a meal in the village to make room.':bay?'Bay open. Sol can pass returning western carts.':'Returning carts clear the lane before the next arrival.')
+  button(bay?'Close bay':'Open bay',()=>{for(const r of lines)r.bay=!bay})
   for(const r of lines)button((r.active?'Pause ':'Assign ')+r.worker,()=>r.active=!r.active)
   go(9);go(3);break
  }

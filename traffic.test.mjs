@@ -58,3 +58,34 @@ lines[1].active=true
 run(30)
 assert.ok(lines.every(r=>r.delivered>0))
 console.log('Paused owner and paused waiter recovered')
+
+// Repeat the control schedule with the marked eastern bay, then switch
+// during a staggered run to test pausing and reopening mid-approach.
+function bayTrial(blocked,switching){
+ const fleet=routes()
+ let closest=Infinity,shared=0
+ for(const r of fleet){r.bay=true;r.active=true}
+ for(let i=0;i<7200;i++){
+  if(switching)fleet.forEach((r,j)=>{
+   r.bay=i%787<451
+   r.active=i>j*37&&(i+135*j)%653>99
+  })
+  const before=fleet.map(r=>r.distance)
+  fleetStep(fleet,1/60,()=>i>=blocked*60)
+  if(fleet.filter(r=>r.inside).length>1)shared++
+  const points=fleet.map(position)
+  points.forEach(([x,z],j)=>{
+   const [u,v]=points[(j+1)%3]
+   closest=Math.min(closest,Math.hypot(x-u,z-v))
+   const d=fleet[j].distance
+   if(d)assert.ok(d>=before[j]&&d-before[j]<=.100001)
+  })
+ }
+ const deliveries=fleet.map(r=>r.delivered)
+ console.log({blocked,switching,closest,shared,deliveries})
+ assert.ok(closest>=3&&shared>0&&deliveries.every(n=>n>0))
+ if(!switching)assert.ok(deliveries.reduce((a,b)=>a+b)>(blocked?16:21))
+}
+bayTrial(0,false)
+bayTrial(30,false)
+bayTrial(30,true)
