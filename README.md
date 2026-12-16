@@ -2,6 +2,8 @@
 
 ## Play Pearlight Isle
 
+For seasonal watering, choose **Farm belt → Beans → Cistern → Use cistern → Start season**. A west storm arrives immediately and another follows 15 seconds later. The next cycle starts after 45 dry seconds. **Pause season** pauses automatic rain while crops and carts keep running. **Rain test → Dry reset** drains the tank and returns to manual rain.
+
 Choose **Farm belt → Depot traffic** to assign drivers, see the queue and inspect pantry space. Amber markers indicate waiting carts. A paused cart in the shared lane keeps its place until you assign that driver again. If the pantry is full, serve a meal in the village.
 
 Try **Divide → Rain test → From west → Cistern → Use cistern → Assign Sol**. Western runoff fills up to six units. Two units grow one bean crate every ten seconds if there is room. The cart can ship existing crates while the tank is empty. Return through **Farm belt → Beans → Cistern**. Dry reset clears the water budget and leaves existing crates alone. Timed refill is the default.

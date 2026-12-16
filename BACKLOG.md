@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — seasonal recharge.** Feed the bean cistern with optional seasonal rain. Compare a dry spell with manual pulses and measure deliveries, storage and overflow.
+**Next experiment — depot passing bay.** Compare a short passing bay against the single-lane control. Require three units of cart spacing, recovery after a blocked depot and more than 21 deliveries in 120 seconds.
+
+- [ ] P1 · Test an optional second tank against the four missed bean refills under clustered rain.
 
 - [ ] P1 · Compare a depot passing bay with the single lane. Improve on 21 deliveries in 120 seconds while keeping at least three units between carts.
 
@@ -9,7 +11,7 @@
 - [x] T-shaped mountain chain, hillside city on eastern bench, western depot and squash fields. 14 walking stops and both passes.
 - [x] Test equal rainfall and reversing crosswinds on two terrain traces. Check local storage and overflow separately.
 - [x] Lowland cistern supplied by western spill. Verify overflow, drawdown and dry versus full deliveries.
-- [ ] P1 · Compare seasonal recharge with player-triggered pulses and measure the longest dry interval the beans can tolerate.
+- [x] Compare seasonal and manual recharge. Six stored units supported three ten-second refill opportunities.
 - [x] Initial northern chain at 4.00 times its highland footprint. Verify southward drainage, lake storage, windward rain and fog.
 - [x] Raise East City on level pads and flood the caldera below the rim.
 - [ ] P1 · Route real catchment spill to irrigation. Compare seasonal lake levels.

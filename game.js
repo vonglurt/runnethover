@@ -762,7 +762,7 @@ function refresh(){
  const ripe=ledger&15,basket=ledger>>4&15,meals=ledger>>8&15,count=ledger>>12&15,thanks=ledger>>16&15
  const status=t=>t===240?'Thirst relieved':t>=150?'Drinking':t?'Walking to water':''
  const msg=notice&&time<until?notice:''
- const key=[...lines.map(r=>[r.active,r.inside,!!r.waiting,r.load,r.stock,r.delivered,r.distance===r.length]),ledger,area,industry.cargo,lines[1].irrigated,drainage.tank.water,climate.state.mode,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
+ const key=[...lines.map(r=>[r.active,r.inside,!!r.waiting,r.load,r.stock,r.delivered,r.distance===r.length]),ledger,area,industry.cargo,lines[1].irrigated,drainage.tank.water,area===35||area===36?drainage.status:null,climate.state.mode,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
  if(prev===key)return
  prev=key
  $('stock').innerHTML=[['Pears',basket],['Fish',count],['Meals',meals],['Thanks',thanks]].map(([n,v])=>'<span>'+n+' <b>'+v+'</b></span>').join('')
@@ -794,6 +794,8 @@ function refresh(){
   const r=lines[1],tank=drainage.tank
   tip='Used '+tank.used+' · Overflow '+tank.overflow+' · Beans '+r.stock+'/6 crates · '+r.delivered+' delivered. '+
    (r.irrigated?'Every 10 seconds, 2 water grow 1 crate if space allows.':'Timed refill active. Use the cistern to grow beans from runoff.')
+  tip+=' '+drainage.status+'.'
+  drainage.toggle(button)
   button(r.irrigated?'Use timed refill':'Use cistern',()=>{r.irrigated=!r.irrigated;r.clock=0})
   button('Rain test',rainTest)
   button(r.active?'Pause Sol':'Assign Sol',()=>r.active=!r.active)
@@ -1126,6 +1128,7 @@ renderer.setAnimationLoop(()=>{
  $('perf').textContent=Math.round(1000/avg)+' fps · p95 '+p95.toFixed(1)+' ms';frames=[]
  }
  while(acc>=1/60){
+ drainage.advance()
  fleetStep(lines,1/60,r=>{
    return deliverMeal(r.crop+' field · '+r.worker+' → Depot',0xf4b24d)
   },drainage.tank)

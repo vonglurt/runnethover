@@ -297,3 +297,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled excerpts) — “The carts overlapped in both baseline runs.” “The queue kept carts at least 3.91 units apart, including during a 30-second blockage. All drivers resumed.” “In the two-minute open-depot trial, deliveries fell from 27 to 21.”
 
 **Assistant** (progress excerpt) — “Chrome showed Sol and Mae waiting while Ira was paused in the lane. After I resumed Ira, both queued carts entered in order and all three drivers delivered.”
+
+**Assistant** (scheduled excerpts) — “Paul, I’ll check the checkout for changes since the depot work, then compare seasonal rain with manual watering under the same delivery conditions.” “Both rain schedules produced eight deliveries in two minutes, but the clustered storms spilled eight more water units and missed four growing opportunities.”
+
+**Assistant** (closing summary, paraphrased) — Seasonal watering is optional. Chrome verified both storms, pause and reset. The depot passing bay is next.

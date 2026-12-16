@@ -1,9 +1,12 @@
-import {catchments,pulse,tankCapacity} from './drainage.js'
+import {catchments,pulse,tankCapacity,season,advanceSeason,rainStatus,raining} from './drainage.js'
 
 export function drainageView(land,{group,box,mesh}){
  const root=group(land,0,0,0)
  root.visible=false
- let basins=catchments()
+ let basins=catchments(),weather=season()
+ const showers=group(land,0,0,0)
+ const drops=Array.from({length:64},(_,i)=>
+  box(showers,0x92e8f6,11+12*((i*.618)%1),0,24+11*((i*.413)%1),.04,.66,.04))
  // The inlet taps the western path above the field. The pipe slopes
  // from the bottom of the tank to the eastern edge of the beans.
  const tank=group(land,18.5,0,26.5)
@@ -34,6 +37,8 @@ export function drainageView(land,{group,box,mesh}){
   const stored=basins[0].tank.water
   water.visible=stored>0
   water.position.y=.85+stored/tankCapacity*1.55
+  showers.visible=raining(weather)
+  if(showers.visible)drops.forEach((drop,i)=>drop.position.y=2+(1-(i*.41+time*1.7)%1)*9)
   root.visible=active
   if(!active)return
   basins.forEach(({path,held,input},i)=>{
@@ -45,16 +50,20 @@ export function drainageView(land,{group,box,mesh}){
    bead.position.set(a.x+.5+(b.x-a.x)*(d-j),a.y+1+(b.y-a.y)*(d-j),a.z+.5+(b.z-a.z)*(d-j))
   })
  }
- function reset(){basins=catchments()}
+ function reset(){basins=catchments();weather=season()}
+ function toggle(button){
+  button(weather.running?'Pause season':weather.ticks?'Resume season':'Start season',()=>{weather.running=!weather.running})
+ }
  function panel(button,back,visit){
   button('Equal rain',()=>pulse(basins))
   button('From west',()=>pulse(basins,-1))
   button('From east',()=>pulse(basins,1))
+  toggle(button)
   button('Dry reset',reset)
   button('Cistern',visit)
   button('Divide',back)
   return basins.map((b,i)=>(i?'East plain':'Farm valley')+' · In '+b.input+' · Soil '+b.soil+' · Held '+b.held+' · Spill '+b.spill).join('\n')+
-   '\nCistern '+basins[0].tank.water+'/6 · Overflow '+basins[0].tank.overflow+' · Dry reset drains the tank.'
+   '\nCistern '+basins[0].tank.water+'/6 · Overflow '+basins[0].tank.overflow+' · '+rainStatus(weather)
  }
- return {tick,reset,panel,get tank(){return basins[0].tank}}
+ return {tick,reset,panel,toggle,advance:()=>advanceSeason(weather,basins),get status(){return rainStatus(weather)},get tank(){return basins[0].tank}}
 }

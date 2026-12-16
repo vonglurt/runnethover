@@ -23,6 +23,7 @@ test:
 	node terrain.test.mjs
 	node irrigation.test.mjs
 	node drainage.test.mjs
+	node season.test.mjs
 run: build
 	@target/debug/god-mode $(MODE)
 compare: build

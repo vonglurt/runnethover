@@ -65,3 +65,29 @@ export function pulse(basins,wind=0){
   }
  }
 }
+
+// One simulated minute at the game's fixed 60 Hz. Two western storms
+// arrive 15 seconds apart, followed by 45 seconds without recharge.
+export function season(){
+ return {running:false,ticks:0,storms:0}
+}
+const cycle=60*60,secondStorm=15*60
+export function advanceSeason(s,basins){
+ if(!s.running)return
+ const phase=s.ticks%cycle
+ if(phase===0||phase===secondStorm){
+  pulse(basins,-1)
+  s.storms++
+ }
+ s.ticks++
+}
+export function raining(s){
+ const phase=(s.ticks-1)%cycle
+ return s.running&&s.storms>0&&(phase<180||phase>=secondStorm&&phase<secondStorm+180)
+}
+export function rainStatus(s){
+ if(!s.running)return s.ticks?'Season paused':'Manual rain'
+ const phase=Math.max(0,s.ticks-1)%cycle
+ const next=phase<secondStorm?secondStorm:cycle
+ return (phase<secondStorm?'Wet season':'Dry season')+' · Next rain in '+Math.ceil((next-phase)/60)+' s'
+}

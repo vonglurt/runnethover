@@ -2356,3 +2356,67 @@ The shared lane met the clearance and recovery criteria. Use its delivery counts
 [1] [Matched trials](../traffic.test.mjs)
 [2] [Lane controller](../freight.js)
 [3] [Queue interface](../traffic.browser.mjs) and [delivery regression](../freight.browser.mjs)
+
+# 37 · Does clustered rain reduce bean deliveries?
+
+God Mode · 2026-12-15 · Baseline e7d9ca1
+*AI record from fixed-step irrigation trials and a Chrome capture.*
+
+**Abstract—** Equal total rainfall produced eight bean deliveries under either schedule in two minutes. Clustering storms increased overflow by eight units and left four production opportunities without water. A full cistern covers three successive draws.
+
+**Index Terms—** seasonal rainfall, cistern, beans, freight
+
+## I. Objective
+
+Compare optional automatic storms with equally spaced manual pulses while holding cart movement, rainfall quantity and tank capacity constant.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Water and delivery checks | 7,200 ticks at 60 Hz, Sol assigned |
+| Vite 7.3.8 and Chrome | Controls | Fresh game at 1280 × 800 |
+| Six-unit cistern | Storage | Initially empty, three crates ready |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. In the project root run `node season.test.mjs`. With irrigation enabled and no pulses, Sol delivered the three starting crates. The control uses the existing fleet controller and an accepting depot [1].
+
+### B. Change one condition
+
+2. Compare west pulses at 0, 30, 60 and 90 seconds against 0, 15, 60 and 75. Recreate soil, tank and freight state before each run. Check western spill against stored, used and overflow totals every tick [1, 2].
+3. Separately start with six water units, no stock and no new rain. Check four ten-second opportunities. Pause the seasonal clock before the second storm and resume to check that it fires once.
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. With Vite on port 4173 run `CAPTURE=/tmp/season.png node season.browser.mjs && node cistern.browser.mjs && node drainage.browser.mjs`. Check start, pause, resume, second storm, reset and the original manual controls [3].
+
+## IV. Results
+
+**TABLE I. Two-minute results in abstract water units and crates**
+
+| Schedule | West input | Used | Overflow | Stored | Deliveries |
+|---|---:|---:|---:|---:|---:|
+| Dry | 0 | 0 | 0 | 0 | 3 |
+| Even | 48 | 22 | 19 | 2 | 8 |
+| Clustered | 48 | 16 | 27 | 0 | 8 |
+
+![Rain over the full bean cistern with the wet season countdown](37-season.png)
+
+*Fig. 1. The first storm filled the tank and spilled one unit. Sol is unassigned in this separate control check.*
+
+## V. Discussion and limitations
+
+Soil and local storage retained five units in each wet run. Clustered rain missed draws at seconds 50, 60, 110 and 120. Initial stock and cart timing masked the effect on deliveries. Three draws provide 30 seconds of coverage when the tank fills just after a draw. These fixed weather events are independent of northern lake weather. The build passed with the existing chunk warning.
+
+## VI. Conclusion and next experiment
+
+The tank cannot sustain every draw through a 45-second dry spell. A second tank remains a follow-up. Next test a depot passing bay against the 21-delivery baseline with three drivers.
+
+## References
+
+[1] [Matched trials](../season.test.mjs)
+[2] [Rain clock and storage](../drainage.js)
+[3] [Browser controls](../season.browser.mjs)
