@@ -462,3 +462,36 @@ console.log({departures,exitGap,exitCartGap,maxStop,longDelay})
 assert.equal(departures,1088)
 assert.ok(maxStop<68)
 assert.deepEqual(before,heights)
+
+let returnsTested=0,returnGap=Infinity,returnCartGap=Infinity,maxMerge=0
+const returnCheck=(first,delay,pause,mask,late)=>{
+ const q=exits.trial(first,delay,pause,mask,late,true)
+ assert.ok(q.done&&q.contacts===0&&q.peopleGap>=.8&&q.walkerGap>=2.6)
+ assert.deepEqual(q.order,late?[3,1,2]:[2,3,1])
+ assert.equal(q.events.filter(e=>e.finish).length,Number.isFinite(delay)?5:4)
+ const [home,other]=q.paths
+ assert.deepEqual(home[q.outbound],home[q.turnTick])
+ assert.ok(q.turnTick-q.outbound>=120)
+ for(const [a,b] of [[home.at(-1),home[0]],[home[q.outbound],exits.lanes[first].path.at(-1)],
+  ...(other?[[other.at(-1),exits.lanes[1-first].path.at(-1)]]:[])]){
+  assert.ok(Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)<1e-6)
+ }
+ if(!other||q.meet)assert.equal(q.mergeDelay,0)
+ assert.ok(Math.abs(q.firstFinish-((q.turnTick+exits.lanes[first].entry.length+exits.lanes[first].exit.length-2)*.05))<1e-6)
+ returnGap=Math.min(returnGap,q.peopleGap)
+ returnCartGap=Math.min(returnCartGap,q.walkerGap)
+ maxMerge=Math.max(maxMerge,q.mergeDelay)
+ returnsTested++
+}
+for(const first of [0,1])for(const pause of [false,true]){
+ for(const delay of [0,2,12,27,28,29,30,31,32,33,34,35,36,37,60,90,Infinity])
+ for(let mask=0;mask<8;mask++)for(const late of [false,true])returnCheck(first,delay,pause,mask,late)
+ const oneWay=exits.trial(first,Infinity,pause)
+ for(const offset of [-2,-1,-.05,0,.05,1,2,6,8]){
+  returnCheck(first,oneWay.firstFinish+6+offset,pause,2,false)
+ }
+}
+console.log({returnsTested,returnGap,returnCartGap,maxMerge})
+assert.equal(returnsTested,1124)
+assert.ok(maxMerge<=8)
+assert.deepEqual(before,heights)

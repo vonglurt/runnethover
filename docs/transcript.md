@@ -493,3 +493,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled updates, paraphrased) — Tested separate arrival bays with late or absent walkers. Moved the Rim branch away from a protected cell and narrowed the High pass offset after a close cart sample. Chrome verified both bays and solo travel. The High pass arrival took 57.75 seconds before a 60-second opposing departure.
 
 **Assistant** (closing update, paraphrased) — All 1,088 one-way schedules completed. Maximum stop time was 41 seconds. Next test late arrivals with return trips.
+
+**Assistant** (scheduled updates, paraphrased) — Tested both bay turns with simultaneous, delayed and absent walkers. Added a two-second head start and checked the turn boundary at 0.05-second intervals. Corrected the Rim test to 1.90 seconds of extra waiting for a 64-second departure.
+
+**Assistant** (closing updates, paraphrased) — All 1,124 returns completed. Minimum spacing was 0.91 between walkers and 2.81 to carts. The longest additional merge wait was eight seconds. Suite, build and Chrome passed. Next bring the solo route into the reversible island trial.

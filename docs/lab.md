@@ -5554,3 +5554,71 @@ Check a returning walker leaving the bay while a second traveler starts. Require
 [1] [Schedule tests](../mountain-staging.test.mjs)
 [2] [Exit geometry and release rules](../eastern-exits.js)
 [3] [Chrome walkthrough](../dispatch.browser.mjs)
+
+# 85 · Can a returning walker merge with a delayed departure?
+
+God Mode · 2026-12-16 · Baseline 65a54b4
+*AI development record from simulation traces and Chrome inspection.*
+
+**Abstract—** After a six-second bay stop, the returning walker and a delayed departure use a two-second head start. All 1,124 schedules completed with a minimum walker gap of 0.91 units. The trial covers one returning traveler with an optional one-way companion. Independent changes of direction remain untested.
+
+**Index Terms—** trail access, return trip, walker spacing, simulation
+
+## I. Objective
+
+Return the first walker to the original departure point without blocking the second walker's exit. Require 0.8 units between walkers, 2.6 units to carts and unchanged cart order.
+
+## II. Equipment and materials
+
+| Item and version | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Simulation | 0.05 s steps, three carts |
+| Experiment 84 | Control | Fitted eastern lanes and separate exit bays |
+| Vite 7.3.8 and Playwright Core 1.56.1 | Chrome | 1280 × 800 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Run `make test` from the repository root. Retain the prior 1,088 one-way schedules. Use their solo finish times to locate the new turnaround boundaries [1].
+
+### B. Change one condition
+
+2. Rest six seconds at the far bay and retrace the first walker's lane. Give an already departing second walker two seconds plus any planned midpoint rest. Otherwise delay the second departure until the returner has a two-second lead [2].
+
+### C. Verify
+
+3. Repeat the original schedule matrix with a return leg. Add nine offsets around the nominal turn for each direction and rest setting, including one tick before, exactly at and one tick after the turn. Verify rest duration, final coordinates, vehicle order, clearance and completion [1].
+4. Run `node_modules/.bin/vite build`. With Vite on port 4173 run `TURN=/tmp/turn85.png node dispatch.browser.mjs`. Check solo travel, the 64-second second start, replay, freeze and both bays [3]. The initial test expected a 1.85 s Rim delay. The current 58.10 s outbound leg and six-second stop leave 0.10 s of head start. Correct the expectation to 1.90 s and repeat.
+
+## IV. Results
+
+**TABLE I. Return trip checks**
+
+| Check | Result |
+|---|---|
+| Completed cases | 1,088 matched plus 36 boundary cases |
+| Minimum walker gap | 0.910 units |
+| Minimum cart to walker gap | 2.813 units |
+| Maximum extra merge wait | 8 s |
+| Extra wait for a solo walker | 0 s |
+
+The suite, production build and corrected Chrome walkthrough passed. The carts finished in request order.
+
+![Two walkers at the Rim exit with one departing ahead of the returning traveler](85-turn.png)
+
+*Fig. 1. The Rim replay shows a 124.10 s round trip with a 1.90 s extra wait for the delayed departure.*
+
+## V. Discussion and limitations
+
+The longest additional delay includes allowance for a planned six-second pause. It excludes the returning walker's own six-second bay stop. The preview covers one returner and at most one one-way walker. It does not model unscheduled reversals or a crowd. Live freight remains off.
+
+## VI. Conclusion and next experiment
+
+Introduce the fitted path as a solo option in the reversible island trial. Check both exits, turnarounds, the carried pack and restoration of the original terrain before allowing automatic traffic.
+
+## References
+
+[1] [Schedule matrix](../mountain-staging.test.mjs)
+[2] [Return rule](../eastern-exits.js)
+[3] [Chrome walkthrough](../dispatch.browser.mjs)

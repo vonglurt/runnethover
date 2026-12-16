@@ -84,7 +84,17 @@ try{
     }
     await click('Solo walk','Rim bay')
     assert.match(await tip(),/No second walker .*Wait 0.00/)
-    await click('Delayed start','Passing place','Back to treads','Compare times')
+    await click('Return trip')
+    assert.match(await tip(),/Solo walk .*Extra wait at merge 0.00/)
+    await click('Delayed start')
+    assert.match(await tip(),/Second start 64 s .*Extra wait at merge 1.90/)
+    if(process.env.TURN){
+     await p.waitForTimeout(500)
+     await p.screenshot({path:process.env.TURN})
+    }
+    await click('Replay turn','Freeze','High pass turn')
+    assert.match(await tip(),/Extra wait at merge 1.75/)
+    await click('Back to bays','Passing place','Back to treads','Compare times')
     assert.match(await tip(),/Eastern stairs 57.60 s .*Shared road 165.25 s .*Opposing walkers conflict/)
     if(process.env.TIMING)await p.screenshot({path:process.env.TIMING})
     await click('From Rim','6 s pause','Late carts')

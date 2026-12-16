@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — Eastern return trips (P0).** Test an arrival bay occupant turning back while a second walker starts late. Compare simultaneous, delayed and absent partners with the one-way rule. Require clear exits, cart order and spacing before integrating with walking. Keep live freight off.
+**Next experiment — Playable eastern detour (P0).** Bring the fitted trail into the reversible island trial for solo walks between Quartz holds. Check pack continuity, turns, both exits and hillside restoration. Keep live freight and automatic pedestrian dispatch off.
+
+- [x] One returning walker and an optional one-way walker finished all 1,124 schedules with clear exits and cart order preserved. Added Arrival bays → Return trip with replay and freeze.
 
 - [x] Separate eastern arrival bays and one-way release rules. All 1,088 schedules finished. Longest stop was 41 seconds. A 60-second start offset with no pause required no waiting.
 

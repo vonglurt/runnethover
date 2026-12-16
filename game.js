@@ -943,7 +943,7 @@ function timeEastern(up=true,action='walk',late=false){
 }
 let passingTrial,passingGroup,passingActors,passingRun
 let exitTrial,exitGroup,exitSnapshot
-function showExit(first=0,delay=60){
+function showExit(first=0,delay=60,returning=false){
  if(!exitTrial){
   exitTrial=easternExits(passingTrial,freightFit,bypassFit.ground)
   exitGroup=group(eastView,0,0,0)
@@ -953,8 +953,8 @@ function showExit(first=0,delay=60){
   }
  }
  exitGroup.visible=true
- const q=exitTrial.trial(first,delay)
- exitSnapshot={first,delay,q}
+ const q=exitTrial.trial(first,delay,false,2,false,returning)
+ exitSnapshot={first,delay,q,returning,offset:0,playing:false}
  for(const [i,{actor,stride}] of passingActors.entries()){
   actor.visible=!!q.paths[i]
   if(!actor.visible)continue
@@ -963,12 +963,31 @@ function showExit(first=0,delay=60){
   actor.rotation.y=Math.atan2(b.x-a.x,b.z-a.z)
   stride('Stand',0)
  }
- const p=q.paths[0].at(-1)
+ const p=q.paths[0][q.outbound]
+ if(returning)playExit(0)
  dest.set(p.x+1,p.y+.6,p.z)
  center.copy(dest)
  goalAngle=angle=first?.3:-.25
  goalZoom=zoom=.14
  prev=''
+}
+function playExit(delta){
+ const r=exitSnapshot,{q,delay}=r
+ if(!r.returning)return
+ if(r.playing){
+  r.offset=Math.min(2,r.offset+delta)
+  if(r.offset===2){r.playing=false;prev=''}
+ }
+ for(const [i,path] of q.paths.entries()){
+  const {actor,stride}=passingActors[i]
+  const tick=Math.max(0,q.turnTick+(r.offset-(i?delay:0))/queueStep)
+  const j=Math.floor(tick),t=tick-j,p=path[j],b=path[j+1]
+  actor.position.set(p.x+(b.x-p.x)*t,p.y+.05+(b.y-p.y)*t,p.z+(b.z-p.z)*t)
+  const moving=p.x!==b.x||p.z!==b.z
+  const facing=moving?b:path[i?Math.min(path.length-1,j+50):q.turnTick+1]
+  actor.rotation.y=Math.atan2(facing.x-p.x,facing.z-p.z)
+  stride(r.playing&&moving?'Walk':'Stand',tick*queueStep*1.85)
+ }
 }
 function showPassing(action='walk'){
  if(exitGroup)exitGroup.visible=false
@@ -998,7 +1017,7 @@ function showPassing(action='walk'){
  prev=''
 }
 function playPassing(delta){
- if(exitGroup?.visible)return
+ if(exitGroup?.visible)return playExit(delta)
  const r=passingRun
  if(r.playing){
   r.offset=Math.min(2,r.offset+delta)
@@ -1530,11 +1549,27 @@ function refresh(){
     button('Back to bypass',()=>inspectSupports(true,true))
     break
    }
+   if(scanMode===14&&exitGroup?.visible&&exitSnapshot.returning){
+    const r=exitSnapshot,{first,delay,q}=r
+    $('title').textContent=(first?'High pass':'Rim')+' · Return trip'
+    tip='Round trip '+q.firstFinish.toFixed(2)+' s · '+(delay===Infinity?'Solo walk':'Second start '+delay+' s · Minimum gap '+q.peopleGap.toFixed(2))+
+     ' · Extra wait at merge '+q.mergeDelay.toFixed(2)+' s · Trial only'
+    button(r.playing?'Freeze':'Replay turn',()=>{
+     if(!r.playing)r.offset=-2
+     r.playing=!r.playing
+     prev=''
+    })
+    button(first?'Rim turn':'High pass turn',()=>showExit(1-first,delay,true))
+    button(delay===Infinity?'Delayed start':'Solo walk',()=>showExit(first,delay===Infinity?64:Infinity,true))
+    button('Back to bays',()=>showExit(first))
+    break
+   }
    if(scanMode===14&&exitGroup?.visible){
     const {first,delay,q}=exitSnapshot
     $('title').textContent=(first?'High pass':'Rim')+' · Arrival bay'
     tip='First walker finished in '+q.firstFinish.toFixed(2)+' s · '+(delay===Infinity?'No second walker':'Second start at '+delay+' s · Gap '+q.peopleGap.toFixed(2))+
      ' · Wait '+q.stops.map(n=>n.toFixed(2)).join(' / ')+' s · Trial only'
+    button('Return trip',()=>showExit(first,delay===Infinity?Infinity:64,true))
     button(first?'Rim bay':'High pass bay',()=>showExit(1-first,delay))
     button(delay===Infinity?'Delayed start':'Solo walk',()=>showExit(first,delay===Infinity?60:Infinity))
     button('Passing place',()=>showPassing())
