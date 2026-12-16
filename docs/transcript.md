@@ -469,3 +469,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled updates, paraphrased) — Reproduced the earlier single-walker result of 50.8 seconds. On revised routes with two walkers, releasing the road at the refuge reduced maximum cart wait from 223.2 to 112.5 seconds. Maximum walker wait fell only from 254.05 to 252.5 seconds.
 
 **Assistant** (closing update, paraphrased) — Both policies cleared the sampled checks. The suite, build and Chrome replay passed. Live freight stays off while we investigate walker delays.
+
+**Assistant** (scheduled updates, paraphrased) — Traced the worst walker delay to the single refuge reservation. Following a returning walker helped 384 schedules. An extended approach overlap failed the queue checks. A half-second adjustment combined with following helped 704 schedules but the maximum still reached 252 seconds.
+
+**Assistant** (closing update, paraphrased) — Kept following optional in the Quartz replay. The next experiment surveys a separate footpath on copied terrain. Live mountain freight stays off.

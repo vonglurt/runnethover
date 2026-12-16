@@ -223,13 +223,17 @@ const revised=[...arms.fork,...arms.peak].map(a=>{
 })
 const revisedHolds=new Map(revised.map(w=>[w,closerHold(w,fit)]))
 let checked=0,conflicts=0,maxQuartz=0,quartzGap=Infinity,footGap=Infinity
-const policiesByGate=['whole','refuge'].map(policy=>({policy,done:0,cart:0,walker:0,total:0,gap:Infinity,people:Infinity,carts:Infinity}))
+const policiesByGate=['whole','refuge','follow'].map(policy=>({policy,done:0,cart:0,walker:0,total:0,gap:Infinity,people:Infinity,carts:Infinity}))
 function checkQueue(first,second,arrival,mask,late){
  const convoy=[0,1,2].map(i=>trips[8*i+((mask>>i)&1)])
- const [whole,q]=policiesByGate.map(stats=>{
+ const [whole,q,follow]=policiesByGate.map(stats=>{
   const result=refugeQueue(first,convoy,late?[60,70,55]:[4,1,2],0,true,3,
-   {turnout:second,arrival,share:true,near:revisedHolds.get(second)},null,stats.policy==='refuge')
+   {turnout:second,arrival,share:true,near:revisedHolds.get(second),follow:stats.policy==='follow'},null,stats.policy!=='whole')
   assert.ok(result.done&&result.maxOccupancy===1&&result.contacts===0)
+  for(const i of [0,4]){
+   assert.ok(Math.abs(result.padWait[i]+result.roadWait[i]-result.wait[i])<1e-6)
+   if(result.wait[i]>stats.walker)stats.worst={i,arrival,mask,late,first:revised.indexOf(first),second:revised.indexOf(second),pad:result.padWait[i],road:result.roadWait[i]}
+  }
   stats.done++
   stats.cart=Math.max(stats.cart,...result.wait.slice(1,4))
   stats.walker=Math.max(stats.walker,result.wait[0],result.wait[4])
@@ -240,6 +244,10 @@ function checkQueue(first,second,arrival,mask,late){
   return result
  })
  assert.deepEqual(whole.order,q.order)
+ assert.deepEqual(follow.order,q.order)
+ assert.deepEqual(follow.wait.slice(0,4),q.wait.slice(0,4))
+ assert.ok(follow.wait[4]<=q.wait[4])
+ if(follow.wait[4]<q.wait[4])policiesByGate[2].improved=(policiesByGate[2].improved??0)+1
  assert.ok(q.done&&q.maxOccupancy===1)
  assert.deepEqual(q.order,late?[3,1,2]:[2,3,1])
  assert.equal(q.events.filter(e=>e.finish).length,5)
@@ -275,3 +283,9 @@ assert.equal(checked,768)
 console.log(policiesByGate.map(p=>({...p,meanTotal:p.total/p.done})))
 assert.ok(policiesByGate[1].cart<policiesByGate[0].cart)
 assert.deepEqual(heights,original)
+const [,baseline,following]=policiesByGate
+assert.equal(baseline.walker,252.5)
+assert.equal(baseline.worst.pad,baseline.walker)
+assert.equal(baseline.worst.road,0)
+assert.ok(following.walker<baseline.walker)
+assert.equal(following.improved,704)

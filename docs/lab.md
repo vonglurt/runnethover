@@ -5136,3 +5136,74 @@ Keep automatic freight disabled. Separate pad and road waits, then test whether 
 [1] [Schedule matrix](../mountain-dispatch.test.mjs)
 [2] [Reservation rules](../mountain-dispatch.js)
 [3] [Chrome replay checks](../dispatch.browser.mjs)
+
+# 79 · Which reservation keeps the second walker waiting?
+
+God Mode · 2026-12-16 · Baseline 62a0b10
+*AI development record from queue traces and Chrome inspection.*
+
+**Abstract—** The second walker spent the entire worst wait of 252.5 seconds requesting the refuge pad. Following a returning walker and starting slightly earlier on separate approaches helped 704 of 768 schedules. The worst wait fell only half a second. A separate path warrants investigation.
+
+**Index Terms—** refuge, pedestrian delay, mountain roads, scheduling
+
+## I. Objective
+
+Distinguish waiting for pad ownership from waiting for road access. Reduce the longest walker delay without changing cart order, clearance or completion.
+
+## II. Equipment and materials
+
+| Item and version | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Queue simulation | Two walkers, three carts, 0.05 s samples |
+| Experiment 78 | Control | 768 schedules with refuge release |
+| Vite 7.3.8 and Playwright Core 1.56.1 | Replay | Chrome 1280 × 800 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the repository root run `node mountain-dispatch.test.mjs`. Count denied pad requests separately and verify that pad plus road wait equals each walker's total [1]. The longest delay occurred for simultaneous arrivals on separate High pass arms, direction mask 0 and cart arrivals at 60, 70 and 55 s.
+
+### B. Change one condition
+
+2. After all carts park, let the opposing walker follow a returning leader up to the refuge junction. An initial trial on the 640 standard schedules improved 384 cases without reducing the maximum. Extend eligibility to the additional reversal fixtures [2].
+3. On separate arms, starting based on the sum of approach lengths less two units of travel failed the combined completion, occupancy and clearance check. Discard that rule. Start ten ticks earlier than the control instead.
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. Check unchanged leader and cart waits, order, single occupancy, completion and sampled separation for both variants [1].
+5. With Vite on port 4173 run `QRUN=/tmp/q79.png node dispatch.browser.mjs`. Compare Quartz reversal waits before and after Follow returning walker. Step to the first release and return to the walking view [3].
+
+## IV. Results
+
+**TABLE I. Waits and sampled separation**
+
+| Measure | Refuge release | Following |
+|---|---:|---:|
+| Completed schedules | 768 | 768 |
+| Worst walker wait, pad / road (s) | 252.5 / 0 | 252 / 0 |
+| Maximum cart wait (s) | 112.5 | 112.5 |
+| Mean sum of waits per schedule (s) | 475.55 | 455.90 |
+| Minimum walker pair distance | 3.579 | 3.579 |
+| Minimum mixed distance | 3.500 | 3.500 |
+| Minimum cart pair distance | 3.281 | 3.281 |
+
+The follower improved in 704 cases and tied in 64. Both variants preserved cart order and had zero sampled clearance breaches. The suite and production build passed. Chrome verified the optional follow control.
+
+![Quartz reversal replay showing separate pad and road delays for the longest waiting walker](79-walker-waits.png)
+
+*Fig. 1. This replay shows a second walker arriving 12 seconds later. The reported maximum in Table I uses simultaneous arrivals.*
+
+## V. Discussion and limitations
+
+Pad wait measures reservation denial. The leader holds the reservation while away from the pad, including during road waits. The result does not imply continuous physical occupation. Fixed samples and two walkers limit the conclusions. Live mountain freight remains off.
+
+## VI. Conclusion and next experiment
+
+A four-minute maximum persists. Survey a separate footpath on copied terrain and test all 18 cart runs for clearance before comparing travel times. Preserve the caldera and rice channel.
+
+## References
+
+[1] [Paired schedules](../mountain-dispatch.test.mjs)
+[2] [Queue rules](../mountain-dispatch.js)
+[3] [Replay checks](../dispatch.browser.mjs)

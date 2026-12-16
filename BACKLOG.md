@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — Walker delays at the refuge (P0).** Separate waits for the refuge pad from waits for the road in the 768 paired schedules. Identify the worst delay and test one change against the 252.5 s walker maximum. Require completion, cart order and clearance. Keep live freight off.
+**Next experiment — Separate walking path (P0).** On copied mountain terrain, survey a parallel footpath around the single refuge bottleneck. Measure walker clearance against all loaded cart runs and check slopes, caldera protection and rice channel cover before a timing trial. Keep live freight off.
+
+- [x] Split walker waits by pad and road. Following improved 704 of 768 paired schedules. The worst wait fell only from 252.5 to 252 s, all for the pad. Added the comparison to Quartz reversal replay.
 
 - [x] Compared whole-road and refuge release on 768 paired schedules per policy and added a Quartz traffic replay toggle. Maximum cart wait fell from 223.2 to 112.5 s. Walker maximum remained 252.5 s.
 

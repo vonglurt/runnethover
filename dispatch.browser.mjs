@@ -53,6 +53,11 @@ try{
     }
     await click('Quartz traffic','Pause','Next release')
     assert.match(await tip(),/White from Quartz .*Clearance breaches 0/)
+    const padWait=async()=>Number((await tip()).match(/pad ([0-9.]+) s/)[1])
+    const before=await padWait()
+    await click('Follow returning walker','Pause','Next release')
+    assert.ok(await padWait()<before)
+    assert.match(await tip(),/Clearance breaches 0 .*road [0-9.]+ s/)
     if(process.env.QRUN){
      await p.waitForTimeout(400)
      await p.screenshot({path:process.env.QRUN})

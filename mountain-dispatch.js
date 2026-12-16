@@ -226,17 +226,18 @@ export function refugeQueue(turnout,carts,arrivals,walkArrival=0,returnStop=fals
   arrival:Math.round(second.arrival/dt),wait:0,walk:second.turnout})
  // Reserve the single pad before joining the road queue. A waiting
  // walker must never block the current occupant from leaving the pad.
- const pad=crossing()
+ const pad=crossing(),padTicks=travelers.map(()=>0)
  let peopleGap=Infinity,maxOccupancy=0,sharedTicks=0
  const follower=travelers.at(-1),leader=travelers[0]
  const share=second?.share&&second.arrival>=walkArrival&&turnout.up===second.turnout.up&&turnout.returnAt!==null
- // Only overlap the separate approach arms. Leave one unit of travel
- // before the shared junction, and keep the road closed to carts.
- const overlap=share?Math.min(turnout.approachSteps,second.turnout.approachSteps)-Math.ceil(1/(pace*dt)):0
- // Opposing travelers can approach only once the leader has turned
- // and cleared the far junction. Stop on the incoming trail outside it.
- const opposing=second?.near&&second.arrival>=walkArrival&&turnout.returnAt!==null&&turnout.up!==second.turnout.up
- const nearIndex=opposing?second.near.index:0
+ // Once all carts park, separate arms allow an overlap. In the
+ // follow trial start half a second earlier on those arms.
+ const overlap=share?Math.min(turnout.approachSteps,second.turnout.approachSteps)-Math.ceil(1/(pace*dt))+
+  (second.follow?Math.round(.5/dt):0):0
+ // Opposing walkers wait for the leader to clear the far junction.
+ // Follow up to the refuge junction without entering its spur.
+ const opposing=(second?.near||second?.follow)&&second.arrival>=walkArrival&&turnout.returnAt!==null&&turnout.up!==second.turnout.up
+ const nearIndex=opposing?(second.follow?second.turnout.stop-second.turnout.spur.length:second.near.index):0
  const limit=turnout.detour.length+(second?.turnout.detour.length??0)+Math.max(...travelers.map(t=>t.arrival))+travelers.reduce((n,t)=>n+t.path.length,0)
  let walkerGap=Infinity,cartGap=Infinity,contacts=0,done=false
  for(let tick=0;tick<=limit;tick++){
@@ -267,7 +268,7 @@ export function refugeQueue(turnout,carts,arrivals,walkArrival=0,returnStop=fals
     continue
    }
    if(tick<t.arrival||t.index===t.path.length-1)continue
-   if(t.walk&&!pad.request(t.id)){t.wait++;continue}
+   if(t.walk&&!pad.request(t.id)){padTicks[t.id]++;t.wait++;continue}
    const ahead=t.walk&&t.index===t.secondStop?passLimit:undefined
    if(!gate.request(t.id,ahead)){t.wait++;continue}
    t.index++
@@ -287,5 +288,7 @@ export function refugeQueue(turnout,carts,arrivals,walkArrival=0,returnStop=fals
   }
   if(release!==undefined)gate.leave(release)
  }
- return {done,order,events,contacts,walkerGap,cartGap,peopleGap,maxOccupancy,shared:sharedTicks*dt,wait:travelers.map(t=>t.wait*dt)}
+ return {done,order,events,contacts,walkerGap,cartGap,peopleGap,maxOccupancy,shared:sharedTicks*dt,
+  padWait:padTicks.map(n=>n*dt),roadWait:travelers.map(t=>(t.wait-padTicks[t.id])*dt),
+  wait:travelers.map(t=>t.wait*dt)}
 }
