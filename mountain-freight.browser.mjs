@@ -19,7 +19,17 @@ try{
   }
   await click('Next section')
  }
- await click('Previous','Caldera','Start climb','Next bend')
+ await click('Preview road')
+ for(const i of [2,3,4,5,6,7,1]){
+  assert.equal(await p.locator('#title').innerText(),'Proposed road · '+i+' / 7')
+  assert.match(await p.locator('#tip').innerText(),/Paddy overlap 0/)
+  if(i===4&&process.env.CAPTURE){
+   await p.waitForTimeout(600)
+   await p.screenshot({path:process.env.CAPTURE+'plan.png'})
+  }
+  await click('Next section')
+ }
+ await click('Walking trail','Previous','Caldera','Start climb','Next bend')
  assert.match(await p.locator('#tip').innerText(),/Elevation/)
  assert.deepEqual(errors,[])
 }finally{await browser.close()}

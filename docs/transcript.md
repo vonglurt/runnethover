@@ -333,3 +333,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled excerpts) — “I’ll measure the caldera switchbacks against the game’s cart dimensions and flag where freight would need a separate road.” “Three traverses passed the first checks.” “Chrome verified all seven sections and the return to the walking route.”
 
 **Assistant** (closing summary, paraphrased) — Four sections failed in both directions. Mountain jobs remain disabled pending a wider route.
+
+**Assistant** (scheduled excerpts) — “I’ll test wider turns against the seven-section survey and check how much room they leave for rice beds, trails and the lake.” “The first design clipped 17 paddy-edge cells.” “All seven proposed sections passed the wheel, grade and turn checks in both directions.”
+
+**Assistant** (closing summary, paraphrased) — The preview preserves the live walking route. Loaded cart and pedestrian clearance remain open.

@@ -8,7 +8,7 @@ export function radius(a,b,c){
  const twiceArea=Math.abs((a[0]-b[0])*(c[2]-b[2])-(a[2]-b[2])*(c[0]-b[0]))
  return twiceArea?distance(a,b)*distance(b,c)*distance(a,c)/(2*twiceArea):Infinity
 }
-export function surveyClimb(points=trail){
+export function surveyClimb(points=trail,deck=null){
  const length=[0]
  for(let i=1;i<points.length;i++)length.push(length[i-1]+distance(points[i-1],points[i]))
  function sample(d){
@@ -33,6 +33,11 @@ export function surveyClimb(points=trail){
   for(const axle of [-.6,.6]){
    const wheels=[-.71,.71].map(w=>{
     const X=x+u*axle+v*w,Z=z+v*axle-u*w
+    if(deck){
+     const hit=deck(points,i,X,Z)
+     if(!hit.on)off=true
+     return hit.y
+    }
     if(!road[idx(X,Z)])off=true
     return height(X,Z)
    })
@@ -40,14 +45,14 @@ export function surveyClimb(points=trail){
   }
   const start=Math.max(0,Math.min(d-1.5,length.at(-1)-3))
   const [X,,Z]=sample(start),[U,,V]=sample(start+3)
-  const grade=Math.abs(height(X,Z)-height(U,V))/3
+  const grade=Math.abs(deck?sample(start)[1]-sample(start+3)[1]:height(X,Z)-height(U,V))/3
   const r=radius(a,points[i],b)
   s.radius=Math.min(s.radius,r)
   s.grade=Math.max(s.grade,grade)
   s.cross=Math.max(s.cross,cross)
   if(off)s.off++
   const score=Math.max(grade/limits.grade,limits.radius/r,cross/limits.cross,off?1.1:0)
-  if(score>s.score)Object.assign(s,{score,x,z,yaw})
+  if(score>s.score)Object.assign(s,{score,x,z,yaw,y:points[i][1]})
  }
  return sections
 }

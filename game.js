@@ -1,3 +1,4 @@
+import {alignment,contact,footprint,halfWidth} from './mountain-deck.js'
 import {surveyClimb} from './mountain-freight.js'
 import {drainageView} from './drainage-view.js'
 import {cityShift,crest} from './divide.js'
@@ -696,11 +697,46 @@ atlas(places,paths,survey)
 const surveyCart=carts[0].clone()
 surveyCart.visible=false
 land.add(surveyCart)
-let climbReport,leg=0
+let climbReport,leg=0,proposal
+// Draw the design through the hillside so buried sections remain legible.
+const overlay=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial({depthTest:false,depthWrite:false}),420)
+overlay.visible=false
+overlay.renderOrder=50
+overlay.frustumCulled=false
+land.add(overlay)
+function compareDeck(){
+ const path=alignment(),sections=surveyClimb(path,contact)
+ proposal={sections,...footprint(path)}
+ const plate=new T.Object3D()
+ for(let i=0;i<420;i++){
+  const [x,y,z]=path[i*6],[X,Y,Z]=path[i*6+6]
+  plate.position.set((x+X)/2,(y+Y)/2,(z+Z)/2)
+  plate.lookAt(X,Y,Z)
+  plate.scale.set(halfWidth*2,.08,Math.hypot(X-x,Y-y,Z-z)+.04)
+  plate.updateMatrix()
+  overlay.setMatrixAt(i,plate.matrix)
+ }
+ overlay.instanceMatrix.needsUpdate=true
+ inspectClimb(leg)
+}
+let deckMode=false
 function inspectClimb(index){
- if(index===undefined)climbReport=surveyClimb()
+ if(index===undefined){
+  climbReport=surveyClimb()
+  deckMode=false
+ }
  leg=index??climbReport.findIndex(s=>s.score>1)
  if(leg<0)leg=0
+ if(deckMode){
+  survey(innerWidth>1000?-60:-50,12,-23)
+  area=37
+  center.copy(dest)
+  goalAngle=angle=0
+  goalZoom=zoom=1.06
+  for(let i=0;i<420;i++)overlay.setColorAt(i,new T.Color(Math.floor(i/60)===leg?0xffb631:0x39ddd3))
+  overlay.instanceColor.needsUpdate=true
+  return
+ }
  const {x,z,yaw}=climbReport[leg]
  const y=height(x,z)
  survey(x,y+1,z)
@@ -820,13 +856,25 @@ function refresh(){
  $('tip').style.whiteSpace=area===35?'pre-line':''
  document.body.classList.toggle('walking',area===31)
  document.body.classList.toggle('hiking',area===37||area===36||area===35||area===31||area===32||area===33||area===34)
- surveyCart.visible=area===37
+ surveyCart.visible=area===37&&!deckMode
+ overlay.visible=area===37&&deckMode
  $('title').textContent=area===37?'Cart survey · '+(leg+1)+' / '+climbReport.length:area===36?'Bean cistern · '+drainage.tank.water+' / '+drainage.tank.capacity:area===35?'Divide · Rain test':area===34?'The Great Divide':area===33?'Mountain weather':area===32?'Foundry':area===31?hike.stops[walk.route?hike.destination(walk):walk.at][0]:area===30?'Runoff · '+plot.tick+' / 40':area===29?'Shared pasture':area===28?'Willow trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt'):area===27?stops[stopIndex][0]:area===26?'Fern · '+horse.phase:area===25?'Residents · '+exercise:area===24?'Bakehouse · '+['Pantry','Kitchen','Dinette'][stage]:area===23?'Shape earth':area===22?'Terrain survey':places[area][0]
  let tip=''
  switch(area){
  case 37:{
   const s=climbReport[leg]
   tip=(s.score>1?'Needs work':'Within limits')+' · Section peaks vs targets · Grade '+Math.round(s.grade*100)+'% / 25% max · Turn radius '+s.radius.toFixed(2)+' / 3.40 min · Axle height gap '+s.cross.toFixed(2)+' / 0.25 max · Off-road samples '+s.off
+  if(deckMode){
+   const p=proposal.sections[leg]
+   $('title').textContent='Proposed road · '+(leg+1)+' / 7'
+   tip='Gold section · Grade '+Math.round(p.grade*100)+'% · Radius '+p.radius.toFixed(2)+' · Wheel gap '+p.cross.toFixed(2)+
+    '. Whole route · '+proposal.shared+' shared road cells · Cut '+proposal.cut.toFixed(1)+' · Fill '+proposal.fill.toFixed(1)+' · Paddy overlap '+proposal.rice+'. Preview only.'
+  }
+  button(deckMode?'Walking trail':'Preview road',()=>{
+   deckMode=!deckMode
+   if(deckMode)compareDeck()
+   else inspectClimb(leg)
+  })
   button('Next section',()=>inspectClimb((leg+1)%climbReport.length))
   button('Previous',()=>inspectClimb((leg+climbReport.length-1)%climbReport.length))
   button('Caldera',()=>focus(8))

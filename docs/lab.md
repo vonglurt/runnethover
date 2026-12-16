@@ -2871,3 +2871,68 @@ Keep freight off the walking route. Try wider curves outside the beds and a supp
 [1] [Geometry checks](../mountain-freight.js)
 [2] [Reverse survey](../mountain-freight.test.mjs)
 [3] [Section navigation](../mountain-freight.browser.mjs)
+
+# 45 · Can wider turns clear the rice beds?
+
+God Mode · 2026-12-15 · Baseline e262826
+*AI record from route comparisons and Chrome inspection.*
+
+**Abstract—** A proposed 1.92-unit deck passed the seven wheel surveys in both directions. Sampled overlap with paddy cells fell from 17 to zero during design. Existing roads share 232 cells with the proposal. The preview leaves terrain and active routes unchanged.
+
+**Index Terms—** Bézier curves, switchbacks, rice terraces, wheel clearance
+
+## I. Objective
+
+Keep the approach endpoints and meet experiment 44’s cart limits without crossing lake or paddy cells.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Survey | 2,521 stations, four wheel contacts |
+| Chrome and Vite 7.3.8 | Preview | 1280 × 800 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. In the project root run `node mountain-freight.test.mjs`. The original path fails sections 2, 4, 6 and 7.
+
+### B. Change one condition
+
+2. Replace the surveyed surface with a virtual deck [1]. Join contour runs with paired quarter-circle cubics and distribute elevation by distance within each section.
+3. The initial two-unit strip touched 17 paddy borders. Narrow it to 1.92 and bring the eastern return toward z = −26.6 before reaching the fields. Sample 21 offsets across the deck per station. Compare the same cart in both directions [2].
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. Start `node_modules/.bin/vite --host 127.0.0.1 --port 4173` and run `CAPTURE=/tmp/deck2- node mountain-freight.browser.mjs`. Cycle through both sets of sections and return to walking.
+
+## IV. Results
+
+**TABLE I. Extremes over the uphill route**
+
+| Measurement | Trail | Proposal |
+|---|---:|---:|
+| Passing sections | 3/7 | 7/7 |
+| Minimum radius | 1.56 | 3.67 |
+| Maximum grade | 33.3% | 23.0% |
+| Largest axle height gap | 4.00 | 0.053 |
+| Stations with wheels off route | 41 | 0 |
+
+![Gold eastern turn and turquoise road preview below Crater Lake](45-road.png)
+
+*Fig. 1. Caldera → Cart survey → Preview road. Section four is highlighted through the terrain.*
+
+## V. Discussion and limitations
+
+Tests, browser checks and build passed. Of 338 sampled cells, 232 already carry roads. No samples touched a paddy or lake cell. Maximum terrain differences indicate up to 6.44 units of cutting and 1.69 of fill. The overlay draws through hills and assumes short end aprons. Sampled wheels cannot establish body or pedestrian clearance.
+
+## VI. Conclusion and next experiment
+
+Keep the proposal in survey mode. Sweep the loaded cart and driver against terrain and walking paths before placing supports or enabling deliveries.
+
+## References
+
+[1] [Proposed deck](../mountain-deck.js)
+[2] [Comparison tests](../mountain-freight.test.mjs)
+[3] [Preview navigation](../mountain-freight.browser.mjs)

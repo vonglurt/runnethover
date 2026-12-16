@@ -1,6 +1,9 @@
 # Resume here
 
-**Next experiment — mountain freight alignment (P0).** Prototype wider Bézier turns away from rice beds and a supported rim approach. Compare against the seven-section survey before changing the walking trail.
+**Next experiment — cart body clearance (P0).** Sweep the loaded wagon and driver along the proposed deck in both directions. Locate terrain and walking trail conflicts before committing earthworks.
+
+- [x] Seven proposed sections passed wheel, radius and grade checks in both directions. Preview road is available in Cart survey.
+- [ ] P1 · Design supports, cuts, end aprons and shared path crossings. Preserve rice irrigation and the rim trail.
 
 - [x] Surveyed the climb in both directions. Sections 2, 4, 6 and 7 failed the provisional cart checks.
 
