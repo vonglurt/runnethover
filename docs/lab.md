@@ -3979,3 +3979,69 @@ Trace the longest queue and test a second opportunity to yield on the return wal
 [1] [Queue matrix](../mountain-dispatch.test.mjs)
 [2] [Queue model](../mountain-dispatch.js)
 [3] [Browser replay](../dispatch.browser.mjs)
+
+# 62 · Who waits when carts arrive after the first refuge stop?
+
+God Mode · 2026-12-15 · Baseline c27f8a4
+*AI development record from matched queue simulations and Chrome inspection.*
+
+**Abstract—** Giving a reversing walker a second chance to yield reduced maximum individual waiting by 35.55 seconds. The walker in the longest queue incurred 82.8 seconds of delay, so the change remains a preview.
+
+**Index Terms—** queue fairness, freight, pedestrian delay, refuge
+
+## I. Objective
+
+Identify the longest wait and reduce it without changing cart request order, losing travelers or breaching sampled spacing.
+
+## II. Equipment and materials
+
+| Item and version | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Timing | Darwin arm64, 0.05 s steps |
+| Vite 7.3.8 and Playwright Core 1.56.1 | Replay | Chrome 1280 × 800 |
+| Experiment 61 | Control | 384 matched queues |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Run `node mountain-dispatch.test.mjs` at the repository root. Record each traveler’s wait in the longest queue [1]. The walker started on the Rim quartz approach and reversed at High pass. Uphill orange, blue and purple carts requested the road at 55, 60 and 70 seconds after the walker started.
+
+### B. Change one condition
+
+2. On retracing the spur junction, detour only when a requested cart still needs the road. Reuse the sloped approach, release at the pad and rejoin the queue [2]. Repeat the original schedules and direction combinations.
+
+### C. Verify
+
+3. Repeat the dispatch tests, `make test` and `node_modules/.bin/vite build`. With Vite on port 4173 run `LATE=/tmp/late62.png node dispatch.browser.mjs`. Verify both release sequences and return to walking [3].
+
+## IV. Results
+
+**TABLE I. Individual waits in the longest baseline queue, seconds [1]**
+
+| Traveler | One stop | Conditional return |
+|---|---:|---:|
+| Walker | 0.00 | 82.80 |
+| Orange | 113.15 | 77.60 |
+| Blue | 136.65 | 101.10 |
+| Purple | 153.50 | 117.95 |
+
+The second stop occurred in 96 of 384 trials. All finished in cart request order. Minimum walker and cart-pair distances remained 2.966 and 3.281 units respectively. Tests, build and Chrome replays passed.
+
+![Two carts parked at the Rim while purple waits and the walker holds at the refuge](62-late.png)
+
+*Fig. 1. The fourth release shows blue parked at 188 seconds. Purple is next.*
+
+## V. Discussion and limitations
+
+The last cart gained 35.55 seconds while the walker waited for all three carts. The comparison measures stationary waiting and excludes the extra walking distance. It covers one reversing walker and three matching bay pairs. Live dispatch remains unchanged.
+
+## VI. Conclusion and next experiment
+
+Compare one, two and three cart releases before the walker resumes. Measure both groups’ waits and completion times under the same clearance checks.
+
+## References
+
+[1] [Matched queue tests](../mountain-dispatch.test.mjs)
+[2] [Return stop model](../mountain-dispatch.js)
+[3] [Replay checks](../dispatch.browser.mjs)

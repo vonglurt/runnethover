@@ -833,21 +833,25 @@ function inspectFooting(){
  goalAngle=angle=.8
 }
 let holdTrial
-function inspectThrough(action,staged=false,eventIndex=null){
+function inspectThrough(action,staged=false,eventIndex=null,late=false){
  freightFit??=throughFreight()
  const {points,flags}=freightFit.runs[0]
  holdTrial=null
  if(action){
   const {fork,peak,runs}=freightFit
   const cart=cartTrip(runs[0])
-  const walk=throughWalk(fork.holds.find(h=>h.from==='rice'),peak.holds.find(h=>h.from==='iron'),true,action)
+  const walk=late
+   ?throughWalk(peak.holds.find(h=>h.from==='quartz'),fork.holds.find(h=>h.from==='pears'),false,action)
+   :throughWalk(fork.holds.find(h=>h.from==='rice'),peak.holds.find(h=>h.from==='iron'),true,action)
   const turnout=refugeWalk(walk)
   const split=staged?throughTrial(walk,cart,false,true,turnout):null
   holdTrial={action,split,turnout,...throughTrial(walk,cart,false),control:throughTrial(walk,cart,false,false).contacts}
   if(eventIndex!==null){
-   const convoy=[runs[0],runs[9],runs[16]]
-   const queue=refugeQueue(turnout,convoy.map(cartTrip),[4,1,2])
-   holdTrial.queue={...queue,eventIndex,convoy}
+   const convoy=[runs[0],runs[late?8:9],runs[16]]
+   const trips=convoy.map(cartTrip),times=late?[60,70,55]:[4,1,2]
+   const queue=refugeQueue(turnout,trips,times,0,late)
+   const baseline=late?refugeQueue(turnout,trips,times):null
+   holdTrial.queue={...queue,eventIndex,convoy,late,baseline}
   }
  }
  const plate=new T.Object3D()
@@ -1177,13 +1181,18 @@ function refresh(){
     tip=runs.filter(r=>!r.hits).length+'/18 runs clear of terrain · Cut '+cut+' · Fill '+fill+
      ' · Protected conflicts '+blocked.size+' · Pink marks shared walking routes. Trial only.'
     if(holdTrial?.queue){
-     const {events,eventIndex,cartGap,walkerGap,order}=holdTrial.queue
+     const {events,eventIndex,cartGap,walkerGap,order,late,baseline,wait}=holdTrial.queue
      const {id,finish,time}=events[eventIndex]
      const label=id?['','Blue','Purple','Orange'][id]+' cart parked':finish?'Walker returned':'Walker at refuge'
      $('title').textContent=(eventIndex+1)+' / '+events.length+' · '+label+' · '+time.toFixed(1)+' s'
      tip='White walker · Cart order '+order.map(i=>['','blue','purple','orange'][i]).join(' → ')+
       ' · Closest carts '+cartGap.toFixed(2)+' · Walker gap '+walkerGap.toFixed(2)
-     button(eventIndex===events.length-1?'Replay':'Next release',()=>inspectThrough('reverse',true,(eventIndex+1)%events.length))
+     if(late){
+      tip='Late carts · Purple wait '+baseline.wait[2].toFixed(1)+' → '+wait[2].toFixed(2)+
+       ' s · Walker wait '+baseline.wait[0].toFixed(0)+' → '+wait[0].toFixed(1)+' s · Orange → blue → purple'
+     }
+     button(eventIndex===events.length-1?'Replay':'Next release',()=>inspectThrough('reverse',true,(eventIndex+1)%events.length,late))
+     button(late?'Early carts':'Late carts',()=>inspectThrough('reverse',true,0,!late))
      button('Back to holds',()=>inspectThrough(holdTrial.action,true))
      break
     }

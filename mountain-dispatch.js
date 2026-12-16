@@ -186,17 +186,23 @@ export function refugeWalk(walk){
    spur.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:a.z+(b.z-a.z)*t})
   }
  }
- return {spur,start,treads,stop:at+spur.length,path:walk.slice(0,at+1).concat(spur,spur.slice(0,-1).reverse(),walk.slice(at))}
+ const detour=spur.concat(spur.slice(0,-1).reverse(),start)
+ const path=walk.slice(0,at+1).concat(detour,walk.slice(at+1))
+ // A reversing walk retraces the same samples in reverse order.
+ const mirror=walk.length-1-at
+ const returnAt=mirror>at&&walk[mirror]===start?mirror+detour.length:null
+ return {spur,start,treads,stop:at+spur.length,path,returnAt,detour}
 }
 
 // All vehicles occupy their bays before requesting and after release.
 // A walker rejoins the FIFO at the refuge behind existing requests.
-export function refugeQueue(turnout,carts,arrivals,walkArrival=0){
+export function refugeQueue(turnout,carts,arrivals,walkArrival=0,returnStop=false){
  const gate=crossing(),order=[],events=[]
  const travelers=[turnout.path,...carts].map((path,id)=>({
   id,path,index:0,arrival:Math.round((id?arrivals[id-1]:walkArrival)/dt),wait:0
  }))
- const limit=Math.max(...travelers.map(t=>t.arrival))+travelers.reduce((n,t)=>n+t.path.length,0)
+ let secondStop=null
+ const limit=turnout.detour.length+Math.max(...travelers.map(t=>t.arrival))+travelers.reduce((n,t)=>n+t.path.length,0)
  let walkerGap=Infinity,cartGap=Infinity,contacts=0,done=false
  for(let tick=0;tick<=limit;tick++){
   for(const a of travelers)for(let j=a.id+1;j<travelers.length;j++){
@@ -212,8 +218,14 @@ export function refugeQueue(turnout,carts,arrivals,walkArrival=0){
    if(tick<t.arrival||t.index===t.path.length-1)continue
    if(!gate.request(t.id)){t.wait++;continue}
    t.index++
+   // Commit to the spur only if a cart has requested access by the fork.
+   if(returnStop&&!t.id&&t.index===turnout.returnAt&&
+      travelers.some(c=>c.id&&tick>=c.arrival&&c.index<c.path.length-1)){
+    t.path=t.path.slice(0,t.index+1).concat(turnout.detour,t.path.slice(t.index+1))
+    secondStop=t.index+turnout.spur.length
+   }
    const finish=t.index===t.path.length-1
-   if(finish||!t.id&&t.index===turnout.stop){
+   if(finish||!t.id&&(t.index===turnout.stop||t.index===secondStop)){
     release=t.id
     if(t.id)order.push(t.id)
     events.push({time:(tick+1)*dt,id:t.id,finish,positions:travelers.map(v=>v.path[v.index])})

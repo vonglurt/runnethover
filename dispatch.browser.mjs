@@ -60,7 +60,17 @@ try{
      }
      await click(label==='Walker returned'?'Replay':'Next release')
     }
-    await click('Back to holds','Footing')
+    await click('Late carts')
+    assert.match(await tip(),/Purple wait 153.5 → 117.95 .*Walker wait 0 → 82.8/)
+    for(const label of ['Walker at refuge','Walker at refuge','Orange cart parked','Blue cart parked','Purple cart parked','Walker returned']){
+     assert.ok((await p.locator('#title').innerText()).includes(label))
+     if(label==='Blue cart parked'&&process.env.LATE){
+      await p.waitForTimeout(500)
+      await p.screenshot({path:process.env.LATE})
+     }
+     await click(label==='Walker returned'?'Replay':'Next release')
+    }
+    await click('Early carts','Back to holds','Footing')
     assert.match(await tip(),/Loaded runs clear 18\/18/)
     if(process.env.FOOTING){
      await p.waitForTimeout(500)

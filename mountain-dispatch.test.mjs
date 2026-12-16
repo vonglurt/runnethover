@@ -91,6 +91,7 @@ for(const up of [true,false]){
 assert.deepEqual(heights,original)
 
 import {refugeQueue} from './mountain-dispatch.js'
+let worst,after=0,changed=0,lateGap=Infinity,lateCart=Infinity,walkerWait=0
 let queues=0,walkerGap=Infinity,cartGap=Infinity,longestQueue=0
 for(const a of fit.fork.holds)for(const b of fit.peak.holds)for(const up of [true,false]){
  const turnout=refugeWalk(throughWalk(up?a:b,up?b:a,up,'reverse'))
@@ -104,6 +105,16 @@ for(const a of fit.fork.holds)for(const b of fit.peak.holds)for(const up of [tru
    assert.equal(q.contacts,0)
    walkerGap=Math.min(walkerGap,q.walkerGap)
    cartGap=Math.min(cartGap,q.cartGap)
+   const late=refugeQueue(turnout,convoy,times,start,true)
+   assert.ok(late.done&&late.contacts===0)
+   assert.deepEqual(late.order,q.order)
+   if(late.events.length===6)changed++
+   else assert.deepEqual(late.wait,q.wait)
+   lateGap=Math.min(lateGap,late.walkerGap)
+   lateCart=Math.min(lateCart,late.cartGap)
+   walkerWait=Math.max(walkerWait,late.wait[0])
+   if(Math.max(...q.wait)>longestQueue)worst={from:a.from,to:b.from,up,mask,times,before:q.wait,after:late.wait}
+   after=Math.max(after,...late.wait)
    longestQueue=Math.max(longestQueue,...q.wait)
    queues++
   }
@@ -111,3 +122,5 @@ for(const a of fit.fork.holds)for(const b of fit.peak.holds)for(const up of [tru
 }
 assert.equal(queues,384)
 console.log({queues,walkerGap,cartGap,longestQueue})
+console.log({worst,after,changed,lateGap,lateCart,walkerWait})
+assert.ok(after<longestQueue&&changed>0)

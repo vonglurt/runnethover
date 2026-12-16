@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — long queue waits (P0).** Identify which requests cause the 153.5 s maximum and trial an earlier return to the refuge when carts arrive late. Compare identical schedules, preserve cart FIFO and require completion with zero sampled clearance breaches.
+**Next experiment — walker delay (P0).** Compare letting one, two or all queued carts pass at the return stop. Report cart and walker waits separately, total delay and trip completion. Keep cart FIFO, completion and sampled spacing.
+
+- [x] Traced late arrivals and tested conditional return stops. Maximum individual wait fell from 153.50 to 117.95 seconds across 384 matched trials. Walker delay reached 82.8 seconds.
 
 - [x] Replayed three loaded carts and a reversing walker across 384 schedules and route combinations. All completed in cart request order with parked positions included.
 
