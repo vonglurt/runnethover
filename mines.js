@@ -1,14 +1,16 @@
-import {divert} from './crater.js'
+import {pump,startLift,advanceLift,liftView,sump} from './water-lift.js'
 import {cascade,release,harvest,capacity} from './irrigation.js'
 import {foundry,sites,work} from './geology.js'
 import {height,beds,idx} from './terrain.js'
 
 export function mines(land,fixed,{group,box,mesh}){
+ const drawLift=liftView(land,fixed,{group,box,mesh})
  const pools=[0,1,2].map(()=>group(land,0,0,0))
  const crops=[0,1,2].map(()=>group(land,0,0,0))
  for(let z=-32;z<=-14;z++)for(let x=-61;x<=-42;x++){
   if(beds[idx(x,z)]!==2)continue
   const y=height(x,z),row=2-(y-4.5)/6
+  if(x===Math.floor(sump.x)&&z<=Math.floor(sump.z)+1)continue
   const plot=crops[row]
   box(pools[row],0x48b9c8,x+.5,y+.04,z+.5,1,.07,1)
   mesh(plot,'cone',0xb2d756,x+.5,y+.48,z+.5,.53,.91,.53)
@@ -25,8 +27,9 @@ export function mines(land,fixed,{group,box,mesh}){
   box(g,0xd39955,0,2.26,1.2,3,.4,.5)
   for(const x of [-.52,.52])box(g,0x454148,x,.1,1.65,.12,.13,1.8)
  }
- let s,site,c
+ let s,site,c,lift
  function reset(){
+  lift=pump();drawLift(lift)
   s=foundry();site=-1;c=cascade()
   update()
  }
@@ -37,18 +40,24 @@ export function mines(land,fixed,{group,box,mesh}){
    pools[i].position.y=.06*(c.water[i]-1)
   })
  }
+ function tick(dt){
+  if(!lift.load)return
+  if(advanceLift(lift,dt,c,s.sluices))update()
+  drawLift(lift)
+ }
  function panel(button,visit,title,meals,deliver,village,pool){
-  if(site===-2){
-   title.textContent='Rim spring · '+s.sluices+' / 3 repaired'
+  if(site===-2||site===-3){
+   title.textContent=(lift.load?'Lifting 4 units':'Rim spring')+' · '+s.sluices+' / 3 repaired'
    button('Release 4 units',()=>{release(c,s.sluices);update()})
    button('Divert lake spill',()=>{
-    if(divert(pool)){release(c,s.sluices);update()}
-   },!s.sluices||pool.ditch<4)
+    startLift(lift,pool,s.sluices)
+   },!!lift.load||!s.sluices||pool.ditch<4)
+   button(site===-3?'All terraces':'Inspect lift',()=>visit(site===-3?-2:-3))
    button(c.closed?'Open middle gate':'Close middle gate',()=>c.closed=!c.closed,s.sluices<2)
    button('Harvest rice',()=>{harvest(c,deliver);update()},!c.water.includes(capacity)||meals>=12)
    button('Foundry',()=>visit(-1))
    button('Village',village)
-   return 'Upper → Middle → Lower · '+c.water.join(' → ')+'　Each needs 3. Rice channel '+Math.floor(pool.ditch)+'/12 · Lake used '+pool.used+' · '+
+   return (site===-3?'Under the trail · 15.70 → 17.80 lift. ':'')+'Upper → Middle → Lower · '+c.water.join(' → ')+'　Each needs 3. Rice channel '+Math.floor(pool.ditch)+'/12 · Lake used '+pool.used+' · '+
     'In '+c.inflow+' · Spill '+c.spill+' · Used '+c.used+' · Pantry '+meals+'/12'+
     (s.sluices<3?' · Repair gates from the top down.':c.closed?' · Middle gate closed.':'')
   }
@@ -77,5 +86,5 @@ export function mines(land,fixed,{group,box,mesh}){
    button('Foundry',()=>open(-1))
   }
  }
- return {reset,panel,trailPanel,get cargo(){return sites[s.carried]?.ore},select(i){site=i;return sites[i]}}
+ return {tick,get lifting(){return lift.load},reset,panel,trailPanel,get cargo(){return sites[s.carried]?.ore},select(i){site=i;return i===-3?sump:sites[i]}}
 }

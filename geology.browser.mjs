@@ -26,7 +26,18 @@ try{
  await click('Harvest rice')
  assert.match(await p.locator('#tip').innerText(),/Used 9 · Pantry 3/)
  await p.getByText(/Rice channel 12\/12/).waitFor()
- await click('Divert lake spill','Divert lake spill','Divert lake spill')
+ await click('Inspect lift')
+ for(let i=1;i<=3;i++){
+  await click('Divert lake spill')
+  await p.getByText(/Lifting 4 units/).waitFor()
+  assert.ok(await p.getByText('Divert lake spill',{exact:true}).isDisabled())
+  if(i===2&&process.env.LIFT_CAPTURE){
+   await p.waitForTimeout(1470)
+   await p.screenshot({path:process.env.LIFT_CAPTURE})
+  }
+  await p.getByText(/Rim spring/).waitFor()
+ }
+ await click('All terraces')
  assert.match(await p.locator('#tip').innerText(),/3 → 3 → 3.*Lake used 12.*In 24 · Spill 6/)
  if(process.env.LAKE_CAPTURE)await p.screenshot({path:process.env.LAKE_CAPTURE})
  await click('Village','Enter bakehouse')

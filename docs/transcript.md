@@ -321,3 +321,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled excerpts) — “I’ll make Crater Lake rise and recede with storm storage, then check the shoreline, map depth and reset behavior.” “The lowest bank is at elevation 16.5, so I used that as the high-water mark.” “Chrome measured center depth falling from 9.25 to 8.25, then verified refill and reset.”
 
 **Assistant** (closing summary, paraphrased) — The waterline passed browser and terrain checks. Next comes the physical connection beneath the rim to the upper paddy.
+
+**Assistant** (scheduled excerpts) — “I’ll check the route beneath the rim and build a water lift for the upper rice bed.” “The channel drops from 16.4 to 15.7, and the lift raises water to 17.8 above the upper bed.” “The lift passed the repeated-tap and water-balance tests.”
+
+**Assistant** (closing summary, paraphrased) — The covered route preserves the trail. Mountain freight clearance is next.

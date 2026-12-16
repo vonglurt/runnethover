@@ -1,6 +1,6 @@
 # Resume here
 
-**Next experiment — rice channel grade (P0).** Test a covered outlet beneath the rim and a lift into the upper paddy. Check trail clearance and water accounting.
+**Next experiment — mountain freight survey (P0).** Measure grades, hairpin radii and cart clearance along the caldera approach. Identify where the walking route needs a separate cart road before enabling freight.
 
 - [x] Crater Lake rises from 15.50 to 16.50. Map depth, shoreline, refill and reset verified.
 
@@ -17,7 +17,8 @@
 - [x] Initial northern chain at 4.00 times its highland footprint. Verify southward drainage, lake storage, windward rain and fog.
 - [x] Raise East City on level pads and flood the caldera below the rim.
 - [x] Route modeled Crater Lake spill to rice irrigation. Compare wet and dry storm storage.
-- [ ] P1 · Trace the rice channel over terrain and check the grade into the upper bed.
+- [x] Covered lake outlet, two trail crossings and a timed lift into the upper rice bed.
+- [ ] P2 · Compare a limited spring with the current free releases during drought.
 - [x] Trace spring releases into rice meals. Open and blocked gates verified.
 
 - [x] Caldera basin, curved ascent, three paddy levels, finite mines, tin trade and sluice repairs.
@@ -101,4 +102,4 @@ The sequence is provisional. Village scale informs human proportions, rider join
 - [x] Lighthouse, cascade, paddies, elevation grid, mountain switchbacks, map travel, CSV export, sculpt and undo.
 - [ ] P0 · Verify a continuous cart-grade mountain route. Test slopes and hairpin radii before enabling mountain jobs.
 - [ ] P1 · Save and restore terrain edits. Add editable route stops, queue priorities and household demand. Give residents independent work schedules.
-- [ ] P1 · Connect paddy irrigation to rainfall and runoff. Current water is visual.
+- [x] Rainfall and lake overflow feed the rice terraces through the lift.

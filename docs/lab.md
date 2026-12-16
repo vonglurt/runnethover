@@ -2740,3 +2740,67 @@ Keep the high-water limit. Test a covered crossing and a mechanical lift to reac
 [1] [Terrain and waterline](../terrain.js)
 [2] [Lake rendering](../mountain-view.js)
 [3] [Browser checks](../waterline.browser.mjs)
+
+# 43 · Can a covered outlet feed the upper terrace without cutting the trail?
+
+God Mode · 2026-12-15 · Baseline 0df933e
+*AI record from voxel surveys, transfer tests and Chrome gameplay.*
+
+**Abstract—** A descending route crosses beneath two trail cells with more than five units of cover. A timed lift raises four water units per cycle. Three cycles filled all beds with the middle gate open. The conduit is modeled by its grade and endpoints.
+
+**Index Terms—** rice terraces, covered channel, water lift, trail clearance
+
+## I. Objective
+
+Preserve the rim trail, provide enough elevation to reach the upper bed and account for withdrawals during movement.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Terrain and transfer checks | Eight samples along x = −47.5 |
+| Chrome and Vite 7.3.8 | Controls and capture | 1280 × 800, three repaired gates |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the repository root inspect the full lake and upper bed in [1]. Both sit at 16.50. Experiment 42 transferred spill instantly.
+
+### B. Change one condition
+
+2. Replace instant diversion with a two-second lift [2]. Descend from 16.40 to 15.70 beneath the rim. Raise the bucket to 17.80. Keep the separate spring available.
+3. Start with 12 stored units. Attempt a second withdrawal during each stroke and check the balance before and after discharge. Repeat with the middle gate closed. Angle the inspection camera sideways because the trough hid the bucket head-on.
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. Start `node_modules/.bin/vite --host 127.0.0.1 --port 4173`, then run `LIFT_CAPTURE=/tmp/lift-side.png node geology.browser.mjs` and `node mine-walk.browser.mjs`.
+
+## IV. Results
+
+**TABLE I. Twelve diverted units after three strokes**
+
+| Middle gate | Upper | Middle | Lower | Spill |
+|---|---:|---:|---:|---:|
+| Open | 3 | 3 | 3 | 3 |
+| Closed | 3 | 0 | 0 | 9 |
+
+Both crossings retained over five units of cover. Repeated withdrawals during a stroke were rejected. Tests, build and both browser scenarios passed.
+
+![Water running down the wooden trough into the upper rice bed](43-lift.png)
+
+*Fig. 1. Inspect lift during the second diversion after a spring harvest. Four units are still in transit.*
+
+## V. Discussion and limitations
+
+The inlet grate and lift mark the ends of the surveyed underground route. No tunnel is excavated in the height field. The channel stores water without transit delay. The lift has no energy cost and the spring remains unlimited.
+
+## VI. Conclusion and next experiment
+
+Keep the trail and covered alignment. Next survey the mountain approach for cart grades, turning radii and clearance.
+
+## References
+
+[1] [Terrain and water accounting tests](../crater.test.mjs)
+[2] [Lift and conduit](../water-lift.js)
+[3] [Gameplay check](../geology.browser.mjs)
