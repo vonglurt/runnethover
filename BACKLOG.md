@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — parking deck elevations (P0).** Reconcile revised pad heights with incoming curves, check the full footprint against the stairs and buried conduit, and test loaded carts through the junctions before integration.
+**Next experiment — shared freight junctions (P0).** Blend the 0.06 High pass stair surface into the main freight grade, merge both parking footprints with road earthworks and repeat loaded sweeps before moving traffic through walker holds.
+
+- [x] Previewed six level parking pads and tested full-width grading and loaded terrain clearance in both directions on copied ground.
 
 - [x] Revised six parking approaches. Tested forward and reverse grades, turns, neighboring cart distance and approach holds.
 

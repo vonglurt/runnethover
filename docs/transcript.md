@@ -377,3 +377,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled excerpts) — “I’ll test curved entry and exit routes with the other bays occupied.” “The original bays fit parked carts, but several didn’t leave enough turning room.” “All six approaches passed the turn and grade checks in both directions.”
 
 **Assistant** (closing summary, paraphrased) — The revised layout stays in preview until platform elevations and loaded-cart clearance are verified.
+
+**Assistant** (scheduled updates, paraphrased) — Checked six platforms against the stairs and rice channel. Eight shared stair cells became twelve with the terminal included. All twelve loaded runs cleared modeled terrain. Tests, build and Chrome checks passed.
+
+**Assistant** (closing update, paraphrased) — Deck fit remains a preview. Joining the High pass grade to the main freight road is next.

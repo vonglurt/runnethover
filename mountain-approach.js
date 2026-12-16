@@ -5,12 +5,17 @@ import {idx} from './terrain.js'
 const road=aprons(alignment(true))
 // Rim branches share a horizontal throat across the narrow paddy lip.
 // Use one height per east-west station where the lanes overlap.
+export function deckHeight(id,x){
+ if(id==='fork')return .06
+ const [start,y]=road.at(-1)
+ return y-.21*(Math.min(x,-33.5)-start)
+}
 export function approach(id,pad){
  const rim=id==='peak'
- const [x,y,z]=road[rim?road.length-1:0],X=pad.x,Z=pad.z
+ const [x,,z]=road[rim?road.length-1:0],X=pad.x,Z=pad.z
  const points=[]
  function add(a,b){
-  const h=rim?y-.21*(a-x):y+(.2-y)*(b-z)/(Z-z)
+  const h=deckHeight(id,a)
   points.push([a,h,b])
  }
  const start=rim?-41.1:X-4
@@ -76,5 +81,5 @@ export function approaches(id){
    break
   }
  }
- return {pads,lines,reports,holds,signGap:gap(...signPosition(id))}
+ return {id,pads,lines,reports,holds,signGap:gap(...signPosition(id))}
 }

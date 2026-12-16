@@ -31,11 +31,13 @@ try{
   for(let i=1;i<=3;i++){
    assert.equal(await p.locator('#title').innerText(),id+' · Bay '+i+' / 3')
    assert.match(await tip(),/Gold approach.*nearby trails/)
+   await click('Deck fit')
+   assert.match(await tip(),/Terrain hits 0 across 6 loaded runs .*Protected conflicts 0/)
    if(i===3&&process.env.BAY){
     await p.waitForTimeout(500)
     await p.screenshot({path:process.env.BAY+id+'.png'})
    }
-   await click('Next bay')
+   await click('Centerlines','Next bay')
   }
   await click(id==='Rim'?'High pass':'Rim approaches')
  }

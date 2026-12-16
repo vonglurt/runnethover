@@ -3576,3 +3576,68 @@ Fit the revised platform levels to their approaches, then sweep the full loaded 
 [1] [Original parking survey](../mountain-staging.js)
 [2] [Approach geometry](../mountain-approach.js)
 [3] [Bidirectional checks](../mountain-staging.test.mjs)
+
+# 56 · Can parking decks share the hillside with stairs and irrigation?
+
+God Mode · 2026-12-15 · Baseline b09760e
+*AI record from terrain simulations and browser inspection.*
+
+**Abstract—** Six parking pads passed loaded terrain checks on copied ground. The Rim requires grading. High pass shares a level stretch of eastern stairs.
+
+**Index Terms—** parking, grading, irrigation, freight
+
+## I. Objective
+
+Can each approach reach a level pad without removing stair supports or exposing the buried channel?
+
+## II. Equipment and materials
+
+| Item | Configuration |
+|---|---|
+| Simulation | Node 26.15.0, quarter-unit terrain |
+| Preview | Vite 7.3.8, Playwright Core 1.56.1, Chrome 1280 × 800 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Compare the three Rim endpoints from experiment 55. They ended at 17.82, 17.82 and 17.61. Count shared stair cells before including the terminal connector (eight).
+
+### B. Change one condition
+
+2. Set a common deck profile per landing [1]. Flatten the Rim beyond x = −33.5 and match the High pass surface to the plank tops.
+3. Clip the 1.92-wide lanes including terminal connectors against terrain cells. Grade a copy beneath the lanes and pads, leaving stair cells unchanged [2].
+
+### C. Verify
+
+4. Run `node mountain-staging.test.mjs`, `make test` and `node_modules/.bin/vite build` [3].
+5. With Vite on port 4173 run `BAY=/tmp/platform- node dispatch.browser.mjs`. Inspect Deck fit and return to walking.
+
+## IV. Results
+
+**TABLE I. Modeled grading by landing**
+
+| Landing | Pad elevation | Cut cells | Fill cells | Shared stair cells | Terrain hits |
+|---|---:|---:|---:|---:|---:|
+| Rim | 18.24 | 73 | 22 | 0 | 0 in 6 runs |
+| High pass | 0.06 | 0 | 0 | 12 | 0 in 6 runs |
+
+Minimum modeled channel cover was 5.10 units. No protected conflicts remained. Tests, build and Chrome checks passed.
+
+![Rim deck overlay with the third bay selected](56-platform.png)
+
+Fig. 1. Gold marks the selected full-width approach. Teal shows the other two bays.
+
+## V. Discussion and limitations
+
+The overlay shows candidate widths over live terrain. The sweeps check body, load and driver against copied terrain in both orientations. They exclude wheels and moving pedestrians. The High pass trial assumes a raised terminal while the main road still ends at zero.
+
+## VI. Conclusion and next experiment
+
+Join the terminal grade and earthworks to the main road and check the complete route before enabling traffic.
+
+## References
+
+[1] [Deck profiles](../mountain-approach.js)
+[2] [Parking earthworks](../parking-deck.js)
+[3] [Staging tests](../mountain-staging.test.mjs)

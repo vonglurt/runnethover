@@ -1,3 +1,4 @@
+import {parkingDeck} from './parking-deck.js'
 import {approaches} from './mountain-approach.js'
 import {staging} from './mountain-staging.js'
 import {dispatchTrial} from './mountain-dispatch.js'
@@ -819,9 +820,10 @@ function inspectParking(id){
  goalAngle=angle=.08
 }
 let approachPlan,bayNumber
-function inspectBay(id,index=0){
+function inspectBay(id,index=0,showFit=false){
  const plan=approaches(id)
  if(!plan)return
+ if(showFit)plan.fit=parkingDeck(plan)
  approachPlan=plan
  bayNumber=index
  landing=id
@@ -838,7 +840,7 @@ function inspectBay(id,index=0){
    const [x,y,z]=points[i],[X,Y,Z]=points[i+4]
    plate.position.set((x+X)/2,(y+Y)/2,(z+Z)/2)
    plate.lookAt(X,Y,Z)
-   plate.scale.set(.48,.04,Math.hypot(X-x,Y-y,Z-z)+.05)
+   plate.scale.set(showFit?2*halfWidth:.48,.04,Math.hypot(X-x,Y-y,Z-z)+.05)
    draw(j===index?0xffc344:0x37c2d1)
   }
  }
@@ -1064,6 +1066,14 @@ function refresh(){
     $('title').textContent=(rim?'Rim':'High pass')+' · Bay '+(bayNumber+1)+' / 3'
     tip='Gold approach · Radius '+entry.turn.toFixed(2)+' · Grade '+Math.round(entry.grade*100)+'% · Nearest cart '+entry.neighbor.toFixed(2)+
      ' · '+crossings.length+' nearby trails. Pink walker stops. Revised layout preview.'
+    const fit=approachPlan.fit
+    if(fit){
+     const hits=fit.checks.flat().reduce((a,b)=>a+b,0)
+     tip='Deck '+fit.levels[bayNumber].toFixed(2)+' · Cut '+fit.cut+' cells · Fill '+fit.fill+
+      (rim?' · Channel cover '+fit.cover.toFixed(2):' · Shared stair cells '+fit.stairs.size)+
+      ' · Terrain hits '+hits+' across 6 loaded runs · Protected conflicts '+fit.blocked.size
+    }
+    button(fit?'Centerlines':'Deck fit',()=>inspectBay(landing,bayNumber,!fit))
     button('Next bay',()=>inspectBay(landing,(bayNumber+1)%3))
     button(rim?'High pass':'Rim approaches',()=>inspectBay(rim?'fork':'peak'))
     button('Original pads',()=>inspectParking(landing))

@@ -47,3 +47,26 @@ for(const id of ['peak','fork']){
  }
 }
 assert.deepEqual(before,heights)
+
+import {parkingDeck} from './parking-deck.js'
+import {deckHeight} from './mountain-approach.js'
+import {idx} from './terrain.js'
+for(const id of ['peak','fork']){
+ const plan=approaches(id),fit=parkingDeck(plan)
+ assert.equal(fit.blocked.size,0)
+ assert.deepEqual(fit.checks,[[0,0],[0,0],[0,0]])
+ for(const [i,p] of plan.pads.entries()){
+  for(const x of [p.x-p.w,p.x+p.w])assert.equal(deckHeight(id,x),fit.levels[i])
+ }
+ if(id==='peak'){
+  assert.ok(Number.isFinite(fit.cover)&&fit.cover>=4)
+  assert.equal(fit.stairs.size,0)
+ }else{
+  assert.equal(fit.stairs.size,12)
+  const shared=installStairs().path.filter(p=>fit.stairs.has(idx(p.x,p.z)))
+  assert.ok(shared.length&&shared.every(p=>p.y+.06===deckHeight(id,p.x)))
+  assert.equal(fit.cut+fit.fill,0)
+ }
+ console.log(id,fit.cut,fit.fill,fit.cover,fit.stairs.size)
+}
+assert.deepEqual(before,heights)
