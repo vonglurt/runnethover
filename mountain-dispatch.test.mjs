@@ -71,3 +71,21 @@ assert.ok(control>0)
 
 console.log({stagedWait,stagedMin,maxCart,maxWalk})
 assert.ok(stagedWait<maxWait&&stagedMin>=2.6)
+
+import {refugeFooting} from './refuge-footing.js'
+import {heights} from './terrain.js'
+const original=heights.slice()
+for(const up of [true,false]){
+ const a=fit.fork.holds[0],b=fit.peak.holds[0]
+ const turnout=refugeWalk(throughWalk(up?a:b,up?b:a,up,'walk'))
+ const model=refugeFooting(turnout,fit)
+ const {space,hits,cut,fill,shared,blocked,supports,path}=model
+ console.log({space,hits,cut,fill,shared,blocked,steps:turnout.spur.length})
+ assert.equal(blocked.size,0)
+ assert.equal(space.terrain+space.posts+space.overhead,0)
+ assert.ok(hits.length===18&&hits.every(n=>n===0))
+ assert.ok(supports.every(p=>p.rise>0))
+ assert.equal(path.at(-1).y,refuge.y)
+ for(let i=1;i<path.length;i++)assert.ok(Math.abs(path[i].y-path[i-1].y)<.15)
+}
+assert.deepEqual(heights,original)

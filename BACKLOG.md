@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — refuge footing (P0).** Fit the eastern hairpin spur and a standing pad to copied terrain. Check tread rise, full width, protected cells and loaded clearance. Repeat the wait matrix with actual travel time before live use.
+**Next experiment — refuge queues (P0).** Test staggered arrivals with a reversing walker and three loaded carts, including parked and waiting positions. Require FIFO release, no stranded travelers and zero sampled clearance breaches before live use.
+
+- [x] Fitted the refuge on copied ground. Checked 84 walker samples, 18 loaded runs and 1,296 timing pairs with the sloped approach.
 
 - [x] Tested staged reservations at a proposed refuge. Worst combined wait fell from 164.55 to 82.35 seconds with zero sampled breaches across 1,296 pairs.
 

@@ -393,3 +393,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled updates, paraphrased) — The existing trail lacked passing room. Tested a spur inside the middle hairpin using the same 1,296 trips. Worst combined wait fell from 164.55 to 82.35 seconds with minimum sampled spacing of 2.97 units.
 
 **Assistant** (closing update, paraphrased) — Tests, build and Chrome checks passed. Next comes a physical survey of the proposed refuge.
+
+**Assistant** (scheduled updates, paraphrased) — Fitted the standing pad on copied terrain. Merging two road cells removed 15 terrain intrusions. All 84 walker samples and 18 loaded runs cleared. Corrected a duplicate preview block caught by the build.
+
+**Assistant** (closing update, paraphrased) — Tests, build and Chrome checks passed. The sloped trial reached 82.75 seconds of combined waiting. Three-cart queues are next.

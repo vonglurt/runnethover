@@ -3,18 +3,23 @@ import {inspectSpace} from './stair-foundation.js'
 import {stairWidth} from './stair-width.js'
 import {idx} from './terrain.js'
 
-export function foundationView({path,floor,ground,supports,cut,fill}){
+export function foundationView({path,floor,ground,supports,cut,fill,pad}){
  const space=inspectSpace(path,ground,supports)
  const scene=new T.Scene()
  scene.background=new T.Color(0x87c8c9)
  const sun=new T.DirectionalLight(0xffefd2,2.2)
  sun.position.set(4,10,7)
  scene.add(sun,new T.HemisphereLight(0xfff8ed,0xaacddd,1.7))
- addStairs(scene,{path,supports,floor,ground})
+ addStairs(scene,{path,supports,floor,ground,pad})
+ if(pad){
+  const platform=new T.Mesh(new T.BoxGeometry(1,.12,1),new T.MeshStandardMaterial({color:0xe34e97}))
+  platform.position.set(pad.x,pad.y,pad.z)
+  scene.add(platform)
+ }
  return {scene,path,cut,fill,posts:supports.length,space}
 }
 
-export function addStairs(scene,{path,supports,floor,ground}){
+export function addStairs(scene,{path,supports,floor,ground,pad}){
  const tiles=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial(),path.length+supports.length+(ground?1215:0))
  const block=new T.Object3D()
  let n=0
@@ -23,7 +28,8 @@ export function addStairs(scene,{path,supports,floor,ground}){
   tiles.setMatrixAt(n,block.matrix)
   tiles.setColorAt(n++,new T.Color(color))
  }
- if(ground)for(let x=-39;x<-12;x++)for(let z=-54;z<-9;z++){
+ const left=pad?-51:-39
+ if(ground)for(let x=left;x<left+27;x++)for(let z=-54;z<-9;z++){
   const h=ground(x,z)
   block.position.set(x+.5,(h-3)/2,z+.5)
   block.scale.set(1,h+3,1)

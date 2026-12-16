@@ -3841,3 +3841,73 @@ Survey the full spur and standing pad, model stair travel and repeat the clearan
 [1] [Paired regression tests](../mountain-dispatch.test.mjs)
 [2] [Reservation handoff](../mountain-dispatch.js)
 [3] [Chrome checks](../dispatch.browser.mjs)
+
+# 60 · Does the refuge fit the eastern hairpin?
+
+God Mode · 2026-12-15 · Baseline ecd12fd
+*AI development record from terrain, dispatch and Chrome trials.*
+
+**Abstract—** A ten-section approach and square standing pad cleared walker and loaded-cart checks after merging two shared road cells. Including the slope increased maximum combined waiting by 0.40 seconds. The trial remains isolated from live terrain.
+
+**Index Terms—** refuge, terrain grading, clearance, dispatch
+
+## I. Objective
+
+Fit the entire footprint without disturbing protected cells, then repeat the paired timing comparison.
+
+## II. Equipment and materials
+
+| Item and version | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Simulation | Darwin arm64, 0.05 s steps |
+| Vite 7.3.8 and Playwright Core 1.56.1 | UI | Chrome 1280 × 800 |
+| Experiment 59 | Control | Horizontal spur, 1,296 pairs |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the repository root run `node mountain-dispatch.test.mjs`. The horizontal trial reached 82.35 seconds of combined waiting [1].
+
+### B. Change one condition
+
+2. Raise ten 0.85-wide sections from 11.75 to 12.25 in 0.05 increments. Fit a one-unit square pad and eight posts. Round each sloped section’s travel time up to the simulation tick [2].
+3. Clipping the width against copied ground exposed two shared road cells. Skipping them left 15 terrain intrusions. Use the lower base at each overlap and sweep against voxel columns extended to the tops of the treads and pad [3].
+
+### C. Verify
+
+4. Repeat the dispatch tests and run `make test` and `node_modules/.bin/vite build`. Remove a duplicated rendering block caught by the build and rerun both checks.
+5. With Vite on port 4173 run `FOOTING=/tmp/foot60b.png node dispatch.browser.mjs`. Inspect Footing, return to the refuge and complete the walking checks [4].
+
+## IV. Results
+
+**TABLE I. Copied terrain and timing checks**
+
+| Measure | Result | Evidence |
+|---|---:|---|
+| Cells cut / filled / protected conflicts | 5 / 1 / 0 | [3] |
+| Walker samples clear per direction | 84 of 84 | [1] |
+| Loaded body, cargo and driver runs clear | 18 of 18 | [1] |
+| Guarded pairs finished without sampled breaches | 1,296 of 1,296 | [1] |
+| Maximum combined wait | 82.75 s | [1] |
+
+Tests, production build and Chrome checks passed.
+
+![Pink standing pad and amber approach on the graded hillside](60-footing.png)
+
+*Fig. 1. Isolated footing view in the refuge trial.*
+
+## V. Discussion and limitations
+
+The measured wait includes rounding at tread boundaries. Walking speed is assumed constant along the slope. Loaded sweeps exclude wheel support. One walker and one cart cannot establish queue behavior.
+
+## VI. Conclusion and next experiment
+
+Keep live terrain unchanged. Test three staggered carts and a reversing walker for release order, completion and clearance.
+
+## References
+
+[1] [Dispatch checks](../mountain-dispatch.test.mjs)
+[2] [Travel model](../mountain-dispatch.js)
+[3] [Footing model](../refuge-footing.js)
+[4] [Browser checks](../dispatch.browser.mjs)

@@ -50,7 +50,13 @@ try{
      await p.waitForTimeout(500)
      await p.screenshot({path:process.env.REFUGE})
     }
-    await click('Try pause')
+    await click('Footing')
+    assert.match(await tip(),/Loaded runs clear 18\/18/)
+    if(process.env.FOOTING){
+     await p.waitForTimeout(500)
+     await p.screenshot({path:process.env.FOOTING})
+    }
+    await click('Back to refuge','Try pause')
     assert.match(await tip(),/Below 2.6 0/)
     await click('Whole route')
     assert.match(await tip(),/with hold 0/)

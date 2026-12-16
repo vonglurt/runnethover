@@ -165,19 +165,26 @@ export function throughTrial(walk,cart,cartFirst,guard=true,turnout=null){
  return {nearest,contacts,wait,done:false}
 }
 
-// Candidate turnout inside the eastern hairpin. The spur is a timing
-// model only until its stair profile and supports have been surveyed.
-export const refuge={x:-37.5,z:-23.5}
+// The final half unit crosses the level standing pad.
+export const refuge={x:-37.5,y:12.25,z:-23.5}
 export function refugeWalk(walk){
  let at=0,best=Infinity
  for(const [i,p] of walk.entries()){
   const d=Math.hypot(p.x-refuge.x,p.z-refuge.z)
   if(d<best){best=d;at=i}
  }
- const start=walk[at],steps=Math.ceil(best/(pace*dt))
- const spur=Array.from({length:steps},(_,i)=>{
-  const t=(i+1)/steps
-  return {x:start.x+(refuge.x-start.x)*t,z:start.z+(refuge.z-start.z)*t}
- })
- return {spur,start,stop:at+steps,path:walk.slice(0,at+1).concat(spur,spur.slice(0,-1).reverse(),walk.slice(at))}
+ const start=walk[at],treads=[start],spur=[]
+ const climb=best-.5
+ for(let i=1;i<=10;i++){
+  const t=i/10,f=t*climb/best
+  treads.push({x:start.x+(refuge.x-start.x)*f,z:start.z+(refuge.z-start.z)*f,y:start.y+(refuge.y-start.y)*t})
+ }
+ for(const [i,b] of [...treads.slice(1),refuge].entries()){
+  const a=treads[i],steps=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)/(pace*dt))
+  for(let j=1;j<=steps;j++){
+   const t=j/steps
+   spur.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:a.z+(b.z-a.z)*t})
+  }
+ }
+ return {spur,start,treads,stop:at+spur.length,path:walk.slice(0,at+1).concat(spur,spur.slice(0,-1).reverse(),walk.slice(at))}
 }

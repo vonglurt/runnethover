@@ -1,3 +1,4 @@
+import {refugeFooting} from './refuge-footing.js'
 import {parkingDeck,throughFreight} from './parking-deck.js'
 import {approaches} from './mountain-approach.js'
 import {staging} from './mountain-staging.js'
@@ -820,6 +821,17 @@ function inspectParking(id){
  goalAngle=angle=.08
 }
 let freightFit
+let footing,footingView
+function inspectFooting(){
+ footing??=refugeFooting(holdTrial.turnout,freightFit)
+ footingView??=foundationView(footing)
+ survey(refuge.x,12,-24.7)
+ area=37
+ scanMode=10
+ center.copy(dest)
+ goalZoom=zoom=.14
+ goalAngle=angle=.8
+}
 let holdTrial
 function inspectThrough(action,staged=false){
  freightFit??=throughFreight()
@@ -1119,6 +1131,14 @@ function refresh(){
     '. Whole route · '+proposal.shared+' shared road cells · Cut '+proposal.cut.toFixed(1)+' · Fill '+proposal.fill.toFixed(1)+' · Paddy overlap '+proposal.rice+'. Preview only.'
   }
   if(deckMode){
+   if(scanMode===10){
+    const {cut,fill,shared,supports,hits}=footing
+    $('title').textContent='Hairpin refuge · Footing trial'
+    tip='Pink standing pad · '+supports.length+' posts · Cut '+cut+' · Fill '+fill+' · Shared road cells '+shared+
+     ' · Loaded runs clear '+hits.filter(n=>!n).length+'/'+hits.length
+    button('Back to refuge',()=>inspectThrough(holdTrial.action,true))
+    break
+   }
    if(scanMode===9){
     const {runs,cut,fill,blocked}=freightFit
     $('title').textContent='High pass to Rim · Bay 1 to 1'
@@ -1135,6 +1155,7 @@ function refresh(){
       tip='Pink spur · Cart wait '+wait.toFixed(1)+' → '+split.cartWait.toFixed(1)+' s · Walker waits '+
        split.walkWait.toFixed(1)+' s · Closest '+split.nearest.toFixed(2)+' · Below 2.6 '+split.contacts+' · Timing trial'
      }
+     if(split)button('Footing',inspectFooting)
      button(split?'Whole route':'Try refuge',()=>inspectThrough(action,!split))
      button(action==='reverse'?'Try pause':'Turn back',()=>inspectThrough(action==='reverse'?'pause':'reverse',!!split))
      button('Route map',()=>inspectThrough())
@@ -1685,5 +1706,5 @@ renderer.setAnimationLoop(()=>{
   if(!paused)elapsed+=dt
   drawPractice(renderer,exercise,elapsed,view)
  }else if(area===24)drawRoom(renderer,queue,stage)
- else renderer.render(area===37&&scanMode===5?foundation.scene:scene,camera)
+ else renderer.render(area===37&&scanMode===10?footingView.scene:area===37&&scanMode===5?foundation.scene:scene,camera)
 })
