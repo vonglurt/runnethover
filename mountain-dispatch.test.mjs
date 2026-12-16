@@ -149,3 +149,29 @@ for(const {limit,n,walker,cart,total,finish,maxCart} of policies){
  assert.equal(n,96)
  console.log({limit,n,walker:walker/n,cart:cart/(3*n),total:total/n,finish:finish/n,maxCart})
 }
+
+// Each starting hold remains occupied until its traveler gets the road.
+const walkers=[...fit.fork.holds,...fit.peak.holds].map(a=>{
+ const up=fit.fork.holds.includes(a)
+ const b=up?fit.peak.holds[0]:fit.fork.holds[0]
+ return refugeWalk(throughWalk(a,b,up,'reverse'))
+})
+let pairs=0,minPeople=Infinity,minVehicle=Infinity,minCarts=Infinity,maxDelay=0
+for(const first of walkers)for(const second of walkers){
+ if(first===second)continue
+ for(const arrival of [0,12,60,180])for(const mask of [0,2,5,7])for(const late of [false,true]){
+  const convoy=[0,1,2].map(i=>trips[8*i+((mask>>i)&1)])
+  const q=refugeQueue(first,convoy,late?[60,70,55]:[4,1,2],0,true,3,{turnout:second,arrival})
+  assert.ok(q.done&&q.maxOccupancy===1)
+  assert.deepEqual(q.order,late?[3,1,2]:[2,3,1])
+  assert.equal(q.contacts,0)
+  assert.equal(q.events.filter(e=>e.finish).length,5)
+  minPeople=Math.min(minPeople,q.peopleGap)
+  minVehicle=Math.min(minVehicle,q.walkerGap)
+  minCarts=Math.min(minCarts,q.cartGap)
+  maxDelay=Math.max(maxDelay,...q.wait)
+  pairs++
+ }
+}
+console.log({pairs,minPeople,minVehicle,minCarts,maxDelay})
+assert.equal(pairs,640)

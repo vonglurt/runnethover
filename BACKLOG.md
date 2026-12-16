@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — repeated walker arrivals (P0).** Add a second staggered walker to the three-cart trial. Prevent simultaneous occupation of the single refuge, verify walker and cart clearance, cart order and eventual release before road integration.
+**Next experiment — shorter walker reservations (P0).** Compare whole-trip pad ownership with a shared departure for walkers heading the same way. Keep opposing traffic separated. Require exclusive pad use, cart order, clearance and release. Compare waits against the 254.55 s maximum.
+
+- [x] Tested two reversing walkers from distinct holds with three carts. All 640 cases completed with one walker at a time on the refuge and zero sampled clearance breaches.
 
 - [x] Compared one, two and three cart releases across 384 schedules each. Shorter batches reduced walker delay while increasing total wait. Retained three as the preview default.
 

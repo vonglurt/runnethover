@@ -4110,3 +4110,72 @@ Introduce a second walker. Test exclusive use of the standing pad, spacing, requ
 [1] [Matched tests](../mountain-dispatch.test.mjs)
 [2] [Queue policy](../mountain-dispatch.js)
 [3] [Browser comparison](../dispatch.browser.mjs)
+
+# 64 · Can two walkers share one refuge with three carts?
+
+God Mode · 2026-12-15 · Baseline 59b3d43
+*AI development record from timed queue trials and Chrome inspection.*
+
+**Abstract—** Reserving the pad before requesting the road kept the refuge exclusive in 640 trials. Every traveler finished, but one waited 254.55 seconds. The preview exposes that delay before live integration.
+
+**Index Terms—** pedestrian access, reservation, freight, queue delay
+
+## I. Objective
+
+Require one walker at most on the standing pad, eventual release, cart request order and no sampled spacing breaches.
+
+## II. Equipment and materials
+
+| Item and version | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Simulation | Darwin arm64, 0.05 s steps |
+| Vite 7.3.8 and Playwright Core 1.56.1 | Replay | Chrome 1280 × 800 |
+| Experiment 63 | Control | Single reversing walker and three carts |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Run `node mountain-dispatch.test.mjs` at the repository root. The single-walker control recorded 82.8 seconds of mean walker waiting for late queues with three releases [1].
+
+### B. Change one condition
+
+2. Add another reversing walker from a distinct hold. Reserve the pad before road entry and retain it until the walker finishes. This leaves the road available for the occupant to exit [2].
+3. Compare 20 ordered hold pairs, four arrival offsets (0, 12, 60 and 180 seconds), four cart direction patterns and two request schedules. Check horizontal center distances against 0.8 units between walkers, 2.6 between walkers and carts and 3.1 between carts.
+
+### C. Verify
+
+4. Repeat dispatch checks through `make test` and run `node_modules/.bin/vite build`. With Vite on port 4173 run `PAIR=/tmp/pair64.png node dispatch.browser.mjs`. Step through seven releases, replay and return to one walker [3].
+
+## IV. Results
+
+**TABLE I. Repeated walker arrivals [1]**
+
+| Measure | Observation |
+|---|---:|
+| Completed in cart request order | 640 of 640 |
+| Peak simultaneous pad occupants | 1 |
+| Minimum walker separation | 3.579 units |
+| Minimum walker to cart separation | 2.966 units |
+| Minimum cart separation | 3.281 units |
+| Maximum individual wait | 254.55 s |
+
+The first 320 early-cart cases reached 250.95 seconds. Late requests raised the maximum. Tests, production build and Chrome checks passed.
+
+![Green walker at the pink refuge after the white walker returned](64-pair.png)
+
+*Fig. 1. Green reaches the refuge in the sixth release. White has returned to the rice trail.*
+
+## V. Discussion and limitations
+
+Whole-trip ownership serializes pedestrians even when they could travel together. The model includes two reversing walkers starting at distinct holds. It excludes shared starting positions and continuous collision checks. Live traffic remains unchanged.
+
+## VI. Conclusion and next experiment
+
+Test whether walkers traveling in the same direction can depart together while keeping the single pad exclusive. Compare delay, completion and spacing against this baseline.
+
+## References
+
+[1] [Arrival matrix](../mountain-dispatch.test.mjs)
+[2] [Reservation logic](../mountain-dispatch.js)
+[3] [Replay checks](../dispatch.browser.mjs)

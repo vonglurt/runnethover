@@ -196,43 +196,56 @@ export function refugeWalk(walk){
 
 // All vehicles occupy their bays before requesting and after release.
 // At the return stop only, limit how many queued carts precede the walker.
-export function refugeQueue(turnout,carts,arrivals,walkArrival=0,returnStop=false,passLimit=carts.length){
+export function refugeQueue(turnout,carts,arrivals,walkArrival=0,returnStop=false,passLimit=carts.length,second=null){
  const gate=crossing(),order=[],events=[]
  const travelers=[turnout.path,...carts].map((path,id)=>({
   id,path,index:0,arrival:Math.round((id?arrivals[id-1]:walkArrival)/dt),wait:0
  }))
- let secondStop=null
- const limit=turnout.detour.length+Math.max(...travelers.map(t=>t.arrival))+travelers.reduce((n,t)=>n+t.path.length,0)
+ travelers[0].walk=turnout
+ if(second)travelers.push({id:travelers.length,path:second.turnout.path,index:0,
+  arrival:Math.round(second.arrival/dt),wait:0,walk:second.turnout})
+ // Reserve the single pad before joining the road queue. A waiting
+ // walker must never block the current occupant from leaving the pad.
+ const pad=crossing()
+ let peopleGap=Infinity,maxOccupancy=0
+ const limit=turnout.detour.length+(second?.turnout.detour.length??0)+Math.max(...travelers.map(t=>t.arrival))+travelers.reduce((n,t)=>n+t.path.length,0)
  let walkerGap=Infinity,cartGap=Infinity,contacts=0,done=false
  for(let tick=0;tick<=limit;tick++){
+  let occupants=0
+  for(const t of travelers)if(t.walk&&(t.index===t.walk.stop||t.index===t.secondStop))occupants++
+  maxOccupancy=Math.max(maxOccupancy,occupants)
   for(const a of travelers)for(let j=a.id+1;j<travelers.length;j++){
    const b=travelers[j],p=a.path[a.index],q=b.path[b.index]
    const gap=Math.hypot(p.x-q.x,p.z-q.z)
-   if(a.id)cartGap=Math.min(cartGap,gap)
+   const bothWalk=a.walk&&b.walk,bothCart=!a.walk&&!b.walk
+   if(bothWalk)peopleGap=Math.min(peopleGap,gap)
+   else if(bothCart)cartGap=Math.min(cartGap,gap)
    else walkerGap=Math.min(walkerGap,gap)
-   if(gap<(a.id?3.1:clearance))contacts++
+   if(gap<(bothWalk?.8:bothCart?3.1:clearance))contacts++
   }
   if(travelers.every(t=>t.index===t.path.length-1)){done=true;break}
   let release
   for(const t of travelers){
    if(tick<t.arrival||t.index===t.path.length-1)continue
-   const ahead=!t.id&&t.index===secondStop?passLimit:undefined
+   if(t.walk&&!pad.request(t.id)){t.wait++;continue}
+   const ahead=t.walk&&t.index===t.secondStop?passLimit:undefined
    if(!gate.request(t.id,ahead)){t.wait++;continue}
    t.index++
    // Commit to the spur only if a cart has requested access by the fork.
-   if(returnStop&&!t.id&&t.index===turnout.returnAt&&
-      travelers.some(c=>c.id&&tick>=c.arrival&&c.index<c.path.length-1)){
-    t.path=t.path.slice(0,t.index+1).concat(turnout.detour,t.path.slice(t.index+1))
-    secondStop=t.index+turnout.spur.length
+   if(returnStop&&t.walk&&t.index===t.walk.returnAt&&
+      travelers.some(c=>!c.walk&&tick>=c.arrival&&c.index<c.path.length-1)){
+    t.path=t.path.slice(0,t.index+1).concat(t.walk.detour,t.path.slice(t.index+1))
+    t.secondStop=t.index+t.walk.spur.length
    }
    const finish=t.index===t.path.length-1
-   if(finish||!t.id&&(t.index===turnout.stop||t.index===secondStop)){
+   if(finish||t.walk&&(t.index===t.walk.stop||t.index===t.secondStop)){
     release=t.id
-    if(t.id)order.push(t.id)
+    if(!t.walk)order.push(t.id)
+    else if(finish)pad.leave(t.id)
     events.push({time:(tick+1)*dt,id:t.id,finish,positions:travelers.map(v=>v.path[v.index])})
    }
   }
   if(release!==undefined)gate.leave(release)
  }
- return {done,order,events,contacts,walkerGap,cartGap,wait:travelers.map(t=>t.wait*dt)}
+ return {done,order,events,contacts,walkerGap,cartGap,peopleGap,maxOccupancy,wait:travelers.map(t=>t.wait*dt)}
 }

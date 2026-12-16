@@ -60,7 +60,17 @@ try{
      }
      await click(label==='Walker returned'?'Replay':'Next release')
     }
-    await click('Late carts')
+    await click('Two walkers')
+    assert.match(await tip(),/Peak pad occupancy 1 .*Walker spacing/)
+    for(const label of ['Walker at refuge','Purple cart parked','Orange cart parked','Blue cart parked','Walker returned','Green at refuge','Green returned']){
+     assert.ok((await p.locator('#title').innerText()).includes(label))
+     if(label==='Green at refuge'&&process.env.PAIR){
+      await p.waitForTimeout(500)
+      await p.screenshot({path:process.env.PAIR})
+     }
+     await click(label==='Green returned'?'Replay':'Next release')
+    }
+    await click('One walker','Late carts')
     assert.match(await tip(),/Purple wait 153.5 → 117.95 .*Walker wait 0 → 82.8/)
     for(const label of ['Walker at refuge','Walker at refuge','Orange cart parked','Blue cart parked','Purple cart parked','Walker returned']){
      assert.ok((await p.locator('#title').innerText()).includes(label))

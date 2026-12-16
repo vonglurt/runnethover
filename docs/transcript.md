@@ -409,3 +409,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled updates, paraphrased) — Compared one, two and three cart releases. One reduced mean walker waiting to 28.5 seconds and increased maximum cart waiting to 157.1 seconds. All policies finished at the same time within matched schedules. Tests, build and Chrome checks passed.
 
 **Assistant** (closing update, paraphrased) — Kept three as the preview default. Repeated walker arrivals are next.
+
+**Assistant** (scheduled updates, paraphrased) — Tested two reversing walkers and three carts. The first 320 cases reached 250.95 seconds of waiting. Adding late carts brought the maximum to 254.55 seconds. All 640 finished with exclusive pad use.
+
+**Assistant** (closing update, paraphrased) — Tests, build and Chrome replay passed. Shorter walker reservations remain next.
