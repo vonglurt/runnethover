@@ -26,7 +26,20 @@ try{
   await click(label)
   if(label==='High pass')assert.match(await tip(),/3 teal walker stops.*rise 0.00/)
  }
- await click('Dispatch trial','Try timer')
+ await click('Approaches')
+ for(const id of ['Rim','High pass']){
+  for(let i=1;i<=3;i++){
+   assert.equal(await p.locator('#title').innerText(),id+' · Bay '+i+' / 3')
+   assert.match(await tip(),/Gold approach.*nearby trails/)
+   if(i===3&&process.env.BAY){
+    await p.waitForTimeout(500)
+    await p.screenshot({path:process.env.BAY+id+'.png'})
+   }
+   await click('Next bay')
+  }
+  await click(id==='Rim'?'High pass':'Rim approaches')
+ }
+ await click('Original pads','Dispatch trial','Try timer')
  assert.match(await tip(),/9 samples below/)
  await click('From quartz','Next scenario')
  assert.match(await tip(),/From quartz.*Walk through.*0 samples below/)

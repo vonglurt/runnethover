@@ -1,3 +1,4 @@
+import {approaches} from './mountain-approach.js'
 import {staging} from './mountain-staging.js'
 import {dispatchTrial} from './mountain-dispatch.js'
 import {installStairs} from './stair-install.js'
@@ -642,7 +643,7 @@ function frame(dt){
  const offset=area===31&&trailSidebar.matches ? (.36*innerWidth-72)*h/innerHeight : 0
  Object.assign(camera,{left:-a*h-offset,right:a*h-offset,top:h,bottom:-h})
  const elevation=190+Math.min(zoom,2)*90
- let distance=area===37&&scanMode===7?45:area===35?125:area===34?87:250
+ let distance=area===37&&scanMode>=7?45:area===35?125:area===34?87:250
  // Shorten the horizontal camera offset when a nearby ridge blocks the walker.
  if(area===31||(area===34&&zoom<2)){
   for(let d=.75;d<=62;d+=.5){
@@ -816,6 +817,52 @@ function inspectParking(id){
  center.copy(dest)
  goalZoom=zoom=rim?.54:.36
  goalAngle=angle=.08
+}
+let approachPlan,bayNumber
+function inspectBay(id,index=0){
+ const plan=approaches(id)
+ if(!plan)return
+ approachPlan=plan
+ bayNumber=index
+ landing=id
+ const plate=new T.Object3D()
+ let n=0
+ function draw(color){
+  plate.updateMatrix()
+  worksLayer.setMatrixAt(n,plate.matrix)
+  worksLayer.setColorAt(n++,new T.Color(color))
+ }
+ for(const j of [(index+1)%3,(index+2)%3,index]){
+  const points=plan.lines[j]
+  for(let i=0;i<points.length-1;i+=4){
+   const [x,y,z]=points[i],[X,Y,Z]=points[i+4]
+   plate.position.set((x+X)/2,(y+Y)/2,(z+Z)/2)
+   plate.lookAt(X,Y,Z)
+   plate.scale.set(.48,.04,Math.hypot(X-x,Y-y,Z-z)+.05)
+   draw(j===index?0xffc344:0x37c2d1)
+  }
+ }
+ for(const [j,p] of plan.pads.entries()){
+  plate.rotation.set(0,0,0)
+  plate.position.set(...plan.lines[j].at(-1))
+  plate.scale.set(p.w*2,.08,p.h*2)
+  draw(j===index?0xffc344:0x37c2d1)
+ }
+ for(const p of plan.holds){
+  plate.rotation.y=Math.PI/4
+  plate.position.set(p.x,p.y+.1,p.z)
+  plate.scale.set(.85,.1,.85)
+  draw(0xfd5583)
+ }
+ worksLayer.count=n
+ worksLayer.instanceMatrix.needsUpdate=true
+ worksLayer.instanceColor.needsUpdate=true
+ survey(...(id==='peak'?[-43,21,-33]:[-30,0,-9]))
+ scanMode=8
+ area=37
+ center.copy(dest)
+ goalZoom=zoom=id==='peak'?.56:.39
+ goalAngle=angle=0
 }
 let dispatch
 function inspectDispatch(from='iron',action='reverse',guard=true){
@@ -996,7 +1043,7 @@ function refresh(){
  document.body.classList.toggle('hiking',area===37||area===36||area===35||area===31||area===32||area===33||area===34)
  parking.visible=area===37&&scanMode===7
  surveyCart.visible=area===37&&(!deckMode||scanMode===6)
- worksLayer.visible=area===37&&deckMode&&[3,4].includes(scanMode)
+ worksLayer.visible=area===37&&deckMode&&[3,4,8].includes(scanMode)
  overlay.visible=area===37&&deckMode&&scanMode<5&&scanMode!==3
  $('title').textContent=area===37?'Cart survey · '+(leg+1)+' / '+climbReport.length:area===36?'Bean cistern · '+drainage.tank.water+' / '+drainage.tank.capacity:area===35?'Divide · Rain test':area===34?'The Great Divide':area===33?'Mountain weather':area===32?'Foundry':area===31?hike.stops[walk.route?hike.destination(walk):walk.at][0]:area===30?'Runoff · '+plot.tick+' / 40':area===29?'Shared pasture':area===28?'Willow trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt'):area===27?stops[stopIndex][0]:area===26?'Fern · '+horse.phase:area===25?'Residents · '+exercise:area===24?'Bakehouse · '+['Pantry','Kitchen','Dinette'][stage]:area===23?'Shape earth':area===22?'Terrain survey':places[area][0]
  let tip=''
@@ -1011,12 +1058,24 @@ function refresh(){
     '. Whole route · '+proposal.shared+' shared road cells · Cut '+proposal.cut.toFixed(1)+' · Fill '+proposal.fill.toFixed(1)+' · Paddy overlap '+proposal.rice+'. Preview only.'
   }
   if(deckMode){
+   if(scanMode===8){
+    const {entry,crossings}=approachPlan.reports[bayNumber]
+    const rim=landing==='peak'
+    $('title').textContent=(rim?'Rim':'High pass')+' · Bay '+(bayNumber+1)+' / 3'
+    tip='Gold approach · Radius '+entry.turn.toFixed(2)+' · Grade '+Math.round(entry.grade*100)+'% · Nearest cart '+entry.neighbor.toFixed(2)+
+     ' · '+crossings.length+' nearby trails. Pink walker stops. Revised layout preview.'
+    button('Next bay',()=>inspectBay(landing,(bayNumber+1)%3))
+    button(rim?'High pass':'Rim approaches',()=>inspectBay(rim?'fork':'peak'))
+    button('Original pads',()=>inspectParking(landing))
+    break
+   }
    if(scanMode===7){
     const {pads,holds,signGap}=layouts.get(landing)
     const rim=landing==='peak'
     $('title').textContent=(rim?'Rim':'High pass')+' · Parking trial'
     tip='3 loaded carts · '+holds.length+' teal walker stops · Nearest trail '+Math.min(...pads.map(p=>p.trailGap)).toFixed(2)+
      ' · Max platform rise '+Math.max(...pads.map(p=>p.rise)).toFixed(2)+'. Sign to proposed road center '+signGap.toFixed(2)+'.'
+    button('Approaches',()=>inspectBay(landing))
     button(rim?'High pass':'Rim parking',()=>inspectParking(rim?'fork':'peak'))
     button('Dispatch trial',()=>inspectDispatch())
     button('Caldera',()=>focus(8))

@@ -5,7 +5,7 @@ import {protectedSite,aprons} from './mountain-works.js'
 
 // Project the parking center onto every line segment, including short
 // curves at the two landings. Distances are horizontal world units.
-function distance(x,z,points){
+export function distance(x,z,points){
  let best=Infinity
  for(let i=1;i<points.length;i++){
   const [a,b]=points[i-1],[u,v]=points[i],dx=u-a,dz=v-b

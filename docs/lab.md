@@ -3512,3 +3512,67 @@ Test entry and exit curves with neighboring bays occupied before adopting the la
 [1] [Dispatch simulation](../mountain-dispatch.js)
 [2] [Parking survey](../mountain-staging.js)
 [3] [Clearance checks](../mountain-staging.test.mjs)
+
+# 55 · Can loaded carts reach each parking bay?
+
+God Mode · 2026-12-15 · Baseline 8e12982
+*AI record from modeled approaches and browser inspection.*
+
+**Abstract—** Revised bay positions allowed six curves to meet the game’s provisional turn and grade limits. The nearest parked center was 3.74 units away. Platform elevations and shared trail access still need integration.
+
+**Index Terms—** parking approaches, Bézier curves, grade, clearance
+
+## I. Objective
+
+Test entry and reverse exit while both neighboring bays remain occupied. Identify nearby walking paths and protect the paddy channel.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Curve checks | 281 stations per approach, 21 lateral samples |
+| Chrome and Vite 7.3.8 | Inspection | 1280 × 800, both landings |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. At the repository root inspect [1]. The western High pass bay lies behind the end of the apron, leaving no room for the proposed forward quarter turn. The original rim bays also sit at different distances along the arrival lane.
+
+### B. Change one condition
+
+2. Relocate the proposed bays in a second layout. Connect High pass using four-unit quarter turns. Branch east of the rim apron. The first outer bend measured 3.05 units in radius. Moving the split earlier reached a paddy cell. Shorten the terminal straight to 0.35 and place the split at x = −41.1.
+3. Reverse each sampled path for exit. Measure center gaps to the other two carts. Flag walking routes within 2.6 units and move the five walker holds beyond 3.6 units from all approaches. Check protected cells and allow the modeled buried crossing only with over four units of cover.
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. Start `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Run `BAY=/tmp/curves- node dispatch.browser.mjs`. Choose Approaches under Parking trial.
+
+## IV. Results
+
+**TABLE I. Revised layout extrema**
+
+| Landing | Minimum radius | Peak grade | Nearest parked center | Nearby trails per approach |
+|---|---:|---:|---:|---:|
+| High pass | 3.97 | 5.35% | 4.00 | 4 |
+| Rim | 3.55 | 21.00% | 3.74 | 3 |
+
+The modeled conduit crossing retained at least 4.93 units of cover. All twelve directional checks passed, as did browser navigation, automated tests and build.
+
+![Gold curve to the third rim bay with cyan alternatives and pink walker stops](55-approaches.png)
+
+*Fig. 1. The third rim approach had the tightest turn and closest parked neighbor.*
+
+## V. Discussion and limitations
+
+The overlay displays candidate centerlines and pad locations. The trial measures horizontal center spacing. It assumes reverse exit and does not test a turnaround. Nearby trail counts include shared approach zones. Platform heights, body clearance and dispatch timing require further checks. No live traffic was enabled.
+
+## VI. Conclusion and next experiment
+
+Fit the revised platform levels to their approaches, then sweep the full loaded cart through the resulting junctions.
+
+## References
+
+[1] [Original parking survey](../mountain-staging.js)
+[2] [Approach geometry](../mountain-approach.js)
+[3] [Bidirectional checks](../mountain-staging.test.mjs)

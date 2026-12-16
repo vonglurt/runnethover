@@ -25,3 +25,25 @@ for(const id of ['peak','fork']){
  console.log(id,'sign to cart centerline',signGap)
 }
 assert.deepEqual(before,heights)
+
+import {approaches} from './mountain-approach.js'
+import {limits} from './mountain-freight.js'
+for(const id of ['peak','fork']){
+ const {reports,holds,pads,signGap}=approaches(id)
+ assert.ok(signGap>2.1)
+ assert.equal(holds.length,id==='peak'?2:3)
+ assert.ok(holds.every(h=>h.gap>=3.6))
+ for(const [i,p] of pads.entries()){
+  for(const q of pads.slice(i+1))assert.ok(Math.hypot(p.x-q.x,p.z-q.z)>=4)
+ }
+ for(const {entry,exit,crossings} of reports){
+  assert.equal(crossings.length,id==='peak'?3:4)
+  for(const r of [entry,exit]){
+   assert.ok(r.turn>=limits.radius&&r.grade<=limits.grade)
+   assert.ok(r.neighbor>3.1)
+   assert.equal(r.blocked.size,0)
+   if(id==='peak')assert.ok(Number.isFinite(r.cover)&&r.cover>4)
+  }
+ }
+}
+assert.deepEqual(before,heights)

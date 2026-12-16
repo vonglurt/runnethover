@@ -373,3 +373,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled excerpts) — “I’ll look for waiting areas at High pass and the rim, then check whether three loaded carts can park clear of the trails, signs and shoreline.” “Three parking spots fit at each end.” “Both signs now clear the proposed road center by at least 2.5 units.”
 
 **Assistant** (closing summary, paraphrased) — Stationary parking and walking checks passed. Curved parking approaches remain next.
+
+**Assistant** (scheduled excerpts) — “I’ll test curved entry and exit routes with the other bays occupied.” “The original bays fit parked carts, but several didn’t leave enough turning room.” “All six approaches passed the turn and grade checks in both directions.”
+
+**Assistant** (closing summary, paraphrased) — The revised layout stays in preview until platform elevations and loaded-cart clearance are verified.
