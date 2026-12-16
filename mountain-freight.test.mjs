@@ -43,3 +43,38 @@ for(const [path,expected,total] of [[plan,[471,100,167,1877],499],[[...plan].rev
  assert.equal(flags.filter(f=>f&7).length,total)
  console.log('Cart, crate, driver, trail',count,'both',flags.filter(f=>(f&7)&&(f&8)).length)
 }
+
+import {earthworks,protectedSite,aprons} from './mountain-works.js'
+import {heights,beds} from './terrain.js'
+const original=heights.slice()
+const trial=earthworks(plan)
+assert.equal(trial.blocked.size,2)
+for(const k of trial.blocked)assert.ok(beds[k])
+const revised=alignment(true)
+const works=earthworks(revised)
+assert.equal(works.blocked.size,0)
+assert.equal(works.floor.size,344)
+assert.deepEqual([works.cut,works.fill,works.removed,works.added],[169,87,82.75,32])
+assert.deepEqual(works.scans.map(s=>s.count),[[0,0,0,1988],[0,0,0,1991]])
+for(const path of [revised,[...revised].reverse()]){
+ assert.ok(surveyClimb(path,contact).every(s=>s.score<=1))
+ const [[x,y,z]]=aprons(path)
+ assert.ok(works.floor.has(idx(x,z)))
+ assert.ok(works.ground(x,z)<y)
+}
+for(let k=0;k<original.length;k++){
+ if(protectedSite(k)||!works.floor.has(k))assert.equal(works.copy[k],original[k])
+}
+assert.deepEqual(heights,original)
+let maxSpan=0,maxRise=0
+for(const [i,p] of works.supports.entries()){
+ assert.ok(works.floor.has(idx(p.x,p.z)))
+ assert.ok(p.rise>=0)
+ maxRise=Math.max(maxRise,p.rise)
+ if(i>=2){
+  const prev=works.supports[i-2]
+  maxSpan=Math.max(maxSpan,Math.hypot(p.x-prev.x,p.z-prev.z))
+ }
+}
+console.log('Support points',works.supports.length,{maxSpan,maxRise})
+assert.ok(maxSpan<=2)

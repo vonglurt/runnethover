@@ -2,7 +2,7 @@ import {height,beds,road,caldera,idx} from './terrain.js'
 
 // Four contour runs joined by cubic quarter circles outside the paddies.
 export const halfWidth=.96
-export function alignment(){
+export function alignment(straightExit=false){
  const path=[[-36,0,-12]]
  function cubic(a,b,c,d,x,z,n=360){
   const [X,,Z]=path.at(-1)
@@ -24,7 +24,7 @@ export function alignment(){
  cubic(-38,-27.4,-39,-26.6,-42,-26.6,80)
  cubic(-48,-26.6,-55,-26.5,-63,-26.5,280)
  turn(-1,3.75)
- cubic(-59,-34,-54,-34,-50,-33)
+ cubic(-59,-34,-54,straightExit?-33:-34,-50,-33)
  // Distribute each climb by arc length to keep the deck grade continuous
  // within a section even when the Bézier parameter changes speed.
  const levels=[0,3.4,6.1,9.4,12,15.4,18,21]

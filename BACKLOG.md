@@ -1,12 +1,14 @@
 # Resume here
 
-**Next experiment — mountain road earthworks (P0).** Simulate cuts and supports on a terrain copy. Recheck the cart envelope, end aprons and protected lake, rice and lift cells before touching live terrain.
+**Next experiment — shared mountain access (P0).** Compare exclusive crossing windows with a separate walking route. Measure waits, conflicting occupancy and continued access to both mine junctions before enabling mountain freight.
+
+- [x] Trial earthworks on a terrain copy cleared both cart sweeps. Straight rim apron avoided two protected paddy cells. Verified 85 support pairs.
 
 - [x] Bidirectional loaded cart and trail sweep. Uphill 499 possible terrain contacts and 1,877 trail overlaps in 2,521 samples.
 - [ ] P1 · Compare timed exclusive access with a separated walking route along shared traverses.
 
 - [x] Seven proposed sections passed wheel, radius and grade checks in both directions. Preview road is available in Cart survey.
-- [ ] P1 · Design supports, cuts, end aprons and shared path crossings. Preserve rice irrigation and the rim trail.
+- [ ] P1 · Integrate the supported road after resolving shared path crossings. Preserve rice irrigation and the rim trail.
 
 - [x] Surveyed the climb in both directions. Sections 2, 4, 6 and 7 failed the provisional cart checks.
 

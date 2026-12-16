@@ -341,3 +341,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled excerpts) — “I’ll check the loaded cart and driver against the hillside and walking trails in both directions.” “The uphill sweep flagged possible terrain contact at 499 of 2,521 positions.” “Chrome verified both directions and the return to the walking trail.”
 
 **Assistant** (closing summary, paraphrased) — The new preview marks possible terrain and walking conflicts. Earthworks will be tested on a copy before changing the island.
+
+**Assistant** (scheduled excerpts) — “I’ll simulate road cuts and supports on a copy of the island, then rerun the loaded-cart checks and verify that the lake, rice beds and lift stay untouched.” “The first stopping area crossed two rice cells.” “The trial needs 169 cut cells and 87 fill cells.”
+
+**Assistant** (closing summary, paraphrased) — The revised trial cleared terrain contacts in both directions. Walking access still needs verification.

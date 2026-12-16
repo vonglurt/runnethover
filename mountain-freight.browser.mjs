@@ -37,6 +37,12 @@ try{
  }
  await click('Check downhill')
  assert.match(await p.locator('#tip').innerText(),/terrain 484 .*Gold trail 1880/)
+ await click('Trial earthworks')
+ assert.match(await p.locator('#tip').innerText(),/protected 0.*Terrain 0 \/ 0.*Trail 1988 \/ 1991/)
+ if(process.env.CAPTURE){
+  await p.waitForTimeout(500)
+  await p.screenshot({path:process.env.CAPTURE+'works.png'})
+ }
  await click('Section view','Walking trail','Previous','Caldera','Start climb','Next bend')
  assert.match(await p.locator('#tip').innerText(),/Elevation/)
  assert.deepEqual(errors,[])

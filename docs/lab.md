@@ -2998,3 +2998,67 @@ Leave freight disabled. Simulate excavation and supports on a terrain copy, then
 [1] [Clearance model](../cart-clearance.js)
 [2] [Simulation checks](../mountain-freight.test.mjs)
 [3] [Browser checks](../mountain-freight.browser.mjs)
+
+# 47 · Can the proposed cart deck fit without cutting rice terraces?
+
+God Mode · 2026-12-15 · Baseline 475deab
+*AI record from isolated terrain trials and Chrome gameplay.*
+
+**Abstract—** The original rim apron reached two protected cells. A straighter exit avoided both. Grading a terrain copy cleared all sampled cart body contacts. Trail overlap increased, so live freight remains disabled.
+
+**Index Terms—** earthworks, mountain road, clearance, irrigation
+
+## I. Objective
+
+Clear the loaded cart in both directions while preserving the live terrain, lake banks, rice beds and water lift.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Geometry trials | Quarter-unit voxels, 2,521 stations per direction |
+| Chrome and Vite 7.3.8 | Survey preview | 1280 × 800 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. In the repository root run `node mountain-freight.test.mjs`. Experiment 46 found 499 uphill and 484 downhill terrain warnings. Extend both ends by 1.6 units for stopped carts. The original exit reached a paddy lip and growing bed.
+
+### B. Change one condition
+
+2. Move the final Bézier handle from (−54, −34) to (−54, −33). Repeat the apron check. Grade a fresh height copy to the lowest sampled deck underside in each cell. Exclude the lake, adjacent banks, reserved cells, rice and conduit [1].
+3. Fit paired support points at the wheel offsets. A 1.9 centerline spacing produced an outside gap of 2.30. Reduce the spacing threshold to 1.55 and check each track against a two-unit game limit.
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. Start `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Run `CAPTURE=/tmp/cuts- node mountain-freight.browser.mjs` and inspect Caldera → Cart survey → Preview road → Trial earthworks.
+
+## IV. Results
+
+**TABLE I. Proposed route on existing ground versus revised route on graded copy**
+
+| Sample warnings | Existing uphill | Trial uphill | Existing downhill | Trial downhill |
+|---|---:|---:|---:|---:|
+| Terrain | 499 | 0 | 484 | 0 |
+| Walking corridor | 1,877 | 1,988 | 1,880 | 1,991 |
+
+Of 344 sampled cells, 169 required cuts and 87 required fill. Removal totaled 82.75 cubic units and fill totaled 32. The 85 support pairs had a maximum gap of 1.88 and maximum rise of 0.51 rounded up. The original height array stayed identical.
+
+![Trial road through the caldera with orange cuts and blue fill around the rice terraces](47-earthworks.png)
+
+*Fig. 1. The revised rim exit ends above the upper paddy. Cream cells need no height change.*
+
+## V. Discussion and limitations
+
+Tests, build and Chrome navigation passed. The trial combines grading with an exit adjustment. Support points describe geometry only. Walker checks use existing profiles and cannot establish access on rebuilt terrain. The live game retains its original trails.
+
+## VI. Conclusion and next experiment
+
+Keep the straight exit for comparison. Test timed access against a separated walking path before integrating the deck.
+
+## References
+
+[1] [Trial grading and supports](../mountain-works.js)
+[2] [Protection and clearance tests](../mountain-freight.test.mjs)
+[3] [Browser survey](../mountain-freight.browser.mjs)
