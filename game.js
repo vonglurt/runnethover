@@ -1,5 +1,5 @@
 import {showMountainMap} from './mountain-map.js'
-import {advanceSwitchback,connectedHike,startLeg,mountainLoop,completedLoop} from './switchback-walk.js'
+import {advanceSwitchback,connectedHike,startLeg,mountainLoop,completedLoop,trailStation} from './switchback-walk.js'
 import {islandRoad} from './island-road.js'
 import {quartzReplay} from './quartz-replay.js'
 import {quartzTrip} from './quartz-trip.js'
@@ -836,7 +836,7 @@ function inspectParking(id){
 let freightFit
 let joinedRoad,joinedView,rimDetail,bypassFit,bypassView,showBypass
 let trialTrip,trialHiker,trialStride,trialWalk
-let fullHike,loopHike,islandTrial,islandHiker,islandStride,islandWalking=false
+let fullHike,loopHike,islandTrial,islandHiker,islandPack,islandStride,islandWalking=false
 function enterIslandTrial(){
  freightFit??=throughFreight()
  joinedRoad??=supportedRoad(freightFit)
@@ -848,7 +848,7 @@ function enterIslandTrial(){
   loopHike=mountainLoop(fullHike,trialTrip.eastern)
   islandHiker=group(islandTrial.layer,0,0,0)
   islandStride=resident(islandHiker,0,parts)
-  addPack(islandHiker)
+  islandPack=addPack(islandHiker)
  }
  islandWalking=false
  islandHiker.visible=false
@@ -863,7 +863,8 @@ function islandProgress(w){
   const edge=(w.dir===1?stops:stops.reverse()).find(([d])=>(d-w.d)*w.dir>0)
   const next=edge?edge[1]+' in '+Math.abs(edge[0]-w.d).toFixed(1)+' · ':''
   const left=w.route?next+hike.left(w).toFixed(1)+' left · ':''
-  return left+w.steps.toFixed(1)+' walked · '+(w.track.refuge!==undefined?'Pink refuge · ':'')+'Freight paused'
+  const cargo=industry.cargo?'Carrying '+industry.cargo.toLowerCase()+' → Caldera rim':w.collect?'Stopping at Quartz':'Freight paused'
+  return left+w.steps.toFixed(1)+' walked · '+cargo
  }
 function startIslandWalk(dir,route=trialTrip.route,previous){
  trialWalk=startLeg(route,dir,previous)
@@ -1314,8 +1315,23 @@ function refresh(){
     if(w.track===loopHike)button('Reverse loop',()=>startIslandWalk(-w.dir,loopHike))
     else button('Return trip',()=>startIslandWalk(-w.dir,w.track,w))
    }
+   const at=trailStation(w)
+   if(w.route&&w.track===loopHike&&(w.track.mine-w.d)*w.dir>0&&!industry.cargo){
+    button(w.collect?'Skip Quartz stop':'Stop at Quartz',()=>{w.collect=!w.collect;prev=''})
+   }
+   if(at==='quartz'||at==='peak'){
+    if(w.route)$('title').textContent='Stopped at '+hike.stops[at][0]
+    industry.trailPanel(at,button,visitMine)
+    if(at==='quartz'&&industry.cargo){
+     button('Carry to Rim',()=>{
+      if(w.route){w.dir=-1;w.paused=false;prev=''}
+      else startIslandWalk(-1,trialTrip.route,w)
+     })
+    }
+   }
    button('Road overview',enterIslandTrial)
   }else{
+   if(industry.cargo)tip='Carrying '+industry.cargo.toLowerCase()+' · Walk to Rim to unload'
    button('Loop via Rim',()=>startIslandWalk(1,loopHike))
    button('Loop via stairs',()=>startIslandWalk(-1,loopHike))
    button('High pass to Quartz',()=>startIslandWalk(1,fullHike))
@@ -1943,12 +1959,13 @@ renderer.setAnimationLoop(()=>{
  if(area!==23)cursor.visible=false
  if(area===37&&scanMode===13)playQuartzRun(dt)
  if((area===37&&scanMode===12)||(area===38&&islandWalking)){
+  if(area===38)islandPack.visible=!!industry.cargo
   const actor=area===38?islandHiker:trialHiker
   const stride=area===38?islandStride:trialStride
   const w=trialWalk
   const moving=w.route&&!w.paused&&!$('mountainMap').open
   if(moving){
-   if(w.route.refuge!==undefined)advanceSwitchback(w,dt)
+   if(w.route.refuge!==undefined)advanceSwitchback(w,dt,!!industry.cargo)
    else hike.advanceWalk(w,dt)
    if(!w.route||w.paused)prev=''
   }

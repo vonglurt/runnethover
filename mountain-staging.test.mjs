@@ -287,3 +287,34 @@ for(const dir of [1,-1]){
  w.d=loop.refuge
  assert.equal(trailGuide(w).name,dir===1?'Caldera rim':'High pass')
 }
+
+import {trailStation} from './switchback-walk.js'
+import {foundry,work} from './geology.js'
+for(const dir of [1,-1]){
+ const w=startLeg(loop,dir),s=foundry()
+ w.fast=true
+ w.collect=true
+ let stops=[]
+ for(let i=0;w.route&&i<3000;i++){
+  advanceSwitchback(w,.083,s.carried!==null)
+  if(!w.paused)continue
+  const at=trailStation(w)
+  if(at==='quartz'){
+   stops.push(at)
+   work(s,'pack',2)
+   work(s,'pack',2)
+   assert.equal(s.remaining[2],2)
+   w.dir=-1
+  }else if(at==='peak'){
+   stops.push(at)
+   work(s,'unload')
+   work(s,'unload')
+   assert.equal(s.ore[2],1)
+  }
+  w.paused=false
+ }
+ assert.deepEqual(stops,['quartz','peak'])
+ assert.equal(w.at,'fork')
+ assert.equal(s.carried,null)
+ assert.equal(s.remaining[2]+s.ore[2],3)
+}

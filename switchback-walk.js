@@ -34,13 +34,16 @@ export function switchbackWalk(fit,model){
  return {route,bridge,footing:{...model.footing,path:bridge,supports:posts}}
 }
 
-export function advanceSwitchback(w,dt){
+export function advanceSwitchback(w,dt,carrying=false){
  if(!w.route||w.paused)return
- const {refuge:stop,rim,mine}=w.route,old=w.d
+ const {refuge,rim,mine}=w.route,old=w.d
  advanceWalk(w,dt)
- if((rim-old)*w.dir>0&&(w.d-rim)*w.dir>=0)w.seen.add("peak")
- if((mine-old)*w.dir>0&&(w.d-mine)*w.dir>=0)w.seen.add('quartz')
- if((stop-old)*w.dir>0&&(w.d-stop)*w.dir>=0){
+ const crossed=d=>(d-old)*w.dir>0&&(w.d-d)*w.dir>=0
+ if(crossed(rim))w.seen.add('peak')
+ if(crossed(mine))w.seen.add('quartz')
+ const stop=[refuge,w.collect?mine:undefined,carrying?rim:undefined].find(crossed)
+ if(stop!==undefined){
+  if(stop===mine)w.collect=false
   w.steps-=Math.abs(w.d-stop)
   w.d=stop
   w.paused=true
@@ -81,4 +84,12 @@ export function mountainLoop(hike,stairs){
 
 export function completedLoop(w){
  return !w.route&&w.track.kind==='loop'&&w.dir===w.startDir&&w.seen.has('peak')&&w.seen.has('quartz')
+}
+
+export function trailStation(w){
+ if(!w.route)return w.at
+ if(!w.paused)return null
+ if(w.d===w.track.mine)return 'quartz'
+ if(w.d===w.track.rim)return 'peak'
+ return null
 }

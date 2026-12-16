@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — Quartz collection hike (P0).** Connect the reversible island hike to the existing ore collection and foundry loop. Test a voluntary Quartz stop, pack pickup, return to the Rim and delivery without duplicate cargo or inventory loss on exit. Keep automatic freight disabled.
+**Next experiment — Mountain delivery guidance (P0).** Show the selected collection stop and loaded return on the map. Keep the Quartz stop control current after passing the vein or reversing. Check both directions and canceling a stop. Keep automatic freight disabled.
+
+- [x] Connected voluntary Quartz collection to the Rim foundry. Verified both directions, duplicate pickup and unloading safeguards, hillside restoration and tin trade.
 
 - [x] Added a mountain trail map with position, direction, landmarks and distance to the next stop. Checked desktop, portrait and landscape layouts, pause state and restoration.
 

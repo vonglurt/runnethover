@@ -457,3 +457,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled updates, paraphrased) — Added a north-up trail map with walker heading and upcoming landmarks. Checked both directions and pause behavior. Desktop, portrait and landscape Chrome viewports fit without scrolling.
 
 **Assistant** (closing update, paraphrased) — Tests, build and Chrome checks passed. Next connect Quartz collection on the hike to the Rim foundry.
+
+**Assistant** (scheduled updates, paraphrased) — Connected the Quartz hike to the foundry. Route checks passed both ways. Chrome confirmed that restoring the hillside preserved the pack and trading left one tin and two lots at Quartz.
+
+**Assistant** (closing update, paraphrased) — The suite, production build and Chrome trial passed. Next show collection and delivery on the trail map.

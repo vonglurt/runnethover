@@ -4927,3 +4927,70 @@ Connect the trail to a voluntary Quartz pickup and Rim delivery. Check inventory
 [1] [Mountain map](../mountain-map.js)
 [2] [Landmark tests](../mountain-staging.test.mjs)
 [3] [Browser checks](../mountain-map.browser.mjs)
+
+# 76 · Can hikers deliver one Quartz lot without losing or duplicating it?
+
+God Mode · 2026-12-16 · Baseline 6430e70
+*AI development record from route tests and Chrome inspection.*
+
+**Abstract—** A voluntary stop lets hikers collect electrum and carry it to the Rim. Both loop directions conserved three lots. A Chrome trial retained the pack across hillside restoration and traded the delivery for one tin.
+
+**Index Terms—** Quartz vein, hiking, inventory, foundry
+
+## I. Objective
+
+Let a walker supply the foundry while preserving uninterrupted hikes for players who skip collection.
+
+## II. Equipment and materials
+
+| Item and version | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Route tests | Both directions at fast pace |
+| Vite 7.3.8 and Playwright Core 1.56.1 | Game UI | Chrome 1280 × 800 |
+| Experiment 75 | Control | Loop with refuge stop and no collection |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Inspect the loop and the existing mine inventory. Start with three Quartz lots and an empty pack [1].
+
+### B. Change one condition
+
+2. Connect optional Quartz and loaded Rim stops to the same inventory as the walking trails. Display the pack while carrying ore [1].
+
+### C. Verify
+
+3. Run `make test` and `node_modules/.bin/vite build`. Attempt pickup and unloading twice each in both directions [2].
+4. With Vite on port 4173 run `ORE=/tmp/ore76.png node quartz-collection.browser.mjs`. Take the stairs, pack ore and follow Carry to Rim. Restore the hillside before unloading. Reenter via Walk to Rim, use Waiting point and resume. Unload and trade [3].
+
+## IV. Results
+
+**TABLE I. Inventory checks**
+
+| Check | Observed |
+|---|---|
+| Simulated directions | 2 of 2 reached Quartz then Rim |
+| After repeated actions | 2 at vein, 1 delivered, pack empty |
+| Restore and reenter | Electrum still carried |
+| Browser trade | 0 electrum held, 1 tin, 2 lots at vein |
+
+The suite, build and Chrome walkthrough passed.
+
+![Walker carrying electrum at the Quartz stop beside the elevated trail](76-collection.png)
+
+*Fig. 1. The pack is full and the Rim is 38.6 units away. The pickup button is disabled.*
+
+## V. Discussion and limitations
+
+Chrome covered the stairs approach and used a shortcut on reentry. Persistence was tested within one session. Automatic freight remains disabled.
+
+## VI. Conclusion and next experiment
+
+The hike can supply a tin trade. Next show collection and delivery destinations on the map and check the controls when passing or reversing at Quartz.
+
+## References
+
+[1] [Island walk controls](../game.js)
+[2] [Route and inventory tests](../mountain-staging.test.mjs)
+[3] [Delivery walkthrough](../quartz-collection.browser.mjs)
