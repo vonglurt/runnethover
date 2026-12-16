@@ -71,7 +71,7 @@ function footpath(vertices){
  }
  return [...result,vertices.at(-1)]
 }
-function buildRoute([from,to,via,kind]){
+export function buildRoute([from,to,via,kind]){
  const vertices=[coords(from),...via,coords(to)]
  const points=kind?vertices:footpath(vertices)
  let length=0

@@ -29,7 +29,7 @@ function project([width,rear,front,low,high],c,s){
   bottom:.05+y*c+z*s-h*c-length*Math.abs(s),
   top:.05+y*c+z*s+h*c+length*Math.abs(s)}
 }
-export function sweep(path,ground=height,paths=walkers()){
+export function sweep(path,ground=height,paths=walkers(),obstacles=[]){
  const flags=new Uint8Array(path.length)
  const count=[0,0,0,0]
  for(let i=0;i<path.length;i++){
@@ -41,6 +41,17 @@ export function sweep(path,ground=height,paths=walkers()){
    const {width,along,reach,bottom,top}=project(box,run/len,dy/len)
    const X=x+along*u,Z=z+along*v
    const rx=Math.abs(u)*reach+Math.abs(v)*width,rz=Math.abs(v)*reach+Math.abs(u)*width
+   // Separating axes for narrow planks and posts. Keep their vertical
+   // bounds conservative, as for the pitched cart components above.
+   for(const o of obstacles){
+    const dx=o.x-X,dz=o.z-Z
+    if(Math.abs(dx)>rx+o.radius||Math.abs(dz)>rz+o.radius||o.top<y+bottom||o.bottom>y+top)continue
+    const dot=Math.abs(u*o.u+v*o.v),cross=Math.abs(u*o.v-v*o.u)
+    if(Math.abs(dx*u+dz*v)<=reach+o.reach*dot+o.width*cross&&
+       Math.abs(dx*v-dz*u)<=width+o.width*dot+o.reach*cross&&
+       Math.abs(dx*o.u+dz*o.v)<=o.reach+reach*dot+width*cross&&
+       Math.abs(dx*o.v-dz*o.u)<=o.width+width*dot+reach*cross)flags[i]|=1<<j
+   }
    for(let m=Math.floor(X-rx-.4);m<=X+rx+.4;m++)
    for(let n=Math.floor(Z-rz-.4);n<=Z+rz+.4;n++){
     const A=m+.5-X,B=n+.5-Z

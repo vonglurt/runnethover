@@ -7,7 +7,7 @@ import {idx,W,H} from './terrain.js'
 
 export function quartzBypass(model,fit){
  const route=routes.find(r=>r.from==='peak'&&r.to==='quartz')
- const join=sample(route,21)
+ const station=21,join=sample(route,station)
  const path=[{x:-50,z:-33,y:21}]
  function curve(a,b,c,d,X,Z,n){
   const {x,z}=path.at(-1)
@@ -66,5 +66,5 @@ export function quartzBypass(model,fit){
  }
  const cover=Math.min(...conduit.filter(p=>fit.floor.has(idx(p.x,p.z))).map(p=>ground(p.x,p.z)-p.y))
  const checks=surveyWidth(path,ground)
- return {path,ground,blocked,cuts,supports,space,checks,join,length,overlap,lip,step,cover}
+ return {path,ground,blocked,cuts,supports,space,checks,join,station,length,overlap,lip,step,cover}
 }

@@ -114,3 +114,29 @@ assert.equal(cover,built.cover)
 assert.equal(bypass.path.at(-1).y,bypass.join.y)
 assert.ok(bypass.supports.every(p=>built.surface(p.x,p.z)===undefined&&p.rise>0))
 assert.deepEqual(before,heights)
+
+import {quartzTrip} from './quartz-trip.js'
+const trip=quartzTrip(bypass,built,joined)
+console.log(trip.route.length,trip.hold,trip.clearance,trip.runs[0])
+import {sample,advanceWalk,journey,routes} from './walks.js'
+const stairs=routes.find(r=>r.kind==='stairs')
+assert.ok(trip.clearance.every(c=>c.min>.73))
+assert.ok(trip.hold.gap>=3.6)
+assert.ok(trip.runs.length===18&&trip.runs.every(count=>count.every(n=>n===0)))
+for(let i=0;i<=1000;i++){
+ const d=stairs.length*i/1000
+ const p=sample(stairs,d),q=sample(trip.eastern,d)
+ assert.ok(Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z)<1e-6)
+}
+for(const route of [trip.route,trip.eastern])for(const dir of [1,-1]){
+ const w=Object.assign(journey(dir===1?route.from:route.to),{route,dir,d:dir===1?0:route.length})
+ for(let i=0;w.route&&i<5000;i++)advanceWalk(w,.025)
+ assert.equal(w.at,dir===1?route.to:route.from)
+ assert.ok(Math.abs(w.steps-route.length)<1e-6)
+}
+assert.deepEqual(before,heights)
+import {sweep} from './cart-clearance.js'
+const obstacle={x:0,z:0,u:Math.SQRT1_2,v:Math.SQRT1_2,width:.06,reach:.06,radius:.09,bottom:0,top:2}
+const probe=x=>sweep([[0,0,0],[0,0,1]],()=>0,new Map(),[{...obstacle,x}]).count[0]
+assert.ok(probe(.8)>0)
+assert.equal(probe(.9),0)

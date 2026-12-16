@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — walk the Quartz bypass (P0).** Connect the trial boardwalk to the remaining mine path in a copied route. Test both directions with a pack, the eastern stair join, Rim dispatch holds and loaded cart clearance at the shared landing before live integration.
+**Next experiment — Quartz dispatch integration (P0).** Feed the copied Quartz route and its new waiting point into the two-walker dispatch matrix. Verify pause, reversal, release order and clearance before switching live traffic or terrain.
+
+- [x] Walked the copied Quartz bypass both ways with pack clearance checks. Verified eastern stairs, stationary waiting point and 18 loaded cart sweeps. Added playable pack preview.
 
 - [x] Surveyed a curved Quartz boardwalk on copied terrain. Cleared 798 walker samples, kept 5.10 units of channel cover and preserved all 18 freight wheel sweeps. Original and bypass views available.
 

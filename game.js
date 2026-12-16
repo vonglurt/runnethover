@@ -1,3 +1,4 @@
+import {quartzTrip} from './quartz-trip.js'
 import {quartzBypass} from './quartz-bypass.js'
 import {supportedRoad} from './supported-road.js'
 import {supportedView} from './supported-view.js'
@@ -607,10 +608,14 @@ for(const x of [-35,-33])for(const z of [103,106,109])box(fixed,wood,x,.12,z,.18
 const hiker=group(land,0,0,0),strideHiker=resident(hiker,0,parts)
 trailSigns(fixed,parts)
 const drainage=drainageView(land,parts)
-const pack=group(hiker,0,1.31,-.26)
-box(pack,0x854522,0,0,0,.54,.57,.32)
-box(pack,0xd7a95e,0,.21,-.03,.56,.14,.36)
-box(pack,0xffde87,0,.1,-.18,.1,.16,.05)
+function addPack(parent){
+ const pack=group(parent,0,1.31,-.26)
+ box(pack,0x854522,0,0,0,.54,.57,.32)
+ box(pack,0xd7a95e,0,.21,-.03,.56,.14,.36)
+ box(pack,0xffde87,0,.1,-.18,.1,.16,.05)
+ return pack
+}
+const pack=addPack(hiker)
 const industry=mines(land,fixed,parts)
 // Batch repeated scenery by material and geometry.
 fixed.updateMatrixWorld(true)
@@ -648,7 +653,7 @@ function frame(dt){
  const offset=area===31&&trailSidebar.matches ? (.36*innerWidth-72)*h/innerHeight : 0
  Object.assign(camera,{left:-a*h-offset,right:a*h-offset,top:h,bottom:-h})
  const elevation=190+Math.min(zoom,2)*90
- let distance=area===37&&scanMode>=7?45:area===35?125:area===34?87:250
+ let distance=area===37&&scanMode===12?165:area===37&&scanMode>=7?45:area===35?125:area===34?87:250
  // Shorten the horizontal camera offset when a nearby ridge blocks the walker.
  if(area===31||(area===34&&zoom<2)){
   for(let d=.75;d<=62;d+=.5){
@@ -825,7 +830,28 @@ function inspectParking(id){
 }
 let freightFit
 let joinedRoad,joinedView,rimDetail,bypassFit,bypassView,showBypass
+let trialTrip,trialHiker,trialStride,trialWalk
+function inspectTrip(dir){
+ if(!trialTrip){
+  trialTrip=quartzTrip(bypassFit,joinedRoad,freightFit)
+  trialHiker=group(bypassView,0,0,0)
+  trialStride=resident(trialHiker,0,parts)
+  addPack(trialHiker)
+  for(let d=trialTrip.joint;d<trialTrip.route.length;d+=.25){
+   const p=hike.sample(trialTrip.route,d)
+   box(bypassView,0xefd292,p.x,p.y+.02,p.z,.85,.05,.29).rotation.y=p.yaw
+  }
+ }
+ const {route}=trialTrip
+ trialWalk=Object.assign(hike.journey(dir===1?'peak':'quartz'),{route,dir,d:dir===1?0:route.length})
+ trialHiker.visible=true
+ scanMode=12
+ goalZoom=zoom=.18
+ goalAngle=angle=-2.45
+ prev=''
+}
 function inspectSupports(detail=false,bypass=false){
+ if(trialHiker)trialHiker.visible=false
  joinedRoad??=supportedRoad(freightFit)
  joinedView??=supportedView(joinedRoad,freightFit)
  showBypass=bypass
@@ -1202,6 +1228,18 @@ function refresh(){
     button('Back to refuge',()=>inspectThrough(holdTrial.action,true))
     break
    }
+   if(scanMode===12){
+    const w=trialWalk
+    $('title').textContent=w.route?'Pack trial · To '+hike.stops[hike.destination(w)][0]:'Reached '+hike.stops[w.at][0]
+    tip='Pack clearance '+Math.min(...trialTrip.clearance.map(c=>c.min)).toFixed(3)+' · Shared landing · '+trialTrip.runs.filter(count=>count.every(n=>!n)).length+' cart runs clear'
+    if(w.route){
+     button(w.paused?'Resume':'Pause',()=>{w.paused=!w.paused;prev=''})
+     button('Turn around',()=>{w.dir*=-1;prev=''})
+     button('Waiting point',()=>{w.d=trialTrip.hold.d;w.paused=true;prev=''})
+    }else button('Return trip',()=>inspectTrip(-w.dir))
+    button('Back to bypass',()=>inspectSupports(true,true))
+    break
+   }
    if(scanMode===11){
     const {off,cross,cover,access,supports}=joinedRoad
     const quartz=access.find(r=>r.to==='quartz')
@@ -1209,6 +1247,8 @@ function refresh(){
     tip=supports.length+' posts · Off deck '+off+' · Wheel gap '+cross.toFixed(2)+' · Channel cover '+cover.toFixed(2)+
      ' · Red marks Quartz step '+quartz.step.toFixed(2)
     if(showBypass){
+     button('Walk to mine',()=>inspectTrip(1))
+     button('Walk to Rim',()=>inspectTrip(-1))
      $('title').textContent='Rim · Quartz bypass'
      tip='Teal boardwalk · '+bypassFit.supports.length+' posts · Largest rise '+bypassFit.step.toFixed(2)+
       ' · Landing lip '+bypassFit.lip.toFixed(2)+' · Channel cover '+bypassFit.cover.toFixed(2)+' · Trial only'
@@ -1763,6 +1803,19 @@ renderer.setAnimationLoop(()=>{
   r.visible=age>=0&&age<1.8;r.scale.setScalar(Math.max(.01,age*1.12))
  })
  if(area!==23)cursor.visible=false
+ if(area===37&&scanMode===12){
+  const w=trialWalk
+  if(w.route&&!w.paused){
+   hike.advanceWalk(w,dt)
+   if(!w.route)prev=''
+  }
+  const p=hike.sample(trialTrip.route,w.d)
+  trialHiker.position.set(p.x,p.y+.05,p.z)
+  trialHiker.rotation.y=p.yaw+(w.dir<0?Math.PI:0)
+  trialStride(w.route&&!w.paused?'Walk':'Stand',w.steps)
+  dest.set(p.x,p.y+1,p.z)
+  center.copy(dest)
+ }
  hiker.visible=area===31||(area===37&&scanMode===6)
  if(area===31){
   pack.visible=!!industry.cargo
@@ -1818,5 +1871,5 @@ renderer.setAnimationLoop(()=>{
   if(!paused)elapsed+=dt
   drawPractice(renderer,exercise,elapsed,view)
  }else if(area===24)drawRoom(renderer,queue,stage)
- else renderer.render(area===37&&scanMode===11?(showBypass?bypassView:joinedView):area===37&&scanMode===10?footingView.scene:area===37&&scanMode===5?foundation.scene:scene,camera)
+ else renderer.render(area===37&&scanMode===12?bypassView:area===37&&scanMode===11?(showBypass?bypassView:joinedView):area===37&&scanMode===10?footingView.scene:area===37&&scanMode===5?foundation.scene:scene,camera)
 })

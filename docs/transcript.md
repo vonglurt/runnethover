@@ -429,3 +429,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled updates, paraphrased) — Tested a curved boardwalk between the caldera and parking bays. All 798 walker samples cleared. Maximum section rise was 0.12 units and channel cover remained 5.10. Added a comparison with the original cut.
 
 **Assistant** (closing update, paraphrased) — Tests, build and Chrome walkthrough passed. The boardwalk stays in preview pending two-way travel and eastern stair checks.
+
+**Assistant** (scheduled updates, paraphrased) — Connected the copied bypass to Quartz. Pack clearance measured 0.825 units both ways. Rechecked 13 whole-cell contact flags with oriented plank and post geometry. All 18 runs cleared. Verified 1,001 stair samples and moved the camera to the lake side.
+
+**Assistant** (closing update, paraphrased) — Tests, build and Chrome walkthrough passed. The playable pack trial remains separate from live dispatch. Moving walker checks are next.

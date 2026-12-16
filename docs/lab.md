@@ -4449,3 +4449,71 @@ Join the boardwalk to the remaining mine route on a copy. Walk both ways with a 
 [1] [Staging checks](../mountain-staging.test.mjs)
 [2] [Boardwalk model](../quartz-bypass.js)
 [3] [Browser comparison](../dispatch.browser.mjs)
+
+# 69 · Can a loaded walker reach Quartz by the bypass?
+
+God Mode · 2026-12-16 · Baseline 582973b
+*AI development record from route simulations and Chrome inspection.*
+
+**Abstract—** A copied 38.56-unit route connected the boardwalk to Quartz with 0.825 units of minimum sampled pack clearance. Both directions finished, and the eastern stair connection retained its original geometry. Moving dispatch still needs the revised route.
+
+**Index Terms—** mine access, boardwalk, pack clearance, cart dispatch
+
+## I. Objective
+
+Test two-way travel and preserve the eastern stair landing while finding a waiting point clear of loaded carts.
+
+## II. Equipment and materials
+
+| Item and version | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Simulation | Darwin arm64, 0.025-unit pack sampling |
+| Vite 7.3.8 and Playwright Core 1.56.1 | Preview | Chrome 1280 × 800 |
+| Experiment 68 | Control | Boardwalk ending at original station 21 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the repository root inspect the original stair join at distance 32.338 from the Rim. The trial boardwalk ended before this join [1].
+
+### B. Change one condition
+
+2. Attach the original tail to a copy of the boardwalk and shift the copied stair route’s reference distance. Sample nine pack offsets in both directions. Find the first waiting point at least 3.6 units from the cart centerlines [2].
+3. A whole-cell approximation flagged 13 body samples on the first cart run. Replace that approximation for narrow structures with oriented plank and post bounds. Check positive and negative contact fixtures [3].
+
+### C. Verify
+
+4. Run `node mountain-staging.test.mjs`, `make test` and `node_modules/.bin/vite build`. With Vite on port 4173 run `TRIP=/tmp/trip69b.png node dispatch.browser.mjs`. Check the waiting point, reversal, pause and both departures. Repeat the build and walkthrough after moving the camera to the lake side to avoid hillside occlusion.
+
+## IV. Results
+
+**TABLE I. Copied route checks [1]**
+
+| Measure | Result |
+|---|---:|
+| Completed directed trips including stairs | 4 of 4 |
+| Minimum sampled pack clearance | 0.825 units |
+| Matching eastern stair samples | 1,001 of 1,001 |
+| Waiting point distance from Rim | 8.50 units |
+| Loaded cart sweeps clear with walker waiting | 18 of 18 |
+
+Tests, build and Chrome walkthrough passed.
+
+![Loaded walker at the new Quartz waiting point on the teal boardwalk](69-trip.png)
+
+*Fig. 1. The pack preview can pause, reverse or jump to the waiting point.*
+
+## V. Discussion and limitations
+
+The trial uses a stationary walker during cart sweeps. It checks the pack against terrain and freight deck heights. Full route completion was simulated in Node. Chrome checks exercised the controls. Live dispatch, terrain and cargo remain unchanged.
+
+## VI. Conclusion and next experiment
+
+Run the moving dispatch matrix with the copied route and revised waiting point before enabling live use.
+
+## References
+
+[1] [Route checks](../mountain-staging.test.mjs)
+[2] [Copied mine route](../quartz-trip.js)
+[3] [Loaded cart bounds](../cart-clearance.js)

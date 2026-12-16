@@ -51,6 +51,13 @@ try{
      await p.waitForTimeout(500)
      await p.screenshot({path:process.env.BYPASS})
     }
+    await click('Walk to mine','Waiting point')
+    assert.match(await tip(),/Pack clearance 0.825/)
+    if(process.env.TRIP){
+     await p.waitForTimeout(400)
+     await p.screenshot({path:process.env.TRIP})
+    }
+    await click('Turn around','Resume','Back to bypass','Walk to Rim','Pause','Back to bypass')
     await click('Original cut')
     assert.match(await tip(),/Quartz step 5.25/)
     await click('Full road','Route map','Walker holds')

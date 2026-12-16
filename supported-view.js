@@ -12,7 +12,7 @@ export function supportedView(model,fit,bypass=null){
  geometry.setAttribute('position',new T.Float32BufferAttribute(model.triangles.flat(2),3))
  geometry.computeVertexNormals()
  scene.add(new T.Mesh(geometry,new T.MeshStandardMaterial({color:0xf5bb57,side:T.DoubleSide})))
- const tiles=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial(),4000)
+ const tiles=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial(),4500)
  const block=new T.Object3D()
  let n=0
  function box(x,y,z,w,h,d,color){
@@ -22,7 +22,7 @@ export function supportedView(model,fit,bypass=null){
   tiles.setMatrixAt(n,block.matrix)
   tiles.setColorAt(n++,new T.Color(color))
  }
- for(let x=-72;x<-16;x++)for(let z=-43;z<1;z++){
+ for(let x=-72;x<-16;x++)for(let z=bypass?-62:-43;z<1;z++){
   const y=(bypass??model).ground(x,z)
   box(x+.5,(y-5)/2,z+.5,1,y+5,1,fit.floor.has(idx(x,z))?0x996948:y>18?0x888576:0x76975a)
  }
