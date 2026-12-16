@@ -2804,3 +2804,70 @@ Keep the trail and covered alignment. Next survey the mountain approach for cart
 [1] [Terrain and water accounting tests](../crater.test.mjs)
 [2] [Lift and conduit](../water-lift.js)
 [3] [Gameplay check](../geology.browser.mjs)
+
+# 44 · Can farm carts climb the caldera walking trail?
+
+God Mode · 2026-12-15 · Baseline 8101592
+*AI record from bidirectional terrain sampling and Chrome inspection.*
+
+**Abstract—** Three traverses met the provisional cart limits. All three hairpins failed, and the rim approach left opposing wheels four units apart vertically. The game now displays the seven sections for inspection. Mountain deliveries remain disabled.
+
+**Index Terms—** Bézier switchbacks, cart clearance, road grade, voxel terrain
+
+## I. Objective
+
+Locate the places where freight needs a different alignment while preserving the existing footpath.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Terrain sampling | 2,521 points per direction |
+| Chrome and Vite 7.3.8 | Inspection | 1280 × 800, farm cart copy |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the repository root inspect wheel centers in game.js and the farm bends in freight.js. Use offsets of ±0.71 across and ±0.60 along the route. Adopt 3.4 as the target radius. Choose provisional limits of 25% grade over three units and one voxel (0.25) between opposing wheel contacts.
+
+### B. Change one condition
+
+2. Apply this footprint to the walking trail. Estimate the circumradius using samples 0.6 units ahead and behind. Record the worst grade, smallest radius, largest axle gap and samples with a wheel outside the road [1].
+3. Reverse the trail and repeat. A radius fixture returned 3.000000000000001 for a circle of radius three. Use a tolerance of 1e−10 in that assertion.
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. Start `node_modules/.bin/vite --host 127.0.0.1 --port 4173` and run `CAPTURE=/tmp/cart- node mountain-freight.browser.mjs`. Open Caldera → Cart survey to inspect each section.
+
+## IV. Results
+
+**TABLE I. Uphill section extrema and counts**
+
+| Section | Grade | Radius | Axle gap | Off-road samples |
+|---|---:|---:|---:|---:|
+| 1 | 25% | 20.85 | 0.25 | 0 |
+| 2 | 33% | 1.56 | 0.75 | 13 |
+| 3 | 17% | 11.35 | 0.25 | 0 |
+| 4 | 33% | 1.94 | 0.50 | 12 |
+| 5 | 17% | 14.63 | 0.25 | 0 |
+| 6 | 33% | 2.21 | 0.50 | 0 |
+| 7 | 33% | 3.03 | 4.00 | 16 |
+
+![Survey cart near the drop above the rice lift at the caldera rim](44-rim-cart.png)
+
+*Fig. 1. The inspection cart marks the largest relative failure on section seven. The panel reports extrema across the section.*
+
+## V. Discussion and limitations
+
+Both directions identified the same four failing sections. The static preview holds the cart level. Wheel samples cannot establish body clearance, suspension travel or passing room. Counts reflect Bézier sampling density. Tests and browser navigation passed. The build retained its bundle size warning.
+
+## VI. Conclusion and next experiment
+
+Keep freight off the walking route. Try wider curves outside the beds and a supported approach to the rim before enabling jobs.
+
+## References
+
+[1] [Geometry checks](../mountain-freight.js)
+[2] [Reverse survey](../mountain-freight.test.mjs)
+[3] [Section navigation](../mountain-freight.browser.mjs)

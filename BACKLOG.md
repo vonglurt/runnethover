@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — mountain freight survey (P0).** Measure grades, hairpin radii and cart clearance along the caldera approach. Identify where the walking route needs a separate cart road before enabling freight.
+**Next experiment — mountain freight alignment (P0).** Prototype wider Bézier turns away from rice beds and a supported rim approach. Compare against the seven-section survey before changing the walking trail.
+
+- [x] Surveyed the climb in both directions. Sections 2, 4, 6 and 7 failed the provisional cart checks.
 
 - [x] Crater Lake rises from 15.50 to 16.50. Map depth, shoreline, refill and reset verified.
 

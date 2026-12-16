@@ -325,3 +325,11 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled excerpts) — “I’ll check the route beneath the rim and build a water lift for the upper rice bed.” “The channel drops from 16.4 to 15.7, and the lift raises water to 17.8 above the upper bed.” “The lift passed the repeated-tap and water-balance tests.”
 
 **Assistant** (closing summary, paraphrased) — The covered route preserves the trail. Mountain freight clearance is next.
+
+**Paul** — “you working again? thanks.”
+
+**Assistant** (excerpt) — “Yes, Paul! I’m working again. The five-minute timer is active.”
+
+**Assistant** (scheduled excerpts) — “I’ll measure the caldera switchbacks against the game’s cart dimensions and flag where freight would need a separate road.” “Three traverses passed the first checks.” “Chrome verified all seven sections and the return to the walking route.”
+
+**Assistant** (closing summary, paraphrased) — Four sections failed in both directions. Mountain jobs remain disabled pending a wider route.

@@ -1,3 +1,4 @@
+import {surveyClimb} from './mountain-freight.js'
 import {drainageView} from './drainage-view.js'
 import {cityShift,crest} from './divide.js'
 import {mountainWeather} from './mountain-view.js'
@@ -636,7 +637,7 @@ function frame(dt){
  camera.lookAt(center);camera.updateProjectionMatrix();camera.updateMatrixWorld()
  for(const {el,pos,id} of marks){
  const v=pos.clone().project(camera)
- el.hidden=area===36||area===35||area===34||area===33||area===8||area===32||area===31||area===30||area===29||area===28||area===27||area===26||area===25||area===24||area===23||area===22?true:id>=14?(id<20?(area!==7||zoom<.83):zoom<1.5):zoom>2.1?!(id>=6&&id<=9):zoom<.53||id===6||(id>9&&zoom<.85&&area!==9)||(id<6&&zoom>1.47)
+ el.hidden=area===37||area===36||area===35||area===34||area===33||area===8||area===32||area===31||area===30||area===29||area===28||area===27||area===26||area===25||area===24||area===23||area===22?true:id>=14?(id<20?(area!==7||zoom<.83):zoom<1.5):zoom>2.1?!(id>=6&&id<=9):zoom<.53||id===6||(id>9&&zoom<.85&&area!==9)||(id<6&&zoom>1.47)
  el.style.left=(1+v.x)*50+'%';el.style.top=(1-v.y)*50+'%'
  }
 }
@@ -692,6 +693,24 @@ function survey(x,y,z){
  follow=-1;area=22;dest.set(x,y,z);goalZoom=.68;prev=''
 }
 atlas(places,paths,survey)
+const surveyCart=carts[0].clone()
+surveyCart.visible=false
+land.add(surveyCart)
+let climbReport,leg=0
+function inspectClimb(index){
+ if(index===undefined)climbReport=surveyClimb()
+ leg=index??climbReport.findIndex(s=>s.score>1)
+ if(leg<0)leg=0
+ const {x,z,yaw}=climbReport[leg]
+ const y=height(x,z)
+ survey(x,y+1,z)
+ area=37
+ surveyCart.position.set(x,y+.05,z)
+ surveyCart.rotation.y=yaw
+ center.copy(dest)
+ goalAngle=angle=.21
+ goalZoom=zoom=.23
+}
 function climb(){
  const [x,,z]=trail[trailIndex];survey(x,height(x,z),z)
  trailIndex=trailIndex===trail.length-1?0:Math.min(trail.length-1,trailIndex+360)
@@ -800,10 +819,19 @@ function refresh(){
  document.body.classList.toggle('inside',area===30||area===29||area===28||area>=24&&area<=26)
  $('tip').style.whiteSpace=area===35?'pre-line':''
  document.body.classList.toggle('walking',area===31)
- document.body.classList.toggle('hiking',area===36||area===35||area===31||area===32||area===33||area===34)
- $('title').textContent=area===36?'Bean cistern · '+drainage.tank.water+' / '+drainage.tank.capacity:area===35?'Divide · Rain test':area===34?'The Great Divide':area===33?'Mountain weather':area===32?'Foundry':area===31?hike.stops[walk.route?hike.destination(walk):walk.at][0]:area===30?'Runoff · '+plot.tick+' / 40':area===29?'Shared pasture':area===28?'Willow trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt'):area===27?stops[stopIndex][0]:area===26?'Fern · '+horse.phase:area===25?'Residents · '+exercise:area===24?'Bakehouse · '+['Pantry','Kitchen','Dinette'][stage]:area===23?'Shape earth':area===22?'Terrain survey':places[area][0]
+ document.body.classList.toggle('hiking',area===37||area===36||area===35||area===31||area===32||area===33||area===34)
+ surveyCart.visible=area===37
+ $('title').textContent=area===37?'Cart survey · '+(leg+1)+' / '+climbReport.length:area===36?'Bean cistern · '+drainage.tank.water+' / '+drainage.tank.capacity:area===35?'Divide · Rain test':area===34?'The Great Divide':area===33?'Mountain weather':area===32?'Foundry':area===31?hike.stops[walk.route?hike.destination(walk):walk.at][0]:area===30?'Runoff · '+plot.tick+' / 40':area===29?'Shared pasture':area===28?'Willow trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt'):area===27?stops[stopIndex][0]:area===26?'Fern · '+horse.phase:area===25?'Residents · '+exercise:area===24?'Bakehouse · '+['Pantry','Kitchen','Dinette'][stage]:area===23?'Shape earth':area===22?'Terrain survey':places[area][0]
  let tip=''
  switch(area){
+ case 37:{
+  const s=climbReport[leg]
+  tip=(s.score>1?'Needs work':'Within limits')+' · Section peaks vs targets · Grade '+Math.round(s.grade*100)+'% / 25% max · Turn radius '+s.radius.toFixed(2)+' / 3.40 min · Axle height gap '+s.cross.toFixed(2)+' / 0.25 max · Off-road samples '+s.off
+  button('Next section',()=>inspectClimb((leg+1)%climbReport.length))
+  button('Previous',()=>inspectClimb((leg+climbReport.length-1)%climbReport.length))
+  button('Caldera',()=>focus(8))
+  break
+ }
  case 36:{
   const r=lines[1],tank=drainage.tank
   tip='Used '+tank.used+' · Overflow '+tank.overflow+' · Beans '+r.stock+'/6 crates · '+r.delivered+' delivered. '+
@@ -1020,7 +1048,7 @@ function refresh(){
  button('Done',()=>survey(dest.x,height(dest.x,dest.z),dest.z))
  break
  case 22:tip='Elevation '+dest.y.toFixed(2)+' · Open Map to travel to another contour.';button('Next bend',climb);go(8);go(6);break
- case 8:tip='Lake level '+waterline.toFixed(2)+' · Storm storage '+climate.pool.storage.toFixed(1)+'/4 · Rice channel '+Math.floor(climate.pool.ditch)+'/12. Rain above capacity feeds the terraces.';button('Lake view',()=>{dest.set(-50,waterline,-57);goalZoom=.93});button('Mountains',()=>visitRange(-1));button('Mines & foundry',()=>visitMine(-1));button('Start climb',()=>{trailIndex=0;climb()});go(7);go(6);break
+ case 8:tip='Lake level '+waterline.toFixed(2)+' · Storm storage '+climate.pool.storage.toFixed(1)+'/4 · Rice channel '+Math.floor(climate.pool.ditch)+'/12. Rain above capacity feeds the terraces.';button('Lake view',()=>{dest.set(-50,waterline,-57);goalZoom=.93});button('Mountains',()=>visitRange(-1));button('Mines & foundry',()=>visitMine(-1));button('Cart survey',()=>inspectClimb());button('Start climb',()=>{trailIndex=0;climb()});go(7);go(6);break
  case 10:{
   const owners=lines.filter(r=>r.inside),bay=lines[1].bay
   const waiting=lines.filter(r=>r.waiting).sort((a,b)=>b.waiting-a.waiting)
