@@ -3126,3 +3126,67 @@ Test longer contour bends to reduce support height. Repeat the paired trial and 
 [1] [Route and reservation model](../mountain-access.js)
 [2] [Independent replay](../mountain-access.test.mjs)
 [3] [Browser survey](../mountain-freight.browser.mjs)
+
+# 49 · Can the eastern path follow the hillside?
+
+God Mode · 2026-12-15 · Baseline 8946f93
+*AI record from curve trials, terrain sampling and Chrome inspection.*
+
+**Abstract—** Eight curved traverses reduced peak center support from 9.57 to 1.67 units. An outer edge along the existing quartz path still spans five units. The route remains a preview.
+
+**Index Terms—** contour trails, quartz mine, switchbacks, access scheduling
+
+## I. Objective
+
+Reduce support heights while preserving the 0.75 grade cap and access to the rim and quartz branch. Repeat the 328 paired departures from experiment 48.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Curve sampling | 991 points, 0.85 path width |
+| Chrome and Vite 7.3.8 | Route comparison | 1280 × 800 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Run `node mountain-access.test.mjs` from the project root. Compare the direct approach joining quartz sample 150 with a longer traverse joining sample 270.
+
+### B. Change one condition
+
+2. Vary cubic handles to reduce raised spans. A lower centerline solution brought distant path segments within 0.32 units. Widen the bends and require more than 0.85 separation at stations over two path units apart.
+3. Sample both edges at offsets of 0.425. Shift the western return away from the ledge after finding a 5.50 cut. Preserve timed terminal crossings and replay at 20 Hz.
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. Start `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Run `CAPTURE=/tmp/east2- node mountain-freight.browser.mjs`. Toggle Contour walk and Direct stairs under Compare access.
+
+## IV. Results
+
+**TABLE I. Paired route simulations**
+
+| Route | Length | Peak center support | Peak edge support | Mean delay | Scheduled conflicts |
+|---|---:|---:|---:|---:|---:|
+| Direct | 58.34 | 9.57 | 9.57 | 0.14 s | 0 |
+| Contour | 123.82 | 1.67 | 5.00 | 0.09 s | 0 |
+
+The new approach alone needed up to 2.55 edge support. The full route required a maximum sampled cut of 1.95. Minimum simultaneous traveler separation was 4.32 units. Both endpoints and the quartz junction met ground level. Tests, build and browser checks passed.
+
+![Gold contour walk east of the teal cart route with red support warnings](49-contour.png)
+
+*Fig. 1. The contour preview highlights raised spans above two units.*
+
+## V. Discussion and limitations
+
+The longer walk adds travel time even though scheduled waits fall. Three lateral samples cannot establish full-width clearance. The five-unit gap occurs on the reused quartz segment. Movement still assumes uninterrupted paired journeys.
+
+## VI. Conclusion and next experiment
+
+Retain both previews. Check the full width at the quartz ledge and reduce the unsupported edge before enabling walking.
+
+## References
+
+[1] [Curves and edge survey](../mountain-access.js)
+[2] [Geometry and replay](../mountain-access.test.mjs)
+[3] [Browser comparison](../mountain-freight.browser.mjs)

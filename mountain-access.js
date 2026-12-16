@@ -1,21 +1,33 @@
 import {minePaths,height,trail} from './terrain.js'
 import {alignment} from './mountain-deck.js'
 
-// A proposed east stair meets the existing quartz path at its middle bend.
-export function eastWalk(){
+// The longer contour option joins the quartz path closer to the mine.
+export function eastWalk(contour=false){
+ const steps=contour?90:160,join=contour?270:150
  const quartz=minePaths[2],points=[[-36,-12]]
  function bend(a,b,c,d,X,Z){
   const [x,z]=points.at(-1)
-  for(let i=1;i<=160;i++){
-   const t=i/160,s=1-t
+  for(let i=1;i<=steps;i++){
+   const t=i/steps,s=1-t
    const axis=(p,q,r,u)=>s**3*p+3*s*s*t*q+3*s*t*t*r+t**3*u
    points.push([axis(x,a,c,X),axis(z,b,d,Z)])
   }
  }
- bend(-30,-12,-25,-15,-24,-23)
- bend(-23,-31,-25,-37,-29,-39)
- bend(-31,-40,-32,-39,...quartz[150])
- points.push(...quartz.slice(0,150).reverse())
+ if(contour){
+  bend(-30,-12,-24,-17,-20,-21)
+  bend(-15.75,-26,-19.25,-26,-24,-26.25)
+  bend(-29.25,-27.25,-22.75,-30.75,-20,-32)
+  bend(-12,-31.8,-19,-34,-25,-34.5)
+  bend(-31.25,-38,-21.5,-39,-20.25,-40.5)
+  bend(-16,-41,-22,-42.6,-25.5,-41.75)
+  bend(-30.25,-42.25,-21.25,-44.25,-20,-46)
+  bend(-17.25,-51,-21,-49,...quartz[join])
+ }else{
+  bend(-30,-12,-25,-15,-24,-23)
+  bend(-23,-31,-25,-37,-29,-39)
+  bend(-31,-40,-32,-39,...quartz[join])
+ }
+ points.push(...quartz.slice(0,join).reverse())
  return points.map(([x,z])=>[x,height(x,z),z])
 }
 function stations(points){
@@ -66,8 +78,8 @@ export function schedule(gates,C,F,cartDir,footDir,pace,delay){
  }
  return {initial,conflict:windows.some(clash),cart,foot,wait:cart+foot-delay}
 }
-export function accessTrial(separate){
- const road=stations(alignment(true)),path=separate?eastWalk():trail
+export function accessTrial(separate,contour=false){
+ const road=stations(alignment(true)),path=separate?eastWalk(contour):trail
  const foot=stations(path),C=road.at(-1).d,F=foot.at(-1).d
  const gates=crossings(road,foot)
  let initial=0,conflicts=0,wait=0,max=0,n=0
@@ -85,10 +97,19 @@ export function accessTrial(separate){
 }
 
 // Raise the deck only where the terrain exceeds a 3:4 stair gradient.
-export function stairProfile(){
- const path=eastWalk(),samples=stations(path)
+export function stairProfile(contour=false){
+ const path=eastWalk(contour),samples=stations(path)
  const levels=path.map(p=>p[1])
  for(let i=1;i<path.length;i++)levels[i]=Math.max(levels[i],levels[i-1]-.75*(samples[i].d-samples[i-1].d))
  for(let i=path.length-2;i>=0;i--)levels[i]=Math.max(levels[i],levels[i+1]-.75*(samples[i+1].d-samples[i].d))
  return path.map(([x,y,z],i)=>({x,y:levels[i],z,rise:levels[i]-y}))
+}
+
+export function edgeSurvey(stairs){
+ return stairs.map(({x,y,z},i)=>{
+  const a=stairs[i-1]||stairs[i],b=stairs[i+1]||stairs[i]
+  const yaw=Math.atan2(b.x-a.x,b.z-a.z)
+  const gaps=[-.425,.425].map(w=>y-height(x+w*Math.cos(yaw),z-w*Math.sin(yaw)))
+  return {rise:Math.max(0,...gaps),cut:Math.max(0,...gaps.map(v=>-v))}
+ })
 }

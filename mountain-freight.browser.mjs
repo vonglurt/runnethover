@@ -49,6 +49,14 @@ try{
   await p.waitForTimeout(500)
   await p.screenshot({path:process.env.CAPTURE+'access.png'})
  }
+ await click('Contour walk')
+ assert.match(await p.locator('#tip').innerText(),/123.8 units.*0.09 s east.*peak 1.67.*Edge 5.00/)
+ if(process.env.CAPTURE){
+  await p.waitForTimeout(500)
+  await p.screenshot({path:process.env.CAPTURE+'contour.png'})
+ }
+ await click('Direct stairs')
+ assert.match(await p.locator('#tip').innerText(),/peak 9.57/)
  await click('Section view','Walking trail','Previous','Caldera','Start climb','Next bend')
  assert.match(await p.locator('#tip').innerText(),/Elevation/)
  assert.deepEqual(errors,[])

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {accessTrial,schedule,eastWalk,stairProfile} from './mountain-access.js'
+import {accessTrial,schedule,eastWalk,stairProfile,edgeSurvey} from './mountain-access.js'
 import {alignment} from './mountain-deck.js'
 import {routes,sample} from './walks.js'
 import {idx,beds,caldera,minePaths,trail} from './terrain.js'
@@ -29,14 +29,14 @@ function route(points){
  return {points:points.map(([x,,z])=>[x,z]),distances}
 }
 const cart=route(alignment(true))
-for(const separate of [false,true]){
- const foot=route(separate?eastWalk():trail)
- const result=accessTrial(separate)
+for(const [separate,contour] of [[false,false],[true,false],[true,true]]){
+ const foot=route(separate?eastWalk(contour):trail)
+ const result=accessTrial(separate,contour)
  const {gates,C,F}=result
  assert.equal(result.n,328)
  assert.equal(result.conflicts,0)
  assert.equal(gates.length,separate?2:1)
- assert.equal(result.initial,separate?35:328)
+ assert.equal(result.initial,contour?24:separate?35:328)
  let nearest=Infinity
  // Independently replay the two centerlines at 20 Hz during joint occupancy.
  for(const a of [-1,1])for(const b of [-1,1])for(const pace of [1.85,4.5]){
@@ -53,3 +53,26 @@ for(const separate of [false,true]){
  assert.ok(separate?nearest>2.6&&Number.isFinite(nearest):nearest===Infinity)
  console.log({separate,...result,nearest})
 }
+
+const curve=stairProfile(true)
+assert.equal(curve.length,991)
+assert.deepEqual(curve[0],stairs[0])
+assert.deepEqual(curve.at(-1),stairs.at(-1))
+assert.deepEqual([curve[720].x,curve[720].z,curve[720].rise],[...minePaths[2][270],0])
+assert.ok(Math.max(...curve.map(p=>p.rise))<1.68)
+assert.ok(accessTrial(true,true).mean<accessTrial(true).mean)
+for(const [i,p] of curve.entries()){
+ assert.ok(!beds[idx(p.x,p.z)]&&!caldera.has(idx(p.x,p.z)))
+ let along=0
+ for(let j=i+1;j<curve.length;j++){
+  const a=curve[j-1],b=curve[j],step=Math.hypot(a.x-b.x,a.z-b.z)
+  along+=step
+  if(j===i+1)assert.ok(Math.abs(a.y-b.y)<=.75*step+1e-8)
+  if(along>2)assert.ok(Math.hypot(p.x-b.x,p.z-b.z)>.85)
+ }
+}
+
+const edges=edgeSurvey(curve)
+assert.ok(Math.max(...edges.slice(0,720).map(p=>p.rise))<2.55)
+assert.equal(Math.max(...edges.map(p=>p.rise)),5)
+assert.ok(Math.max(...edges.map(p=>p.cut))<2)

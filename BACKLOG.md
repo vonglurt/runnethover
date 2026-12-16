@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — eastern contour walk (P0).** Replace the tall stair spans with curved traverses. Compare maximum support height, grade, junction access and waits with the first eastern proposal before adopting a route.
+**Next experiment — full-width quartz trail (P0).** Resolve the five-unit drop at the mine ledge. Sample the entire stair width and check cuts, supports and junctions before making the route walkable.
+
+- [x] Eastern contour preview reduced center support from 9.57 to 1.67. Mean scheduled wait fell to 0.09 seconds.
 
 - [x] Trial earthworks on a terrain copy cleared both cart sweeps. Straight rim apron avoided two protected paddy cells. Verified 85 support pairs.
 

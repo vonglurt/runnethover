@@ -349,3 +349,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled excerpts) — “I’ll compare timed access with a separate walking path, including wait times and whether walkers can still reach the mines from both directions.” “Across 328 paired trips, the eastern route reduced average waiting from about 25 seconds to 0.14 seconds.” “The stairs would need supports up to 9.57 units high, so I’ll keep them in preview and prioritize a route that follows the slope more closely.”
 
 **Assistant** (closing summary, paraphrased) — Both schedules cleared the modeled conflicts. Terrain fit remains open for the eastern path.
+
+**Assistant** (scheduled excerpts) — “I’ll test curved approaches to the quartz trail and compare their support heights, grades and waiting times with the first eastern route.” “The lowest-support design doubled back too tightly for the 0.85-unit path.” “A wider check caught two issues the centerline missed.”
+
+**Assistant** (closing summary, paraphrased) — The revised contour trial lowered center support and waiting time. The reused mine ledge still needs a full-width check.
