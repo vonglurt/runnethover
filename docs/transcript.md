@@ -389,3 +389,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled updates, paraphrased) — Tested pauses and reversals across the joined switchbacks. All 1,296 guarded pairs finished. Deferring handoff to the next tick brought the worst wait to 164.55 seconds. Switched the preview from pears to rice to show 19 unguarded samples below threshold.
 
 **Assistant** (closing update, paraphrased) — Suite, build and Chrome checks passed. Freight remains in preview while a passing refuge is investigated.
+
+**Assistant** (scheduled updates, paraphrased) — The existing trail lacked passing room. Tested a spur inside the middle hairpin using the same 1,296 trips. Worst combined wait fell from 164.55 to 82.35 seconds with minimum sampled spacing of 2.97 units.
+
+**Assistant** (closing update, paraphrased) — Tests, build and Chrome checks passed. Next comes a physical survey of the proposed refuge.

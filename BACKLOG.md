@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — shorter freight waits (P0).** Find a passing refuge on the switchbacks and compare staged reservations with the 164.55 s whole-route wait. Require release, zero sampled clearance breaches and shorter worst wait before live use.
+**Next experiment — refuge footing (P0).** Fit the eastern hairpin spur and a standing pad to copied terrain. Check tread rise, full width, protected cells and loaded clearance. Repeat the wait matrix with actual travel time before live use.
+
+- [x] Tested staged reservations at a proposed refuge. Worst combined wait fell from 164.55 to 82.35 seconds with zero sampled breaches across 1,296 pairs.
 
 - [x] Tested walker holds across both freight junctions. All 1,296 guarded pairs finished with at least 2.96 units of sampled center clearance.
 

@@ -3775,3 +3775,69 @@ Keep freight in preview. Test a passing refuge against the same matrix and requi
 [1] [Dispatch matrix](../mountain-dispatch.test.mjs)
 [2] [Traveler simulation](../mountain-dispatch.js)
 [3] [Chrome checks](../dispatch.browser.mjs)
+
+# 59 · Can a passing refuge shorten the switchback wait?
+
+God Mode · 2026-12-15 · Baseline 39cae00
+*AI development record from paired timing trials and Chrome inspection.*
+
+**Abstract—** Releasing the road at a proposed eastern hairpin refuge reduced the longest combined wait from 164.55 to 82.35 seconds. All 1,296 staged pairs finished above the spacing threshold. The spur still needs a physical survey.
+
+**Index Terms—** freight, passing refuge, dispatch, pedestrian access
+
+## I. Objective
+
+Reduce the worst combined wait while maintaining release and at least 2.6 units between sampled centers.
+
+## II. Equipment and materials
+
+| Item and version | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Simulation | Darwin arm64, 0.05 s steps |
+| Vite 7.3.8 and Playwright Core 1.56.1 | Preview | Chrome 1280 × 800 |
+| Experiment 58 | Control | 18 cart trips, 36 walks, two priority orders |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the repository root run `node mountain-dispatch.test.mjs`. Whole-route reservations produced a 164.55-second maximum wait [1].
+2. Sample the mountain trail every half unit against road and approach points. The greatest observed gap was 2.17 units, below the threshold. Inspect nearby terrain for an unprotected site.
+
+### B. Change one condition
+
+3. Add a proposed spur to (−37.5, −23.5). When a walker enters first, release the reservation at the refuge and wait there until the cart finishes. Preserve cart-first behavior [2].
+4. Include the walk out and back in the simulation. Sum each traveler’s stationary queue time per pair. Check the centerline against protected cells.
+
+### C. Verify
+
+5. Repeat `node mountain-dispatch.test.mjs`, then run `make test` and `node_modules/.bin/vite build`. With Vite on port 4173 run `REFUGE=/tmp/refuge59.png node dispatch.browser.mjs`. Compare both modes and return to walking [3].
+
+## IV. Results
+
+**TABLE I. Matched simulations [1]**
+
+| Reservation | Finished | Minimum spacing (units) | Maximum combined wait (s) |
+|---|---:|---:|---:|
+| Whole route | 1,296 | 2.966 | 164.55 |
+| Refuge | 1,296 | 2.966 | 82.35 |
+
+Maximum staged waits were 53.85 seconds for carts and 28.50 for walkers. Tests, build and Chrome checks passed.
+
+![Pink spur inside the eastern hairpin, with waiting time comparison](59-refuge.png)
+
+*Fig. 1. The rice trail reversal shows a cart wait of 45.4 seconds with the refuge. The walker waits 26.9 seconds.*
+
+## V. Discussion and limitations
+
+A walker arriving first now waits partway through the climb. Combined queue time excludes movement along the spur. The timing model assumes horizontal travel at walking speed. The preview leaves live terrain unchanged. Only the centerline was screened for protected cells.
+
+## VI. Conclusion and next experiment
+
+Survey the full spur and standing pad, model stair travel and repeat the clearance and wait checks before live use.
+
+## References
+
+[1] [Paired regression tests](../mountain-dispatch.test.mjs)
+[2] [Reservation handoff](../mountain-dispatch.js)
+[3] [Chrome checks](../dispatch.browser.mjs)

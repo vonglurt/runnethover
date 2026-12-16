@@ -32,13 +32,19 @@ console.log({trials,nearest,longest})
 
 import {installStairs} from './stair-install.js'
 import {throughFreight} from './parking-deck.js'
-import {throughWalk,cartTrip,throughTrial} from './mountain-dispatch.js'
+import {refugeWalk,refuge,throughWalk,cartTrip,throughTrial} from './mountain-dispatch.js'
 installStairs()
 const fit=throughFreight(),trips=fit.runs.map(cartTrip)
+import {idx} from './terrain.js'
+import {protectedSite} from './mountain-works.js'
+assert.ok(!protectedSite(idx(refuge.x,refuge.z)))
+let stagedWait=0,stagedMin=Infinity,maxCart=0,maxWalk=0
 let total=0,failed=0,control=0,min=Infinity,maxWait=0
 for(const a of fit.fork.holds)for(const b of fit.peak.holds)
 for(const up of [true,false])for(const action of ['walk','pause','reverse']){
  const walk=throughWalk(up?a:b,up?b:a,up,action)
+ const turnout=refugeWalk(walk)
+ for(const p of turnout.spur)assert.ok(!protectedSite(idx(p.x,p.z)))
  for(const cart of trips){
   if(throughTrial(walk,cart,false,false).contacts)control++
   for(const first of [true,false]){
@@ -47,6 +53,13 @@ for(const up of [true,false])for(const action of ['walk','pause','reverse']){
    if(t.contacts)failed++
    min=Math.min(min,t.nearest)
    maxWait=Math.max(maxWait,t.wait)
+   const trial=throughTrial(walk,cart,first,true,turnout)
+   assert.ok(trial.done&&trial.contacts===0)
+   assert.ok(first?trial.wait===t.wait:trial.cartWait>0&&trial.walkWait>0)
+   stagedWait=Math.max(stagedWait,trial.wait)
+   stagedMin=Math.min(stagedMin,trial.nearest)
+   maxCart=Math.max(maxCart,trial.cartWait)
+   maxWalk=Math.max(maxWalk,trial.walkWait)
    total++
   }
  }
@@ -55,3 +68,6 @@ console.log({total,failed,min,maxWait,control})
 assert.equal(total,1296)
 assert.equal(failed,0)
 assert.ok(control>0)
+
+console.log({stagedWait,stagedMin,maxCart,maxWalk})
+assert.ok(stagedWait<maxWait&&stagedMin>=2.6)

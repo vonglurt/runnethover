@@ -1,7 +1,7 @@
 import {parkingDeck,throughFreight} from './parking-deck.js'
 import {approaches} from './mountain-approach.js'
 import {staging} from './mountain-staging.js'
-import {dispatchTrial,throughWalk,throughTrial,cartTrip} from './mountain-dispatch.js'
+import {refugeWalk,refuge,dispatchTrial,throughWalk,throughTrial,cartTrip} from './mountain-dispatch.js'
 import {installStairs} from './stair-install.js'
 import {foundationView,addStairs} from './stair-view.js'
 import {accessTrial,stairProfile} from './mountain-access.js'
@@ -821,7 +821,7 @@ function inspectParking(id){
 }
 let freightFit
 let holdTrial
-function inspectThrough(action){
+function inspectThrough(action,staged=false){
  freightFit??=throughFreight()
  const {points,flags}=freightFit.runs[0]
  holdTrial=null
@@ -829,7 +829,9 @@ function inspectThrough(action){
   const {fork,peak,runs}=freightFit
   const cart=cartTrip(runs[0])
   const walk=throughWalk(fork.holds.find(h=>h.from==='rice'),peak.holds.find(h=>h.from==='iron'),true,action)
-  holdTrial={action,...throughTrial(walk,cart,false),control:throughTrial(walk,cart,false,false).contacts}
+  const turnout=refugeWalk(walk)
+  const split=staged?throughTrial(walk,cart,false,true,turnout):null
+  holdTrial={action,split,turnout,...throughTrial(walk,cart,false),control:throughTrial(walk,cart,false,false).contacts}
  }
  const plate=new T.Object3D()
  let n=0
@@ -842,6 +844,21 @@ function inspectThrough(action){
   worksLayer.setMatrixAt(n,plate.matrix)
   const overlap=!action&&flags.subarray(i,i+5).some(f=>f&8)
   worksLayer.setColorAt(n++,new T.Color(overlap?0xfd5583:0xffc344))
+ }
+ if(staged){
+  const {start}=holdTrial.turnout
+  plate.position.set((start.x+refuge.x)/2,start.y,(start.z+refuge.z)/2)
+  plate.lookAt(refuge.x,start.y,refuge.z)
+  plate.scale.set(.9,.12,Math.hypot(refuge.x-start.x,refuge.z-start.z))
+  plate.updateMatrix()
+  worksLayer.setMatrixAt(n,plate.matrix)
+  worksLayer.setColorAt(n++,new T.Color(0xe34e97))
+  plate.position.set(refuge.x,start.y,refuge.z)
+  plate.rotation.set(0,Math.PI/4,0)
+  plate.scale.set(2,.14,2)
+  plate.updateMatrix()
+  worksLayer.setMatrixAt(n,plate.matrix)
+  worksLayer.setColorAt(n++,new T.Color(0xe34e97))
  }
  if(action)for(const p of [...freightFit.fork.holds,...freightFit.peak.holds]){
   plate.position.set(p.x,p.y+.1,p.z)
@@ -1112,7 +1129,14 @@ function refresh(){
      $('title').textContent='Rice trail to Rim · '+(action==='reverse'?'Turn back':'Pause')
      tip='Teal walker stops · Cart waits '+wait.toFixed(1)+' s · Closest '+nearest.toFixed(2)+
       ' · Samples below 2.6 with hold '+contacts+' / without '+control
-     button(action==='reverse'?'Try pause':'Turn back',()=>inspectThrough(action==='reverse'?'pause':'reverse'))
+     const {split}=holdTrial
+     if(split){
+      $('title').textContent='Passing refuge · '+(action==='reverse'?'Turn back':'Pause')
+      tip='Pink spur · Cart wait '+wait.toFixed(1)+' → '+split.cartWait.toFixed(1)+' s · Walker waits '+
+       split.walkWait.toFixed(1)+' s · Closest '+split.nearest.toFixed(2)+' · Below 2.6 '+split.contacts+' · Timing trial'
+     }
+     button(split?'Whole route':'Try refuge',()=>inspectThrough(action,!split))
+     button(action==='reverse'?'Try pause':'Turn back',()=>inspectThrough(action==='reverse'?'pause':'reverse',!!split))
      button('Route map',()=>inspectThrough())
     }else button('Walker holds',()=>inspectThrough('reverse'))
     button('Back to bay',()=>inspectBay(landing,bayNumber,true))

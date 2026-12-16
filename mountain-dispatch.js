@@ -136,23 +136,48 @@ export function cartTrip({points}){
  return Array.from({length:steps+1},(_,i)=>sample(road,length*i/steps))
 }
 
-export function throughTrial(walk,cart,cartFirst,guard=true){
+export function throughTrial(walk,cart,cartFirst,guard=true,turnout=null){
+ const staged=turnout&&!cartFirst
+ if(staged)walk=turnout.path
  const gate=crossing(),order=cartFirst?['cart','walk']:['walk','cart']
  const paths={walk,cart},index={walk:0,cart:0}
- let nearest=Infinity,contacts=0,wait=0
+ let nearest=Infinity,contacts=0,wait=0,cartWait=0,walkWait=0
  for(let tick=0;tick<walk.length+cart.length;tick++){
   const a=walk[index.walk],b=cart[index.cart]
   const gap=Math.hypot(a.x-b.x,a.z-b.z)
   nearest=Math.min(nearest,gap)
   if(gap<clearance)contacts++
-  if(index.walk===walk.length-1&&index.cart===cart.length-1)return {nearest,contacts,wait,done:true}
+  if(index.walk===walk.length-1&&index.cart===cart.length-1)return {nearest,contacts,wait,cartWait,walkWait,done:true}
   let finished
   for(const id of order){
    if(index[id]===paths[id].length-1)continue
-   if(guard&&!gate.request(id)){wait+=dt;continue}
-   if(++index[id]===paths[id].length-1)finished=id
+   if(guard&&!gate.request(id)){
+    wait+=dt
+    if(id==='cart')cartWait+=dt
+    else walkWait+=dt
+    continue
+   }
+   index[id]++
+   if(index[id]===paths[id].length-1||staged&&id==='walk'&&index.walk===turnout.stop)finished=id
   }
   if(finished)gate.leave(finished)
  }
  return {nearest,contacts,wait,done:false}
+}
+
+// Candidate turnout inside the eastern hairpin. The spur is a timing
+// model only until its stair profile and supports have been surveyed.
+export const refuge={x:-37.5,z:-23.5}
+export function refugeWalk(walk){
+ let at=0,best=Infinity
+ for(const [i,p] of walk.entries()){
+  const d=Math.hypot(p.x-refuge.x,p.z-refuge.z)
+  if(d<best){best=d;at=i}
+ }
+ const start=walk[at],steps=Math.ceil(best/(pace*dt))
+ const spur=Array.from({length:steps},(_,i)=>{
+  const t=(i+1)/steps
+  return {x:start.x+(refuge.x-start.x)*t,z:start.z+(refuge.z-start.z)*t}
+ })
+ return {spur,start,stop:at+steps,path:walk.slice(0,at+1).concat(spur,spur.slice(0,-1).reverse(),walk.slice(at))}
 }

@@ -44,7 +44,15 @@ try{
      await p.waitForTimeout(500)
      await p.screenshot({path:process.env.HOLDS})
     }
+    await click('Try refuge')
+    assert.match(await tip(),/Pink spur .*Walker waits .*Below 2.6 0/)
+    if(process.env.REFUGE){
+     await p.waitForTimeout(500)
+     await p.screenshot({path:process.env.REFUGE})
+    }
     await click('Try pause')
+    assert.match(await tip(),/Below 2.6 0/)
+    await click('Whole route')
     assert.match(await tip(),/with hold 0/)
     await click('Route map','Back to bay')
    }
