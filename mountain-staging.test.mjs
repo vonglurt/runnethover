@@ -101,3 +101,16 @@ assert.ok(Number.isFinite(built.cover)&&built.cover>=4)
 assert.equal(built.footing.blocked.size,0)
 assert.deepEqual(built.access.filter(r=>r.step>1).map(r=>r.to),['quartz'])
 assert.deepEqual(before,heights)
+
+import {quartzBypass} from './quartz-bypass.js'
+const bypass=quartzBypass(built,joined)
+const {space,overlap,lip,step,cover}=bypass
+console.log('Quartz bypass',{space,overlap,lip,step,cover})
+assert.equal(bypass.blocked.size,0)
+assert.ok(bypass.checks.every(c=>c.cut===0))
+assert.equal(space.terrain+space.posts+space.overhead+overlap,0)
+assert.ok(lip<=.15&&step<=.15)
+assert.equal(cover,built.cover)
+assert.equal(bypass.path.at(-1).y,bypass.join.y)
+assert.ok(bypass.supports.every(p=>built.surface(p.x,p.z)===undefined&&p.rise>0))
+assert.deepEqual(before,heights)

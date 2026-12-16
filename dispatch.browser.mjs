@@ -45,6 +45,14 @@ try{
      await p.waitForTimeout(500)
      await p.screenshot({path:process.env.BUILT})
     }
+    await click('Try bypass')
+    assert.match(await tip(),/Teal boardwalk .*Largest rise 0.12 .*Channel cover 5.10/)
+    if(process.env.BYPASS){
+     await p.waitForTimeout(500)
+     await p.screenshot({path:process.env.BYPASS})
+    }
+    await click('Original cut')
+    assert.match(await tip(),/Quartz step 5.25/)
     await click('Full road','Route map','Walker holds')
     assert.match(await tip(),/Cart waits .*with hold 0 .*without 19/)
     if(process.env.HOLDS){

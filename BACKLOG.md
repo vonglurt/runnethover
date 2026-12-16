@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — restore Quartz access (P0).** Resolve the 5.25-unit grade break beside the Rim parking branches on copied terrain. Test a contour bypass or raised trail, full-width walker clearance from posts and deck, irrigation cover and all 18 wheel sweeps. Keep live terrain unchanged until verified.
+**Next experiment — walk the Quartz bypass (P0).** Connect the trial boardwalk to the remaining mine path in a copied route. Test both directions with a pack, the eastern stair join, Rim dispatch holds and loaded cart clearance at the shared landing before live integration.
+
+- [x] Surveyed a curved Quartz boardwalk on copied terrain. Cleared 798 walker samples, kept 5.10 units of channel cover and preserved all 18 freight wheel sweeps. Original and bypass views available.
 
 - [x] Assembled a supported freight road trial with 280 posts. All 18 wheel sweeps remained on deck. Channel cover measured 5.10. Rim access survey found a Quartz trail break.
 

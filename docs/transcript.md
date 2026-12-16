@@ -425,3 +425,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled updates, paraphrased) — Built the supported road on copied terrain. All 18 wheel sweeps stayed on the deck. The Rim-to-Quartz trail showed a 5.25-unit drop. The preview marks the crossing in red.
 
 **Assistant** (closing update, paraphrased) — Tests, build and Chrome checks passed. Channel cover measured 5.10 units. Quartz access needs correction before integration.
+
+**Assistant** (scheduled updates, paraphrased) — Tested a curved boardwalk between the caldera and parking bays. All 798 walker samples cleared. Maximum section rise was 0.12 units and channel cover remained 5.10. Added a comparison with the original cut.
+
+**Assistant** (closing update, paraphrased) — Tests, build and Chrome walkthrough passed. The boardwalk stays in preview pending two-way travel and eastern stair checks.

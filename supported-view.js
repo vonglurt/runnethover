@@ -2,7 +2,7 @@ import * as T from 'three/webgpu'
 import {addStairs} from './stair-view.js'
 import {idx} from './terrain.js'
 
-export function supportedView(model,fit){
+export function supportedView(model,fit,bypass=null){
  const scene=new T.Scene()
  scene.background=new T.Color(0x87c8c9)
  const sun=new T.DirectionalLight(0xffefd2,2.2)
@@ -23,14 +23,15 @@ export function supportedView(model,fit){
   tiles.setColorAt(n++,new T.Color(color))
  }
  for(let x=-72;x<-16;x++)for(let z=-43;z<1;z++){
-  const y=model.ground(x,z)
+  const y=(bypass??model).ground(x,z)
   box(x+.5,(y-5)/2,z+.5,1,y+5,1,fit.floor.has(idx(x,z))?0x996948:y>18?0x888576:0x76975a)
  }
  for(const {x,z,base,rise} of model.supports)box(x,base+rise/2,z,.15,rise,.15,0x613b24)
  const {path,supports,pad}=model.footing
  addStairs(scene,{path,supports})
  box(pad.x,pad.y,pad.z,1,.12,1,0xea568b)
- for(const {step,where} of model.access)if(step>1){
+ if(bypass)addStairs(scene,{path:bypass.path,supports:bypass.supports,tint:0x34dfca})
+ else for(const {step,where} of model.access)if(step>1){
   const [x,y,z]=where
   box(x,y+step/2,z,.35,step,.35,0xed3048)
   box(x,y+step+.3,z,.9,.6,.9,0xed3048)

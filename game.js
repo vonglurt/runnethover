@@ -1,3 +1,4 @@
+import {quartzBypass} from './quartz-bypass.js'
 import {supportedRoad} from './supported-road.js'
 import {supportedView} from './supported-view.js'
 import {refugeFooting} from './refuge-footing.js'
@@ -823,16 +824,21 @@ function inspectParking(id){
  goalAngle=angle=.08
 }
 let freightFit
-let joinedRoad,joinedView,rimDetail
-function inspectSupports(detail=false){
+let joinedRoad,joinedView,rimDetail,bypassFit,bypassView,showBypass
+function inspectSupports(detail=false,bypass=false){
  joinedRoad??=supportedRoad(freightFit)
  joinedView??=supportedView(joinedRoad,freightFit)
+ showBypass=bypass
+ if(bypass){
+  bypassFit??=quartzBypass(joinedRoad,freightFit)
+  bypassView??=supportedView(joinedRoad,freightFit,bypassFit)
+ }
  rimDetail=detail
- survey(...(detail?[-37,20,-34]:[-45,10,-22]))
+ survey(...(bypass?[-40,22,-36]:detail?[-37,20,-34]:[-45,10,-22]))
  area=37
  scanMode=11
  center.copy(dest)
- goalZoom=zoom=detail?.42:1.25
+ goalZoom=zoom=bypass?.57:detail?.42:1.25
  goalAngle=angle=detail?-.55:0
 }
 let footing,footingView
@@ -1202,6 +1208,12 @@ function refresh(){
     $('title').textContent=rimDetail?'Rim · Quartz crossing':'Supported road · Trial'
     tip=supports.length+' posts · Off deck '+off+' · Wheel gap '+cross.toFixed(2)+' · Channel cover '+cover.toFixed(2)+
      ' · Red marks Quartz step '+quartz.step.toFixed(2)
+    if(showBypass){
+     $('title').textContent='Rim · Quartz bypass'
+     tip='Teal boardwalk · '+bypassFit.supports.length+' posts · Largest rise '+bypassFit.step.toFixed(2)+
+      ' · Landing lip '+bypassFit.lip.toFixed(2)+' · Channel cover '+bypassFit.cover.toFixed(2)+' · Trial only'
+    }
+    if(rimDetail)button(showBypass?'Original cut':'Try bypass',()=>inspectSupports(true,!showBypass))
     button(rimDetail?'Full road':'Quartz crossing',()=>inspectSupports(!rimDetail))
     button('Route map',()=>inspectThrough())
     break
@@ -1806,5 +1818,5 @@ renderer.setAnimationLoop(()=>{
   if(!paused)elapsed+=dt
   drawPractice(renderer,exercise,elapsed,view)
  }else if(area===24)drawRoom(renderer,queue,stage)
- else renderer.render(area===37&&scanMode===11?joinedView:area===37&&scanMode===10?footingView.scene:area===37&&scanMode===5?foundation.scene:scene,camera)
+ else renderer.render(area===37&&scanMode===11?(showBypass?bypassView:joinedView):area===37&&scanMode===10?footingView.scene:area===37&&scanMode===5?foundation.scene:scene,camera)
 })

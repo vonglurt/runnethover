@@ -19,7 +19,7 @@ export function foundationView({path,floor,ground,supports,cut,fill,pad}){
  return {scene,path,cut,fill,posts:supports.length,space}
 }
 
-export function addStairs(scene,{path,supports,floor,ground,pad}){
+export function addStairs(scene,{path,supports,floor,ground,pad,tint}){
  const tiles=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial(),path.length+supports.length+(ground?1215:0))
  const block=new T.Object3D()
  let n=0
@@ -45,7 +45,7 @@ export function addStairs(scene,{path,supports,floor,ground,pad}){
   block.position.set((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2)
   block.lookAt(b.x,b.y,b.z)
   block.scale.set(stairWidth,.12,Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)+.06)
-  add(i%5===0?0xd59348:0xf4c477)
+  add(tint??(i%5===0?0xd59348:0xf4c477))
  }
  tiles.count=n
  scene.add(tiles)

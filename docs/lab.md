@@ -4381,3 +4381,71 @@ Restore Quartz access around the parking cut and check walker clearance from pos
 [1] [Staging checks](../mountain-staging.test.mjs)
 [2] [Supported surface](../supported-road.js)
 [3] [Browser verification](../dispatch.browser.mjs)
+
+# 68 · Can a boardwalk bypass the Quartz parking cut?
+
+God Mode · 2026-12-16 · Baseline 478c143
+*AI development record from copied terrain and Chrome inspection.*
+
+**Abstract—** A curved boardwalk skirted the 5.25-unit terrain break with a maximum rise of 0.12 units between sections. All 798 walker samples cleared modeled obstructions. The route remains a preview pending end-to-end travel checks.
+
+**Index Terms—** caldera rim, mine access, boardwalk, irrigation
+
+## I. Objective
+
+Restore a continuous walking surface across the damaged section while preserving road geometry and irrigation cover.
+
+## II. Equipment and materials
+
+| Item and version | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Geometry | Darwin arm64, copied quarter-unit terrain |
+| Vite 7.3.8 and Playwright Core 1.56.1 | Preview | Chrome 1280 × 800 |
+| Experiment 67 | Control | Supported road and original Quartz trail |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the repository root run `node mountain-staging.test.mjs`. The original Quartz centerline crosses a 5.25-unit step beside the parking branches [1].
+
+### B. Change one condition
+
+2. Fit three cubic curves from the Rim to station 21 of the Quartz trail. Bound the height from both ends. Clip 0.85-unit-wide treads against the terrain and lower six unprotected cells on a copy [2].
+3. Place 17 supports outside the channel and freight footprint. Sample walker clearance, deck overlap and the shared landing. Compare conduit cover with the control.
+
+### C. Verify
+
+4. Repeat staging checks through `make test` and run `node_modules/.bin/vite build`. With Vite on port 4173 run `BYPASS=/tmp/bypass68.png node dispatch.browser.mjs`. Toggle Try bypass and Original cut in Quartz crossing [3].
+
+## IV. Results
+
+**TABLE I. Copied boardwalk geometry [1]**
+
+| Measure | Result |
+|---|---:|
+| Walker samples clear | 798 of 798 |
+| Maximum section rise | 0.120 units |
+| Maximum landing lip | 0.110 units |
+| Deck overlap beyond landing | 0 samples |
+| Channel cover | 5.10 units |
+
+All 18 freight wheel sweeps stayed on the unchanged deck. Tests, build and Chrome walkthrough passed.
+
+![Teal boardwalk curving above the gold Rim parking approaches](68-bypass.png)
+
+*Fig. 1. The boardwalk crosses the hillside above the parking cut and rejoins the mine trail.*
+
+## V. Discussion and limitations
+
+The original drop remains visible in the control. The bypass covers the affected section only. The survey checks the tread footprint and a standing walker. It excludes loaded packs, moving traffic at the landing and structural loads. Live terrain and route choices are unchanged.
+
+## VI. Conclusion and next experiment
+
+Join the boardwalk to the remaining mine route on a copy. Walk both ways with a pack and check the eastern stairs and dispatch holds.
+
+## References
+
+[1] [Staging checks](../mountain-staging.test.mjs)
+[2] [Boardwalk model](../quartz-bypass.js)
+[3] [Browser comparison](../dispatch.browser.mjs)
