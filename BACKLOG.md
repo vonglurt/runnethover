@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — eastern stair foundations (P0).** Simulate grading and support under the full tread footprint. Preserve the quartz junction, lake, rice beds and existing trail. Check walkable headroom before opening the connection.
+**Next experiment — eastern walking connection (P0).** Integrate the trial deck from High pass to Quartz vein. Verify the animated walker, carried ore, scenery, signposts, reset and both directions. Preserve the rim route.
+
+- [x] Tested copied stair foundations, three inspection views and 3,383 walker clearance samples per direction.
 
 - [x] Widened the quartz shelf by five cells. Verified all 83 tread cells in both directions and the ore delivery loop.
 

@@ -357,3 +357,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled excerpts) — “I’ll check the full width of the quartz trail and test a small realignment at the five-unit drop, keeping the mine junction and lake banks fixed.” “Checking every stair plate against the voxels found a second gap that the earlier edge samples missed.” “Both directions passed the full-width check across all 83 quartz trail cells.”
 
 **Assistant** (closing summary, paraphrased) — The wider shelf retained ore deliveries. Foundation checks remain for the separate eastern approach.
+
+**Assistant** (scheduled excerpts) — “I’ll test the eastern stair foundations on a terrain copy and check whether walkers have enough room at the bends and mine junction.” “The walker check found conflicts where the stairs double back.” “The revised model cleared 3,383 sampled positions, with both endpoints still at ground level.”
+
+**Assistant** (closing summary, paraphrased) — Three inspection views passed in Chrome. Animated walking and ore transport remain next.

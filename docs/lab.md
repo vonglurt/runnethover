@@ -3255,3 +3255,67 @@ Keep the widened shelf. Simulate foundations for the eastern stairs before intro
 [1] [Tread clipping](../stair-width.js)
 [2] [Route tests](../mountain-access.test.mjs)
 [3] [Ore delivery check](../mine-walk.browser.mjs)
+
+# 51 · Can the eastern stair foundations clear a walker at the turns?
+
+God Mode · 2026-12-15 · Baseline 332da36
+*AI record from copied terrain, simulated clearance and Chrome inspection.*
+
+**Abstract—** Local adjustments across tight turns cleared 3,383 sampled positions in each direction. The isolated stair trial uses 226 posts and leaves all live heights unchanged. Animated travel remains untested.
+
+**Index Terms—** stair foundations, switchbacks, walker clearance, quartz junction
+
+## I. Objective
+
+Test the approach from High pass to the existing quartz path. Preserve roads, water, beds and endpoints while clearing the tread and standing walker.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Clearance | 721 stations, 0.85 tread width |
+| Chrome and Three 0.180.0 | Isolated model | 1280 × 800, three viewpoints |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. In the repository root inspect the contour approach from experiment 50. Stop at quartz path sample 270. The ungraded approach intersected terrain. A short landing left part of the walker footprint inside the shelf.
+
+### B. Change one condition
+
+2. Extend the level landing to 16 stations. A global slope adjustment lifted High pass by 4.67 units. Restrict the slope constraint to pairs within 1.1 horizontal units and propagate changes until stable. Use a maximum rise of 0.55 per unit across neighboring bends.
+3. Copy the voxel array. Grade eligible columns to a quarter unit below their lowest tread contact, rounded down. Seat posts beneath the deck. Sample a 0.4-radius footprint at intervals up to 0.04, checking terrain, posts above lower-leg height and elevated path stations [1].
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. Start `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Run `CAPTURE=/tmp/landing- node mountain-freight.browser.mjs`. In Contour walk choose Foundations and cycle through Next landing.
+
+## IV. Results
+
+**TABLE I. Trial walker checks**
+
+| Direction | Samples | Terrain | Posts | Overhead |
+|---|---:|---:|---:|---:|
+| Toward quartz | 3,383 | 0 | 0 | 0 |
+| Toward High pass | 3,383 | 0 | 0 | 0 |
+
+The copy required 88 cuts and 82 fills. The tallest post measured 1.69 units. Both endpoints retained ground elevation. Tests detected an inserted obstruction and ungraded terrain. The live array matched its original values. Tests, browser navigation and build passed.
+
+![Timber stairs on short posts wrapping around a copied upper hillside](51-foundations.png)
+
+*Fig. 1. The upper bend in the isolated Foundations view.*
+
+## V. Discussion and limitations
+
+The clearance model approximates a standing walker. It excludes animated limbs, ore packs, live scenery and signposts. Headroom checks sample the elevated path centerline. The trial does not change live walking or freight.
+
+## VI. Conclusion and next experiment
+
+Test animated travel and ore collection on the new connection while retaining the existing rim route.
+
+## References
+
+[1] [Foundation and clearance model](../stair-foundation.js)
+[2] [Preservation checks](../stair-foundation.test.mjs)
+[3] [Trial scene](../stair-view.js)

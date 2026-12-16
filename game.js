@@ -1,3 +1,4 @@
+import {foundationView} from './stair-view.js'
 import {accessTrial,stairProfile} from './mountain-access.js'
 import {surveyWidth,stairWidth} from './stair-width.js'
 import {earthworks} from './mountain-works.js'
@@ -767,6 +768,18 @@ function setRoadOverlay(path){
  }
  overlay.instanceMatrix.needsUpdate=true
 }
+let foundation,detail=0
+function inspectFoundation(i){
+ foundation??=foundationView()
+ detail=i
+ const p=foundation.path[[299,474,690][i]]
+ survey(p.x,p.y,p.z)
+ area=37
+ scanMode=5
+ center.copy(dest)
+ goalZoom=zoom=.29
+ goalAngle=angle=.64
+}
 let deckMode=false,scanMode=0
 function inspectClimb(index){
  if(index===undefined){
@@ -930,9 +943,18 @@ function refresh(){
     '. Whole route · '+proposal.shared+' shared road cells · Cut '+proposal.cut.toFixed(1)+' · Fill '+proposal.fill.toFixed(1)+' · Paddy overlap '+proposal.rice+'. Preview only.'
   }
   if(deckMode){
+   if(scanMode===5){
+    const {cut,fill,posts,space}=foundation
+    $('title').textContent='Stair trial · '+['Lower bend','Upper bend','Quartz landing'][detail]
+    tip=cut+' cuts · '+fill+' fills · '+posts+' posts. '+space.samples+' walker samples · '+(space.terrain+space.posts+space.overhead)+' possible contacts. Terrain copy.'
+    button('Next landing',()=>inspectFoundation((detail+1)%3))
+    button('Contour walk',()=>{scanMode=4;inspectClimb(leg)})
+    break
+   }
    if(scanMode===4){
     const {shared,east,rise,contour,edge,cut,ledge}=proposal.access
     $('title').textContent=contour?'Contour walk · Trial':'Walking access · Trial'
+    if(contour)button('Foundations',()=>inspectFoundation(0))
     button(contour?'Direct stairs':'Contour walk',()=>{
      previewAccess(!contour)
      inspectClimb(leg)
@@ -1418,5 +1440,5 @@ renderer.setAnimationLoop(()=>{
   if(!paused)elapsed+=dt
   drawPractice(renderer,exercise,elapsed,view)
  }else if(area===24)drawRoom(renderer,queue,stage)
- else renderer.render(scene,camera)
+ else renderer.render(area===37&&scanMode===5?foundation.scene:scene,camera)
 })

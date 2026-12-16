@@ -55,7 +55,17 @@ try{
   await p.waitForTimeout(500)
   await p.screenshot({path:process.env.CAPTURE+'contour.png'})
  }
- await click('Direct stairs')
+ await click('Foundations')
+ assert.match(await p.locator('#tip').innerText(),/3383 walker samples · 0 possible contacts/)
+ for(const label of ['Lower bend','Upper bend','Quartz landing']){
+  assert.ok((await p.locator('#title').innerText()).includes(label))
+  if(process.env.CAPTURE){
+   await p.waitForTimeout(400)
+   await p.screenshot({path:process.env.CAPTURE+label.split(' ')[0]+'.png'})
+  }
+  await click('Next landing')
+ }
+ await click('Contour walk','Direct stairs')
  assert.match(await p.locator('#tip').innerText(),/peak 9.57/)
  await click('Section view','Walking trail','Previous','Caldera','Start climb','Next bend')
  assert.match(await p.locator('#tip').innerText(),/Elevation/)

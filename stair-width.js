@@ -13,7 +13,7 @@ function clip(points,axis,boundary,sign){
  }
  return result
 }
-export function surveyWidth(stairs){
+export function surveyWidth(stairs,ground=height,visit=null){
  return stairs.slice(1).map((b,i)=>{
   const a=stairs[i],dx=b.x-a.x,dz=b.z-a.z,dy=b.y-a.y
   const w=stairWidth/2/Math.hypot(dx,dz),extend=.03/Math.hypot(dx,dy,dz)
@@ -34,7 +34,8 @@ export function surveyWidth(stairs){
    if(!polygon.length)continue
    cells.push(idx(x,z))
    for(const [,,y] of polygon){
-    const gap=y-height(x,z)
+    visit?.(idx(x,z),y)
+    const gap=y-ground(x,z)
     rise=Math.max(rise,gap)
     cut=Math.max(cut,-gap)
    }
