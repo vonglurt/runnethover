@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — Staggered eastern departures (P0).** Test separate exit bays and release rules so a walker can finish before an opposing traveler arrives. Compare the 68-second maximum stop with delayed and absent partners. Preserve spacing, clear carts and both exits. Keep live freight off.
+**Next experiment — Eastern return trips (P0).** Test an arrival bay occupant turning back while a second walker starts late. Compare simultaneous, delayed and absent partners with the one-way rule. Require clear exits, cart order and spacing before integrating with walking. Keep live freight off.
+
+- [x] Separate eastern arrival bays and one-way release rules. All 1,088 schedules finished. Longest stop was 41 seconds. A 60-second start offset with no pause required no waiting.
 
 - [x] Added a two-walker passing place and close replay under Fit treads. All 336 paired trials finished with minimum gaps of 1.223 between walkers and 3.082 to carts. The trial assumes a known pair.
 

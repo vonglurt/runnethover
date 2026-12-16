@@ -433,3 +433,32 @@ for(let mask=0;mask<8;mask++)for(const late of [false,true]){
 assert.equal(pairsPassed,336)
 assert.deepEqual(before,heights)
 console.log('Eastern turnout',passing.supports.length,{pairsPassed,minPassing,minCartGap,maxPassingWait})
+
+import {easternExits} from './eastern-exits.js'
+const exits=easternExits(passing,joined,bypass.ground)
+console.log('Exit branches',exits.lanes.map(l=>[l.cut,l.protected,l.supports.length]))
+assert.ok(exits.lanes.every(l=>!l.protected&&!l.cut))
+assert.ok(exits.runs.length===18&&exits.runs.every(r=>r.every(n=>!n)))
+let departures=0,exitGap=Infinity,exitCartGap=Infinity,maxStop=0,longDelay=0
+for(const first of [0,1])for(const pause of [false,true])
+for(const delay of [0,2,12,27,28,29,30,31,32,33,34,35,36,37,60,90,Infinity])
+for(let mask=0;mask<8;mask++)for(const late of [false,true]){
+ const q=exits.trial(first,delay,pause,mask,late)
+ assert.ok(q.done&&q.contacts===0&&q.peopleGap>=.8&&q.walkerGap>=2.6)
+ assert.deepEqual(q.order,late?[3,1,2]:[2,3,1])
+ assert.equal(q.events.filter(e=>e.finish).length,Number.isFinite(delay)?5:4)
+ for(const [i,path] of q.paths.entries()){
+  const end=exits.lanes[i?1-first:first].path.at(-1)
+  assert.ok(Math.hypot(path.at(-1).x-end.x,path.at(-1).z-end.z)<1e-6)
+ }
+ if(!pause&&delay>=60)assert.ok(q.firstFinish<delay&&q.stops.every(n=>!n))
+ if(delay===60)longDelay=Math.max(longDelay,...q.stops)
+ exitGap=Math.min(exitGap,q.peopleGap)
+ exitCartGap=Math.min(exitCartGap,q.walkerGap)
+ maxStop=Math.max(maxStop,...q.stops)
+ departures++
+}
+console.log({departures,exitGap,exitCartGap,maxStop,longDelay})
+assert.equal(departures,1088)
+assert.ok(maxStop<68)
+assert.deepEqual(before,heights)

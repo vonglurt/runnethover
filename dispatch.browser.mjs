@@ -74,7 +74,17 @@ try{
     assert.match(await tip(),/Stop times 8.0 \/ 6.0/)
     await click('Try return')
     assert.match(await tip(),/Walkers 1.22/)
-    await click('Back to treads','Compare times')
+    await click('Arrival bays')
+    assert.match(await tip(),/Second start at 60 s .*Wait 0.00 \/ 0.00/)
+    await click('High pass bay')
+    assert.match(await tip(),/Wait 0.00 \/ 0.00/)
+    if(process.env.EXITS){
+     await p.waitForTimeout(500)
+     await p.screenshot({path:process.env.EXITS})
+    }
+    await click('Solo walk','Rim bay')
+    assert.match(await tip(),/No second walker .*Wait 0.00/)
+    await click('Delayed start','Passing place','Back to treads','Compare times')
     assert.match(await tip(),/Eastern stairs 57.60 s .*Shared road 165.25 s .*Opposing walkers conflict/)
     if(process.env.TIMING)await p.screenshot({path:process.env.TIMING})
     await click('From Rim','6 s pause','Late carts')

@@ -1,3 +1,4 @@
+import {easternExits} from './eastern-exits.js'
 import {easternPassing} from './eastern-passing.js'
 import {dt as queueStep} from './mountain-dispatch.js'
 import {easternTimes} from './eastern-times.js'
@@ -941,7 +942,36 @@ function timeEastern(up=true,action='walk',late=false){
  prev=''
 }
 let passingTrial,passingGroup,passingActors,passingRun
+let exitTrial,exitGroup,exitSnapshot
+function showExit(first=0,delay=60){
+ if(!exitTrial){
+  exitTrial=easternExits(passingTrial,freightFit,bypassFit.ground)
+  exitGroup=group(eastView,0,0,0)
+  for(const {path,supports} of exitTrial.lanes){
+   addStairs(exitGroup,{path:path.slice(0,23),supports,tint:0xf18c63})
+   addStairs(exitGroup,{path:path.slice(22),supports:[],tint:0x58daca})
+  }
+ }
+ exitGroup.visible=true
+ const q=exitTrial.trial(first,delay)
+ exitSnapshot={first,delay,q}
+ for(const [i,{actor,stride}] of passingActors.entries()){
+  actor.visible=!!q.paths[i]
+  if(!actor.visible)continue
+  const path=q.paths[i],p=i?path[0]:path.at(-1),a=i?p:path.at(-2),b=i?path[1]:p
+  actor.position.set(p.x,p.y+.05,p.z)
+  actor.rotation.y=Math.atan2(b.x-a.x,b.z-a.z)
+  stride('Stand',0)
+ }
+ const p=q.paths[0].at(-1)
+ dest.set(p.x+1,p.y+.6,p.z)
+ center.copy(dest)
+ goalAngle=angle=first?.3:-.25
+ goalZoom=zoom=.14
+ prev=''
+}
 function showPassing(action='walk'){
+ if(exitGroup)exitGroup.visible=false
  if(!passingTrial){
   passingTrial=easternPassing(freightFit,eastFit,bypassFit.ground)
   passingGroup=group(eastView,0,0,0)
@@ -956,6 +986,7 @@ function showPassing(action='walk'){
    return {actor,stride:resident(actor,i,parts)}
   })
  }
+ for(const {actor} of passingActors)actor.visible=true
  const result=passingTrial.replay(action)
  passingRun={...result,action,meeting:result.meetings.at(-1),offset:0,playing:false}
  passingGroup.visible=true
@@ -967,6 +998,7 @@ function showPassing(action='walk'){
  prev=''
 }
 function playPassing(delta){
+ if(exitGroup?.visible)return
  const r=passingRun
  if(r.playing){
   r.offset=Math.min(2,r.offset+delta)
@@ -1498,11 +1530,22 @@ function refresh(){
     button('Back to bypass',()=>inspectSupports(true,true))
     break
    }
+   if(scanMode===14&&exitGroup?.visible){
+    const {first,delay,q}=exitSnapshot
+    $('title').textContent=(first?'High pass':'Rim')+' · Arrival bay'
+    tip='First walker finished in '+q.firstFinish.toFixed(2)+' s · '+(delay===Infinity?'No second walker':'Second start at '+delay+' s · Gap '+q.peopleGap.toFixed(2))+
+     ' · Wait '+q.stops.map(n=>n.toFixed(2)).join(' / ')+' s · Trial only'
+    button(first?'Rim bay':'High pass bay',()=>showExit(1-first,delay))
+    button(delay===Infinity?'Delayed start':'Solo walk',()=>showExit(first,delay===Infinity?60:Infinity))
+    button('Passing place',()=>showPassing())
+    break
+   }
    if(scanMode===14&&passingGroup?.visible){
     const r=passingRun
     $('title').textContent='Eastern passing place · '+({walk:'Walk',pause:'Pause',reverse:'Return'})[r.action]
     tip='Minimum gaps · Walkers '+r.peopleGap.toFixed(2)+' · Carts to walkers '+r.walkerGap.toFixed(2)+
      ' · Stop times '+r.waitAtStop.map(n=>n.toFixed(1)).join(' / ')+' s · Two-walker trial'
+    button('Arrival bays',()=>showExit())
     button(r.playing?'Freeze':'Replay passing',()=>{
      if(!r.playing)r.offset=-2
      r.playing=!r.playing

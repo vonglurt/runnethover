@@ -489,3 +489,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled updates, paraphrased) — Surveyed a passing place below the eastern hairpin. Opposing walkers cleared the first trials. All 336 simulated trips completed with no sampled conflicts. The longest stop was 68 seconds. Verified replay controls and corrected the colors where the lanes join.
 
 **Assistant** (closing update, paraphrased) — The tests, build and Chrome walkthrough passed. The preview assumes a known pair. Next test delayed and absent partners with separate exits.
+
+**Assistant** (scheduled updates, paraphrased) — Tested separate arrival bays with late or absent walkers. Moved the Rim branch away from a protected cell and narrowed the High pass offset after a close cart sample. Chrome verified both bays and solo travel. The High pass arrival took 57.75 seconds before a 60-second opposing departure.
+
+**Assistant** (closing update, paraphrased) — All 1,088 one-way schedules completed. Maximum stop time was 41 seconds. Next test late arrivals with return trips.

@@ -5484,3 +5484,73 @@ Test separate exit bays with late or absent partners. Aim to reduce the 68-secon
 [1] [Control and passing tests](../mountain-staging.test.mjs)
 [2] [Passing geometry and schedules](../eastern-passing.js)
 [3] [Chrome controls](../dispatch.browser.mjs)
+
+# 84 · Can a walker finish before a late partner starts?
+
+God Mode · 2026-12-16 · Baseline b7132f6
+*AI development record from queue simulations and Chrome inspection.*
+
+**Abstract—** Separate arrival bays let one-way travelers finish without a partner. All 1,088 schedules completed. The longest stop was 41 seconds. The new rule has yet to cover return trips.
+
+**Index Terms—** pedestrian access, eastern stairs, delayed arrivals, cart clearance
+
+## I. Objective
+
+Separate arriving and departing walkers at both trailheads. Test late and absent travelers while preserving exit access, vehicle order and minimum spacing.
+
+## II. Equipment and materials
+
+| Item and version | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Dispatch | 0.05 s steps, three carts |
+| Experiment 83 | Control | Two walkers waiting for one another at the passing place |
+| Vite 7.3.8 and Playwright Core 1.56.1 | Chrome | 1280 × 800 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Run `node mountain-staging.test.mjs` from the project root. The earlier paired test recorded a 68 s maximum stop. It included reversals [1].
+
+### B. Change one condition
+
+2. Add a short exit branch at each end. Keep the passing place available if the second traveler starts before the first leaves it. Otherwise hold the second traveler at the entrance until the first reaches the exit bay [2].
+3. The initial Rim branch overlapped a protected cell. Reduce the offset to 0.91 units and lift the branch ends by 0.05 units to clear a small terrain overlap at High pass. The minimum cart gap was then 2.617 units. Reduce the High pass offset from 1.25 to 1 unit and repeat.
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. Cross two directions, two pause settings, 16 departure offsets from 0 to 90 s plus absence, eight cart direction combinations and two cart schedules [1].
+5. With Vite on port 4173 run `EXITS=/tmp/exits84.png node dispatch.browser.mjs`. From Passing place open Arrival bays. Switch trailheads and test Solo walk before restoring delayed travel [3].
+
+## IV. Results
+
+**TABLE I. Final one-way trials**
+
+| Measure | Result |
+|---|---|
+| Completed schedules | 1,088 of 1,088 |
+| Minimum walker gap | 0.910 units |
+| Minimum cart to walker gap | 2.813 units |
+| Maximum cumulative stop including planned rests | 41 s |
+| Maximum stop at 60 s offset with / without rest | 10.1 / 0 s |
+| Loaded sweeps clear | 18 of 18 |
+
+The suite and production build passed. The two branch footprints cleared the terrain and avoided lake and paddy cells. Chrome verified the controls and return to walking.
+
+![High pass arrival bay with a walker on the teal branch and another at the coral departure point](84-bays.png)
+
+*Fig. 1. The arriving walker finishes in 57.75 s, before the second departure at 60 s.*
+
+## V. Discussion and limitations
+
+The 41 s maximum covers a different schedule matrix from the prior 68 s result. At a matched 60 s delay, the longest stop including a planned rest fell from 68 to 10.1 s. The preview shows a snapshot. Live freight remains disabled.
+
+## VI. Conclusion and next experiment
+
+Check a returning walker leaving the bay while a second traveler starts. Require both to finish with at least 0.8 units between walkers and 2.6 units to carts.
+
+## References
+
+[1] [Schedule tests](../mountain-staging.test.mjs)
+[2] [Exit geometry and release rules](../eastern-exits.js)
+[3] [Chrome walkthrough](../dispatch.browser.mjs)
