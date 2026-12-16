@@ -1,3 +1,4 @@
+import {staging} from './mountain-staging.js'
 import {dispatchTrial} from './mountain-dispatch.js'
 import {installStairs} from './stair-install.js'
 import {foundationView,addStairs} from './stair-view.js'
@@ -641,7 +642,7 @@ function frame(dt){
  const offset=area===31&&trailSidebar.matches ? (.36*innerWidth-72)*h/innerHeight : 0
  Object.assign(camera,{left:-a*h-offset,right:a*h-offset,top:h,bottom:-h})
  const elevation=190+Math.min(zoom,2)*90
- let distance=area===35?125:area===34?87:250
+ let distance=area===37&&scanMode===7?45:area===35?125:area===34?87:250
  // Shorten the horizontal camera offset when a nearby ridge blocks the walker.
  if(area===31||(area===34&&zoom<2)){
   for(let d=.75;d<=62;d+=.5){
@@ -777,6 +778,44 @@ function setRoadOverlay(path){
   overlay.setMatrixAt(i,plate.matrix)
  }
  overlay.instanceMatrix.needsUpdate=true
+}
+const parking=group(land,0,0,0)
+parking.visible=false
+const layouts=new Map()
+let landing
+function inspectParking(id){
+ if(!layouts.has(id)){
+  const plan=staging(id)
+  if(!plan)return
+  const layer=group(parking,0,0,0)
+  for(const [i,p] of plan.pads.entries()){
+   const {x,z,w,h,top}=p
+   for(let u=x-w;u<x+w;u++)for(let v=z-h;v<z+h;v++){
+    const y=height(u,v)
+    box(layer,0x846447,u+.5,(top+y)/2+.05,v+.5,1,top-y+.1,1)
+   }
+   box(layer,0xe2b579,x,top+.15,z,w*2,.1,h*2)
+   const cart=carts[i].clone()
+   cart.children[carts[i].children.indexOf(crates[i])].visible=true
+   cart.rotation.y=w>h?-Math.PI/2:Math.PI
+   cart.position.set(x,top+.21,z)
+   layer.add(cart)
+  }
+  for(const p of plan.holds){
+   disc(layer,0x30eedc,p.x,p.y+.12,p.z,.94,.94,.1)
+   mesh(layer,'gem',0x30eedc,p.x,p.y+.64,p.z,.48,.78,.48)
+  }
+  layouts.set(id,{...plan,layer})
+ }
+ landing=id
+ for(const [key,plan] of layouts)plan.layer.visible=key===id
+ const rim=id==='peak'
+ survey(...(rim?[-44,21,-33]:[-35,0,-10]))
+ scanMode=7
+ area=37
+ center.copy(dest)
+ goalZoom=zoom=rim?.54:.36
+ goalAngle=angle=.08
 }
 let dispatch
 function inspectDispatch(from='iron',action='reverse',guard=true){
@@ -955,6 +994,7 @@ function refresh(){
  $('tip').style.whiteSpace=area===35?'pre-line':''
  document.body.classList.toggle('walking',area===31)
  document.body.classList.toggle('hiking',area===37||area===36||area===35||area===31||area===32||area===33||area===34)
+ parking.visible=area===37&&scanMode===7
  surveyCart.visible=area===37&&(!deckMode||scanMode===6)
  worksLayer.visible=area===37&&deckMode&&[3,4].includes(scanMode)
  overlay.visible=area===37&&deckMode&&scanMode<5&&scanMode!==3
@@ -971,11 +1011,23 @@ function refresh(){
     '. Whole route · '+proposal.shared+' shared road cells · Cut '+proposal.cut.toFixed(1)+' · Fill '+proposal.fill.toFixed(1)+' · Paddy overlap '+proposal.rice+'. Preview only.'
   }
   if(deckMode){
+   if(scanMode===7){
+    const {pads,holds,signGap}=layouts.get(landing)
+    const rim=landing==='peak'
+    $('title').textContent=(rim?'Rim':'High pass')+' · Parking trial'
+    tip='3 loaded carts · '+holds.length+' teal walker stops · Nearest trail '+Math.min(...pads.map(p=>p.trailGap)).toFixed(2)+
+     ' · Max platform rise '+Math.max(...pads.map(p=>p.rise)).toFixed(2)+'. Sign to proposed road center '+signGap.toFixed(2)+'.'
+    button(rim?'High pass':'Rim parking',()=>inspectParking(rim?'fork':'peak'))
+    button('Dispatch trial',()=>inspectDispatch())
+    button('Caldera',()=>focus(8))
+    break
+   }
    if(scanMode===6){
     const {from,action,guard,nearest,contacts,order,wait}=dispatch
     $('title').textContent='Dispatch trial · '+(guard?'Wait for exit':'Timer')
     tip='From '+from+' · '+({reverse:'Pause 6 s and turn back',pause:'Pause 6 s',walk:'Walk through'})[action]+
      '. Closest gap '+nearest.toFixed(2)+' · '+contacts+' samples below 2.6 · '+order.length+'/3 carts finished. Last cart waited '+wait[2].toFixed(1)+' s.'
+    button('Parking trial',()=>inspectParking('peak'))
     button(guard?'Try timer':'Wait for exit',()=>inspectDispatch(from,action,!guard))
     button(from==='iron'?'From quartz':'From iron',()=>inspectDispatch(from==='iron'?'quartz':'iron',action,guard))
     button('Next scenario',()=>inspectDispatch(from,({reverse:'walk',walk:'pause',pause:'reverse'})[action],guard))

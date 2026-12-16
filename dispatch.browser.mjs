@@ -16,7 +16,17 @@ try{
   await p.waitForTimeout(600)
   await p.screenshot({path:process.env.CAPTURE})
  }
- await click('Try timer')
+ await click('Parking trial')
+ assert.match(await tip(),/2 teal walker stops.*rise 1.75.*center 3.50/)
+ for(const label of ['High pass','Rim parking']){
+  if(process.env.PARK){
+   await p.waitForTimeout(400)
+   await p.screenshot({path:process.env.PARK+(label==='High pass'?'rim':'pass')+'.png'})
+  }
+  await click(label)
+  if(label==='High pass')assert.match(await tip(),/3 teal walker stops.*rise 0.00/)
+ }
+ await click('Dispatch trial','Try timer')
  assert.match(await tip(),/9 samples below/)
  await click('From quartz','Next scenario')
  assert.match(await tip(),/From quartz.*Walk through.*0 samples below/)

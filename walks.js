@@ -22,6 +22,12 @@ export const stops={
  sails:['Sail club',-34,65,'Two sails mark the north shore of Willow Lake.'],
  pier:['South pier',-34,113,'The timber pier reaches back into the lake.']
 }
+export function signPosition(id){
+ if(id==='peak')return [-49.5,-36.5]
+ if(id==='fork')return [-37.5,-14.5]
+ const [,x,z]=stops[id]
+ return [x+.96,z+.46]
+}
 const halfLake=Array.from({length:159},(_,i)=>{
  const {x,z}=lakePoint(lakeLength*(1-(i+1)/160)/2)
  return [x,z]

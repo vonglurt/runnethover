@@ -3448,3 +3448,67 @@ Keep exit-based release for further tests. Locate waiting areas at both ends bef
 [1] [Queue model](../mountain-dispatch.js)
 [2] [Arrival and reversal checks](../mountain-dispatch.test.mjs)
 [3] [Comparison UI](../dispatch.browser.mjs)
+
+# 54 · Where can carts wait off the mountain trails?
+
+God Mode · 2026-12-15 · Baseline 0098c2d
+*AI record from site surveys and Chrome inspection.*
+
+**Abstract—** Three stationary cart positions fit at each end of the proposed route. Five approaching paths have walker holds at least 3.6 units from the road centerline. Two signposts moved. The rim platforms require up to 1.75 units of support. Access curves remain untested.
+
+**Index Terms—** cart parking, walker clearance, mountain staging, trail signs
+
+## I. Objective
+
+Keep the full parked fleet outside walking routes, the proposed freight road, stair foundations and protected ground.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Horizontal clearance | Three loaded carts, 2 × 3 pads |
+| Chrome and Vite 7.3.8 | Parking inspection | 1280 × 800 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the project root review the queue model [1]. Waiting carts had no physical footprint. The rim sign stood 0.46 units from the proposed approach center. High pass measured 1.40.
+
+### B. Change one condition
+
+2. Search dry sites near each landing. Reject protected, stair or road cells. Check each candidate center against every path segment, sign and proposed road including end aprons. Require at least four units between parked centers.
+3. Move both signs outside the approaches. Mark walker holds on the iron, quartz, pear, rice and eastern stair approaches. Steepen the parking camera after the hillside obscured the iron marker.
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. Start `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Run `PARK=/tmp/bays- node dispatch.browser.mjs` and `node mine-walk.browser.mjs`. Open Caldera → Cart survey → Preview road → Dispatch trial → Parking trial.
+
+## IV. Results
+
+**TABLE I. Horizontal distances and platform height differences in game units**
+
+| Landing | Nearest parked center to trail | Sign to proposed road | Maximum rise | Walker holds |
+|---|---:|---:|---:|---:|
+| High pass | 2.96 | 2.50 | 0 | 3 |
+| Rim | 3.67 | 3.50 | 1.75 | 2 |
+
+The parking survey left terrain heights unchanged. Both browser checks, tests and build passed. Four walking trips still supplied one sluice repair.
+
+![Three loaded carts east of the rim with teal markers on both mine approaches](54-parking.png)
+
+*Fig. 1. Teal markers identify the iron and quartz waiting positions. Parking platforms appear only in the trial.*
+
+## V. Discussion and limitations
+
+This static test uses horizontal center distances. The two mine holds cover arrivals from the western and eastern mine branches. The original shared switchbacks still require exclusive access. The trial places carts directly onto the platforms. It does not establish driveable approaches.
+
+## VI. Conclusion and next experiment
+
+Test entry and exit curves with neighboring bays occupied before adopting the layout.
+
+## References
+
+[1] [Dispatch simulation](../mountain-dispatch.js)
+[2] [Parking survey](../mountain-staging.js)
+[3] [Clearance checks](../mountain-staging.test.mjs)

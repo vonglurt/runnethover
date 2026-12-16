@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — mountain waiting areas (P0).** Locate off-road staging for three loaded carts and walker holds at High pass and the rim. Check clearance against both mine trails, signposts and the lake before integrating mountain freight.
+**Next experiment — mountain parking approaches (P0).** Trace entry and exit curves between the proposed apron and each bay. Check turns, grade, parked neighbors and trail crossings. Relocate inaccessible pads before live dispatch.
+
+- [x] Tested three stationary cart positions per landing and five walker holds. Moved the rim and High pass signs clear of the proposed approach.
 
 - [x] High pass ↔ Quartz vein via eastern stairs. Verified 38 directed walks, pack clearance, ore delivery and reset.
 
