@@ -129,6 +129,7 @@ for(const route of routes){
  route.profile=profile
 }
 export function sample(r,d){
+ if(r.sampleAt)return r.sampleAt(d)
  const {x,z,yaw,a,t}=horizontal(r,d)
  if(r.levels){
   const end=r.levels.length-1

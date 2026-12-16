@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — mountain walking loop (P0).** Join the supported High pass–Rim–Quartz hike to the existing eastern stairs in the reversible trial. Check the Quartz turn, total distance, both loop directions, refuge pause and restoration. Keep freight off.
+**Next experiment — mountain trail guidance (P0).** Add a route map to the island road trial showing the loop, direction, walker position, refuge, Rim and Quartz. Check both orientations, pause and resume, narrow screens and restoration.
+
+- [x] Walkable High pass loop via the Rim, Quartz and eastern stairs. Verified four complete circuits, the Quartz turn, refuge stop, early return and restoration.
 
 - [x] Connected High pass and Quartz through the Rim. Verified four round trips, cumulative distance, continuation at the Rim, refuge stops and hillside restoration.
 

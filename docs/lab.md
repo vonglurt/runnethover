@@ -4791,3 +4791,71 @@ Connect the eastern stairs to the hike for a mountain loop. Verify both directio
 [1] [Route comparisons](../mountain-staging.test.mjs)
 [2] [Connected hike](../switchback-walk.js)
 [3] [Browser walkthrough](../island-road.browser.mjs)
+
+# 74 · Can walkers complete a mountain circuit in both directions?
+
+God Mode · 2026-12-16 · Baseline 6d007a4
+*AI development record from route simulations and Chrome inspection.*
+
+**Abstract—** Joining the eastern stairs to the High pass–Quartz hike produced a 271.81-unit circuit. Four simulated walks finished with one refuge stop each. Returning by the same path after Quartz no longer qualifies as a complete loop.
+
+**Index Terms—** mountain loop, mine trail, pedestrian access, route continuity
+
+## I. Objective
+
+Return to High pass via both sides of the mountain, retain distance and direction across Quartz, pause at the refuge and restore the original hillside on exit.
+
+## II. Equipment and materials
+
+| Item and version | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Route simulation | Darwin arm64, 0.025 and 0.083 s steps |
+| Vite 7.3.8 and Playwright Core 1.56.1 | Controls and camera | Chrome 1280 × 800 |
+| Experiment 73 | Control | 176.18-unit hike and separate eastern stairs |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the repository root compare the stair and freight deck elevations at High pass. The stairs started at zero and the deck at 0.06 [1].
+
+### B. Change one condition
+
+2. Continue the hike along the reversed eastern route after Quartz. Blend the height difference over the last unit at High pass. Track the initial direction and both landmarks to distinguish a circuit from retracing the path [2].
+3. Test both directions and speeds, then reverse after Quartz and check that the early return does not earn completion.
+
+### C. Verify
+
+4. Run `node mountain-staging.test.mjs`, `make test` and `node_modules/.bin/vite build`. With Vite on port 4173 run `LOOP=/tmp/loop74.png node island-road.browser.mjs`. The first pause displayed stale text until the next frame. Share the distance formatter across both refresh paths and repeat the checks [3].
+
+## IV. Results
+
+**TABLE I. Mountain circuit checks**
+
+| Measure | Observation |
+|---|---:|
+| Completed simulations | 4 of 4 |
+| Circuit length | 271.812 units |
+| Refuge stops per circuit | 1 |
+| Stairs-first distance to Quartz | 95.635 units |
+| False completions on tested early return | 0 |
+
+Full suite, build and Chrome walkthrough passed.
+
+![Walker approaching Quartz from the eastern stairs with distance remaining](74-loop.png)
+
+*Fig. 1. The stairs-first route shows 3.3 units to Quartz and 179.5 remaining on the circuit.*
+
+## V. Discussion and limitations
+
+The final spur to the mine is shared by both approaches, so the walker briefly retraces it after turning at Quartz. Chrome checked the Rim-first departure and stairs-first crossing through Quartz. Node covered both full circuits. The loop remains in the reversible trial with freight disabled.
+
+## VI. Conclusion and next experiment
+
+Show the circuit and current direction on a trail map. Check both orientations, pause behavior, narrow screens and restoration.
+
+## References
+
+[1] [Route checks](../mountain-staging.test.mjs)
+[2] [Mountain circuit](../switchback-walk.js)
+[3] [Browser walkthrough](../island-road.browser.mjs)

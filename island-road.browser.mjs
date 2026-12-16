@@ -15,6 +15,13 @@ try{
   await p.waitForTimeout(600)
   await p.screenshot({path:process.env.ISLAND})
  }
+ await click('Loop via Rim','Pause')
+ assert.match(await p.locator('#tip').innerText(),/Rim in/)
+ await click('Road overview','Loop via stairs','Hurry')
+ await p.locator('#tip').filter({hasText:/Quartz in [1-4]\./}).waitFor({timeout:90000})
+ if(process.env.LOOP)await p.screenshot({path:process.env.LOOP})
+ await p.locator('#tip').filter({hasText:/Rim in 3[5-8]\./}).waitFor()
+ await click('Pause','Turn around','Road overview')
  for(const label of ['Climb from High pass','Descend from Rim']){
   await click(label,'Hurry','Refuge approach')
   await p.locator('#title').filter({hasText:'Resting at the refuge'}).waitFor()

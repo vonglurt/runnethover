@@ -235,3 +235,45 @@ startLeg(climb,-1,legs)
 assert.equal(legs.d,climb.length)
 assert.ok(legs.fast&&Math.abs(legs.steps-trip.route.length)<1e-6)
 console.log('Connected round trip',2*hikeRoute.length)
+
+import {mountainLoop,completedLoop} from './switchback-walk.js'
+const loop=mountainLoop(hikeRoute,trip.eastern)
+for(const station of [loop.mine,loop.rim]){
+ const a=sample(loop,station-.001),b=sample(loop,station+.001)
+ assert.ok(Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)<.005)
+}
+for(const dir of [1,-1])for(const fast of [false,true]){
+ const w=startLeg(loop,dir)
+ w.fast=fast
+ let rests=0
+ for(let i=0;w.route&&i<7000;i++){
+  advanceSwitchback(w,fast?.083:.025)
+  const p=sample(loop,w.d)
+  assert.ok(Number.isFinite(p.y+p.x+p.z+p.yaw))
+  if(w.paused){
+   assert.equal(w.d,loop.refuge)
+   rests++
+   w.paused=false
+  }
+ }
+ assert.equal(rests,1)
+ assert.equal(w.at,'fork')
+ assert.ok(completedLoop(w))
+ assert.deepEqual([...w.seen],dir===1?['fork','peak','quartz']:['fork','quartz','peak'])
+ assert.ok(Math.abs(w.steps-loop.length)<1e-6)
+}
+console.log('Mountain loop',loop.length,loop.mine,loop.length-loop.mine)
+const begin=sample(loop,0),end=sample(loop,loop.length)
+assert.ok(Math.hypot(begin.x-end.x,begin.y-end.y,begin.z-end.z)<1e-6)
+
+const backtrack=startLeg(loop,1)
+while(backtrack.d<loop.mine+1){
+ advanceSwitchback(backtrack,.05)
+ backtrack.paused=false
+}
+backtrack.dir=-1
+while(backtrack.route){
+ advanceSwitchback(backtrack,.05)
+ backtrack.paused=false
+}
+assert.ok(!completedLoop(backtrack))

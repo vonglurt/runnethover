@@ -1,4 +1,4 @@
-import {buildRoute,advanceWalk,journey} from './walks.js'
+import {buildRoute,advanceWalk,journey,sample} from './walks.js'
 import {halfWidth} from './mountain-deck.js'
 
 // The original stair spur starts on the old footpath below the deck.
@@ -36,9 +36,10 @@ export function switchbackWalk(fit,model){
 
 export function advanceSwitchback(w,dt){
  if(!w.route||w.paused)return
- const {refuge:stop,rim}=w.route,old=w.d
+ const {refuge:stop,rim,mine}=w.route,old=w.d
  advanceWalk(w,dt)
  if((rim-old)*w.dir>0&&(w.d-rim)*w.dir>=0)w.seen.add("peak")
+ if((mine-old)*w.dir>0&&(w.d-mine)*w.dir>=0)w.seen.add('quartz')
  if((stop-old)*w.dir>0&&(w.d-stop)*w.dir>=0){
   w.steps-=Math.abs(w.d-stop)
   w.d=stop
@@ -59,5 +60,25 @@ export function startLeg(route,dir,previous){
  const at=dir===1?route.from:route.to
  const w=previous??journey(at)
  if(w.route||w.at!==at)throw Error('Island walk must start at a connected stop')
- return Object.assign(w,{route,track:route,dir,d:dir===1?0:route.length,paused:false})
+ return Object.assign(w,{route,track:route,dir,startDir:dir,d:dir===1?0:route.length,paused:false})
+}
+
+// Both legs run from High pass to Quartz. Traverse the second in
+// reverse, including the shared spur between the stairs and the mine.
+export function mountainLoop(hike,stairs){
+ const length=hike.length+stairs.length
+ const lip=sample(hike,0).y-sample(stairs,0).y
+ return {
+  from:hike.from,to:stairs.from,kind:'loop',length,
+  refuge:hike.refuge,rim:hike.rim,mine:hike.length,
+  sampleAt(d){
+   if(d<=hike.length)return sample(hike,d)
+   const remaining=Math.max(0,length-d),p=sample(stairs,remaining)
+   return {...p,y:p.y+lip*Math.max(0,1-remaining),yaw:p.yaw+Math.PI}
+  }
+ }
+}
+
+export function completedLoop(w){
+ return !w.route&&w.track.kind==='loop'&&w.dir===w.startDir&&w.seen.has('peak')&&w.seen.has('quartz')
 }

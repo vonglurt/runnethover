@@ -449,3 +449,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled updates, paraphrased) — Joined the switchbacks and boardwalk at the Rim. Four simulated round trips measured 352.35 units each. Chrome reached the refuge from Quartz with 92.8 walked and 83.4 remaining. Tests, build and restoration passed.
 
 **Assistant** (closing update, paraphrased) — The connected hike is available both ways in the island road trial. Next connect the eastern stairs for a loop.
+
+**Assistant** (scheduled updates, paraphrased) — Joined the eastern stairs to the hike and smoothed the High pass landing. Four simulated circuits measured 271.81 units each. Fixed an immediate pause display issue and tested reversal after Quartz.
+
+**Assistant** (closing update, paraphrased) — Tests, build and Chrome walkthrough passed. The loop is available both ways in the island trial. Trail guidance is next.

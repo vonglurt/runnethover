@@ -1,4 +1,4 @@
-import {advanceSwitchback,connectedHike,startLeg} from './switchback-walk.js'
+import {advanceSwitchback,connectedHike,startLeg,mountainLoop,completedLoop} from './switchback-walk.js'
 import {islandRoad} from './island-road.js'
 import {quartzReplay} from './quartz-replay.js'
 import {quartzTrip} from './quartz-trip.js'
@@ -835,7 +835,7 @@ function inspectParking(id){
 let freightFit
 let joinedRoad,joinedView,rimDetail,bypassFit,bypassView,showBypass
 let trialTrip,trialHiker,trialStride,trialWalk
-let fullHike,islandTrial,islandHiker,islandStride,islandWalking=false
+let fullHike,loopHike,islandTrial,islandHiker,islandStride,islandWalking=false
 function enterIslandTrial(){
  freightFit??=throughFreight()
  joinedRoad??=supportedRoad(freightFit)
@@ -844,6 +844,7 @@ function enterIslandTrial(){
  if(!islandTrial){
   islandTrial=islandRoad(land,earthChunks,tile,freightFit,joinedRoad,bypassFit)
   fullHike=connectedHike(islandTrial.climb.route,trialTrip.route)
+  loopHike=mountainLoop(fullHike,trialTrip.eastern)
   islandHiker=group(islandTrial.layer,0,0,0)
   islandStride=resident(islandHiker,0,parts)
   addPack(islandHiker)
@@ -856,6 +857,13 @@ function enterIslandTrial(){
  goalZoom=zoom=1.18
  goalAngle=angle=.14
 }
+function islandProgress(w){
+  const stops=w.track===loopHike?[[w.track.rim,'Rim'],[w.track.mine,'Quartz']]:w.track===fullHike?[[w.track.rim,'Rim']]:[]
+  const edge=(w.dir===1?stops:stops.reverse()).find(([d])=>(d-w.d)*w.dir>0)
+  const next=edge?edge[1]+' in '+Math.abs(edge[0]-w.d).toFixed(1)+' · ':''
+  const left=w.route?next+hike.left(w).toFixed(1)+' left · ':''
+  return left+w.steps.toFixed(1)+' walked · '+(w.track.refuge!==undefined?'Pink refuge · ':'')+'Freight paused'
+ }
 function startIslandWalk(dir,route=trialTrip.route,previous){
  trialWalk=startLeg(route,dir,previous)
  islandWalking=true
@@ -1283,14 +1291,18 @@ function refresh(){
   if(islandWalking){
    const w=trialWalk
    const climb=w.track.refuge!==undefined
-   if(climb)tip='Gold switchbacks · Rest at the pink refuge · Freight paused'
+   tip=islandProgress(w)
    $('title').textContent=w.route?'Island walk · To '+hike.stops[hike.destination(w)][0]:'Reached '+hike.stops[w.at][0]
+   if(w.track===loopHike){
+    const finished=completedLoop(w)
+    $('title').textContent=w.route?'Mountain loop · '+(w.dir===1?'Rim first':'Stairs first'):finished?'Mountain loop complete':'Back at High pass'
+   }
    if(w.route){
     button(w.paused?'Resume':'Pause',()=>{w.paused=!w.paused;prev=''})
     button('Turn around',()=>{w.dir*=-1;prev=''})
     if(climb){
      if(w.d===w.track.refuge&&w.paused)$('title').textContent='Resting at the refuge'
-     if(w.track!==fullHike)button('Refuge approach',()=>{w.d=w.track.refuge-w.dir*2;w.paused=false;prev=''})
+     if(w.track===islandTrial.climb.route)button('Refuge approach',()=>{w.d=w.track.refuge-w.dir*2;w.paused=false;prev=''})
      button(w.fast?'Walk':'Hurry',()=>{w.fast=!w.fast;prev=''})
     }else button('Waiting point',()=>{w.d=trialTrip.hold.d;w.paused=true;prev=''})
    }else{
@@ -1298,10 +1310,13 @@ function refresh(){
      if(climb)button('Continue to Quartz',()=>startIslandWalk(1,trialTrip.route,w))
      else button('Continue to High pass',()=>startIslandWalk(-1,islandTrial.climb.route,w))
     }
-    button('Return trip',()=>startIslandWalk(-w.dir,w.track,w))
+    if(w.track===loopHike)button('Reverse loop',()=>startIslandWalk(-w.dir,loopHike))
+    else button('Return trip',()=>startIslandWalk(-w.dir,w.track,w))
    }
    button('Road overview',enterIslandTrial)
   }else{
+   button('Loop via Rim',()=>startIslandWalk(1,loopHike))
+   button('Loop via stairs',()=>startIslandWalk(-1,loopHike))
    button('High pass to Quartz',()=>startIslandWalk(1,fullHike))
    button('Quartz to High pass',()=>startIslandWalk(-1,fullHike))
    button('Climb from High pass',()=>startIslandWalk(1,islandTrial.climb.route))
@@ -1974,13 +1989,7 @@ renderer.setAnimationLoop(()=>{
    'Moist winds rise from the south. Select a lake to track rain, storage and river flow.'
   if($('tip').textContent!==tip)$('tip').textContent=tip
  }
- if(area===38&&islandWalking){
-  const w=trialWalk
-  const edge=w.track===fullHike&&(w.track.rim-w.d)*w.dir>0
-  const next=edge?'Rim in '+Math.abs(w.track.rim-w.d).toFixed(1)+' · ':''
-  const left=w.route?next+hike.left(w).toFixed(1)+' left · ':''
-  $('tip').textContent=left+w.steps.toFixed(1)+' walked · '+(w.track.refuge!==undefined?'Pink refuge · ':'')+'Freight paused'
- }
+ if(area===38&&islandWalking)$('tip').textContent=islandProgress(trialWalk)
  if(area===37&&scanMode===13){
   const r=quartzRun
   $('title').textContent='Quartz · '+(r.action==='reverse'?'Reversal':'Pause')+' · '+r.time.toFixed(1)+' / '+r.end.toFixed(1)+' s'
