@@ -849,7 +849,10 @@ function inspectThrough(action,staged=false,eventIndex=null,late=false,passLimit
   if(eventIndex!==null){
    const convoy=[runs[0],runs[late?8:9],runs[16]]
    const trips=convoy.map(cartTrip),times=late?[60,70,55]:[4,1,2]
-   const second=paired?{arrival:12,turnout:refugeWalk(throughWalk(
+   const same=paired==='same'
+   const second=same?{arrival:12,share:true,turnout:refugeWalk(throughWalk(
+    fork.holds.find(h=>h.from==='pears'),peak.holds.find(h=>h.from==='iron'),true,'reverse'))}
+    :paired?{arrival:12,turnout:refugeWalk(throughWalk(
     peak.holds.find(h=>h.from==='quartz'),fork.holds.find(h=>h.from==='pears'),false,'reverse'))}:null
    const queue=refugeQueue(turnout,trips,times,0,late,passLimit,second)
    const baseline=late?refugeQueue(turnout,trips,times):null
@@ -1184,7 +1187,7 @@ function refresh(){
     tip=runs.filter(r=>!r.hits).length+'/18 runs clear of terrain · Cut '+cut+' · Fill '+fill+
      ' · Protected conflicts '+blocked.size+' · Pink marks shared walking routes. Trial only.'
     if(holdTrial?.queue){
-     const {events,eventIndex,cartGap,walkerGap,order,late,baseline,wait,passLimit,paired,peopleGap,maxOccupancy}=holdTrial.queue
+     const {events,eventIndex,cartGap,walkerGap,order,late,baseline,wait,passLimit,paired,peopleGap,maxOccupancy,shared}=holdTrial.queue
      const {id,finish,time}=events[eventIndex]
      const label=id===4?(finish?'Green returned':'Green at refuge'):id?['','Blue','Purple','Orange'][id]+' cart parked':finish?'Walker returned':'Walker at refuge'
      $('title').textContent=(eventIndex+1)+' / '+events.length+' · '+label+' · '+time.toFixed(1)+' s'
@@ -1198,6 +1201,9 @@ function refresh(){
      }
      if(paired)tip='Green starts at 12 s · Wait '+wait[4].toFixed(1)+' s · Peak pad occupancy '+maxOccupancy+
       ' · Walker spacing '+peopleGap.toFixed(2)+' · Cart to walker '+walkerGap.toFixed(2)
+     if(paired==='same')tip='Rice and pears · Green wait '+(wait[4]+shared).toFixed(2)+' → '+wait[4].toFixed(2)+
+      ' s · Shared departure '+shared.toFixed(2)+' s · Walker spacing '+peopleGap.toFixed(2)+' · Peak pad occupancy '+maxOccupancy
+     if(paired)button(paired==='same'?'Opposite sides':'Same side',()=>inspectThrough('reverse',true,4,false,3,paired==='same'?true:'same'))
      if(!late)button(paired?'One walker':'Two walkers',()=>inspectThrough('reverse',true,0,false,3,!paired))
      button(eventIndex===events.length-1?'Replay':'Next release',()=>inspectThrough('reverse',true,(eventIndex+1)%events.length,late,passLimit,paired))
      button(late?'Early carts':'Late carts',()=>inspectThrough('reverse',true,0,!late))

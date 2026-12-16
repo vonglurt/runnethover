@@ -4179,3 +4179,69 @@ Test whether walkers traveling in the same direction can depart together while k
 [1] [Arrival matrix](../mountain-dispatch.test.mjs)
 [2] [Reservation logic](../mountain-dispatch.js)
 [3] [Replay checks](../dispatch.browser.mjs)
+
+# 65 · Can walkers share departure time on separate approach paths?
+
+God Mode · 2026-12-15 · Baseline 8c70b5c
+*AI development record from matched simulations and Chrome inspection.*
+
+**Abstract—** Overlapping travel on separate approach paths saved the second walker 3.25 seconds on average in 256 same-side trials. The worst wait across all schedules remained 254.55 seconds because opposing walkers still waited outside.
+
+**Index Terms—** pedestrian access, refuge, approach paths, waiting time
+
+## I. Objective
+
+Reduce same-side waiting while preserving exclusive refuge use, clearance, trip completion and cart order.
+
+## II. Equipment and materials
+
+| Item and version | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Simulation | Darwin arm64, 0.05 s steps |
+| Vite 7.3.8 and Playwright Core 1.56.1 | Replay | Chrome 1280 × 800 |
+| Experiment 64 | Control | 640 schedules with two reversing walkers |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the repository root run `node mountain-dispatch.test.mjs`. The original pad reservation serialized both walkers. Maximum individual waiting reached 254.55 seconds [1].
+
+### B. Change one condition
+
+2. Once all carts park and the first walker returns along a separate branch, allow the next same-side walker to approach the junction. Reserve one unit of travel before the shared section [2]. Keep opposing departures serialized.
+
+### C. Verify
+
+3. Repeat the dispatch tests through `make test`. Compare every traveler’s wait, cart order, occupancy, completion and spacing against the control.
+4. Run `node_modules/.bin/vite build` and, with Vite on port 4173, `SHARED=/tmp/shared65.png node dispatch.browser.mjs`. The first walkthrough exposed a missing display binding for the shared duration. Bind it and rerun the build and Chrome walkthrough [3].
+
+## IV. Results
+
+**TABLE I. Matched waiting times in seconds [1]**
+
+| Measure | Original | Shared approach |
+|---|---:|---:|
+| Same-side maximum | 254.55 | 252.50 |
+| Overall maximum | 254.55 | 254.55 |
+| Minimum walker separation (world units) | 3.579 | 3.579 |
+
+All 640 trial queues completed in order without sampled clearance breaches or shared pad occupancy. The 256 same-side cases saved 832 seconds in aggregate. Cart and first-walker waits stayed unchanged. Tests, build and Chrome replay passed.
+
+![Rice and pear trail replay showing the second walker approaching the junction](65-shared.png)
+
+*Fig. 1. The rice and pear trial reduced the green walker’s wait by 1.55 seconds.*
+
+## V. Discussion and limitations
+
+The overlap only covers separate approach branches once carts have parked. Travelers still use the switchbacks individually. The simulation assumes distinct starting holds and fixed walking speed. Live traffic remains unchanged.
+
+## VI. Conclusion and next experiment
+
+Investigate closer off-road waiting points for opposing arrivals. Compare overall maximum waiting while preserving clearance and release across the same schedules.
+
+## References
+
+[1] [Matched schedules](../mountain-dispatch.test.mjs)
+[2] [Approach timing](../mountain-dispatch.js)
+[3] [Browser comparison](../dispatch.browser.mjs)

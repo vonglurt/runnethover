@@ -114,6 +114,7 @@ export function throughWalk(a,b,up,action){
   for(let i=0;i<n;i++)path.push(at(length*i/n))
  }
  leg(a.d,d=>entry(a.d-d))
+ const approachSteps=path.length
  leg(climb.length,d=>sample(climb,up?d:climb.length-d))
  const stop=exit(0)
  if(action!=='walk')for(let i=0;i<120;i++)path.push(stop)
@@ -122,7 +123,7 @@ export function throughWalk(a,b,up,action){
   leg(b.d,exit)
   path.push(exit(b.d))
  }
- return path
+ return Object.assign(path,{approachSteps,up})
 }
 
 export function cartTrip({points}){
@@ -191,7 +192,7 @@ export function refugeWalk(walk){
  // A reversing walk retraces the same samples in reverse order.
  const mirror=walk.length-1-at
  const returnAt=mirror>at&&walk[mirror]===start?mirror+detour.length:null
- return {spur,start,treads,stop:at+spur.length,path,returnAt,detour}
+ return {approachSteps:walk.approachSteps,up:walk.up,spur,start,treads,stop:at+spur.length,path,returnAt,detour}
 }
 
 // All vehicles occupy their bays before requesting and after release.
@@ -207,7 +208,12 @@ export function refugeQueue(turnout,carts,arrivals,walkArrival=0,returnStop=fals
  // Reserve the single pad before joining the road queue. A waiting
  // walker must never block the current occupant from leaving the pad.
  const pad=crossing()
- let peopleGap=Infinity,maxOccupancy=0
+ let peopleGap=Infinity,maxOccupancy=0,sharedTicks=0
+ const follower=travelers.at(-1),leader=travelers[0]
+ const share=second?.share&&second.arrival>=walkArrival&&turnout.up===second.turnout.up&&turnout.returnAt!==null
+ // Only overlap the separate approach arms. Leave one unit of travel
+ // before the shared junction, and keep the road closed to carts.
+ const overlap=share?Math.min(turnout.approachSteps,second.turnout.approachSteps)-Math.ceil(1/(pace*dt)):0
  const limit=turnout.detour.length+(second?.turnout.detour.length??0)+Math.max(...travelers.map(t=>t.arrival))+travelers.reduce((n,t)=>n+t.path.length,0)
  let walkerGap=Infinity,cartGap=Infinity,contacts=0,done=false
  for(let tick=0;tick<=limit;tick++){
@@ -224,8 +230,16 @@ export function refugeQueue(turnout,carts,arrivals,walkArrival=0,returnStop=fals
    if(gap<(bothWalk?.8:bothCart?3.1:clearance))contacts++
   }
   if(travelers.every(t=>t.index===t.path.length-1)){done=true;break}
+  const remaining=leader.path.length-1-leader.index
+  const together=remaining>0&&remaining<=overlap&&tick>=follower.arrival&&
+   travelers.every(t=>t.walk||t.index===t.path.length-1)
   let release
   for(const t of travelers){
+   if(together&&t===follower){
+    t.index++
+    sharedTicks++
+    continue
+   }
    if(tick<t.arrival||t.index===t.path.length-1)continue
    if(t.walk&&!pad.request(t.id)){t.wait++;continue}
    const ahead=t.walk&&t.index===t.secondStop?passLimit:undefined
@@ -247,5 +261,5 @@ export function refugeQueue(turnout,carts,arrivals,walkArrival=0,returnStop=fals
   }
   if(release!==undefined)gate.leave(release)
  }
- return {done,order,events,contacts,walkerGap,cartGap,peopleGap,maxOccupancy,wait:travelers.map(t=>t.wait*dt)}
+ return {done,order,events,contacts,walkerGap,cartGap,peopleGap,maxOccupancy,shared:sharedTicks*dt,wait:travelers.map(t=>t.wait*dt)}
 }

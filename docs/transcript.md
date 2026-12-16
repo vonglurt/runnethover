@@ -413,3 +413,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled updates, paraphrased) — Tested two reversing walkers and three carts. The first 320 cases reached 250.95 seconds of waiting. Adding late carts brought the maximum to 254.55 seconds. All 640 finished with exclusive pad use.
 
 **Assistant** (closing update, paraphrased) — Tests, build and Chrome replay passed. Shorter walker reservations remain next.
+
+**Assistant** (scheduled updates, paraphrased) — Tested overlapping departure on distinct approach paths. Same-side walkers saved 3.25 seconds on average in 256 cases. Opposing waits were unchanged. Fixed a missing duration binding found during Chrome testing.
+
+**Assistant** (closing update, paraphrased) — All 640 comparisons, the build and browser replay passed. Next test closer waiting points for opposing arrivals.

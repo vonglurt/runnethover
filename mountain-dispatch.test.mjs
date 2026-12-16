@@ -156,6 +156,7 @@ const walkers=[...fit.fork.holds,...fit.peak.holds].map(a=>{
  const b=up?fit.peak.holds[0]:fit.fork.holds[0]
  return refugeWalk(throughWalk(a,b,up,'reverse'))
 })
+let saved=0,improved=0,sharedMax=0,sameMax=0,sameBefore=0,sharedGap=Infinity
 let pairs=0,minPeople=Infinity,minVehicle=Infinity,minCarts=Infinity,maxDelay=0
 for(const first of walkers)for(const second of walkers){
  if(first===second)continue
@@ -170,8 +171,24 @@ for(const first of walkers)for(const second of walkers){
   minVehicle=Math.min(minVehicle,q.walkerGap)
   minCarts=Math.min(minCarts,q.cartGap)
   maxDelay=Math.max(maxDelay,...q.wait)
+  const shared=refugeQueue(first,convoy,late?[60,70,55]:[4,1,2],0,true,3,{turnout:second,arrival,share:true})
+  assert.ok(shared.done&&shared.contacts===0&&shared.maxOccupancy===1)
+  assert.deepEqual(shared.order,q.order)
+  assert.deepEqual(shared.wait.slice(0,4),q.wait.slice(0,4))
+  assert.ok(Math.abs(q.wait[4]-shared.wait[4]-shared.shared)<1e-6)
+  if(first.up!==second.up)assert.equal(shared.shared,0)
+  else{
+   sameMax=Math.max(sameMax,...shared.wait)
+   sameBefore=Math.max(sameBefore,...q.wait)
+  }
+  if(shared.shared>0)improved++
+  saved+=shared.shared
+  sharedMax=Math.max(sharedMax,...shared.wait)
+  sharedGap=Math.min(sharedGap,shared.peopleGap)
   pairs++
  }
 }
 console.log({pairs,minPeople,minVehicle,minCarts,maxDelay})
 assert.equal(pairs,640)
+console.log({improved,saved,sharedMax,sameBefore,sameMax,sharedGap})
+assert.ok(improved>0&&sameMax<sameBefore)

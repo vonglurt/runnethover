@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — shorter walker reservations (P0).** Compare whole-trip pad ownership with a shared departure for walkers heading the same way. Keep opposing traffic separated. Require exclusive pad use, cart order, clearance and release. Compare waits against the 254.55 s maximum.
+**Next experiment — opposing arrivals (P0).** Test whether opposite-side walkers can wait off the shared road closer to the junction after carts park. Compare the 254.55 s worst wait, protect the single pad and verify all 640 schedules before integration.
+
+- [x] Tested overlapping travel on distinct same-side approach paths after carts parked. Saved 3.25 s on average in 256 cases. Opposing waits unchanged.
 
 - [x] Tested two reversing walkers from distinct holds with three carts. All 640 cases completed with one walker at a time on the refuge and zero sampled clearance breaches.
 

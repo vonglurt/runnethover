@@ -70,7 +70,16 @@ try{
      }
      await click(label==='Green returned'?'Replay':'Next release')
     }
-    await click('One walker','Late carts')
+    await click('Same side')
+    assert.match(await tip(),/Rice and pears .*Shared departure [1-9].*Peak pad occupancy 1/)
+    assert.match(await p.locator('#title').innerText(),/Walker returned/)
+    if(process.env.SHARED){
+     await p.waitForTimeout(500)
+     await p.screenshot({path:process.env.SHARED})
+    }
+    await click('Next release','Next release')
+    assert.match(await p.locator('#title').innerText(),/Green returned/)
+    await click('Opposite sides','One walker','Late carts')
     assert.match(await tip(),/Purple wait 153.5 → 117.95 .*Walker wait 0 → 82.8/)
     for(const label of ['Walker at refuge','Walker at refuge','Orange cart parked','Blue cart parked','Purple cart parked','Walker returned']){
      assert.ok((await p.locator('#title').innerText()).includes(label))
