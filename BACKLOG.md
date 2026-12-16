@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — playable road integration (P0).** Add a reversible island trial with the supported road and Quartz bypass, keeping automatic dispatch disabled. Check terrain restoration, walking access, irrigation and both Willow Lake race directions.
+**Next experiment — playable switchbacks (P0).** Add a High pass to Rim walk along the supported deck in the reversible island trial. Check both directions, refuge entry, camera visibility and terrain restoration. Keep automatic freight off.
+
+- [x] Added Caldera → Island road trial with reversible terrain meshes and playable Quartz walks. Checked sculpt history, restoration, irrigation and both lake race directions.
 
 - [x] Tested moving Quartz dispatch on copied routes. All 768 paired queues completed in cart order without sampled breaches. Added a moving 12× replay for pauses and reversals.
 

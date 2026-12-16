@@ -8,11 +8,16 @@ export function supportedView(model,fit,bypass=null){
  const sun=new T.DirectionalLight(0xffefd2,2.2)
  sun.position.set(4,10,7)
  scene.add(sun,new T.HemisphereLight(0xfff8ed,0xaacddd,1.7))
+ addFreightDeck(scene,model,fit,bypass,true)
+ return scene
+}
+
+export function addFreightDeck(scene,model,fit,bypass,terrain=false){
  const geometry=new T.BufferGeometry()
  geometry.setAttribute('position',new T.Float32BufferAttribute(model.triangles.flat(2),3))
  geometry.computeVertexNormals()
  scene.add(new T.Mesh(geometry,new T.MeshStandardMaterial({color:0xf5bb57,side:T.DoubleSide})))
- const tiles=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial(),4500)
+ const tiles=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial(),terrain?4500:model.supports.length+1)
  const block=new T.Object3D()
  let n=0
  function box(x,y,z,w,h,d,color){
@@ -22,7 +27,7 @@ export function supportedView(model,fit,bypass=null){
   tiles.setMatrixAt(n,block.matrix)
   tiles.setColorAt(n++,new T.Color(color))
  }
- for(let x=-72;x<-16;x++)for(let z=bypass?-62:-43;z<1;z++){
+ if(terrain)for(let x=-72;x<-16;x++)for(let z=bypass?-62:-43;z<1;z++){
   const y=(bypass??model).ground(x,z)
   box(x+.5,(y-5)/2,z+.5,1,y+5,1,fit.floor.has(idx(x,z))?0x996948:y>18?0x888576:0x76975a)
  }

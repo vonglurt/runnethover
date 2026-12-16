@@ -2,7 +2,7 @@ import {sites} from './geology.js'
 import {stops} from './cape.js'
 import * as T from 'three/webgpu'
 import {surface,caldera,idx,waterline,height,heights,W,H,sea,tint,road} from './terrain.js'
-export function columns(left=0,top=0,size=W){
+export function columns(left=0,top=0,size=W,ground=height){
  const xyz=[],rgb=[],c=new T.Color()
  function face(a,b,d,e,shade){
   xyz.push(...a,...b,...d,...a,...d,...e)
@@ -10,14 +10,14 @@ export function columns(left=0,top=0,size=W){
  }
  for(let row=top;row<Math.min(H,top+size);row++)for(let col=left;col<Math.min(W,left+size);col++){
   const i=row*W+col
-  const x=i%W-W/2,z=Math.floor(i/W)-H/2,y=height(x+.5,z+.5)
+  const x=i%W-W/2,z=Math.floor(i/W)-H/2,y=ground(x+.5,z+.5)
   if(y<=sea)continue
   c.setHex(caldera.has(i)?0x94816b:tint(i))
   face([x,y,z],[x,y,z+1],[x+1,y,z+1],[x+1,y,z],1)
   const corners=[[x,z],[x,z+1],[x+1,z+1],[x+1,z]]
   for(let j=0;j<4;j++){
    const [u,v]=corners[j],[U,V]=corners[(j+1)%4]
-   const h=height(x+.5+v-V,z+.5+U-u)
+   const h=ground(x+.5+v-V,z+.5+U-u)
    if(h<y)face([u,y,v],[u,h,v],[U,h,V],[U,y,V],.8)
   }
  }

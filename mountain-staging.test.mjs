@@ -149,3 +149,30 @@ for(const action of ['pause','reverse']){
  assert.deepEqual(replay.frames.at(-1).positions,replay.events.at(-1).positions)
  assert.ok(replay.frames.every(f=>f.positions.length===5))
 }
+
+import * as T from 'three/webgpu'
+import {islandRoad} from './island-road.js'
+import {W,beds,caldera} from './terrain.js'
+const tile=k=>Math.floor(k/W/32)*100+Math.floor((k%W)/32)
+const chunks=new Map([...joined.floor.keys()].map(k=>[tile(k),new T.Group()]))
+const island=islandRoad(new T.Group(),chunks,tile,joined,built,bypass)
+for(let i=0;i<2;i++){
+ island.show(true)
+ assert.ok(island.layer.visible&&[...chunks.values()].every(m=>!m.visible))
+ assert.ok([...island.cells].every(k=>!beds[k]&&!caldera.has(k)))
+ island.show(false)
+ assert.ok(!island.layer.visible&&[...chunks.values()].every(m=>m.visible))
+ assert.deepEqual(before,heights)
+}
+console.log('Island trial',island.cells.size,island.keys.size)
+import {sculpt,undo,changes} from './terrain.js'
+const historySize=changes()
+const edits=sculpt(-40,-36,1,5)
+assert.ok(edits.some(([k])=>island.keys.has(tile(k))&&!island.cells.has(k)))
+const edited=heights.slice()
+island.show(true)
+island.show(false)
+assert.deepEqual(heights,edited)
+assert.equal(changes(),historySize+1)
+undo()
+assert.deepEqual(heights,before)

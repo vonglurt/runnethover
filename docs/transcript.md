@@ -437,3 +437,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled updates, paraphrased) — Ran 768 revised dispatch cases and added a moving replay. The minimum walker-to-cart gap was 3.50 units. Tests, build and Chrome checks passed. The longest wait reached 252.5 seconds.
 
 **Assistant** (closing update, paraphrased) — Traffic stays in preview. Next test the supported road and bypass on the playable island with dispatch disabled.
+
+**Assistant** (scheduled updates, paraphrased) — Added a reversible island trial under Caldera. Swapped affected meshes without modifying simulation heights. Chrome verified a return walk and repeated restoration. Checked irrigation, lake races and sculpt edits between visits.
+
+**Assistant** (closing update, paraphrased) — The suite, build and Chrome checks passed. Automatic mountain freight stays disabled. A playable switchback walk is next.

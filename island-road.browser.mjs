@@ -1,0 +1,25 @@
+import {chromium} from 'playwright-core'
+import assert from 'node:assert/strict'
+const browser=await chromium.launch({channel:'chrome'})
+try{
+ const p=await browser.newPage({viewport:{width:1280,height:800}})
+ const errors=[]
+ p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+ await p.goto(process.env.GAME_URL||'http://127.0.0.1:4173')
+ const click=async(...labels)=>{
+  for(const name of labels)await p.locator('#actions').getByRole('button',{name,exact:true}).click()
+ }
+ await click('Caldera','Island road trial')
+ assert.match(await p.locator('#tip').innerText(),/Freight paused .*Rice channel cover 5.10/)
+ if(process.env.ISLAND){
+  await p.waitForTimeout(600)
+  await p.screenshot({path:process.env.ISLAND})
+ }
+ await click('Walk to mine','Waiting point','Turn around','Resume')
+ await p.locator('#title').filter({hasText:'Reached Caldera rim'}).waitFor({timeout:60000})
+ await click('Return trip','Pause','Road overview','Walk to Rim','Pause','Restore hillside')
+ assert.match(await p.locator('#tip').innerText(),/Rice channel/)
+ await click('Island road trial','Restore hillside')
+ assert.deepEqual(errors,[])
+ console.log('Island road, return walk and repeated restoration passed')
+}finally{await browser.close()}

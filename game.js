@@ -1,3 +1,4 @@
+import {islandRoad} from './island-road.js'
 import {quartzReplay} from './quartz-replay.js'
 import {quartzTrip} from './quartz-trip.js'
 import {quartzBypass} from './quartz-bypass.js'
@@ -654,7 +655,7 @@ function frame(dt){
  const offset=area===31&&trailSidebar.matches ? (.36*innerWidth-72)*h/innerHeight : 0
  Object.assign(camera,{left:-a*h-offset,right:a*h-offset,top:h,bottom:-h})
  const elevation=190+Math.min(zoom,2)*90
- let distance=area===37&&scanMode===12?165:area===37&&scanMode>=7?45:area===35?125:area===34?87:250
+ let distance=area===38?(islandWalking?165:80):area===37&&scanMode===12?165:area===37&&scanMode>=7?45:area===35?125:area===34?87:250
  // Shorten the horizontal camera offset when a nearby ridge blocks the walker.
  if(area===31||(area===34&&zoom<2)){
   for(let d=.75;d<=62;d+=.5){
@@ -666,7 +667,7 @@ function frame(dt){
  camera.lookAt(center);camera.updateProjectionMatrix();camera.updateMatrixWorld()
  for(const {el,pos,id} of marks){
  const v=pos.clone().project(camera)
- el.hidden=area===37||area===36||area===35||area===34||area===33||area===8||area===32||area===31||area===30||area===29||area===28||area===27||area===26||area===25||area===24||area===23||area===22?true:id>=14?(id<20?(area!==7||zoom<.83):zoom<1.5):zoom>2.1?!(id>=6&&id<=9):zoom<.53||id===6||(id>9&&zoom<.85&&area!==9)||(id<6&&zoom>1.47)
+ el.hidden=area===38||area===37||area===36||area===35||area===34||area===33||area===8||area===32||area===31||area===30||area===29||area===28||area===27||area===26||area===25||area===24||area===23||area===22?true:id>=14?(id<20?(area!==7||zoom<.83):zoom<1.5):zoom>2.1?!(id>=6&&id<=9):zoom<.53||id===6||(id>9&&zoom<.85&&area!==9)||(id<6&&zoom>1.47)
  el.style.left=(1+v.x)*50+'%';el.style.top=(1-v.y)*50+'%'
  }
 }
@@ -832,6 +833,35 @@ function inspectParking(id){
 let freightFit
 let joinedRoad,joinedView,rimDetail,bypassFit,bypassView,showBypass
 let trialTrip,trialHiker,trialStride,trialWalk
+let islandTrial,islandHiker,islandStride,islandWalking=false
+function enterIslandTrial(){
+ freightFit??=throughFreight()
+ joinedRoad??=supportedRoad(freightFit)
+ bypassFit??=quartzBypass(joinedRoad,freightFit)
+ trialTrip??=quartzTrip(bypassFit,joinedRoad,freightFit)
+ if(!islandTrial){
+  islandTrial=islandRoad(land,earthChunks,tile,freightFit,joinedRoad,bypassFit)
+  islandHiker=group(islandTrial.layer,0,0,0)
+  islandStride=resident(islandHiker,0,parts)
+  addPack(islandHiker)
+ }
+ islandWalking=false
+ islandHiker.visible=false
+ survey(-44,12,-25)
+ center.copy(dest)
+ area=38
+ goalZoom=zoom=1.18
+ goalAngle=angle=.14
+}
+function startIslandWalk(dir){
+ const {route}=trialTrip
+ trialWalk=Object.assign(hike.journey(dir===1?'peak':'quartz'),{route,dir,d:dir===1?0:route.length})
+ islandWalking=true
+ islandHiker.visible=true
+ goalZoom=zoom=.2
+ goalAngle=angle=-2.45
+ prev=''
+}
 let quartzRun,trafficPins
 function inspectQuartzRun(action){
  trialTrip??=quartzTrip(bypassFit,joinedRoad,freightFit)
@@ -1209,6 +1239,7 @@ function act(code){
  until=time+1.8
 }
 function refresh(){
+ islandTrial?.show(area===38)
  const ripe=ledger&15,basket=ledger>>4&15,meals=ledger>>8&15,count=ledger>>12&15,thanks=ledger>>16&15
  const status=t=>t===240?'Thirst relieved':t>=150?'Drinking':t?'Walking to water':''
  const msg=notice&&time<until?notice:''
@@ -1237,14 +1268,32 @@ function refresh(){
  document.body.classList.toggle('inside',area===30||area===29||area===28||area>=24&&area<=26)
  $('tip').style.whiteSpace=area===35?'pre-line':''
  document.body.classList.toggle('walking',area===31)
- document.body.classList.toggle('hiking',area===37||area===36||area===35||area===31||area===32||area===33||area===34)
+ document.body.classList.toggle('hiking',area===38||area===37||area===36||area===35||area===31||area===32||area===33||area===34)
  parking.visible=area===37&&scanMode===7
  surveyCart.visible=area===37&&(!deckMode||scanMode===6)
  worksLayer.visible=area===37&&deckMode&&[3,4,8,9].includes(scanMode)
  overlay.visible=area===37&&deckMode&&scanMode<5&&scanMode!==3
- $('title').textContent=area===37?'Cart survey · '+(leg+1)+' / '+climbReport.length:area===36?'Bean cistern · '+drainage.tank.water+' / '+drainage.tank.capacity:area===35?'Divide · Rain test':area===34?'The Great Divide':area===33?'Mountain weather':area===32?'Foundry':area===31?hike.stops[walk.route?hike.destination(walk):walk.at][0]:area===30?'Runoff · '+plot.tick+' / 40':area===29?'Shared pasture':area===28?'Willow trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt'):area===27?stops[stopIndex][0]:area===26?'Fern · '+horse.phase:area===25?'Residents · '+exercise:area===24?'Bakehouse · '+['Pantry','Kitchen','Dinette'][stage]:area===23?'Shape earth':area===22?'Terrain survey':places[area][0]
+ $('title').textContent=area===38?'Island road trial':area===37?'Cart survey · '+(leg+1)+' / '+climbReport.length:area===36?'Bean cistern · '+drainage.tank.water+' / '+drainage.tank.capacity:area===35?'Divide · Rain test':area===34?'The Great Divide':area===33?'Mountain weather':area===32?'Foundry':area===31?hike.stops[walk.route?hike.destination(walk):walk.at][0]:area===30?'Runoff · '+plot.tick+' / 40':area===29?'Shared pasture':area===28?'Willow trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt'):area===27?stops[stopIndex][0]:area===26?'Fern · '+horse.phase:area===25?'Residents · '+exercise:area===24?'Bakehouse · '+['Pantry','Kitchen','Dinette'][stage]:area===23?'Shape earth':area===22?'Terrain survey':places[area][0]
  let tip=''
  switch(area){
+ case 38:{
+  tip='Freight paused · Teal path to Quartz · Rice channel cover '+bypassFit.cover.toFixed(2)+' · Original hillside restored on exit'
+  if(islandWalking){
+   const w=trialWalk
+   $('title').textContent=w.route?'Island walk · To '+hike.stops[hike.destination(w)][0]:'Reached '+hike.stops[w.at][0]
+   if(w.route){
+    button(w.paused?'Resume':'Pause',()=>{w.paused=!w.paused;prev=''})
+    button('Turn around',()=>{w.dir*=-1;prev=''})
+    button('Waiting point',()=>{w.d=trialTrip.hold.d;w.paused=true;prev=''})
+   }else button('Return trip',()=>startIslandWalk(-w.dir))
+   button('Road overview',enterIslandTrial)
+  }else{
+   button('Walk to mine',()=>startIslandWalk(1))
+   button('Walk to Rim',()=>startIslandWalk(-1))
+  }
+  button('Restore hillside',()=>focus(8))
+  break
+ }
  case 37:{
   const s=climbReport[leg]
   tip=(s.score>1?'Needs work':'Within limits')+' · Section peaks vs targets · Grade '+Math.round(s.grade*100)+'% / 25% max · Turn radius '+s.radius.toFixed(2)+' / 3.40 min · Axle height gap '+s.cross.toFixed(2)+' / 0.25 max · Off-road samples '+s.off
@@ -1692,7 +1741,7 @@ function refresh(){
  button('Done',()=>survey(dest.x,height(dest.x,dest.z),dest.z))
  break
  case 22:tip='Elevation '+dest.y.toFixed(2)+' · Open Map to travel to another contour.';button('Next bend',climb);go(8);go(6);break
- case 8:tip='Lake level '+waterline.toFixed(2)+' · Storm storage '+climate.pool.storage.toFixed(1)+'/4 · Rice channel '+Math.floor(climate.pool.ditch)+'/12. Rain above capacity feeds the terraces.';button('Lake view',()=>{dest.set(-50,waterline,-57);goalZoom=.93});button('Mountains',()=>visitRange(-1));button('Mines & foundry',()=>visitMine(-1));button('Cart survey',()=>inspectClimb());button('Start climb',()=>{trailIndex=0;climb()});go(7);go(6);break
+ case 8:tip='Lake level '+waterline.toFixed(2)+' · Storm storage '+climate.pool.storage.toFixed(1)+'/4 · Rice channel '+Math.floor(climate.pool.ditch)+'/12. Rain above capacity feeds the terraces.';button('Lake view',()=>{dest.set(-50,waterline,-57);goalZoom=.93});button('Mountains',()=>visitRange(-1));button('Mines & foundry',()=>visitMine(-1));button('Cart survey',()=>inspectClimb());button('Island road trial',enterIslandTrial);button('Start climb',()=>{trailIndex=0;climb()});go(7);go(6);break
  case 10:{
   const owners=lines.filter(r=>r.inside),bay=lines[1].bay
   const waiting=lines.filter(r=>r.waiting).sort((a,b)=>b.waiting-a.waiting)
@@ -1858,16 +1907,18 @@ renderer.setAnimationLoop(()=>{
  })
  if(area!==23)cursor.visible=false
  if(area===37&&scanMode===13)playQuartzRun(dt)
- if(area===37&&scanMode===12){
+ if((area===37&&scanMode===12)||(area===38&&islandWalking)){
+  const actor=area===38?islandHiker:trialHiker
+  const stride=area===38?islandStride:trialStride
   const w=trialWalk
   if(w.route&&!w.paused){
    hike.advanceWalk(w,dt)
    if(!w.route)prev=''
   }
   const p=hike.sample(trialTrip.route,w.d)
-  trialHiker.position.set(p.x,p.y+.05,p.z)
-  trialHiker.rotation.y=p.yaw+(w.dir<0?Math.PI:0)
-  trialStride(w.route&&!w.paused?'Walk':'Stand',w.steps)
+  actor.position.set(p.x,p.y+.05,p.z)
+  actor.rotation.y=p.yaw+(w.dir<0?Math.PI:0)
+  stride(w.route&&!w.paused?'Walk':'Stand',w.steps)
   dest.set(p.x,p.y+1,p.z)
   center.copy(dest)
  }

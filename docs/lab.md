@@ -4586,3 +4586,73 @@ Test the supported road and bypass on a reversible playable island with automati
 [1] [Copied route and holds](../quartz-trip.js)
 [2] [Revised queue checks](../mountain-dispatch.test.mjs)
 [3] [Replay fixture](../quartz-replay.js)
+
+# 71 · Can the supported road be walked on the island without changing saved terrain?
+
+God Mode · 2026-12-16 · Baseline f7dfb8c
+*AI development record from terrain tests and Chrome inspection.*
+
+**Abstract—** The island trial replaces four terrain meshes temporarily and adds a playable Quartz walk. Restoration preserved stored heights and sculpt history. Automatic mountain freight remains disabled.
+
+**Index Terms—** reversible terrain, island access, Quartz bypass, irrigation
+
+## I. Objective
+
+Display the graded road in the island scene, allow walking and restore the original hillside on exit without altering the underlying terrain or race courses.
+
+## II. Equipment and materials
+
+| Item and version | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Geometry and regression tests | Darwin arm64, 32-cell chunks |
+| Vite 7.3.8 and Playwright Core 1.56.1 | Island walkthrough | Chrome 1280 × 800 |
+| Experiment 70 | Control | Isolated road and dispatch preview |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the repository root inspect the isolated road model and the original island terrain. The original preview drew its own block landscape. Record the installed terrain heights before toggling [1].
+
+### B. Change one condition
+
+2. Render the proposed surface using the island column builder. Swap four affected chunks and their supports into the island scene. Read the live ground outside the 527-cell footprint [2].
+3. Rebuild the temporary meshes on each entry to reflect intervening sculpt edits. Restore original mesh visibility and dispose of the replacements on exit.
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. Check two restoration cycles, sculpt and undo, irrigation and both lake race directions [1], [3].
+5. With Vite on port 4173 run `ISLAND=/tmp/island71b.png node island-road.browser.mjs`. Open Caldera → Island road trial, visit the waiting point, reverse to the Rim, start the return trip and restore the hillside twice [4].
+
+## IV. Results
+
+**TABLE I. Island trial checks**
+
+| Check | Observation |
+|---|---|
+| Original heights and edit history | Preserved across toggles and sculpt undo |
+| Rice beds and caldera | Zero footprint cells overlapping either |
+| Channel cover | 5.10 units |
+| Willow Lake simulations | 35.274 s each direction |
+| Browser walk | Returned to Rim and restored twice |
+
+Full suite, production build and Chrome walkthrough passed.
+
+![Supported road and teal Quartz path between rice terraces and the caldera](71-island.png)
+
+*Fig. 1. The island trial shows the road in its surrounding landscape and offers a return to the original hillside.*
+
+## V. Discussion and limitations
+
+The trial uses temporary render geometry and a separate walking route. It leaves island simulation heights, automatic freight and cargo assignments unchanged. Race verification used the simulation tests. Chrome verification covered the island trial. The mountain switchbacks still need their own playable route.
+
+## VI. Conclusion and next experiment
+
+Walk the supported High pass to Rim deck in both directions and test refuge entry with automatic freight disabled.
+
+## References
+
+[1] [Restoration checks](../mountain-staging.test.mjs)
+[2] [Island mesh swap](../island-road.js)
+[3] [Lake race checks](../lake.test.mjs)
+[4] [Browser walkthrough](../island-road.browser.mjs)
