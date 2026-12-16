@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — Quartz dispatch integration (P0).** Feed the copied Quartz route and its new waiting point into the two-walker dispatch matrix. Verify pause, reversal, release order and clearance before switching live traffic or terrain.
+**Next experiment — playable road integration (P0).** Add a reversible island trial with the supported road and Quartz bypass, keeping automatic dispatch disabled. Check terrain restoration, walking access, irrigation and both Willow Lake race directions.
+
+- [x] Tested moving Quartz dispatch on copied routes. All 768 paired queues completed in cart order without sampled breaches. Added a moving 12× replay for pauses and reversals.
 
 - [x] Walked the copied Quartz bypass both ways with pack clearance checks. Verified eastern stairs, stationary waiting point and 18 loaded cart sweeps. Added playable pack preview.
 

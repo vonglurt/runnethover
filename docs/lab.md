@@ -4517,3 +4517,72 @@ Run the moving dispatch matrix with the copied route and revised waiting point b
 [1] [Route checks](../mountain-staging.test.mjs)
 [2] [Copied mine route](../quartz-trip.js)
 [3] [Loaded cart bounds](../cart-clearance.js)
+
+# 70 · Can two walkers share the revised Quartz approach with three carts?
+
+God Mode · 2026-12-16 · Baseline 51cea05
+*AI development record from moving queue simulations and Chrome inspection.*
+
+**Abstract—** The revised Rim waiting point and copied eastern stair route passed 768 two-walker dispatch cases. The minimum sampled walker-to-cart gap was 3.50 units. Maximum waiting reached 252.5 seconds, so traffic remains in preview.
+
+**Index Terms—** Quartz bypass, dispatch, queue replay, pedestrian clearance
+
+## I. Objective
+
+Verify release, cart order, exclusive refuge use and sampled clearance when the moving walkers use the new Quartz approach.
+
+## II. Equipment and materials
+
+| Item and version | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Simulation | Darwin arm64, 0.05 s steps |
+| Vite 7.3.8 and Playwright Core 1.56.1 | Replay | Chrome 1280 × 800 |
+| Experiment 69 | Control | Static walker at station 8.50 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the repository root run `node mountain-staging.test.mjs`. The stationary waiting point cleared 18 loaded runs. The existing moving matrix used the original Quartz trail [1].
+
+### B. Change one condition
+
+2. Give the Rim approach the copied route and new hold. Redirect the eastern stair reference while retaining its hold distance. Repeat 640 schedules with paired walkers and three carts [2].
+3. Add 128 focused runs with Quartz and rice walkers, varying arrival order, request times, directions, pauses and reversals. Record replay positions every 0.25 seconds plus the final frame [3].
+
+### C. Verify
+
+4. Run `node mountain-dispatch.test.mjs`, `make test` and `node_modules/.bin/vite build`. With Vite on port 4173 run `QRUN=/tmp/qr70.png node dispatch.browser.mjs`. Pause, step to the next release, resume, switch scenarios and return to the pack trial.
+
+## IV. Results
+
+**TABLE I. Revised queue matrix [2]**
+
+| Measure | Observation |
+|---|---:|
+| Completed with cart order preserved | 768 of 768 |
+| Sampled clearance breaches | 0 |
+| Peak simultaneous pad occupants | 1 |
+| Minimum walker-to-cart gap | 3.500 units |
+| Minimum walker separation | 3.579 units |
+| Maximum individual wait | 252.50 s |
+
+Tests, build and Chrome walkthrough passed.
+
+![White Quartz walker at the refuge while the green rice walker waits below](70-quartz.png)
+
+*Fig. 1. The moving reversal replay paused at the first release, 33 seconds into the simulation.*
+
+## V. Discussion and limitations
+
+The matrix includes schedules using other holds for comparison. The 128 focused runs include repeated reversal scenarios. Clearance uses sampled horizontal center distances. The interpolated markers show queue timing. They do not simulate continuous body contact. Live terrain and traffic remain unchanged.
+
+## VI. Conclusion and next experiment
+
+Test the supported road and bypass on a reversible playable island with automatic dispatch disabled. Verify restoration, irrigation, walks and both lake race directions.
+
+## References
+
+[1] [Copied route and holds](../quartz-trip.js)
+[2] [Revised queue checks](../mountain-dispatch.test.mjs)
+[3] [Replay fixture](../quartz-replay.js)

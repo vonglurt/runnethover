@@ -51,7 +51,15 @@ try{
      await p.waitForTimeout(500)
      await p.screenshot({path:process.env.BYPASS})
     }
-    await click('Walk to mine','Waiting point')
+    await click('Quartz traffic','Pause','Next release')
+    assert.match(await tip(),/White from Quartz .*Clearance breaches 0/)
+    if(process.env.QRUN){
+     await p.waitForTimeout(400)
+     await p.screenshot({path:process.env.QRUN})
+    }
+    await click('Resume','Try pause')
+    assert.match(await tip(),/Clearance breaches 0/)
+    await click('Try reversal','Back to bypass','Walk to mine','Waiting point')
     assert.match(await tip(),/Pack clearance 0.825/)
     if(process.env.TRIP){
      await p.waitForTimeout(400)

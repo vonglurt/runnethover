@@ -433,3 +433,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled updates, paraphrased) — Connected the copied bypass to Quartz. Pack clearance measured 0.825 units both ways. Rechecked 13 whole-cell contact flags with oriented plank and post geometry. All 18 runs cleared. Verified 1,001 stair samples and moved the camera to the lake side.
 
 **Assistant** (closing update, paraphrased) — Tests, build and Chrome walkthrough passed. The playable pack trial remains separate from live dispatch. Moving walker checks are next.
+
+**Assistant** (scheduled updates, paraphrased) — Ran 768 revised dispatch cases and added a moving replay. The minimum walker-to-cart gap was 3.50 units. Tests, build and Chrome checks passed. The longest wait reached 252.5 seconds.
+
+**Assistant** (closing update, paraphrased) — Traffic stays in preview. Next test the supported road and bypass on the playable island with dispatch disabled.

@@ -49,3 +49,12 @@ export function quartzTrip(bypass,model,fit){
  const runs=fit.runs.map(r=>sweep(r.points,ground,waits,obstacles).count)
  return {route,eastern,joint,hold,clearance,runs}
 }
+
+// Keep both Quartz approaches distinct. Only the Rim arm uses the
+// boardwalk. The eastern stairs retain their original hold distance.
+export function quartzHolds(fit,trip){
+ return {
+  peak:fit.peak.holds.map(h=>h.from==='quartz'?{...trip.hold,from:h.from,route:trip.route}:h),
+  fork:fit.fork.holds.map(h=>h.from==='quartz'?{...h,route:trip.eastern}:h)
+ }
+}

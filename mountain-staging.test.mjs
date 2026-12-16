@@ -140,3 +140,12 @@ const obstacle={x:0,z:0,u:Math.SQRT1_2,v:Math.SQRT1_2,width:.06,reach:.06,radius
 const probe=x=>sweep([[0,0,0],[0,0,1]],()=>0,new Map(),[{...obstacle,x}]).count[0]
 assert.ok(probe(.8)>0)
 assert.equal(probe(.9),0)
+import {quartzReplay} from './quartz-replay.js'
+for(const action of ['pause','reverse']){
+ const replay=quartzReplay(joined,trip,action)
+ assert.ok(replay.done&&replay.contacts===0&&replay.maxOccupancy===1)
+ assert.deepEqual(replay.order,[2,3,1])
+ assert.equal(replay.end,replay.events.at(-1).time)
+ assert.deepEqual(replay.frames.at(-1).positions,replay.events.at(-1).positions)
+ assert.ok(replay.frames.every(f=>f.positions.length===5))
+}

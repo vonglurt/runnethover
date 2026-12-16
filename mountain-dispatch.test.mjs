@@ -208,3 +208,52 @@ console.log({improved,saved,sharedMax,sameBefore,sameMax,sharedGap})
 assert.ok(improved>0&&sameMax<sameBefore)
 console.log({nearCount,nearSaved,nearMax,nearGap})
 assert.ok(nearMax<sharedMax)
+
+import {supportedRoad} from './supported-road.js'
+import {quartzBypass} from './quartz-bypass.js'
+import {quartzTrip,quartzHolds} from './quartz-trip.js'
+const road=supportedRoad(fit),boardwalk=quartzBypass(road,fit)
+const trip=quartzTrip(boardwalk,road,fit),arms=quartzHolds(fit,trip)
+const revised=[...arms.fork,...arms.peak].map(a=>{
+ const up=arms.fork.includes(a)
+ const b=up?arms.peak[0]:arms.fork[0]
+ const path=throughWalk(a,b,up,'reverse')
+ assert.ok(Math.hypot(path[0].x-a.x,path[0].z-a.z)<1e-6)
+ return refugeWalk(path)
+})
+const revisedHolds=new Map(revised.map(w=>[w,closerHold(w,fit)]))
+let checked=0,conflicts=0,maxQuartz=0,quartzGap=Infinity,footGap=Infinity
+function checkQueue(first,second,arrival,mask,late){
+ const convoy=[0,1,2].map(i=>trips[8*i+((mask>>i)&1)])
+ const q=refugeQueue(first,convoy,late?[60,70,55]:[4,1,2],0,true,3,
+  {turnout:second,arrival,share:true,near:revisedHolds.get(second)})
+ assert.ok(q.done&&q.maxOccupancy===1)
+ assert.deepEqual(q.order,late?[3,1,2]:[2,3,1])
+ assert.equal(q.events.filter(e=>e.finish).length,5)
+ if(q.contacts)conflicts++
+ maxQuartz=Math.max(maxQuartz,...q.wait)
+ quartzGap=Math.min(quartzGap,q.walkerGap)
+ footGap=Math.min(footGap,q.peopleGap)
+ checked++
+}
+for(const first of revised)for(const second of revised){
+ if(first===second)continue
+ for(const arrival of [0,12,60,180])for(const mask of [0,2,5,7])for(const late of [false,true]){
+  checkQueue(first,second,arrival,mask,late)
+ }
+}
+assert.equal(checked,640)
+const quartzArm=arms.peak.find(h=>h.from==='quartz')
+const riceArm=arms.fork.find(h=>h.from==='rice')
+const pearArm=arms.fork.find(h=>h.from==='pears')
+const ironArm=arms.peak.find(h=>h.from==='iron')
+for(const action of ['pause','reverse']){
+ const quartz=refugeWalk(throughWalk(quartzArm,pearArm,false,action))
+ const rice=refugeWalk(throughWalk(riceArm,ironArm,true,action))
+ for(const arrival of [0,12,60,180])for(const mask of [0,2,5,7])for(const late of [false,true]){
+  checkQueue(quartz,rice,arrival,mask,late)
+  checkQueue(rice,quartz,arrival,mask,late)
+ }
+}
+console.log({checked,conflicts,maxQuartz,quartzGap,footGap})
+assert.equal(conflicts,0)

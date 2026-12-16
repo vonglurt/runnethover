@@ -1,3 +1,4 @@
+import {quartzReplay} from './quartz-replay.js'
 import {quartzTrip} from './quartz-trip.js'
 import {quartzBypass} from './quartz-bypass.js'
 import {supportedRoad} from './supported-road.js'
@@ -831,9 +832,42 @@ function inspectParking(id){
 let freightFit
 let joinedRoad,joinedView,rimDetail,bypassFit,bypassView,showBypass
 let trialTrip,trialHiker,trialStride,trialWalk
+let quartzRun,trafficPins
+function inspectQuartzRun(action){
+ trialTrip??=quartzTrip(bypassFit,joinedRoad,freightFit)
+ quartzRun=quartzReplay(freightFit,trialTrip,action)
+ if(!trafficPins){
+  trafficPins=group(bypassView,0,0,0)
+  for(const [i,color] of [0xffffff,0x2461db,0x8137cb,0xf05726,0x76ff36].entries()){
+   const walker=i===0||i===4
+   const pin=new T.Mesh(walker?new T.OctahedronGeometry(1.1):new T.BoxGeometry(1.9,.5,1.9),
+    new T.MeshBasicMaterial({color,depthTest:false,depthWrite:false}))
+   pin.renderOrder=60
+   trafficPins.add(pin)
+  }
+ }
+ trafficPins.visible=true
+ survey(-44,10,-23)
+ area=37
+ scanMode=13
+ center.copy(dest)
+ goalZoom=zoom=1.2
+ goalAngle=angle=0
+}
+function playQuartzRun(dt){
+ const r=quartzRun
+ if(!r.paused)r.time=Math.min(r.end,r.time+dt*12)
+ if(r.time===r.end&&!r.paused){r.paused=true;prev=''}
+ const i=Math.min(Math.floor(r.time*4),r.frames.length-2)
+ const a=r.frames[i],b=r.frames[i+1],t=(r.time-a.time)/(b.time-a.time)
+ for(const [j,p] of a.positions.entries()){
+  const q=b.positions[j]
+  trafficPins.children[j].position.set(p.x+t*(q.x-p.x),joinedRoad.surface(p.x,p.z)??p.y??12,p.z+t*(q.z-p.z))
+ }
+}
 function inspectTrip(dir){
- if(!trialTrip){
-  trialTrip=quartzTrip(bypassFit,joinedRoad,freightFit)
+ if(!trialHiker){
+  trialTrip??=quartzTrip(bypassFit,joinedRoad,freightFit)
   trialHiker=group(bypassView,0,0,0)
   trialStride=resident(trialHiker,0,parts)
   addPack(trialHiker)
@@ -852,6 +886,7 @@ function inspectTrip(dir){
 }
 function inspectSupports(detail=false,bypass=false){
  if(trialHiker)trialHiker.visible=false
+ if(trafficPins)trafficPins.visible=false
  joinedRoad??=supportedRoad(freightFit)
  joinedView??=supportedView(joinedRoad,freightFit)
  showBypass=bypass
@@ -1228,6 +1263,24 @@ function refresh(){
     button('Back to refuge',()=>inspectThrough(holdTrial.action,true))
     break
    }
+   if(scanMode===13){
+    const r=quartzRun
+    tip='White from Quartz · Green from rice · Closest cart to walker '+r.walkerGap.toFixed(2)+
+     ' · Clearance breaches '+r.contacts+' · 12× replay'
+    button(r.time===r.end?'Replay':r.paused?'Resume':'Pause',()=>{
+     if(r.time===r.end){r.time=0;r.paused=false}
+     else r.paused=!r.paused
+     prev=''
+    })
+    button('Next release',()=>{
+     r.time=r.events.find(e=>e.time>r.time)?.time??r.end
+     r.paused=true
+     prev=''
+    })
+    button(r.action==='reverse'?'Try pause':'Try reversal',()=>inspectQuartzRun(r.action==='reverse'?'pause':'reverse'))
+    button('Back to bypass',()=>inspectSupports(true,true))
+    break
+   }
    if(scanMode===12){
     const w=trialWalk
     $('title').textContent=w.route?'Pack trial · To '+hike.stops[hike.destination(w)][0]:'Reached '+hike.stops[w.at][0]
@@ -1247,6 +1300,7 @@ function refresh(){
     tip=supports.length+' posts · Off deck '+off+' · Wheel gap '+cross.toFixed(2)+' · Channel cover '+cover.toFixed(2)+
      ' · Red marks Quartz step '+quartz.step.toFixed(2)
     if(showBypass){
+     button('Quartz traffic',()=>inspectQuartzRun('reverse'))
      button('Walk to mine',()=>inspectTrip(1))
      button('Walk to Rim',()=>inspectTrip(-1))
      $('title').textContent='Rim · Quartz bypass'
@@ -1803,6 +1857,7 @@ renderer.setAnimationLoop(()=>{
   r.visible=age>=0&&age<1.8;r.scale.setScalar(Math.max(.01,age*1.12))
  })
  if(area!==23)cursor.visible=false
+ if(area===37&&scanMode===13)playQuartzRun(dt)
  if(area===37&&scanMode===12){
   const w=trialWalk
   if(w.route&&!w.paused){
@@ -1849,6 +1904,10 @@ renderer.setAnimationLoop(()=>{
    'Moist winds rise from the south. Select a lake to track rain, storage and river flow.'
   if($('tip').textContent!==tip)$('tip').textContent=tip
  }
+ if(area===37&&scanMode===13){
+  const r=quartzRun
+  $('title').textContent='Quartz · '+(r.action==='reverse'?'Reversal':'Pause')+' · '+r.time.toFixed(1)+' / '+r.end.toFixed(1)+' s'
+ }
  if(area===31&&walk.route)$('title').textContent='To '+hike.stops[hike.destination(walk)][0]+' · '+Math.ceil(hike.left(walk))+' left'
  if(area===30)drawPlot(renderer,plot)
  else if(area===29)drawPaddocks(renderer,pastureTrial,time)
@@ -1871,5 +1930,5 @@ renderer.setAnimationLoop(()=>{
   if(!paused)elapsed+=dt
   drawPractice(renderer,exercise,elapsed,view)
  }else if(area===24)drawRoom(renderer,queue,stage)
- else renderer.render(area===37&&scanMode===12?bypassView:area===37&&scanMode===11?(showBypass?bypassView:joinedView):area===37&&scanMode===10?footingView.scene:area===37&&scanMode===5?foundation.scene:scene,camera)
+ else renderer.render(area===37&&(scanMode===12||scanMode===13)?bypassView:area===37&&scanMode===11?(showBypass?bypassView:joinedView):area===37&&scanMode===10?footingView.scene:area===37&&scanMode===5?foundation.scene:scene,camera)
 })

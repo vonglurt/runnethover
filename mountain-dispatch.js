@@ -105,7 +105,7 @@ export function dispatchTrial(from,action,guard=true,arrival=1){
 export function throughWalk(a,b,up,action){
  const climb=routes.find(r=>r.kind==='mountain')
  function arm(id,hold){
-  const r=routes.find(r=>r.from===id&&r.to===hold.from||r.to===id&&r.from===hold.from)
+  const r=hold.route??routes.find(r=>r.from===id&&r.to===hold.from||r.to===id&&r.from===hold.from)
   return d=>sample(r,r.from===id?d:r.length-d)
  }
  const entry=arm(up?'fork':'peak',a),exit=arm(up?'peak':'fork',b)
@@ -216,7 +216,7 @@ export function closerHold(walk,fit){
 
 // All vehicles occupy their bays before requesting and after release.
 // At the return stop only, limit how many queued carts precede the walker.
-export function refugeQueue(turnout,carts,arrivals,walkArrival=0,returnStop=false,passLimit=carts.length,second=null){
+export function refugeQueue(turnout,carts,arrivals,walkArrival=0,returnStop=false,passLimit=carts.length,second=null,record=null){
  const gate=crossing(),order=[],events=[]
  const travelers=[turnout.path,...carts].map((path,id)=>({
   id,path,index:0,arrival:Math.round((id?arrivals[id-1]:walkArrival)/dt),wait:0
@@ -252,7 +252,9 @@ export function refugeQueue(turnout,carts,arrivals,walkArrival=0,returnStop=fals
    else walkerGap=Math.min(walkerGap,gap)
    if(gap<(bothWalk?.8:bothCart?3.1:clearance))contacts++
   }
-  if(travelers.every(t=>t.index===t.path.length-1)){done=true;break}
+  done=travelers.every(t=>t.index===t.path.length-1)
+  if(record&&(tick%5===0||done))record(tick*dt,travelers.map(t=>t.path[t.index]))
+  if(done)break
   const remaining=leader.path.length-1-leader.index
   const advance=opposing&&remaining<turnout.junctionSteps-Math.ceil(2/(pace*dt))&&follower.index<nearIndex
   const together=remaining>0&&(remaining<=overlap||advance)&&tick>=follower.arrival&&
