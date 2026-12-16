@@ -4045,3 +4045,68 @@ Compare one, two and three cart releases before the walker resumes. Measure both
 [1] [Matched queue tests](../mountain-dispatch.test.mjs)
 [2] [Return stop model](../mountain-dispatch.js)
 [3] [Replay checks](../dispatch.browser.mjs)
+
+# 63 · How many carts should pass before the walker resumes?
+
+God Mode · 2026-12-15 · Baseline db8c778
+*AI development record from matched simulations and Chrome replay.*
+
+**Abstract—** Letting one cart pass reduced mean walker delay to 28.5 seconds in late queues. Three releases minimized aggregate waiting. All policies finished at the same time within each matched schedule, so the preview exposes the tradeoff.
+
+**Index Terms—** queue fairness, pedestrian delay, freight, release order
+
+## I. Objective
+
+Compare stationary waits and completion time while preserving cart order, sampled spacing and release.
+
+## II. Equipment and materials
+
+| Item and version | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Queue model | Darwin arm64, 0.05 s steps |
+| Vite 7.3.8 and Playwright Core 1.56.1 | Replay | Chrome 1280 × 800 |
+| Experiment 62 | Control | 384 matched schedules |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Run `node mountain-dispatch.test.mjs` at the repository root. With all three carts passing, 96 trials used a return stop and maximum walker delay reached 82.8 seconds [1].
+
+### B. Change one condition
+
+2. Insert the returning walker behind one, two or three queued requests at the refuge. Keep cart order and the initial release unchanged [2]. Compare all schedules and calculate means separately for the 96 affected cases.
+
+### C. Verify
+
+3. Repeat the dispatch test, `make test` and `node_modules/.bin/vite build`. With Vite on port 4173 run `LIMIT=/tmp/limit63.png node dispatch.browser.mjs`. Select all three limits and check when the walker returns [3].
+
+## IV. Results
+
+**TABLE I. Seconds per late schedule, means except maximum cart wait [1]**
+
+| Carts passing | Walker wait | Wait per cart | Maximum cart wait | Sum of waits | Last finish |
+|---|---:|---:|---:|---:|---:|
+| 1 | 28.50 | 116.28 | 157.10 | 377.34 | 247.18 |
+| 2 | 55.35 | 101.90 | 157.10 | 361.05 | 247.18 |
+| 3 | 82.80 | 87.52 | 117.95 | 345.36 | 247.18 |
+
+All 1,152 policy runs finished in cart order without sampled clearance breaches. The 288 unaffected schedules had identical waits across limits. Tests, build and Chrome replay passed.
+
+![One-cart limit selected with the walker back and two carts waiting](63-limits.png)
+
+*Fig. 1. In this individual replay the walker returned at 200.3 seconds after orange passed.*
+
+## V. Discussion and limitations
+
+The single shared road stays occupied regardless of release order. A shorter batch shifts waiting to more travelers. Three remains the preview default for its lower total wait. These results cover a single walker and do not establish a live scheduling policy.
+
+## VI. Conclusion and next experiment
+
+Introduce a second walker. Test exclusive use of the standing pad, spacing, request order and release before road integration.
+
+## References
+
+[1] [Matched tests](../mountain-dispatch.test.mjs)
+[2] [Queue policy](../mountain-dispatch.js)
+[3] [Browser comparison](../dispatch.browser.mjs)

@@ -833,7 +833,7 @@ function inspectFooting(){
  goalAngle=angle=.8
 }
 let holdTrial
-function inspectThrough(action,staged=false,eventIndex=null,late=false){
+function inspectThrough(action,staged=false,eventIndex=null,late=false,passLimit=3){
  freightFit??=throughFreight()
  const {points,flags}=freightFit.runs[0]
  holdTrial=null
@@ -849,9 +849,9 @@ function inspectThrough(action,staged=false,eventIndex=null,late=false){
   if(eventIndex!==null){
    const convoy=[runs[0],runs[late?8:9],runs[16]]
    const trips=convoy.map(cartTrip),times=late?[60,70,55]:[4,1,2]
-   const queue=refugeQueue(turnout,trips,times,0,late)
+   const queue=refugeQueue(turnout,trips,times,0,late,passLimit)
    const baseline=late?refugeQueue(turnout,trips,times):null
-   holdTrial.queue={...queue,eventIndex,convoy,late,baseline}
+   holdTrial.queue={...queue,eventIndex,convoy,late,baseline,passLimit}
   }
  }
  const plate=new T.Object3D()
@@ -1181,17 +1181,19 @@ function refresh(){
     tip=runs.filter(r=>!r.hits).length+'/18 runs clear of terrain · Cut '+cut+' · Fill '+fill+
      ' · Protected conflicts '+blocked.size+' · Pink marks shared walking routes. Trial only.'
     if(holdTrial?.queue){
-     const {events,eventIndex,cartGap,walkerGap,order,late,baseline,wait}=holdTrial.queue
+     const {events,eventIndex,cartGap,walkerGap,order,late,baseline,wait,passLimit}=holdTrial.queue
      const {id,finish,time}=events[eventIndex]
      const label=id?['','Blue','Purple','Orange'][id]+' cart parked':finish?'Walker returned':'Walker at refuge'
      $('title').textContent=(eventIndex+1)+' / '+events.length+' · '+label+' · '+time.toFixed(1)+' s'
      tip='White walker · Cart order '+order.map(i=>['','blue','purple','orange'][i]).join(' → ')+
       ' · Closest carts '+cartGap.toFixed(2)+' · Walker gap '+walkerGap.toFixed(2)
      if(late){
-      tip='Late carts · Purple wait '+baseline.wait[2].toFixed(1)+' → '+wait[2].toFixed(2)+
-       ' s · Walker wait '+baseline.wait[0].toFixed(0)+' → '+wait[0].toFixed(1)+' s · Orange → blue → purple'
+      tip=passLimit+' before walker · Purple wait '+baseline.wait[2].toFixed(1)+' → '+wait[2].toFixed(2)+
+       ' s · Walker wait '+baseline.wait[0].toFixed(0)+' → '+wait[0].toFixed(1)+' s · Total wait '+
+       wait.reduce((a,b)=>a+b,0).toFixed(2)+' s · Finish '+events.at(-1).time.toFixed(1)+' s'
+      for(const n of [1,2,3])button(n===1?'1 cart':n+' carts',()=>inspectThrough('reverse',true,1,true,n),n===passLimit)
      }
-     button(eventIndex===events.length-1?'Replay':'Next release',()=>inspectThrough('reverse',true,(eventIndex+1)%events.length,late))
+     button(eventIndex===events.length-1?'Replay':'Next release',()=>inspectThrough('reverse',true,(eventIndex+1)%events.length,late,passLimit))
      button(late?'Early carts':'Late carts',()=>inspectThrough('reverse',true,0,!late))
      button('Back to holds',()=>inspectThrough(holdTrial.action,true))
      break

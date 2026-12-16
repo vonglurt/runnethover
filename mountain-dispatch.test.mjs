@@ -91,6 +91,7 @@ for(const up of [true,false]){
 assert.deepEqual(heights,original)
 
 import {refugeQueue} from './mountain-dispatch.js'
+const policies=[1,2,3].map(limit=>({limit,n:0,walker:0,cart:0,total:0,finish:0,maxCart:0}))
 let worst,after=0,changed=0,lateGap=Infinity,lateCart=Infinity,walkerWait=0
 let queues=0,walkerGap=Infinity,cartGap=Infinity,longestQueue=0
 for(const a of fit.fork.holds)for(const b of fit.peak.holds)for(const up of [true,false]){
@@ -108,6 +109,25 @@ for(const a of fit.fork.holds)for(const b of fit.peak.holds)for(const up of [tru
    const late=refugeQueue(turnout,convoy,times,start,true)
    assert.ok(late.done&&late.contacts===0)
    assert.deepEqual(late.order,q.order)
+   for(const stats of policies){
+    const trial=stats.limit===3?late:refugeQueue(turnout,convoy,times,start,true,stats.limit)
+    assert.ok(trial.done&&trial.contacts===0)
+    assert.deepEqual(trial.order,q.order)
+    if(late.events.length===5){
+     assert.deepEqual(trial.wait,late.wait)
+     continue
+    }
+    const [walker,...cart]=trial.wait
+    assert.equal(trial.events[2+stats.limit].id,0)
+    assert.ok(trial.events[2+stats.limit].finish)
+    assert.equal(trial.events.at(-1).time,late.events.at(-1).time)
+    stats.n++
+    stats.walker+=walker
+    stats.cart+=cart.reduce((sum,w)=>sum+w,0)
+    stats.maxCart=Math.max(stats.maxCart,...cart)
+    stats.total+=trial.wait.reduce((sum,w)=>sum+w,0)
+    stats.finish+=trial.events.at(-1).time
+   }
    if(late.events.length===6)changed++
    else assert.deepEqual(late.wait,q.wait)
    lateGap=Math.min(lateGap,late.walkerGap)
@@ -124,3 +144,8 @@ assert.equal(queues,384)
 console.log({queues,walkerGap,cartGap,longestQueue})
 console.log({worst,after,changed,lateGap,lateCart,walkerWait})
 assert.ok(after<longestQueue&&changed>0)
+
+for(const {limit,n,walker,cart,total,finish,maxCart} of policies){
+ assert.equal(n,96)
+ console.log({limit,n,walker:walker/n,cart:cart/(3*n),total:total/n,finish:finish/n,maxCart})
+}

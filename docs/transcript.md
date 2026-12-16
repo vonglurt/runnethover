@@ -405,3 +405,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled updates, paraphrased) — Traced the 153.5-second wait to the last late cart. A return stop reduced its wait to 117.95 seconds while the walker waited 82.8 seconds. All 384 comparisons and both Chrome replays passed.
 
 **Assistant** (closing update, paraphrased) — The return stop remains in preview. Next compare releasing fewer carts to reduce walker delay.
+
+**Assistant** (scheduled updates, paraphrased) — Compared one, two and three cart releases. One reduced mean walker waiting to 28.5 seconds and increased maximum cart waiting to 157.1 seconds. All policies finished at the same time within matched schedules. Tests, build and Chrome checks passed.
+
+**Assistant** (closing update, paraphrased) — Kept three as the preview default. Repeated walker arrivals are next.

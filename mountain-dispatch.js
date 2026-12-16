@@ -30,8 +30,8 @@ export function crossing(){
  let owner=null
  const queue=[]
  return {
-  request(id){
-   if(id!==owner&&!queue.includes(id))queue.push(id)
+  request(id,ahead=queue.length){
+   if(id!==owner&&!queue.includes(id))queue.splice(ahead,0,id)
    if(owner===null)owner=queue.shift()
    return owner===id
   },
@@ -195,8 +195,8 @@ export function refugeWalk(walk){
 }
 
 // All vehicles occupy their bays before requesting and after release.
-// A walker rejoins the FIFO at the refuge behind existing requests.
-export function refugeQueue(turnout,carts,arrivals,walkArrival=0,returnStop=false){
+// At the return stop only, limit how many queued carts precede the walker.
+export function refugeQueue(turnout,carts,arrivals,walkArrival=0,returnStop=false,passLimit=carts.length){
  const gate=crossing(),order=[],events=[]
  const travelers=[turnout.path,...carts].map((path,id)=>({
   id,path,index:0,arrival:Math.round((id?arrivals[id-1]:walkArrival)/dt),wait:0
@@ -216,7 +216,8 @@ export function refugeQueue(turnout,carts,arrivals,walkArrival=0,returnStop=fals
   let release
   for(const t of travelers){
    if(tick<t.arrival||t.index===t.path.length-1)continue
-   if(!gate.request(t.id)){t.wait++;continue}
+   const ahead=!t.id&&t.index===secondStop?passLimit:undefined
+   if(!gate.request(t.id,ahead)){t.wait++;continue}
    t.index++
    // Commit to the spur only if a cart has requested access by the fork.
    if(returnStop&&!t.id&&t.index===turnout.returnAt&&

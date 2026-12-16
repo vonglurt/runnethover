@@ -70,6 +70,17 @@ try{
      }
      await click(label==='Walker returned'?'Replay':'Next release')
     }
+    for(const n of [1,2,3]){
+     await click(n===1?'1 cart':n+' carts')
+     assert.ok((await tip()).startsWith(n+' before walker'))
+     assert.ok((await tip()).includes('Walker wait 0 → '+[0,'28.5','55.4','82.8'][n]))
+     for(let j=0;j<=n;j++)await click('Next release')
+     assert.ok((await p.locator('#title').innerText()).includes('Walker returned'))
+     if(n===1&&process.env.LIMIT){
+      await p.waitForTimeout(500)
+      await p.screenshot({path:process.env.LIMIT})
+     }
+    }
     await click('Early carts','Back to holds','Footing')
     assert.match(await tip(),/Loaded runs clear 18\/18/)
     if(process.env.FOOTING){

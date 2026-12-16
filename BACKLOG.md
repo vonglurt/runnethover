@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — walker delay (P0).** Compare letting one, two or all queued carts pass at the return stop. Report cart and walker waits separately, total delay and trip completion. Keep cart FIFO, completion and sampled spacing.
+**Next experiment — repeated walker arrivals (P0).** Add a second staggered walker to the three-cart trial. Prevent simultaneous occupation of the single refuge, verify walker and cart clearance, cart order and eventual release before road integration.
+
+- [x] Compared one, two and three cart releases across 384 schedules each. Shorter batches reduced walker delay while increasing total wait. Retained three as the preview default.
 
 - [x] Traced late arrivals and tested conditional return stops. Maximum individual wait fell from 153.50 to 117.95 seconds across 384 matched trials. Walker delay reached 82.8 seconds.
 
