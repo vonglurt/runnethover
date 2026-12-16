@@ -50,7 +50,7 @@ try{
   await p.screenshot({path:process.env.CAPTURE+'access.png'})
  }
  await click('Contour walk')
- assert.match(await p.locator('#tip').innerText(),/123.8 units.*0.09 s east.*peak 1.67.*Edge 5.00/)
+ assert.match(await p.locator('#tip').innerText(),/123.8 units.*0.09 s east.*peak 1.67.*Full width 2.58.*Quartz gap 0.27/)
  if(process.env.CAPTURE){
   await p.waitForTimeout(500)
   await p.screenshot({path:process.env.CAPTURE+'contour.png'})

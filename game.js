@@ -1,4 +1,5 @@
-import {accessTrial,stairProfile,edgeSurvey} from './mountain-access.js'
+import {accessTrial,stairProfile} from './mountain-access.js'
+import {surveyWidth,stairWidth} from './stair-width.js'
 import {earthworks} from './mountain-works.js'
 import {sweep} from './cart-clearance.js'
 import {alignment,contact,footprint,halfWidth} from './mountain-deck.js'
@@ -730,17 +731,17 @@ function previewWorks(){
  worksLayer.instanceColor.needsUpdate=true
 }
 function previewAccess(contour=false){
- const stairs=stairProfile(contour),edges=edgeSurvey(stairs)
- proposal.access={contour,edge:Math.max(...edges.map(p=>p.rise)),cut:Math.max(...edges.map(p=>p.cut)),shared:accessTrial(false),east:accessTrial(true,contour),rise:Math.max(...stairs.map(p=>p.rise))}
+ const stairs=stairProfile(contour),edges=surveyWidth(stairs)
+ proposal.access={contour,ledge:Math.max(...edges.slice(contour?720:480).map(p=>p.rise)),edge:Math.max(...edges.map(p=>p.rise)),cut:Math.max(...edges.map(p=>p.cut)),shared:accessTrial(false),east:accessTrial(true,contour),rise:Math.max(...stairs.map(p=>p.rise))}
  const plate=new T.Object3D()
  for(let i=0;i<stairs.length-1;i++){
   const a=stairs[i],b=stairs[i+1]
   plate.position.set((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2)
   plate.lookAt(b.x,b.y,b.z)
-  plate.scale.set(.85,.08,Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)+.06)
+  plate.scale.set(stairWidth,.08,Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)+.06)
   plate.updateMatrix()
   worksLayer.setMatrixAt(i,plate.matrix)
-  worksLayer.setColorAt(i,new T.Color(Math.max(a.rise,edges[i].rise)>2?0xff5342:0xffcf51))
+  worksLayer.setColorAt(i,new T.Color(Math.max(edges[i].cut,edges[i].rise)>2?0xff5342:0xffcf51))
  }
  worksLayer.count=stairs.length-1
  worksLayer.instanceMatrix.needsUpdate=true
@@ -930,14 +931,14 @@ function refresh(){
   }
   if(deckMode){
    if(scanMode===4){
-    const {shared,east,rise,contour,edge,cut}=proposal.access
+    const {shared,east,rise,contour,edge,cut,ledge}=proposal.access
     $('title').textContent=contour?'Contour walk · Trial':'Walking access · Trial'
     button(contour?'Direct stairs':'Contour walk',()=>{
      previewAccess(!contour)
      inspectClimb(leg)
     })
     tip=east.F.toFixed(1)+' units · '+shared.n+' pairs · Mean wait '+shared.mean.toFixed(2)+' s shared vs '+east.mean.toFixed(2)+' s east · '+east.conflicts+
-     ' conflicts. Teal carts · Gold stairs · Red above 2. Center peak '+rise.toFixed(2)+' · Edge '+edge.toFixed(2)+' · Cut '+cut.toFixed(2)+'.'
+     ' conflicts. Teal carts · Gold stairs · Red above 2. Center peak '+rise.toFixed(2)+' · Full width '+edge.toFixed(2)+' · Cut '+cut.toFixed(2)+' · Quartz gap '+ledge.toFixed(2)+'.'
    }else if(scanMode===3){
     const w=proposal.works
     const [up,down]=w.scans.map(s=>s.flags.filter(v=>v&7).length)

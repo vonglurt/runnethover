@@ -353,3 +353,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled excerpts) — “I’ll test curved approaches to the quartz trail and compare their support heights, grades and waiting times with the first eastern route.” “The lowest-support design doubled back too tightly for the 0.85-unit path.” “A wider check caught two issues the centerline missed.”
 
 **Assistant** (closing summary, paraphrased) — The revised contour trial lowered center support and waiting time. The reused mine ledge still needs a full-width check.
+
+**Assistant** (scheduled excerpts) — “I’ll check the full width of the quartz trail and test a small realignment at the five-unit drop, keeping the mine junction and lake banks fixed.” “Checking every stair plate against the voxels found a second gap that the earlier edge samples missed.” “Both directions passed the full-width check across all 83 quartz trail cells.”
+
+**Assistant** (closing summary, paraphrased) — The wider shelf retained ore deliveries. Foundation checks remain for the separate eastern approach.

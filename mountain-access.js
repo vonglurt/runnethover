@@ -104,12 +104,3 @@ export function stairProfile(contour=false){
  for(let i=path.length-2;i>=0;i--)levels[i]=Math.max(levels[i],levels[i+1]-.75*(samples[i+1].d-samples[i].d))
  return path.map(([x,y,z],i)=>({x,y:levels[i],z,rise:levels[i]-y}))
 }
-
-export function edgeSurvey(stairs){
- return stairs.map(({x,y,z},i)=>{
-  const a=stairs[i-1]||stairs[i],b=stairs[i+1]||stairs[i]
-  const yaw=Math.atan2(b.x-a.x,b.z-a.z)
-  const gaps=[-.425,.425].map(w=>y-height(x+w*Math.cos(yaw),z-w*Math.sin(yaw)))
-  return {rise:Math.max(0,...gaps),cut:Math.max(0,...gaps.map(v=>-v))}
- })
-}

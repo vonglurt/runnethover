@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — full-width quartz trail (P0).** Resolve the five-unit drop at the mine ledge. Sample the entire stair width and check cuts, supports and junctions before making the route walkable.
+**Next experiment — eastern stair foundations (P0).** Simulate grading and support under the full tread footprint. Preserve the quartz junction, lake, rice beds and existing trail. Check walkable headroom before opening the connection.
+
+- [x] Widened the quartz shelf by five cells. Verified all 83 tread cells in both directions and the ore delivery loop.
 
 - [x] Eastern contour preview reduced center support from 9.57 to 1.67. Mean scheduled wait fell to 0.09 seconds.
 

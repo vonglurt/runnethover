@@ -1,8 +1,9 @@
+import {surveyWidth,stairWidth} from './stair-width.js'
 import assert from 'node:assert/strict'
-import {accessTrial,schedule,eastWalk,stairProfile,edgeSurvey} from './mountain-access.js'
+import {accessTrial,schedule,eastWalk,stairProfile} from './mountain-access.js'
 import {alignment} from './mountain-deck.js'
 import {routes,sample} from './walks.js'
-import {idx,beds,caldera,minePaths,trail} from './terrain.js'
+import {idx,beds,caldera,minePaths,trail,height,road,reserve} from './terrain.js'
 
 const stairs=stairProfile()
 assert.deepEqual([stairs[0].x,stairs[0].z],[-36,-12])
@@ -68,11 +69,21 @@ for(const [i,p] of curve.entries()){
   const a=curve[j-1],b=curve[j],step=Math.hypot(a.x-b.x,a.z-b.z)
   along+=step
   if(j===i+1)assert.ok(Math.abs(a.y-b.y)<=.75*step+1e-8)
-  if(along>2)assert.ok(Math.hypot(p.x-b.x,p.z-b.z)>.85)
+  if(along>2)assert.ok(Math.hypot(p.x-b.x,p.z-b.z)>stairWidth)
  }
 }
 
-const edges=edgeSurvey(curve)
-assert.ok(Math.max(...edges.slice(0,720).map(p=>p.rise))<2.55)
-assert.equal(Math.max(...edges.map(p=>p.rise)),5)
-assert.ok(Math.max(...edges.map(p=>p.cut))<2)
+const width=surveyWidth(curve)
+assert.ok(width.every(p=>p.cells.length&&!p.protected))
+assert.ok(Math.max(...width.map(p=>p.rise))<2.59)
+assert.ok(Math.max(...width.map(p=>p.cut))<2.01)
+assert.ok(Math.max(...width.slice(720).map(p=>p.rise))<.27)
+const quartz=minePaths[2].map(([x,z])=>({x,z,y:height(x,z)}))
+for(const points of [quartz,[...quartz].reverse()]){
+ const survey=surveyWidth(points)
+ const cells=new Set(survey.flatMap(s=>s.cells))
+ assert.ok(cells.has(idx(-32,-42))&&cells.has(idx(-33,-41)))
+ assert.ok(survey.every(s=>s.rise<.28&&s.cut<.28&&!s.protected))
+ assert.ok([...cells].every(k=>road[k]||reserve[k]))
+ console.log('Quartz width',cells.size,'cells, maximum gap',Math.max(...survey.map(p=>p.rise)))
+}

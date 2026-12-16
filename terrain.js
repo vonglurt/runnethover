@@ -128,7 +128,7 @@ for(const i of front){
 }
 // Grade the dry approaches after finding the lake boundary. Each pad
 // and the last switchback keep their original elevations.
-function mineRoad(from,to,controls){
+function mineRoad(from,to,controls,radius=1.05){
  const points=[],cells=new Map()
  const start=height(...from),end=height(...to)
  for(let j=0;j<=300;j++){
@@ -137,7 +137,7 @@ function mineRoad(from,to,controls){
   points.push([x,z])
   for(let X=Math.floor(x)-1;X<=x+1;X++)for(let Z=Math.floor(z)-1;Z<=z+1;Z++){
    const d=hypot(X+.5-x,Z+.5-z),i=idx(X,Z)
-   if(d>1.05||caldera.has(i)||banks.has(i)||reserve[i]||road[i]||d>=cells.get(i)?.d)continue
+   if(d>radius||caldera.has(i)||banks.has(i)||reserve[i]||road[i]||d>=cells.get(i)?.d)continue
    cells.set(i,{d,y:start+(end-start)*t})
   }
  }
@@ -151,7 +151,8 @@ const [copper,iron,quartz]=sites.map(({x,z})=>[x,z+2.6])
 export const minePaths=[
  mineRoad([-50,-33],iron,[[-52,-39],[-70,-37]]),
  mineRoad(iron,copper,[[-85,-41],[-86,-49]]),
- mineRoad([-50,-33],quartz,[[-38,-33],[-26,-40]])
+ // Cover the 0.425 half tread plus a voxel half diagonal (0.707).
+ mineRoad([-50,-33],quartz,[[-38,-33],[-26,-40]],1.14)
 ]
 export function surface(x,z){
  return caldera.has(idx(x,z))?max(waterline,height(x,z)):height(x,z)

@@ -3190,3 +3190,68 @@ Retain both previews. Check the full width at the quartz ledge and reduce the un
 [1] [Curves and edge survey](../mountain-access.js)
 [2] [Geometry and replay](../mountain-access.test.mjs)
 [3] [Browser comparison](../mountain-freight.browser.mjs)
+
+# 50 · Can the quartz ledge support the full stair width?
+
+God Mode · 2026-12-15 · Baseline f22e168
+*AI record from terrain intersections and Chrome gameplay.*
+
+**Abstract—** A wider quartz shelf reduced the largest measured gap on the mine approach to 0.277 units. The survey now clips the entire sloping tread against each terrain cell. The separate eastern proposal still requires support of up to 2.58 units.
+
+**Index Terms—** voxel terrain, polygon clipping, mine roads, trail width
+
+## I. Objective
+
+Resolve the ledge drop without moving the mine junction or changing lake banks. Confirm that ore still reaches the foundry.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Terrain tests | 0.85 tread width, 0.03 overlap per end |
+| Chrome and Vite 7.3.8 | Navigation and capture | 1280 × 800 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. In the project root inspect the quartz route from experiment 49. The earlier edge test found a five-unit drop. A denser diagnostic sampling each segment at ten intervals across 35 lateral offsets found an additional 5.5-unit gap at (−33, −41).
+
+### B. Change one condition
+
+2. Increase the quartz grading radius from 1.05 to 1.14, covering half a tread plus a voxel half diagonal. Retain the curve and existing exclusions. The road count rose from 470 to 475 cells.
+3. Clip each projected tread against every overlapping unit square and evaluate elevation gaps at the resulting vertices [1]. Check the complete quartz path in both directions and the proposed eastern route separately.
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. Start `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Run `CAPTURE=/tmp/width- node mountain-freight.browser.mjs` and `node mine-walk.browser.mjs`.
+
+## IV. Results
+
+**TABLE I. Full tread after widening**
+
+| Segment | Cells touched | Maximum gap | Maximum cut |
+|---|---:|---:|---:|
+| Entire quartz path | 83 | 0.277 | 0.277 |
+| Reused quartz segment in contour trial | 75 | 0.268 | 0.266 |
+| Complete contour proposal | 262 | 2.581 | 2.005 |
+
+All quartz cells were road or reserved ground. Neither route crossed rice or lake cells. Four ore trips supplied one sluice repair. Tests, browser checks and build passed.
+
+![Contour trial with full-width support figures and red warnings east of the lake](50-width.png)
+
+*Fig. 1. The reused quartz ledge clears the two-unit warning threshold. Red marks remaining elevation differences on the proposed approach.*
+
+## V. Discussion and limitations
+
+The initial diagnostic was a sampled estimate. The new method covers planar tread surfaces and excludes side rails, headroom and moving limbs. Only the existing quartz shelf changed in the live terrain.
+
+## VI. Conclusion and next experiment
+
+Keep the widened shelf. Simulate foundations for the eastern stairs before introducing the route to walkers.
+
+## References
+
+[1] [Tread clipping](../stair-width.js)
+[2] [Route tests](../mountain-access.test.mjs)
+[3] [Ore delivery check](../mine-walk.browser.mjs)
