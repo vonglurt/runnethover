@@ -19,8 +19,19 @@ try{
   await p.waitForTimeout(400)
   await p.screenshot({path:process.env.ORE})
  }
+ const checkMap=async pattern=>{
+  await click('Trail map')
+  assert.match(await p.locator('#mountainMap output').innerText(),pattern)
+  if(process.env.DELIVERY&&pattern.source.startsWith('Deliver'))await p.screenshot({path:process.env.DELIVERY})
+  await p.keyboard.press('Escape')
+  await p.locator('#mountainMap').waitFor({state:'hidden'})
+ }
+ await checkMap(/Deliver electrum · Caldera rim/)
+ await click('Turn around')
+ await checkMap(/Turn back to deliver/)
  await click('Carry to Rim')
  await title('Stopped at Caldera rim')
+ await checkMap(/Unload electrum/)
  await click('Restore hillside','Island road trial')
  assert.match(await p.locator('#tip').innerText(),/Carrying electrum/)
  await click('Walk to Rim','Waiting point','Resume')

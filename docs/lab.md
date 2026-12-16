@@ -4994,3 +4994,74 @@ The hike can supply a tin trade. Next show collection and delivery destinations 
 [1] [Island walk controls](../game.js)
 [2] [Route and inventory tests](../mountain-staging.test.mjs)
 [3] [Delivery walkthrough](../quartz-collection.browser.mjs)
+
+# 77 · Does the mountain map distinguish a planned pickup from the next landmark?
+
+God Mode · 2026-12-16 · Baseline 1ab6f6f
+*AI development record from route tests and Chrome inspection.*
+
+**Abstract—** The map now highlights the pickup or delivery destination while retaining the next landmark. Pickup guidance fit three Chrome viewport sizes. A loaded trip showed turn-back and unload prompts. Player comprehension remains unmeasured.
+
+**Index Terms—** trail map, navigation, electrum, delivery
+
+## I. Objective
+
+Keep the destination visible beyond intervening stops and offer Quartz pickup only when the walker can reach it in the current direction.
+
+## II. Equipment and materials
+
+| Item and version | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Route checks | Both loop directions |
+| Vite 7.3.8 and Playwright Core 1.56.1 | Chrome UI | 1280 × 800, 390 × 844, 844 × 390 |
+| Experiment 76 | Control | Empty pack and three Quartz lots |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Inspect the map and walking controls from the repository root. The previous map reported only the next landmark. Passing the mine without stopping did not trigger a control refresh [1].
+
+### B. Change one condition
+
+2. Derive the highlighted destination from the selected stop and pack. Refresh controls on crossing Quartz. Cancel a planned pickup when reversing [1].
+
+### C. Verify
+
+3. Run `make test` and `node_modules/.bin/vite build`. Check both sides of the mine in both directions [2].
+4. With Vite on port 4173 run `MAP=/tmp/map77- node mountain-map.browser.mjs` and `DELIVERY=/tmp/delivery77.png node quartz-collection.browser.mjs` in fresh browser sessions [3], [4].
+5. Run the opening section of `node island-road.browser.mjs` through the first stairs reversal and return to overview. Check the pickup button before and after turning [5].
+
+## IV. Results
+
+**TABLE I. Guidance checks**
+
+| Check | Observed |
+|---|---|
+| Pickup map fit without scrolling | 3 of 3 viewports |
+| Skip stop or reverse before pickup | Pickup prompt cleared |
+| Pass Quartz then reverse | Button disappeared then returned |
+| Packed trip | Deliver, turn back and unload prompts appeared |
+| Trade after restoration | One tin received |
+
+The test suite and production build passed.
+
+![Landscape mountain map showing Quartz highlighted in gold and the refuge as the next landmark](77-guidance.png)
+
+*Fig. 1. From High pass the walker has selected Quartz. The refuge is still 77.2 units ahead.*
+
+## V. Discussion and limitations
+
+The browser checks used resized desktop Chrome. Only the opening section of the longer island road walkthrough ran for this experiment. Automatic mountain freight stayed off.
+
+## VI. Conclusion and next experiment
+
+The map preserves the next landmark while showing the collection goal. Compare whole-road and shorter freight reservations on copied routes. Require completed trips and no sampled clearance breaches before comparing delays.
+
+## References
+
+[1] [Mountain map](../mountain-map.js)
+[2] [Route tests](../mountain-staging.test.mjs)
+[3] [Map checks](../mountain-map.browser.mjs)
+[4] [Delivery checks](../quartz-collection.browser.mjs)
+[5] [Island walkthrough](../island-road.browser.mjs)

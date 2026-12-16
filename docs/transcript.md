@@ -461,3 +461,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled updates, paraphrased) — Connected the Quartz hike to the foundry. Route checks passed both ways. Chrome confirmed that restoring the hillside preserved the pack and trading left one tin and two lots at Quartz.
 
 **Assistant** (closing update, paraphrased) — The suite, production build and Chrome trial passed. Next show collection and delivery on the trail map.
+
+**Assistant** (scheduled updates, paraphrased) — Added pickup and delivery guidance. Turning away cancels an optional pickup. The map tells loaded walkers when to turn back. Chrome checks covered three viewport sizes, passing the vein and reversing.
+
+**Assistant** (closing update, paraphrased) — Tests, build and delivery checks passed. Next compare mountain freight waits on copied routes.

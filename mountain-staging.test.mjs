@@ -318,3 +318,18 @@ for(const dir of [1,-1]){
  assert.equal(s.carried,null)
  assert.equal(s.remaining[2]+s.ore[2],3)
 }
+
+import {deliveryGuide,quartzAhead} from './mountain-map.js'
+for(const dir of [1,-1]){
+ const w=startLeg(loop,dir)
+ w.collect=true
+ assert.equal(deliveryGuide(w).target,'Quartz vein')
+ w.d=loop.mine+dir*.1
+ assert.equal(quartzAhead(w),false)
+ assert.equal(deliveryGuide(w),undefined)
+ w.dir=-dir
+ assert.equal(quartzAhead(w),true)
+ assert.equal(deliveryGuide(w,'Electrum').target,'Caldera rim')
+ w.d=loop.rim
+ assert.match(deliveryGuide(w,'Electrum').text,/Unload/)
+}

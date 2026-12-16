@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — Mountain delivery guidance (P0).** Show the selected collection stop and loaded return on the map. Keep the Quartz stop control current after passing the vein or reversing. Check both directions and canceling a stop. Keep automatic freight disabled.
+**Next experiment — Mountain freight waits (P0).** Reproduce whole-road reservations on copied routes, then compare shorter reservations with repeated walker arrivals. Record worst waits, completion and clearance before considering live freight. Keep automatic freight disabled.
+
+- [x] Highlighted Quartz pickup and loaded Rim delivery on the map. Checked cancellation, both directions, passing Quartz and reversing, plus three viewport sizes.
 
 - [x] Connected voluntary Quartz collection to the Rim foundry. Verified both directions, duplicate pickup and unloading safeguards, hillside restoration and tin trade.
 
@@ -61,7 +63,6 @@
 - [x] Bidirectional loaded cart and trail sweep. Uphill 499 possible terrain contacts and 1,877 trail overlaps in 2,521 samples.
 - [x] Compared shared and east routes over 328 paired departures each. Eastern proposal needs supports up to 9.57 units.
 - [x] Exit-based dispatch passed 54 mine approach trials with pauses, reversal and three queued carts.
-- [ ] P1 · Compare shorter reservations with whole-road access to reduce the 50.8-second maximum wait. Test repeated walker arrivals.
 
 - [x] Seven proposed sections passed wheel, radius and grade checks in both directions. Preview road is available in Cart survey.
 - [ ] P1 · Integrate the supported road after resolving shared path crossings. Preserve rice irrigation and the rim trail.

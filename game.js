@@ -1,4 +1,4 @@
-import {showMountainMap} from './mountain-map.js'
+import {showMountainMap,quartzAhead} from './mountain-map.js'
 import {advanceSwitchback,connectedHike,startLeg,mountainLoop,completedLoop,trailStation} from './switchback-walk.js'
 import {islandRoad} from './island-road.js'
 import {quartzReplay} from './quartz-replay.js'
@@ -1301,7 +1301,7 @@ function refresh(){
    }
    if(w.route){
     button(w.paused?'Resume':'Pause',()=>{w.paused=!w.paused;prev=''})
-    button('Turn around',()=>{w.dir*=-1;prev=''})
+    button('Turn around',()=>{w.dir*=-1;w.collect=false;prev=''})
     if(climb){
      if(w.d===w.track.refuge&&w.paused)$('title').textContent='Resting at the refuge'
      if(w.track===islandTrial.climb.route)button('Refuge approach',()=>{w.d=w.track.refuge-w.dir*2;w.paused=false;prev=''})
@@ -1316,7 +1316,7 @@ function refresh(){
     else button('Return trip',()=>startIslandWalk(-w.dir,w.track,w))
    }
    const at=trailStation(w)
-   if(w.route&&w.track===loopHike&&(w.track.mine-w.d)*w.dir>0&&!industry.cargo){
+   if(quartzAhead(w)&&!industry.cargo){
     button(w.collect?'Skip Quartz stop':'Stop at Quartz',()=>{w.collect=!w.collect;prev=''})
    }
    if(at==='quartz'||at==='peak'){
@@ -1341,7 +1341,7 @@ function refresh(){
    button('Walk to mine',()=>startIslandWalk(1))
    button('Walk to Rim',()=>startIslandWalk(-1))
   }
-  button('Trail map',()=>showMountainMap(loopHike,islandTrial.ground,islandWalking?trialWalk:null))
+  button('Trail map',()=>showMountainMap(loopHike,islandTrial.ground,islandWalking?trialWalk:null,industry.cargo))
   button('Restore hillside',()=>focus(8))
   break
  }
@@ -1965,9 +1965,10 @@ renderer.setAnimationLoop(()=>{
   const w=trialWalk
   const moving=w.route&&!w.paused&&!$('mountainMap').open
   if(moving){
+   const beforeQuartz=quartzAhead(w)
    if(w.route.refuge!==undefined)advanceSwitchback(w,dt,!!industry.cargo)
    else hike.advanceWalk(w,dt)
-   if(!w.route||w.paused)prev=''
+   if(!w.route||w.paused||beforeQuartz!==quartzAhead(w))prev=''
   }
   const p=hike.sample(w.track??trialTrip.route,w.d)
   actor.position.set(p.x,p.y+.05,p.z)
