@@ -1,11 +1,12 @@
 # Resume here
 
-**Next experiment — shared mountain access (P0).** Compare exclusive crossing windows with a separate walking route. Measure waits, conflicting occupancy and continued access to both mine junctions before enabling mountain freight.
+**Next experiment — eastern contour walk (P0).** Replace the tall stair spans with curved traverses. Compare maximum support height, grade, junction access and waits with the first eastern proposal before adopting a route.
 
 - [x] Trial earthworks on a terrain copy cleared both cart sweeps. Straight rim apron avoided two protected paddy cells. Verified 85 support pairs.
 
 - [x] Bidirectional loaded cart and trail sweep. Uphill 499 possible terrain contacts and 1,877 trail overlaps in 2,521 samples.
-- [ ] P1 · Compare timed exclusive access with a separated walking route along shared traverses.
+- [x] Compared shared and east routes over 328 paired departures each. Eastern proposal needs supports up to 9.57 units.
+- [ ] P1 · Test pauses, reversal, queued traffic and mine branch users before live dispatch.
 
 - [x] Seven proposed sections passed wheel, radius and grade checks in both directions. Preview road is available in Cart survey.
 - [ ] P1 · Integrate the supported road after resolving shared path crossings. Preserve rice irrigation and the rim trail.

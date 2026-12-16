@@ -3062,3 +3062,67 @@ Keep the straight exit for comparison. Test timed access against a separated wal
 [1] [Trial grading and supports](../mountain-works.js)
 [2] [Protection and clearance tests](../mountain-freight.test.mjs)
 [3] [Browser survey](../mountain-freight.browser.mjs)
+
+# 48 · How much waiting could an eastern walking route avoid?
+
+God Mode · 2026-12-15 · Baseline 0cf0d0a
+*AI record from paired simulations and Chrome survey inspection.*
+
+**Abstract—** Across 328 departure pairs per route, average delay fell from 24.95 seconds under exclusive use to 0.14 seconds with two terminal crossings. The eastern stairs require up to 9.57 units of support, so the proposal remains in preview.
+
+**Index Terms—** pedestrian access, mountain freight, scheduling, contour trails
+
+## I. Objective
+
+Compare waiting and conflicts while keeping High pass, Caldera rim and both mine branches connected.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Departure trials | Cart 6, walker 1.85 or 4.5 units/s |
+| Chrome and Vite 7.3.8 | Preview | 1280 × 800 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the project root run `node mountain-access.test.mjs`. Compare the revised cart centerline with the existing climb. Interior approaches within 2.6 units require exclusive use of the full route in this trial.
+
+### B. Change one condition
+
+2. Route walkers east to the quartz path, then back to the rim. Keep the same endpoints. Pad each shared crossing by one unit and reserve a half-second gap. Give the earlier departure priority, with carts first on ties.
+3. Test both directions independently, both walking speeds and integer departure offsets from −20 to 20 seconds. Replay at 20 Hz. Limit the proposed stair gradient to 0.75 by raising low stations above terrain.
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. Start `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Run `CAPTURE=/tmp/path- node mountain-freight.browser.mjs`. Select Caldera → Cart survey → Preview road → Compare access.
+
+## IV. Results
+
+**TABLE I. Delay per departure pair and overlapping reservation windows**
+
+| Route | Horizontal length | Initial conflicts | Scheduled conflicts | Mean wait | Maximum wait |
+|---|---:|---:|---:|---:|---:|
+| Shared | 126.77 | 328 | 0 | 24.95 s | 68.03 s |
+| East | 58.34 | 35 | 0 | 0.14 s | 3.18 s |
+
+During simultaneous east-route travel, the minimum sampled horizontal separation was 4.44 units. The shared trial serialized all trips. The stairs meet the quartz path and both endpoints at ground height. Tests, browser checks and build passed.
+
+![Gold eastern walking proposal and red high-support spans alongside the teal cart route](48-access.png)
+
+*Fig. 1. Red spans exceed two units of support. The highest reaches 9.57 units.*
+
+## V. Discussion and limitations
+
+The comparison changes route length and access rules together. It assumes uninterrupted travel, one pair at a time and no traffic entering from mine branches. The preview checks centerlines. It does not reserve physical waiting areas or change live movement.
+
+## VI. Conclusion and next experiment
+
+Test longer contour bends to reduce support height. Repeat the paired trial and check the mine junctions before considering integration.
+
+## References
+
+[1] [Route and reservation model](../mountain-access.js)
+[2] [Independent replay](../mountain-access.test.mjs)
+[3] [Browser survey](../mountain-freight.browser.mjs)

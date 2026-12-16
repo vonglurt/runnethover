@@ -43,6 +43,12 @@ try{
   await p.waitForTimeout(500)
   await p.screenshot({path:process.env.CAPTURE+'works.png'})
  }
+ await click('Compare access')
+ assert.match(await p.locator('#tip').innerText(),/328 pairs.*24.95 s shared vs 0.14 s east/)
+ if(process.env.CAPTURE){
+  await p.waitForTimeout(500)
+  await p.screenshot({path:process.env.CAPTURE+'access.png'})
+ }
  await click('Section view','Walking trail','Previous','Caldera','Start climb','Next bend')
  assert.match(await p.locator('#tip').innerText(),/Elevation/)
  assert.deepEqual(errors,[])

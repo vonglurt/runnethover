@@ -1,3 +1,4 @@
+import {accessTrial,stairProfile} from './mountain-access.js'
 import {earthworks} from './mountain-works.js'
 import {sweep} from './cart-clearance.js'
 import {alignment,contact,footprint,halfWidth} from './mountain-deck.js'
@@ -728,11 +729,32 @@ function previewWorks(){
  worksLayer.instanceMatrix.needsUpdate=true
  worksLayer.instanceColor.needsUpdate=true
 }
+function previewAccess(){
+ const stairs=stairProfile()
+ proposal.access={shared:accessTrial(false),east:accessTrial(true),rise:Math.max(...stairs.map(p=>p.rise))}
+ const plate=new T.Object3D()
+ for(let i=0;i<stairs.length-1;i++){
+  const a=stairs[i],b=stairs[i+1]
+  plate.position.set((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2)
+  plate.lookAt(b.x,b.y,b.z)
+  plate.scale.set(.85,.08,Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)+.06)
+  plate.updateMatrix()
+  worksLayer.setMatrixAt(i,plate.matrix)
+  worksLayer.setColorAt(i,new T.Color(a.rise>2?0xff5342:0xffcf51))
+ }
+ worksLayer.count=stairs.length-1
+ worksLayer.instanceMatrix.needsUpdate=true
+ worksLayer.instanceColor.needsUpdate=true
+}
 function compareDeck(){
  const path=alignment(),sections=surveyClimb(path,contact)
  proposal={sections,...footprint(path),scans:[sweep(path),sweep([...path].reverse())]}
  proposal.scans[1].flags.reverse()
  scanMode=0
+ setRoadOverlay(path)
+ inspectClimb(leg)
+}
+function setRoadOverlay(path){
  const plate=new T.Object3D()
  for(let i=0;i<420;i++){
   const [x,y,z]=path[i*6],[X,Y,Z]=path[i*6+6]
@@ -743,7 +765,6 @@ function compareDeck(){
   overlay.setMatrixAt(i,plate.matrix)
  }
  overlay.instanceMatrix.needsUpdate=true
- inspectClimb(leg)
 }
 let deckMode=false,scanMode=0
 function inspectClimb(index){
@@ -755,13 +776,14 @@ function inspectClimb(index){
  if(leg<0)leg=0
  if(deckMode){
   survey(innerWidth>1000?-60:-50,12,-23)
+  if(scanMode===4)dest.set(-54,12,-25)
   area=37
   center.copy(dest)
   goalAngle=angle=0
-  goalZoom=zoom=1.06
+  goalZoom=zoom=scanMode===4?1.25:1.06
   const flags=proposal.scans[scanMode-1]?.flags
   for(let i=0;i<420;i++){
-   let color=Math.floor(i/60)===leg?0xffb631:0x39ddd3
+   let color=scanMode!==4&&Math.floor(i/60)===leg?0xffb631:0x39ddd3
    if(flags){
     let hits=0
     for(let j=i*6;j<=i*6+6;j++)hits|=flags[j]
@@ -892,7 +914,7 @@ function refresh(){
  document.body.classList.toggle('walking',area===31)
  document.body.classList.toggle('hiking',area===37||area===36||area===35||area===31||area===32||area===33||area===34)
  surveyCart.visible=area===37&&!deckMode
- worksLayer.visible=area===37&&deckMode&&scanMode===3
+ worksLayer.visible=area===37&&deckMode&&scanMode>=3
  overlay.visible=area===37&&deckMode&&scanMode!==3
  $('title').textContent=area===37?'Cart survey · '+(leg+1)+' / '+climbReport.length:area===36?'Bean cistern · '+drainage.tank.water+' / '+drainage.tank.capacity:area===35?'Divide · Rain test':area===34?'The Great Divide':area===33?'Mountain weather':area===32?'Foundry':area===31?hike.stops[walk.route?hike.destination(walk):walk.at][0]:area===30?'Runoff · '+plot.tick+' / 40':area===29?'Shared pasture':area===28?'Willow trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt'):area===27?stops[stopIndex][0]:area===26?'Fern · '+horse.phase:area===25?'Residents · '+exercise:area===24?'Bakehouse · '+['Pantry','Kitchen','Dinette'][stage]:area===23?'Shape earth':area===22?'Terrain survey':places[area][0]
  let tip=''
@@ -907,7 +929,12 @@ function refresh(){
     '. Whole route · '+proposal.shared+' shared road cells · Cut '+proposal.cut.toFixed(1)+' · Fill '+proposal.fill.toFixed(1)+' · Paddy overlap '+proposal.rice+'. Preview only.'
   }
   if(deckMode){
-   if(scanMode===3){
+   if(scanMode===4){
+    const {shared,east,rise}=proposal.access
+    $('title').textContent='Walking access · Trial'
+    tip=shared.n+' pairs · Mean wait '+shared.mean.toFixed(2)+' s shared vs '+east.mean.toFixed(2)+' s east · '+east.conflicts+
+     ' east conflicts after scheduling. Teal carts · Gold stairs · Red supports over 2 units (peak '+rise.toFixed(1)+').'
+   }else if(scanMode===3){
     const w=proposal.works
     const [up,down]=w.scans.map(s=>s.flags.filter(v=>v&7).length)
     $('title').textContent='Earthworks · Trial only'
@@ -920,13 +947,21 @@ function refresh(){
      ' (body '+count[0]+', crate '+count[1]+', driver '+count[2]+') · Gold trail '+count[3]+
      ' · Purple both · Teal clear. Before earthworks.'
    }
+   if(scanMode!==4)button('Compare access',()=>{
+    previewAccess()
+    setRoadOverlay(alignment(true))
+    scanMode=4
+    inspectClimb(leg)
+   })
    if(scanMode!==3)button('Trial earthworks',()=>{
+    if(scanMode===4)setRoadOverlay(alignment())
     previewWorks()
     scanMode=3
     inspectClimb(leg)
    })
-   button(['Check uphill','Check downhill','Section view','Section view'][scanMode],()=>{
-    scanMode=scanMode===3?0:(scanMode+1)%3
+   button(['Check uphill','Check downhill'][scanMode]??'Section view',()=>{
+    if(scanMode===4)setRoadOverlay(alignment())
+    scanMode=scanMode>=2?0:scanMode+1
     inspectClimb(leg)
    })
   }

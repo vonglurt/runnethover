@@ -345,3 +345,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled excerpts) — “I’ll simulate road cuts and supports on a copy of the island, then rerun the loaded-cart checks and verify that the lake, rice beds and lift stay untouched.” “The first stopping area crossed two rice cells.” “The trial needs 169 cut cells and 87 fill cells.”
 
 **Assistant** (closing summary, paraphrased) — The revised trial cleared terrain contacts in both directions. Walking access still needs verification.
+
+**Assistant** (scheduled excerpts) — “I’ll compare timed access with a separate walking path, including wait times and whether walkers can still reach the mines from both directions.” “Across 328 paired trips, the eastern route reduced average waiting from about 25 seconds to 0.14 seconds.” “The stairs would need supports up to 9.57 units high, so I’ll keep them in preview and prioritize a route that follows the slope more closely.”
+
+**Assistant** (closing summary, paraphrased) — Both schedules cleared the modeled conflicts. Terrain fit remains open for the eastern path.
