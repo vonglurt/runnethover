@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — mountain trail guidance (P0).** Add a route map to the island road trial showing the loop, direction, walker position, refuge, Rim and Quartz. Check both orientations, pause and resume, narrow screens and restoration.
+**Next experiment — Quartz collection hike (P0).** Connect the reversible island hike to the existing ore collection and foundry loop. Test a voluntary Quartz stop, pack pickup, return to the Rim and delivery without duplicate cargo or inventory loss on exit. Keep automatic freight disabled.
+
+- [x] Added a mountain trail map with position, direction, landmarks and distance to the next stop. Checked desktop, portrait and landscape layouts, pause state and restoration.
 
 - [x] Walkable High pass loop via the Rim, Quartz and eastern stairs. Verified four complete circuits, the Quartz turn, refuge stop, early return and restoration.
 

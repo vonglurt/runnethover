@@ -58,6 +58,18 @@ html:has(.walking){overflow:clip}
 #walkMap ol{line-height:1.85;padding-left:26px;margin:0}
 #walkMap button{color:#153e37}
 @media(max-width:580px){#walkMap ol{columns:2;font-size:12px;line-height:1.6}#walkMap section{justify-content:center}}
+#mountainMap{width:min(94vw,660px,calc(104dvh - 108px));max-height:96dvh;padding:14px}
+#mountainMap canvas{width:100%;height:auto;border-radius:12px;margin:10px 0;cursor:default}
+#mountainMap form{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#mountainMap output{display:block;line-height:1.45}
+#mountainMap strong{font:600 18px system-ui}
+@media(max-height:500px) and (orientation:landscape){
+ #mountainMap[open]{display:grid;grid-template-columns:1fr 168px;gap:12px;width:min(94vw,calc(98dvh + 200px));align-items:center}
+ #mountainMap canvas{grid-area:1/1/3/2;margin:0}
+ #mountainMap form{flex-wrap:wrap;align-self:end}
+ #mountainMap output{align-self:start}
+ .hiking footer{max-height:calc(100dvh - 36px);overflow:auto}
+}
 </style>
 <header><small>GOD MODE　 /　03</small><h1>Pearlight Isle</h1></header>
 <aside id="stock"></aside><div id="perf">Starting…</div>
@@ -69,6 +81,10 @@ html:has(.walking){overflow:clip}
 <nav><button id="shape">Sculpt</button><button id="atlasBtn">Map</button><button id="transport">Routes</button><button id="home">Island</button><button id="plus" aria-label="Zoom in">＋</button><button id="minus" aria-label="Zoom out">−</button><button id="spin">Orbit ↻</button><button id="reset">Reset</button></nav>
 <section id="villagePanel" hidden aria-label="Village inspection"></section>
 <footer><strong id="title">Raising the island…</strong><p id="tip" aria-live="polite"></p><div id="actions"></div></footer>
+<dialog id="mountainMap" aria-label="Mountain trails">
+<form method="dialog"><strong>Mountain trails</strong><span>North ↑</span><button>Close</button></form>
+<canvas width="1280" height="1120" role="img"></canvas><output></output>
+</dialog>
 <dialog id="walkMap" aria-label="Island trails"><strong>Island trails</strong>　 North ↑
 <section><canvas width="800" height="832" aria-label="Red circle marks your location"></canvas><ol></ol></section>
 <form method="dialog">Red ring · You　 ✓ Visited　 <button>Back</button></form></dialog>

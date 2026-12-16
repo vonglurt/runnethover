@@ -4859,3 +4859,71 @@ Show the circuit and current direction on a trail map. Check both orientations, 
 [1] [Route checks](../mountain-staging.test.mjs)
 [2] [Mountain circuit](../switchback-walk.js)
 [3] [Browser walkthrough](../island-road.browser.mjs)
+
+# 75 · Can walkers locate themselves and the next mountain landmark?
+
+God Mode · 2026-12-16 · Baseline 8fd8669
+*AI development record from route tests and Chrome inspection.*
+
+**Abstract—** The mountain trial now has a north-up map showing the loop, active path, walker heading and next landmark. The map fit three browser sizes and preserved movement state on close. Physical phone usability remains untested.
+
+**Index Terms—** trail guidance, caldera, navigation, responsive layout
+
+## I. Objective
+
+Identify the next stop in either direction and pause movement during map reading without changing the walker’s prior pause state.
+
+## II. Equipment and materials
+
+| Item and version | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Guide tests | Darwin arm64 |
+| Vite 7.3.8 and Playwright Core 1.56.1 | UI | Chrome 1280 × 800, 390 × 844 and 844 × 390 |
+| Experiment 74 | Control | Two loop orientations, original distance readout |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the repository root inspect the trial controls. The existing island trail map uses the main walking network. The temporary loop and refuge require the trial geometry [1].
+
+### B. Change one condition
+
+2. Draw the loop and active track from the same sampler as the walking resident. Use the trial ground, caldera and terrace cells for context. Place a red arrow at the current station and reverse its heading on a turn [1].
+3. Suspend movement while the dialog is open. Use a side column for controls and distance on short landscape screens.
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. Check upcoming landmarks at departure, the Rim and the refuge [2].
+5. With Vite on port 4173 run `MAP=/tmp/map75- node mountain-map.browser.mjs`. Open the overview, check both directions, close with Escape, reverse while paused and restore the hillside. Repeat after adding the landscape layout [3].
+
+## IV. Results
+
+**TABLE I. Map checks**
+
+| Check | Result |
+|---|---|
+| First stop via Rim / stairs | Refuge / Quartz vein |
+| Dialog fits without scrolling | 3 of 3 viewports |
+| Walk while reading | Distance held constant |
+| Close and resume | Prior movement state preserved |
+
+Tests, production build and Chrome walkthrough passed.
+
+![Mountain map with a red walker arrow, gold switchbacks, refuge and eastern stairs](75-map.png)
+
+*Fig. 1. The walker is heading west from High pass toward the refuge.*
+
+## V. Discussion and limitations
+
+The map is a snapshot while movement is suspended. Screen checks used resized desktop Chrome. They do not measure physical phone touch accuracy or player comprehension.
+
+## VI. Conclusion and next experiment
+
+Connect the trail to a voluntary Quartz pickup and Rim delivery. Check inventory conservation and restoration on exit.
+
+## References
+
+[1] [Mountain map](../mountain-map.js)
+[2] [Landmark tests](../mountain-staging.test.mjs)
+[3] [Browser checks](../mountain-map.browser.mjs)

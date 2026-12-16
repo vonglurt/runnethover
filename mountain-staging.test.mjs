@@ -277,3 +277,13 @@ while(backtrack.route){
  backtrack.paused=false
 }
 assert.ok(!completedLoop(backtrack))
+
+import {trailGuide} from './mountain-map.js'
+for(const dir of [1,-1]){
+ const w=startLeg(loop,dir)
+ assert.equal(trailGuide(w).name,dir===1?'Refuge':'Quartz vein')
+ w.d=loop.rim
+ assert.equal(trailGuide(w).name,dir===1?'Quartz vein':'Refuge')
+ w.d=loop.refuge
+ assert.equal(trailGuide(w).name,dir===1?'Caldera rim':'High pass')
+}

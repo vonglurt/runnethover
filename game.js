@@ -1,3 +1,4 @@
+import {showMountainMap} from './mountain-map.js'
 import {advanceSwitchback,connectedHike,startLeg,mountainLoop,completedLoop} from './switchback-walk.js'
 import {islandRoad} from './island-road.js'
 import {quartzReplay} from './quartz-replay.js'
@@ -1324,6 +1325,7 @@ function refresh(){
    button('Walk to mine',()=>startIslandWalk(1))
    button('Walk to Rim',()=>startIslandWalk(-1))
   }
+  button('Trail map',()=>showMountainMap(loopHike,islandTrial.ground,islandWalking?trialWalk:null))
   button('Restore hillside',()=>focus(8))
   break
  }
@@ -1883,7 +1885,7 @@ canvas.onpointerup=e=>{
  drag=null
 }
 window.onkeydown=e=>{
- if($('walkMap').open||$('atlas').open||$('lanternStudy').open)return
+ if($('mountainMap').open||$('walkMap').open||$('atlas').open||$('lanternStudy').open)return
  if(e.key==='Escape'){cancel();focus(0)}
  if(e.key==='r'){reset();refresh()}
  if(e.key==='q')goalAngle-=pi/6
@@ -1944,7 +1946,8 @@ renderer.setAnimationLoop(()=>{
   const actor=area===38?islandHiker:trialHiker
   const stride=area===38?islandStride:trialStride
   const w=trialWalk
-  if(w.route&&!w.paused){
+  const moving=w.route&&!w.paused&&!$('mountainMap').open
+  if(moving){
    if(w.route.refuge!==undefined)advanceSwitchback(w,dt)
    else hike.advanceWalk(w,dt)
    if(!w.route||w.paused)prev=''
@@ -1952,7 +1955,7 @@ renderer.setAnimationLoop(()=>{
   const p=hike.sample(w.track??trialTrip.route,w.d)
   actor.position.set(p.x,p.y+.05,p.z)
   actor.rotation.y=p.yaw+(w.dir<0?Math.PI:0)
-  stride(w.route&&!w.paused?'Walk':'Stand',w.steps)
+  stride(moving?'Walk':'Stand',w.steps)
   dest.set(p.x,p.y+1,p.z)
   center.copy(dest)
  }

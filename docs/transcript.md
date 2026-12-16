@@ -453,3 +453,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled updates, paraphrased) — Joined the eastern stairs to the hike and smoothed the High pass landing. Four simulated circuits measured 271.81 units each. Fixed an immediate pause display issue and tested reversal after Quartz.
 
 **Assistant** (closing update, paraphrased) — Tests, build and Chrome walkthrough passed. The loop is available both ways in the island trial. Trail guidance is next.
+
+**Assistant** (scheduled updates, paraphrased) — Added a north-up trail map with walker heading and upcoming landmarks. Checked both directions and pause behavior. Desktop, portrait and landscape Chrome viewports fit without scrolling.
+
+**Assistant** (closing update, paraphrased) — Tests, build and Chrome checks passed. Next connect Quartz collection on the hike to the Rim foundry.
