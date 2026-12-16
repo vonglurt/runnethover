@@ -1,6 +1,6 @@
 # Resume here
 
-**Next experiment — seasonal lake levels (P0).** Trace catchment inflow and overflow through a dry and wet cycle before connecting spill to irrigation.
+**Next experiment — visible Crater Lake levels (P0).** Show storm storage rising and receding inside the existing shoreline. Check banks, map depth and reset.
 
 - [x] Linked cisterns prevented four missed refills in the two-minute seasonal trial. Deliveries remained at eight.
 
@@ -14,7 +14,8 @@
 - [x] Compare seasonal and manual recharge. Six stored units supported three ten-second refill opportunities.
 - [x] Initial northern chain at 4.00 times its highland footprint. Verify southward drainage, lake storage, windward rain and fog.
 - [x] Raise East City on level pads and flood the caldera below the rim.
-- [ ] P1 · Route real catchment spill to irrigation. Compare seasonal lake levels.
+- [x] Route modeled Crater Lake spill to rice irrigation. Compare wet and dry storm storage.
+- [ ] P1 · Trace the rice channel over terrain and check the grade into the upper bed.
 - [x] Trace spring releases into rice meals. Open and blocked gates verified.
 
 - [x] Caldera basin, curved ascent, three paddy levels, finite mines, tin trade and sluice repairs.

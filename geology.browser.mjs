@@ -9,7 +9,7 @@ try{
  const click=async(...labels)=>{
   for(const name of labels)await p.locator('#actions').getByRole('button',{name,exact:true}).click()
  }
- await click('Caldera')
+ await click('Caldera','Mountains','Rain','Crater Lake')
  await p.waitForTimeout(1100)
  if(process.env.CAPTURE)await p.screenshot({path:'/tmp/caldera-view.png'})
  await click('Mines & foundry')
@@ -25,6 +25,10 @@ try{
  if(process.env.CAPTURE)await p.screenshot({path:process.env.CAPTURE})
  await click('Harvest rice')
  assert.match(await p.locator('#tip').innerText(),/Used 9 · Pantry 3/)
+ await p.getByText(/Rice channel 12\/12/).waitFor()
+ await click('Divert lake spill','Divert lake spill','Divert lake spill')
+ assert.match(await p.locator('#tip').innerText(),/3 → 3 → 3.*Lake used 12.*In 24 · Spill 6/)
+ if(process.env.LAKE_CAPTURE)await p.screenshot({path:process.env.LAKE_CAPTURE})
  await click('Village','Enter bakehouse')
  assert.match(await p.locator('#tip').innerText(),/Upper terrace · Rice/)
  await click('Prepare meal','Plate meal','Serve meal')

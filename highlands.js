@@ -75,12 +75,14 @@ export function watershed(height){
  })
  return {basins,time:0,mode:'Auto'}
 }
+export function humidity(w,phase=0){
+ return w.mode==='Clear'?0:w.mode==='Rain'?1:
+  .12+.88*(.5+.5*sin(w.time*.24+phase))**2
+}
 export function weatherStep(w,dt){
  w.time+=dt
  for(const b of w.basins){
-  const humidity=w.mode==='Clear'?0:w.mode==='Rain'?1:
-   .12+.88*(.5+.5*sin(w.time*.24+b.r.phase))**2
-  b.rain=humidity*(.08+3*b.rise)
+  b.rain=humidity(w,b.r.phase)*(.08+3*b.rise)
   b.input+=b.rain*dt
   b.storage+=b.rain*dt
   // A lake holds back part of each pulse even after the rain stops.

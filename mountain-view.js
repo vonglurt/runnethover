@@ -1,5 +1,6 @@
+import {crater,refill} from './crater.js'
 import * as T from 'three/webgpu'
-import {channel,watershed,weatherStep} from './highlands.js'
+import {channel,humidity,watershed,weatherStep} from './highlands.js'
 import {height,caldera,idx,lakeLevel} from './terrain.js'
 
 export function mountainWeather(land){
@@ -22,7 +23,7 @@ export function mountainWeather(land){
   matrix.position.set(x,y,z);matrix.scale.set(w,h,d)
   matrix.updateMatrix();m.setMatrixAt(i,matrix.matrix)
  }
- let state=watershed(height)
+ let state=watershed(height),pool=crater()
  const lake=markers(44,0xc0ffff,.56)
  const systems=state.basins.map(({r,clouds})=>{
   const mist=new T.SpriteMaterial({map:texture,transparent:true,depthWrite:false})
@@ -39,6 +40,7 @@ export function mountainWeather(land){
  })
  function tick(dt){
   weatherStep(state,dt)
+  refill(pool,humidity(state),dt)
   const t=state.time
   for(let i=0;i<lake.count;i++){
    const x=-50+Math.sin(i*17.3)*15,z=-57+Math.cos(i*4.3)*14+(t*.54+i)%4-2
@@ -74,5 +76,5 @@ export function mountainWeather(land){
    for(const m of [rain,flow,water])m.instanceMatrix.needsUpdate=true
   })
  }
- return {tick,get state(){return state},reset(){state=watershed(height);systems.forEach(s=>s.phase=0)}}
+ return {tick,get pool(){return pool},get state(){return state},reset(){pool=crater();state=watershed(height);systems.forEach(s=>s.phase=0)}}
 }

@@ -313,3 +313,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled excerpts) — “I’ll check the caldera and Willow Lake trails on phone-sized screens next.” “In landscape, the trail panel covered the walker up to the hat.” “I also fixed a scaling issue that shrank the controls after rotation.”
 
 **Assistant** (closing summary, paraphrased) — Six simulated views passed. Seasonal lake levels are next.
+
+**Assistant** (scheduled excerpts) — “I’ll trace how rain reaches the lakes and check how much water reaches the farms through wet and dry spells.” “I’ll keep the spring available and track each source separately.” “The wet-cycle test filled the channel with 12 units. After 45 dry seconds, those reserves still supplied three rice meals.”
+
+**Assistant** (closing summary, paraphrased) — The weather and terrace checks passed. Visible changes to lake elevation remain next.

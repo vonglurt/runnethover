@@ -1,3 +1,4 @@
+import {divert} from './crater.js'
 import {cascade,release,harvest,capacity} from './irrigation.js'
 import {foundry,sites,work} from './geology.js'
 import {height,beds,idx} from './terrain.js'
@@ -36,15 +37,18 @@ export function mines(land,fixed,{group,box,mesh}){
    pools[i].position.y=.06*(c.water[i]-1)
   })
  }
- function panel(button,visit,title,meals,deliver,village){
+ function panel(button,visit,title,meals,deliver,village,pool){
   if(site===-2){
    title.textContent='Rim spring · '+s.sluices+' / 3 repaired'
    button('Release 4 units',()=>{release(c,s.sluices);update()})
+   button('Divert lake spill',()=>{
+    if(divert(pool)){release(c,s.sluices);update()}
+   },!s.sluices||pool.ditch<4)
    button(c.closed?'Open middle gate':'Close middle gate',()=>c.closed=!c.closed,s.sluices<2)
    button('Harvest rice',()=>{harvest(c,deliver);update()},!c.water.includes(capacity)||meals>=12)
    button('Foundry',()=>visit(-1))
    button('Village',village)
-   return 'Upper → Middle → Lower · '+c.water.join(' → ')+'　Each needs 3. '+
+   return 'Upper → Middle → Lower · '+c.water.join(' → ')+'　Each needs 3. Rice channel '+Math.floor(pool.ditch)+'/12 · Lake used '+pool.used+' · '+
     'In '+c.inflow+' · Spill '+c.spill+' · Used '+c.used+' · Pantry '+meals+'/12'+
     (s.sluices<3?' · Repair gates from the top down.':c.closed?' · Middle gate closed.':'')
   }

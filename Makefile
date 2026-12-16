@@ -21,6 +21,7 @@ test:
 	node freight.test.mjs
 	node traffic.test.mjs
 	node terrain.test.mjs
+	node crater.test.mjs
 	node irrigation.test.mjs
 	node drainage.test.mjs
 	node season.test.mjs

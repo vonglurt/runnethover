@@ -2613,3 +2613,67 @@ Keep the walking layout. Next measure seasonal lake storage and overflow before 
 
 [1] [Touch checks](../phone.browser.mjs)
 [2] [Camera projection](../game.js)
+
+# 41 · Can Crater Lake overflow supply rice after a dry spell?
+
+God Mode · 2026-12-15 · Baseline 82560ad
+*AI record from simulation traces and Chrome gameplay.*
+
+**Abstract—** A local catchment retained four storm units above the permanent lake and spilled 22.18 during 15 seconds of rain. The channel retained 12 through 45 clear seconds, enough for three meals. The surface elevation remains fixed.
+
+**Index Terms—** caldera, irrigation, runoff, rice terraces
+
+## I. Objective
+
+Supply all three repaired terraces from stored overflow alone and preserve the existing spring controls.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Water balance | 10 and 60 steps per second |
+| Chrome and Vite 7.3.8 | Game controls | 1280 × 800, three repaired sluices |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. At the repository root inspect the spring in [3]. Each press supplied four units independently of rainfall. Northern lake outflow followed separate river channels.
+
+### B. Change one condition
+
+2. Add an optional second source. Sample windward lift within 22 units of the caldera center. Apply mountain humidity and drain up to 0.18 storm units per second. Store the first four units in the lake and the next 12 in a channel [1].
+3. Start empty at both test frequencies. Force Rain for 15 seconds and Clear for 45. Divert four units at a time with all gates open [2].
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. Start `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Run `LAKE_CAPTURE=/tmp/terrace.png node geology.browser.mjs` and `node mountains.browser.mjs`.
+
+## IV. Results
+
+**TABLE I. Cumulative water balance in game units, identical to two decimals at both rates**
+
+| Seconds | Lake storm storage | Spill | Channel | Bypass |
+|---|---:|---:|---:|---:|
+| 15 | 4 | 22.18 | 12 | 10.18 |
+| 60 | 0 | 22.18 | 12 | 10.18 |
+
+Both balances closed within 0.00000001 units per check. Nine diverted units yielded three meals and three spilled past the beds. Tests, build and browser checks passed.
+
+![Three flooded rice terraces below Crater Lake and the disabled diversion button](41-spill.png)
+
+*Fig. 1. In the separate browser check, lake water refilled all three beds after a spring harvest. The panel records 12 lake units out of 24 total.*
+
+## V. Discussion and limitations
+
+The catchment is a radial terrain sample. Channel capacity and loss are design choices. Water transfers instantly and the channel retains water without evaporation. The test measures storm storage above the permanent lake. It does not establish a downhill channel path.
+
+## VI. Conclusion and next experiment
+
+The new source can fund one full harvest after the tested dry interval. Next show the storage change on the water surface and check the shoreline.
+
+## References
+
+[1] [Crater storage](../crater.js)
+[2] [Matched weather trials](../crater.test.mjs)
+[3] [Terrace controls](../mines.js)
