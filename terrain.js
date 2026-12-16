@@ -111,7 +111,11 @@ for(const s of sites){
  }
 }
 // Flood only the connected basin. Keep the bed heights for depth and CSV.
-export const lakeLevel=16.5
+export const lakeLevel=16.5 // Lowest bank, at full storm storage.
+export let waterline=lakeLevel-1
+export function setLakeStorage(units){
+ waterline=lakeLevel-1+sat(units/4)
+}
 export const caldera=new Set()
 const banks=new Set()
 const front=[idx(-50,-57)]
@@ -150,7 +154,7 @@ export const minePaths=[
  mineRoad([-50,-33],quartz,[[-38,-33],[-26,-40]])
 ]
 export function surface(x,z){
- return caldera.has(idx(x,z))?lakeLevel:height(x,z)
+ return caldera.has(idx(x,z))?max(waterline,height(x,z)):height(x,z)
 }
 const rockColors={porphyry:0xac7760,skarn:0x4a5158,vein:0xf2ddbe}
 export function tint(i){

@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — visible Crater Lake levels (P0).** Show storm storage rising and receding inside the existing shoreline. Check banks, map depth and reset.
+**Next experiment — rice channel grade (P0).** Test a covered outlet beneath the rim and a lift into the upper paddy. Check trail clearance and water accounting.
+
+- [x] Crater Lake rises from 15.50 to 16.50. Map depth, shoreline, refill and reset verified.
 
 - [x] Linked cisterns prevented four missed refills in the two-minute seasonal trial. Deliveries remained at eight.
 

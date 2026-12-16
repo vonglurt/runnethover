@@ -18,8 +18,8 @@ import {stops,cape} from './cape.js'
 import {stable,stableState,act as horseAct,tick as horseTick,options} from './stable.js'
 import {resident,practice,stride} from './residents.js'
 import {bakehouse} from './bakehouse.js'
-import {surface,lakeLevel,height,trail,coastScale,sculpt,undo,changes,W,H} from './terrain.js'
-import {columns,atlas} from './atlas.js'
+import {surface,waterline,height,trail,coastScale,sculpt,undo,changes,W,H} from './terrain.js'
+import {columns,atlas,updateDepth} from './atlas.js'
 import {civic,street,lots} from './districts.js'
 import {fields,bayDistance,depotX,depotBuildingX,barnOffset,routes,position,fleetStep} from './freight.js'
 import {homes} from './village.js'
@@ -775,7 +775,7 @@ function refresh(){
  const ripe=ledger&15,basket=ledger>>4&15,meals=ledger>>8&15,count=ledger>>12&15,thanks=ledger>>16&15
  const status=t=>t===240?'Thirst relieved':t>=150?'Drinking':t?'Walking to water':''
  const msg=notice&&time<until?notice:''
- const key=[lines[1].bay,...lines.map(r=>[r.active,r.inside,!!r.waiting,r.load,r.stock,r.delivered,r.distance===r.length]),ledger,area,industry.cargo,lines[1].irrigated,drainage.tank.water,drainage.tank.capacity,area===35||area===36?drainage.status:null,climate.state.mode,area===8?Math.floor(climate.pool.storage*10):null,area===8||area===32?Math.floor(climate.pool.ditch):null,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
+ const key=[lines[1].bay,...lines.map(r=>[r.active,r.inside,!!r.waiting,r.load,r.stock,r.delivered,r.distance===r.length]),ledger,area,industry.cargo,lines[1].irrigated,drainage.tank.water,drainage.tank.capacity,area===35||area===36?drainage.status:null,climate.state.mode,area===8?waterline.toFixed(2):null,area===8||area===32?Math.floor(climate.pool.ditch):null,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
  if(prev===key)return
  prev=key
  $('stock').innerHTML=[['Pears',basket],['Fish',count],['Meals',meals],['Thanks',thanks]].map(([n,v])=>'<span>'+n+' <b>'+v+'</b></span>').join('')
@@ -1020,7 +1020,7 @@ function refresh(){
  button('Done',()=>survey(dest.x,height(dest.x,dest.z),dest.z))
  break
  case 22:tip='Elevation '+dest.y.toFixed(2)+' · Open Map to travel to another contour.';button('Next bend',climb);go(8);go(6);break
- case 8:tip='Crater Lake · Storm storage '+climate.pool.storage.toFixed(1)+'/4 · Rice channel '+Math.floor(climate.pool.ditch)+'/12. Rain above capacity feeds the terraces.';button('Lake view',()=>{dest.set(-50,lakeLevel,-57);goalZoom=.93});button('Mountains',()=>visitRange(-1));button('Mines & foundry',()=>visitMine(-1));button('Start climb',()=>{trailIndex=0;climb()});go(7);go(6);break
+ case 8:tip='Lake level '+waterline.toFixed(2)+' · Storm storage '+climate.pool.storage.toFixed(1)+'/4 · Rice channel '+Math.floor(climate.pool.ditch)+'/12. Rain above capacity feeds the terraces.';button('Lake view',()=>{dest.set(-50,waterline,-57);goalZoom=.93});button('Mountains',()=>visitRange(-1));button('Mines & foundry',()=>visitMine(-1));button('Start climb',()=>{trailIndex=0;climb()});go(7);go(6);break
  case 10:{
   const owners=lines.filter(r=>r.inside),bay=lines[1].bay
   const waiting=lines.filter(r=>r.waiting).sort((a,b)=>b.waiting-a.waiting)
@@ -1209,6 +1209,7 @@ renderer.setAnimationLoop(()=>{
  if(area===26)horseTick(horse,dt)
  drainage.tick(area===35,time)
  climate.tick(dt)
+ if($('atlas').open)updateDepth()
  animateTown(time);if(follow>=0)dest.copy(carts[follow].position);frame(dt);refresh()
  if(area===33){
   const b=climate.state.basins[basin]

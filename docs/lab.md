@@ -2677,3 +2677,66 @@ The new source can fund one full harvest after the tested dry interval. Next sho
 [1] [Crater storage](../crater.js)
 [2] [Matched weather trials](../crater.test.mjs)
 [3] [Terrace controls](../mines.js)
+
+# 42 · How far can Crater Lake rise inside its banks?
+
+God Mode · 2026-12-15 · Baseline 0a6a298
+*AI record from terrain samples and Chrome gameplay.*
+
+**Abstract—** The lowest bank constrained high water to 16.50. A one-unit drawdown exposed 56 shallow cells. Chrome verified the changing center depth, refill and reset. The terrace transfer still lacks a physical path.
+
+**Index Terms—** caldera, storm storage, shoreline, bathymetry
+
+## I. Objective
+
+Make the storage measured in experiment 41 visible without flooding rim trails. Keep survey depths consistent with the rendered lake.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Terrain check | 1,257 connected cells |
+| Three 0.180.0 and Chrome | Rendering | 1280 × 800, local Vite 7.3.8 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. In the repository root inspect [1]. The previous surface stayed at 16.50. Sample the four neighbors of every lake cell outside the flooded set. The lowest bank also measured 16.50.
+
+### B. Change one condition
+
+2. Retain the original bed and move the water surface by 0.25 per stored unit from 15.50 to 16.50. Sample the higher of bed and water at each cell. Update the map readout and highlights from that same waterline [2].
+3. Run Rain, Clear and Rain again. Read the map at (−50, −57) above the 7.25 bed and reset after refill.
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. Start `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Run `CAPTURE=/tmp/low-water.png node waterline.browser.mjs` and `node mountains.browser.mjs` [3].
+
+## IV. Results
+
+**TABLE I. Lake elevations and measured center depths**
+
+| State | Elevation | Map depth |
+|---|---:|---:|
+| Full | 16.50 | 9.25 |
+| Falling sample | 16.28 | 9.03 |
+| Low | 15.50 | 8.25 |
+
+![Exposed brown shoreline around the low lake between the mines](42-low-water.png)
+
+*Fig. 1. Clear weather drained storm storage while the permanent lake remained visible.*
+
+## V. Discussion and limitations
+
+All tests and the build passed. The intermediate reading depends on pointer timing. The map background shows the full footprint and the pointer reports current depth. The linear storage scale is a gameplay choice. The upper bed at 16.50 has no gravity head at full lake level. The rim rises above 20 on the central crossing.
+
+## VI. Conclusion and next experiment
+
+Keep the high-water limit. Test a covered crossing and a mechanical lift to reach the upper rice bed without cutting through the walking trail.
+
+## References
+
+[1] [Terrain and waterline](../terrain.js)
+[2] [Lake rendering](../mountain-view.js)
+[3] [Browser checks](../waterline.browser.mjs)

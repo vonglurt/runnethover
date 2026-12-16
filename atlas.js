@@ -1,7 +1,7 @@
 import {sites} from './geology.js'
 import {stops} from './cape.js'
 import * as T from 'three/webgpu'
-import {surface,caldera,idx,lakeLevel,height,heights,W,H,sea,tint,road} from './terrain.js'
+import {surface,caldera,idx,waterline,height,heights,W,H,sea,tint,road} from './terrain.js'
 export function columns(left=0,top=0,size=W){
  const xyz=[],rgb=[],c=new T.Color()
  function face(a,b,d,e,shade){
@@ -10,14 +10,14 @@ export function columns(left=0,top=0,size=W){
  }
  for(let row=top;row<Math.min(H,top+size);row++)for(let col=left;col<Math.min(W,left+size);col++){
   const i=row*W+col
-  const x=i%W-W/2,z=Math.floor(i/W)-H/2,y=surface(x+.5,z+.5)
+  const x=i%W-W/2,z=Math.floor(i/W)-H/2,y=height(x+.5,z+.5)
   if(y<=sea)continue
-  c.setHex(tint(i))
+  c.setHex(caldera.has(i)?0x94816b:tint(i))
   face([x,y,z],[x,y,z+1],[x+1,y,z+1],[x+1,y,z],1)
   const corners=[[x,z],[x,z+1],[x+1,z+1],[x+1,z]]
   for(let j=0;j<4;j++){
    const [u,v]=corners[j],[U,V]=corners[(j+1)%4]
-   const h=surface(x+.5+v-V,z+.5+U-u)
+   const h=height(x+.5+v-V,z+.5+U-u)
    if(h<y)face([u,y,v],[u,h,v],[U,h,V],[U,y,V],.8)
   }
  }
@@ -27,6 +27,7 @@ export function columns(left=0,top=0,size=W){
  if(!xyz.length)return null
  return new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide}))
 }
+export let updateDepth=()=>{}
 export function atlas(places,paths,travel){
  const el=id=>document.getElementById(id),map=el('map'),ctx=map.getContext('2d')
  const scale=4
@@ -58,10 +59,14 @@ export function atlas(places,paths,travel){
  }
  function read(e){
   const r=map.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)*W/r.width-W/2),z=Math.floor((e.clientY-r.top)*H/r.height-H/2),y=height(x,z)
-  el('coords').textContent='X '+x+'   Z '+z+'   ·   '+(caldera.has(idx(x,z))?'Lake · depth '+(lakeLevel-y).toFixed(2):y<=sea?'Ocean':y.toFixed(2)+' units relative to town')
+  el('coords').textContent='X '+x+'   Z '+z+'   ·   '+(caldera.has(idx(x,z))?y>=waterline?'Exposed shore':'Lake · depth '+(waterline-y).toFixed(2):y<=sea?'Ocean':y.toFixed(2)+' units relative to town')
   return [x,y,z]
  }
- map.onpointermove=read
+ let hover
+ map.onpointermove=e=>{hover=e;read(e)}
+ map.onpointerleave=()=>hover=null
+ el('atlas').onclose=()=>hover=null
+ updateDepth=()=>{if(hover)read(hover)}
  map.onclick=e=>{const [x,y,z]=read(e);if(y>sea){el('atlas').close();travel(x,surface(x,z),z)}}
  el('atlasBtn').onclick=()=>el('atlas').showModal()
  el('closeMap').onclick=()=>el('atlas').close()

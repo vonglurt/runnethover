@@ -1,7 +1,7 @@
 import {crater,refill} from './crater.js'
 import * as T from 'three/webgpu'
 import {channel,humidity,watershed,weatherStep} from './highlands.js'
-import {height,caldera,idx,lakeLevel} from './terrain.js'
+import {height,caldera,idx,waterline,setLakeStorage,W,H,tint} from './terrain.js'
 
 export function mountainWeather(land){
  const canvas=document.createElement('canvas')
@@ -24,6 +24,24 @@ export function mountainWeather(land){
   matrix.updateMatrix();m.setMatrixAt(i,matrix.matrix)
  }
  let state=watershed(height),pool=crater()
+ // One horizontal mesh moves through the fixed voxel bed. Higher
+ // shelves occlude it as storage recedes.
+ const sheet=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshStandardMaterial(),caldera.size)
+ const cell=new T.Object3D()
+ cell.rotation.x=-Math.PI/2
+ let n=0
+ for(const i of caldera){
+  cell.position.set(i%W-W/2+.5,0,Math.floor(i/W)-H/2+.5)
+  cell.updateMatrix()
+  sheet.setMatrixAt(n,cell.matrix)
+  sheet.setColorAt(n++,new T.Color(tint(i)))
+ }
+ land.add(sheet)
+ function syncLake(){
+  setLakeStorage(pool.storage)
+  sheet.position.y=waterline-.001
+ }
+ syncLake()
  const lake=markers(44,0xc0ffff,.56)
  const systems=state.basins.map(({r,clouds})=>{
   const mist=new T.SpriteMaterial({map:texture,transparent:true,depthWrite:false})
@@ -41,10 +59,11 @@ export function mountainWeather(land){
  function tick(dt){
   weatherStep(state,dt)
   refill(pool,humidity(state),dt)
+  syncLake()
   const t=state.time
   for(let i=0;i<lake.count;i++){
    const x=-50+Math.sin(i*17.3)*15,z=-57+Math.cos(i*4.3)*14+(t*.54+i)%4-2
-   put(lake,i,x,lakeLevel+.035,z,caldera.has(idx(x,z))?.78+.52*Math.sin(i+t):0,.025,.09)
+   put(lake,i,x,waterline+.035,z,caldera.has(idx(x,z))&&height(x,z)<waterline?.78+.52*Math.sin(i+t):0,.025,.09)
   }
   lake.instanceMatrix.needsUpdate=true
   state.basins.forEach(({r,rain:rate,storage,out,clouds},k)=>{
@@ -76,5 +95,5 @@ export function mountainWeather(land){
    for(const m of [rain,flow,water])m.instanceMatrix.needsUpdate=true
   })
  }
- return {tick,get pool(){return pool},get state(){return state},reset(){pool=crater();state=watershed(height);systems.forEach(s=>s.phase=0)}}
+ return {tick,get pool(){return pool},get state(){return state},reset(){pool=crater();syncLake();state=watershed(height);systems.forEach(s=>s.phase=0)}}
 }

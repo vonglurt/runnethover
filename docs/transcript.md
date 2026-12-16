@@ -317,3 +317,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled excerpts) — “I’ll trace how rain reaches the lakes and check how much water reaches the farms through wet and dry spells.” “I’ll keep the spring available and track each source separately.” “The wet-cycle test filled the channel with 12 units. After 45 dry seconds, those reserves still supplied three rice meals.”
 
 **Assistant** (closing summary, paraphrased) — The weather and terrace checks passed. Visible changes to lake elevation remain next.
+
+**Assistant** (scheduled excerpts) — “I’ll make Crater Lake rise and recede with storm storage, then check the shoreline, map depth and reset behavior.” “The lowest bank is at elevation 16.5, so I used that as the high-water mark.” “Chrome measured center depth falling from 9.25 to 8.25, then verified refill and reset.”
+
+**Assistant** (closing summary, paraphrased) — The waterline passed browser and terrain checks. Next comes the physical connection beneath the rim to the upper paddy.

@@ -1,6 +1,6 @@
 import {depotX,fields,routes,position} from './freight.js'
 import {cityShift,crest,saddle} from './divide.js'
-import {height,heights,pads,surface,caldera,lakeLevel,trail,road,idx,W,H} from './terrain.js'
+import {height,heights,pads,surface,caldera,setLakeStorage,lakeLevel,trail,road,idx,W,H} from './terrain.js'
 import {lots,civic} from './districts.js'
 import assert from 'node:assert/strict'
 assert.equal(lots.length,80)
@@ -95,7 +95,16 @@ console.log('Caldera, road grades, rice levels, hosts and finite stocks passed')
 
 import {rivers,channel,watershed,weatherStep} from './highlands.js'
 assert.equal(sculpt(-50,-51,1,6).length,0)
-assert.equal(surface(-50,-57),lakeLevel)
+for(const stored of [0,1,2,3,4,2,0]){
+ setLakeStorage(stored)
+ const level=lakeLevel-1+stored/4
+ assert.equal(surface(-50,-57),level)
+ for(const i of caldera){
+  const y=surface(i%W-W/2,Math.floor(i/W)-H/2)
+  assert.equal(y,Math.max(level,heights[i]/4))
+  assert.ok(y<=lakeLevel)
+ }
+}
 assert.ok(caldera.size>1000)
 for(const i of caldera){
  assert.ok(!road[i]&&!reserve[i]&&heights[i]<4*lakeLevel)
