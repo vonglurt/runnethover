@@ -1,6 +1,6 @@
 # Resume here
 
-**Next experiment — mountain dispatch (P0).** Simulate queued carts against walkers who pause, reverse or approach from either mine. Verify safe release and recovery before enabling live mountain jobs.
+**Next experiment — mountain waiting areas (P0).** Locate off-road staging for three loaded carts and walker holds at High pass and the rim. Check clearance against both mine trails, signposts and the lake before integrating mountain freight.
 
 - [x] High pass ↔ Quartz vein via eastern stairs. Verified 38 directed walks, pack clearance, ore delivery and reset.
 
@@ -14,7 +14,8 @@
 
 - [x] Bidirectional loaded cart and trail sweep. Uphill 499 possible terrain contacts and 1,877 trail overlaps in 2,521 samples.
 - [x] Compared shared and east routes over 328 paired departures each. Eastern proposal needs supports up to 9.57 units.
-- [ ] P1 · Test pauses, reversal, queued traffic and mine branch users before live dispatch.
+- [x] Exit-based dispatch passed 54 mine approach trials with pauses, reversal and three queued carts.
+- [ ] P1 · Compare shorter reservations with whole-road access to reduce the 50.8-second maximum wait. Test repeated walker arrivals.
 
 - [x] Seven proposed sections passed wheel, radius and grade checks in both directions. Preview road is available in Cart survey.
 - [ ] P1 · Integrate the supported road after resolving shared path crossings. Preserve rice irrigation and the rim trail.

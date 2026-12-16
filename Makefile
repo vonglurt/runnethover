@@ -21,6 +21,7 @@ test:
 	node freight.test.mjs
 	node mountain-freight.test.mjs
 	node mountain-access.test.mjs
+	node mountain-dispatch.test.mjs
 	node stair-foundation.test.mjs
 	node traffic.test.mjs
 	node terrain.test.mjs

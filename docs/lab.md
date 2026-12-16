@@ -3383,3 +3383,68 @@ Keep the eastern connection open. Test queued cart access when walkers pause or 
 [1] [Stair installation](../stair-install.js)
 [2] [Directed walks and clearance](../walks.test.mjs)
 [3] [Eastern delivery replay](../eastern.browser.mjs)
+
+# 53 · When should a waiting cart enter the rim crossing?
+
+God Mode · 2026-12-15 · Baseline f9883aa
+*AI record from queue simulations and Chrome inspection.*
+
+**Abstract—** A timed reservation expired while a walker paused at the rim. Releasing on exit instead kept all 54 trials above the 2.6-unit separation target. The longest cart wait reached 50.8 seconds. Jobs remain in simulation.
+
+**Index Terms—** mountain freight, queueing, trail crossings, pedestrian access
+
+## I. Objective
+
+Preserve arrival order through a pause or reversal, clear the queue after the walker leaves and measure the cost of exclusive access.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Queue replay | 20 Hz, walker 1.85 and cart 6 units/s |
+| Chrome and Vite 7.3.8 | Closest approach | 1280 × 800, proposed road |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Run `node mountain-dispatch.test.mjs` from the repository root. Trace each mine approach to its last point within 2.6 horizontal units of the road and add a one-unit margin. Predict crossing time at uninterrupted walking pace. Queue three alternating carts two seconds apart, first arrival at one second.
+
+### B. Change one condition
+
+2. Hold the reservation until the walker physically exits. Test uninterrupted travel, a six-second pause and a six-second pause followed by reversal. Start from iron and quartz. Vary first cart arrival over nine offsets from zero through twelve seconds.
+3. Check the order and completion of all carts and the walker exit. Exercise duplicate requests and attempts to release another participant's reservation.
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. Start `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Run `CAPTURE=/tmp/dispatch.png node dispatch.browser.mjs` and `node mountain-freight.browser.mjs`.
+
+## IV. Results
+
+**TABLE I. Samples below 2.6 units with the first cart arriving at one second**
+
+| Walker action | Iron timer | Iron exit | Quartz timer | Quartz exit |
+|---|---:|---:|---:|---:|
+| Walk through | 0 | 0 | 0 | 0 |
+| Pause | 9 | 0 | 9 | 0 |
+| Pause and reverse | 9 | 0 | 9 | 0 |
+
+Across the 54 exit-based runs all three carts finished in arrival order. Minimum center separation was 2.88 units. Tests, build and browser checks passed.
+
+![A cart and returning iron trail walker at their closest approach by Crater Lake](53-dispatch.png)
+
+*Fig. 1. Caldera → Cart survey → Preview road → Dispatch trial. The last cart waited 49.8 seconds in this example.*
+
+## V. Discussion and limitations
+
+The whole-road reservation increased waits. Counts represent sampled proximity, not distinct collisions. The static view places the cart on existing terrain. Waiting carts have no physical staging positions yet. Each run includes one walker. The longest observed wait was 50.8 seconds.
+
+## VI. Conclusion and next experiment
+
+Keep exit-based release for further tests. Locate waiting areas at both ends before introducing live traffic.
+
+## References
+
+[1] [Queue model](../mountain-dispatch.js)
+[2] [Arrival and reversal checks](../mountain-dispatch.test.mjs)
+[3] [Comparison UI](../dispatch.browser.mjs)

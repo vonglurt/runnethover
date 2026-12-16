@@ -1,3 +1,4 @@
+import {dispatchTrial} from './mountain-dispatch.js'
 import {installStairs} from './stair-install.js'
 import {foundationView,addStairs} from './stair-view.js'
 import {accessTrial,stairProfile} from './mountain-access.js'
@@ -777,6 +778,23 @@ function setRoadOverlay(path){
  }
  overlay.instanceMatrix.needsUpdate=true
 }
+let dispatch
+function inspectDispatch(from='iron',action='reverse',guard=true){
+ dispatch={from,action,guard,...dispatchTrial(from,action,guard)}
+ const {cart,walker}=dispatch.closest
+ survey((cart.x+walker.x)/2,(cart.y+walker.y)/2+1,(cart.z+walker.z)/2)
+ scanMode=6
+ area=37
+ surveyCart.position.set(cart.x,cart.y+.05,cart.z)
+ surveyCart.rotation.y=cart.yaw
+ hiker.position.set(walker.x,walker.y+.05,walker.z)
+ hiker.rotation.y=walker.yaw
+ pack.visible=false
+ strideHiker('Stand',0)
+ center.copy(dest)
+ goalZoom=zoom=.26
+ goalAngle=angle=.3
+}
 let foundation,detail=0
 function inspectFoundation(i){
  foundation??=foundationView(eastern)
@@ -794,6 +812,7 @@ function inspectClimb(index){
  if(index===undefined){
   climbReport=surveyClimb()
   deckMode=false
+  scanMode=0
  }
  leg=index??climbReport.findIndex(s=>s.score>1)
  if(leg<0)leg=0
@@ -936,9 +955,9 @@ function refresh(){
  $('tip').style.whiteSpace=area===35?'pre-line':''
  document.body.classList.toggle('walking',area===31)
  document.body.classList.toggle('hiking',area===37||area===36||area===35||area===31||area===32||area===33||area===34)
- surveyCart.visible=area===37&&!deckMode
- worksLayer.visible=area===37&&deckMode&&scanMode>=3
- overlay.visible=area===37&&deckMode&&scanMode!==3
+ surveyCart.visible=area===37&&(!deckMode||scanMode===6)
+ worksLayer.visible=area===37&&deckMode&&[3,4].includes(scanMode)
+ overlay.visible=area===37&&deckMode&&scanMode<5&&scanMode!==3
  $('title').textContent=area===37?'Cart survey · '+(leg+1)+' / '+climbReport.length:area===36?'Bean cistern · '+drainage.tank.water+' / '+drainage.tank.capacity:area===35?'Divide · Rain test':area===34?'The Great Divide':area===33?'Mountain weather':area===32?'Foundry':area===31?hike.stops[walk.route?hike.destination(walk):walk.at][0]:area===30?'Runoff · '+plot.tick+' / 40':area===29?'Shared pasture':area===28?'Willow trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt'):area===27?stops[stopIndex][0]:area===26?'Fern · '+horse.phase:area===25?'Residents · '+exercise:area===24?'Bakehouse · '+['Pantry','Kitchen','Dinette'][stage]:area===23?'Shape earth':area===22?'Terrain survey':places[area][0]
  let tip=''
  switch(area){
@@ -952,6 +971,17 @@ function refresh(){
     '. Whole route · '+proposal.shared+' shared road cells · Cut '+proposal.cut.toFixed(1)+' · Fill '+proposal.fill.toFixed(1)+' · Paddy overlap '+proposal.rice+'. Preview only.'
   }
   if(deckMode){
+   if(scanMode===6){
+    const {from,action,guard,nearest,contacts,order,wait}=dispatch
+    $('title').textContent='Dispatch trial · '+(guard?'Wait for exit':'Timer')
+    tip='From '+from+' · '+({reverse:'Pause 6 s and turn back',pause:'Pause 6 s',walk:'Walk through'})[action]+
+     '. Closest gap '+nearest.toFixed(2)+' · '+contacts+' samples below 2.6 · '+order.length+'/3 carts finished. Last cart waited '+wait[2].toFixed(1)+' s.'
+    button(guard?'Try timer':'Wait for exit',()=>inspectDispatch(from,action,!guard))
+    button(from==='iron'?'From quartz':'From iron',()=>inspectDispatch(from==='iron'?'quartz':'iron',action,guard))
+    button('Next scenario',()=>inspectDispatch(from,({reverse:'walk',walk:'pause',pause:'reverse'})[action],guard))
+    button('Section view',()=>{scanMode=0;inspectClimb(leg)})
+    break
+   }
    if(scanMode===5){
     const {cut,fill,posts,space}=foundation
     $('title').textContent='Stair trial · '+['Lower bend','Upper bend','Quartz landing'][detail]
@@ -983,6 +1013,7 @@ function refresh(){
      ' (body '+count[0]+', crate '+count[1]+', driver '+count[2]+') · Gold trail '+count[3]+
      ' · Purple both · Teal clear. Before earthworks.'
    }
+   if(!scanMode)button('Dispatch trial',()=>inspectDispatch())
    if(scanMode!==4)button('Compare access',()=>{
     previewAccess()
     setRoadOverlay(alignment(true))
@@ -1394,8 +1425,8 @@ renderer.setAnimationLoop(()=>{
   r.visible=age>=0&&age<1.8;r.scale.setScalar(Math.max(.01,age*1.12))
  })
  if(area!==23)cursor.visible=false
- hiker.visible=area===31
- if(hiker.visible){
+ hiker.visible=area===31||(area===37&&scanMode===6)
+ if(area===31){
   pack.visible=!!industry.cargo
   const moving=walk.route&&!walk.paused&&!$('walkMap').open
   if(moving)hike.advanceWalk(walk,dt)

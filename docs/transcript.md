@@ -365,3 +365,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled excerpts) — “I’ll connect High pass to Quartz vein and test the animated walker with ore in both directions, while keeping the existing rim route available.” “All 38 directed walks passed in simulation, including the original rim route.” “The tightest sampled clearance under the pack was 0.74 units.”
 
 **Assistant** (closing summary, paraphrased) — The eastern stairs are open. Browser checks covered electrum delivery and reset. Queued carts and walking interruptions are next.
+
+**Assistant** (scheduled excerpts) — “I’ll test queued carts against walkers who pause or turn back, including arrivals from both mine branches.” “The timed release let a cart enter while the walker was still paused at the rim.” “The closest gap was 2.88 units, and the longest cart wait was 50.8 seconds.”
+
+**Assistant** (closing summary, paraphrased) — The exit-based queue cleared all 54 trials. Waiting areas remain unverified.
