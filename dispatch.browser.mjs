@@ -33,6 +33,13 @@ try{
    assert.match(await tip(),/Gold approach.*nearby trails/)
    await click('Deck fit')
    assert.match(await tip(),/Terrain hits 0 across 6 loaded runs .*Protected conflicts 0/)
+   if(i===1&&id==='Rim'){
+    await click('Through route')
+    assert.match(await tip(),/18\/18 runs clear of terrain.*Protected conflicts 0/)
+    await p.waitForTimeout(500)
+    if(process.env.THROUGH)await p.screenshot({path:process.env.THROUGH})
+    await click('Back to bay')
+   }
    if(i===3&&process.env.BAY){
     await p.waitForTimeout(500)
     await p.screenshot({path:process.env.BAY+id+'.png'})

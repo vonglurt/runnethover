@@ -1,4 +1,4 @@
-import {deckHeight} from './mountain-approach.js'
+import {approaches,deckHeight} from './mountain-approach.js'
 import {height,heights,idx,stairCells} from './terrain.js'
 import {surveyWidth} from './stair-width.js'
 import {halfWidth,alignment} from './mountain-deck.js'
@@ -7,7 +7,7 @@ import {conduit} from './water-lift.js'
 import {sweep} from './cart-clearance.js'
 
 export function parkingDeck(plan){
- const copy=heights.slice(),floor=new Map(),stairs=new Set(),blocked=new Set()
+ const floor=new Map()
  function record(k,y,x){
   const level=x===undefined||x<plan.lines[0][0][0]?y:deckHeight(plan.id,x)
   floor.set(k,Math.min(level,floor.get(k)??Infinity))
@@ -23,6 +23,14 @@ export function parkingDeck(plan){
   for(let a=x-w;a<x+w;a++)for(let b=z-h;b<z+h;b++)record(idx(a,b),y)
   return y
  })
+ const fit=gradeFloor(floor)
+ const {ground}=fit
+ const checks=lines.map(line=>[line,[...line].reverse()].map(points=>sweep(points,ground,new Map()).flags.filter(f=>f&7).length))
+ return {...fit,levels,checks}
+}
+
+function gradeFloor(floor){
+ const copy=heights.slice(),stairs=new Set(),blocked=new Set()
  let cut=0,fill=0,cover=Infinity
  for(const [k,y] of floor){
   if(stairCells.has(k)){stairs.add(k);continue}
@@ -37,6 +45,40 @@ export function parkingDeck(plan){
   copy[k]=target
  }
  const ground=(x,z)=>copy[idx(x,z)]/4
- const checks=lines.map(line=>[line,[...line].reverse()].map(points=>sweep(points,ground,new Map()).flags.filter(f=>f&7).length))
- return {floor,levels,cut,fill,cover,stairs,blocked,checks,ground}
+ return {floor,cut,fill,cover,stairs,blocked,ground}
+}
+
+// Ease the climb from a horizontal stair landing into the first straight.
+// A cubic matches the original elevation and tangent after four units.
+export function throughFreight(){
+ const road=alignment(true)
+ const h=deckHeight('fork',road[0][0])
+ for(const p of road){
+  const t=(road[0][0]-p[0])/4
+  if(t>=1)break
+  p[1]=h*(1-t)**2*(1+2*t)+p[1]*t*(2-t)
+ }
+ const fork=approaches('fork'),peak=approaches('peak')
+ const floor=new Map()
+ function add(k,y){floor.set(k,Math.min(y,floor.get(k)??Infinity))}
+ // gradeFloor allows .06 for planks. Reserve another .02 for the road.
+ surveyWidth(road.map(([x,y,z])=>({x,y,z})),height,(k,y)=>add(k,y-.02),2*halfWidth)
+ for(const plan of [fork,peak]){
+  for(const [k,y] of parkingDeck(plan).floor)add(k,y)
+ }
+ const fit=gradeFloor(floor)
+ // Subdivide each 1.6-unit apron so the body sweep samples the joins.
+ function branch(terminal,line){
+  const apron=Array.from({length:19},(_,i)=>terminal.map((v,k)=>v+(line[0][k]-v)*(i+1)/20))
+  return apron.concat(line)
+ }
+ const runs=[]
+ for(const [i,start] of fork.lines.entries())for(const [j,end] of peak.lines.entries()){
+  const path=branch(road[0],start).reverse().concat(road,branch(road.at(-1),end))
+  for(const points of [path,[...path].reverse()]){
+   const {count,flags}=sweep(points,fit.ground)
+   runs.push({i,j,points,flags,hits:count[0]+count[1]+count[2],walkerSamples:count[3]})
+  }
+ }
+ return {...fit,road,fork,peak,runs}
 }

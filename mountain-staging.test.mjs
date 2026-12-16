@@ -70,3 +70,23 @@ for(const id of ['peak','fork']){
  console.log(id,fit.cut,fit.fill,fit.cover,fit.stairs.size)
 }
 assert.deepEqual(before,heights)
+
+import {throughFreight} from './parking-deck.js'
+const joined=throughFreight()
+assert.equal(joined.road[0][1],.06)
+assert.equal(joined.blocked.size,0)
+assert.equal(joined.stairs.size,12)
+assert.ok(joined.cover>=4&&Number.isFinite(joined.cover))
+assert.equal(joined.runs.length,18)
+for(const {points,hits,walkerSamples} of joined.runs){
+ assert.equal(hits,0)
+ assert.ok(walkerSamples>0)
+ assert.equal((points.length-1)%4,0)
+ for(let i=1;i<points.length;i++){
+  const [x,y,z]=points[i-1],[X,Y,Z]=points[i]
+  const d=Math.hypot(X-x,Z-z)
+  assert.ok(d>0&&d<.15&&Math.abs(Y-y)<=limits.grade*d)
+ }
+}
+assert.deepEqual(before,heights)
+console.log('Through runs, cells, cut, fill',joined.runs.length,joined.floor.size,joined.cut,joined.fill)

@@ -381,3 +381,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled updates, paraphrased) — Checked six platforms against the stairs and rice channel. Eight shared stair cells became twelve with the terminal included. All twelve loaded runs cleared modeled terrain. Tests, build and Chrome checks passed.
 
 **Assistant** (closing update, paraphrased) — Deck fit remains a preview. Joining the High pass grade to the main freight road is next.
+
+**Assistant** (scheduled updates, paraphrased) — Joined the raised High pass landing to the mountain road. All nine bay pairings cleared copied terrain both ways. Pink marks shared walking stretches. Tests, build and Chrome walkthrough passed.
+
+**Assistant** (closing update, paraphrased) — The through route remains in preview pending trials with paused and reversing walkers.

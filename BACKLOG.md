@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — shared freight junctions (P0).** Blend the 0.06 High pass stair surface into the main freight grade, merge both parking footprints with road earthworks and repeat loaded sweeps before moving traffic through walker holds.
+**Next experiment — through-route walker holds (P0).** Test paused and reversing walkers against loaded trips across both junctions. Require zero simultaneous contacts and eventual release in both directions before enabling live traffic.
+
+- [x] Joined High pass, switchbacks and Rim on copied terrain. Checked all 18 directed bay pairings and mapped shared walking stretches.
 
 - [x] Previewed six level parking pads and tested full-width grading and loaded terrain clearance in both directions on copied ground.
 

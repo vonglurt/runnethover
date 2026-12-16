@@ -3641,3 +3641,72 @@ Join the terminal grade and earthworks to the main road and check the complete r
 [1] [Deck profiles](../mountain-approach.js)
 [2] [Parking earthworks](../parking-deck.js)
 [3] [Staging tests](../mountain-staging.test.mjs)
+
+# 57 · Can loaded carts travel between all six bays?
+
+God Mode · 2026-12-15 · Baseline a4d53ef
+*AI development record from simulated routes and Chrome inspection.*
+
+**Abstract—** A four-unit transition connected the High pass platform to the freight climb. All 18 directed trips cleared the combined terrain. Walking routes overlap every trip, so freight remains in preview.
+
+**Index Terms—** freight, switchbacks, terrain clearance, pedestrian access
+
+## I. Objective
+
+Test every pair of bays in both directions with continuous grades at or below 25%, zero loaded terrain contacts and unchanged live terrain.
+
+## II. Equipment and materials
+
+| Item and version | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Geometry tests | Darwin arm64 |
+| Vite 7.3.8 and Playwright Core 1.56.1 | UI check | Chrome 1280 × 800 |
+| Experiment 56 | Baseline | Three pads per landing |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the repository root run `node mountain-staging.test.mjs`. The separate decks required 73 cuts and 22 fills at the Rim and none at High pass [1]. The road still began 0.06 below the stair surface.
+
+### B. Change one condition
+
+2. Join the layouts with a cubic transition matching the first straight after four units. Merge each cell at the lowest required base, preserving stair cells. Divide each terminal connector into 20 intervals [2].
+3. Sweep the loaded body, cargo and driver on fresh copied terrain for each direction of nine bay pairs. Record proximity to sampled walking routes separately.
+
+### C. Verify
+
+4. Repeat `node mountain-staging.test.mjs`, then run `make test` and `node_modules/.bin/vite build`. Verify sample spacing below 0.15, grade, channel cover and unchanged live heights [3].
+5. With Vite on port 4173 run `THROUGH=/tmp/through.png node dispatch.browser.mjs`. Inspect Through route, return to the bay and finish the dispatch and walking checks [4].
+
+## IV. Results
+
+**TABLE I. Combined route trial**
+
+| Measure | Observation | Evidence |
+|---|---:|---|
+| Directed trips clear of terrain | 18 of 18 | [3] |
+| Cells surveyed / cut / filled | 516 / 231 / 106 | [2] |
+| Shared stair cells / protected conflicts | 12 / 0 | [3] |
+| Trips with potential walker overlap | 18 of 18 | [3] |
+
+Tests, build and browser checks passed.
+
+![Gold freight route and pink shared stretches beside the caldera](57-through.png)
+
+*Fig. 1. The first High pass bay connects to the first Rim bay. Pink marks potential walker overlap along the switchbacks.*
+
+## V. Discussion and limitations
+
+The overlay shows one uphill pairing. The sweep measures static trail proximity. It cannot establish simultaneous contact or wheel support. Live terrain and dispatch remain unchanged.
+
+## VI. Conclusion and next experiment
+
+Test walker holds with pauses and reversals. Require eventual release and zero simultaneous contacts on the joined route.
+
+## References
+
+[1] [Separate deck trial](56-platform.png)
+[2] [Combined grading and sweeps](../parking-deck.js)
+[3] [Geometry checks](../mountain-staging.test.mjs)
+[4] [Browser walkthrough](../dispatch.browser.mjs)

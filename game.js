@@ -1,4 +1,4 @@
-import {parkingDeck} from './parking-deck.js'
+import {parkingDeck,throughFreight} from './parking-deck.js'
 import {approaches} from './mountain-approach.js'
 import {staging} from './mountain-staging.js'
 import {dispatchTrial} from './mountain-dispatch.js'
@@ -819,6 +819,32 @@ function inspectParking(id){
  goalZoom=zoom=rim?.54:.36
  goalAngle=angle=.08
 }
+let freightFit
+function inspectThrough(){
+ freightFit??=throughFreight()
+ const {points,flags}=freightFit.runs[0]
+ const plate=new T.Object3D()
+ let n=0
+ for(let i=0;i<points.length-1;i+=4){
+  const [x,y,z]=points[i],[X,Y,Z]=points[i+4]
+  plate.position.set((x+X)/2,(y+Y)/2,(z+Z)/2)
+  plate.lookAt(X,Y,Z)
+  plate.scale.set(halfWidth*2,.05,Math.hypot(X-x,Y-y,Z-z)+.05)
+  plate.updateMatrix()
+  worksLayer.setMatrixAt(n,plate.matrix)
+  const overlap=flags.subarray(i,i+5).some(f=>f&8)
+  worksLayer.setColorAt(n++,new T.Color(overlap?0xfd5583:0xffc344))
+ }
+ worksLayer.count=n
+ worksLayer.instanceMatrix.needsUpdate=true
+ worksLayer.instanceColor.needsUpdate=true
+ survey(-45,10,-22)
+ scanMode=9
+ area=37
+ center.copy(dest)
+ goalZoom=zoom=1.24
+ goalAngle=angle=0
+}
 let approachPlan,bayNumber
 function inspectBay(id,index=0,showFit=false){
  const plan=approaches(id)
@@ -1045,7 +1071,7 @@ function refresh(){
  document.body.classList.toggle('hiking',area===37||area===36||area===35||area===31||area===32||area===33||area===34)
  parking.visible=area===37&&scanMode===7
  surveyCart.visible=area===37&&(!deckMode||scanMode===6)
- worksLayer.visible=area===37&&deckMode&&[3,4,8].includes(scanMode)
+ worksLayer.visible=area===37&&deckMode&&[3,4,8,9].includes(scanMode)
  overlay.visible=area===37&&deckMode&&scanMode<5&&scanMode!==3
  $('title').textContent=area===37?'Cart survey · '+(leg+1)+' / '+climbReport.length:area===36?'Bean cistern · '+drainage.tank.water+' / '+drainage.tank.capacity:area===35?'Divide · Rain test':area===34?'The Great Divide':area===33?'Mountain weather':area===32?'Foundry':area===31?hike.stops[walk.route?hike.destination(walk):walk.at][0]:area===30?'Runoff · '+plot.tick+' / 40':area===29?'Shared pasture':area===28?'Willow trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt'):area===27?stops[stopIndex][0]:area===26?'Fern · '+horse.phase:area===25?'Residents · '+exercise:area===24?'Bakehouse · '+['Pantry','Kitchen','Dinette'][stage]:area===23?'Shape earth':area===22?'Terrain survey':places[area][0]
  let tip=''
@@ -1060,6 +1086,15 @@ function refresh(){
     '. Whole route · '+proposal.shared+' shared road cells · Cut '+proposal.cut.toFixed(1)+' · Fill '+proposal.fill.toFixed(1)+' · Paddy overlap '+proposal.rice+'. Preview only.'
   }
   if(deckMode){
+   if(scanMode===9){
+    const {runs,cut,fill,blocked}=freightFit
+    $('title').textContent='High pass to Rim · Bay 1 to 1'
+    tip=runs.filter(r=>!r.hits).length+'/18 runs clear of terrain · Cut '+cut+' · Fill '+fill+
+     ' · Protected conflicts '+blocked.size+' · Pink marks shared walking routes. Trial only.'
+    button('Back to bay',()=>inspectBay(landing,bayNumber,true))
+    button('Dispatch trial',()=>inspectDispatch())
+    break
+   }
    if(scanMode===8){
     const {entry,crossings}=approachPlan.reports[bayNumber]
     const rim=landing==='peak'
@@ -1073,6 +1108,7 @@ function refresh(){
       (rim?' · Channel cover '+fit.cover.toFixed(2):' · Shared stair cells '+fit.stairs.size)+
       ' · Terrain hits '+hits+' across 6 loaded runs · Protected conflicts '+fit.blocked.size
     }
+    if(fit)button('Through route',inspectThrough)
     button(fit?'Centerlines':'Deck fit',()=>inspectBay(landing,bayNumber,!fit))
     button('Next bay',()=>inspectBay(landing,(bayNumber+1)%3))
     button(rim?'High pass':'Rim approaches',()=>inspectBay(rim?'fork':'peak'))
