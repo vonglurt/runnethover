@@ -1,4 +1,4 @@
-import {buildRoute,advanceWalk} from './walks.js'
+import {buildRoute,advanceWalk,journey} from './walks.js'
 import {halfWidth} from './mountain-deck.js'
 
 // The original stair spur starts on the old footpath below the deck.
@@ -36,11 +36,28 @@ export function switchbackWalk(fit,model){
 
 export function advanceSwitchback(w,dt){
  if(!w.route||w.paused)return
- const stop=w.route.refuge,old=w.d
+ const {refuge:stop,rim}=w.route,old=w.d
  advanceWalk(w,dt)
+ if((rim-old)*w.dir>0&&(w.d-rim)*w.dir>=0)w.seen.add("peak")
  if((stop-old)*w.dir>0&&(w.d-stop)*w.dir>=0){
   w.steps-=Math.abs(w.d-stop)
   w.d=stop
   w.paused=true
  }
+}
+
+// Keep the original station distances on both sides of the Rim. The
+// existing elevated route sampler delegates the tail to the mine walk.
+export function connectedHike(climb,mine){
+ return {...climb,to:mine.to,rim:climb.length,quartz:mine,start:0,
+  points:climb.points.concat(mine.points.slice(1)),
+  distances:climb.distances.concat(mine.distances.slice(1).map(d=>climb.length+d)),
+  length:climb.length+mine.length}
+}
+
+export function startLeg(route,dir,previous){
+ const at=dir===1?route.from:route.to
+ const w=previous??journey(at)
+ if(w.route||w.at!==at)throw Error('Island walk must start at a connected stop')
+ return Object.assign(w,{route,track:route,dir,d:dir===1?0:route.length,paused:false})
 }

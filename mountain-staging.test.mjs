@@ -203,3 +203,35 @@ for(const dir of [1,-1])for(const fast of [false,true]){
  assert.equal(w.at,dir===1?'peak':'fork')
  assert.ok(Math.abs(w.steps-climb.length)<1e-6)
 }
+
+import {connectedHike,startLeg} from './switchback-walk.js'
+const hikeRoute=connectedHike(climb,trip.route)
+const rim=sample(climb,climb.length),entry=sample(trip.route,0)
+assert.ok(Math.hypot(rim.x-entry.x,rim.y-entry.y,rim.z-entry.z)<1e-6)
+for(const dir of [1,-1])for(const fast of [false,true]){
+ const w=startLeg(hikeRoute,dir)
+ w.fast=fast
+ let rests=0
+ for(const direction of [dir,-dir]){
+  if(!w.route)startLeg(hikeRoute,direction,w)
+  assert.equal(w.fast,fast)
+  for(let i=0;w.route&&i<5000;i++){
+   advanceSwitchback(w,fast?.083:.025)
+   const p=sample(hikeRoute,w.d)
+   const q=w.d<climb.length?sample(climb,w.d):sample(trip.route,w.d-climb.length)
+   assert.ok(Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z)<1e-6)
+   if(w.paused){assert.equal(w.d,hikeRoute.refuge);rests++;w.paused=false}
+  }
+  assert.ok(w.seen.has('peak'))
+  assert.equal(w.at,direction===1?'quartz':'fork')
+ }
+ assert.equal(rests,2)
+ assert.ok(Math.abs(w.steps-2*hikeRoute.length)<1e-6)
+}
+const legs=startLeg(trip.route,-1)
+legs.fast=true
+while(legs.route)advanceWalk(legs,.05)
+startLeg(climb,-1,legs)
+assert.equal(legs.d,climb.length)
+assert.ok(legs.fast&&Math.abs(legs.steps-trip.route.length)<1e-6)
+console.log('Connected round trip',2*hikeRoute.length)

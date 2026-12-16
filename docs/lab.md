@@ -4724,3 +4724,70 @@ Link the switchback and Quartz walks at the Rim. Test continuous two-way travel 
 [1] [Switchback route](../switchback-walk.js)
 [2] [Travel and clearance tests](../mountain-staging.test.mjs)
 [3] [Browser controls](../island-road.browser.mjs)
+
+# 73 · Can walkers cross the Rim without restarting their hike?
+
+God Mode · 2026-12-16 · Baseline ef9b922
+*AI development record from route simulations and Chrome inspection.*
+
+**Abstract—** The switchbacks and Quartz boardwalk form a 176.18-unit hike. Four simulated round trips preserved cumulative distance and paused once per leg at the refuge. The route remains in the reversible island trial.
+
+**Index Terms—** trail continuity, caldera rim, walking distance, refuge
+
+## I. Objective
+
+Cross the Rim in either direction, preserve speed and distance on return trips and retain the refuge stop.
+
+## II. Equipment and materials
+
+| Item and version | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Route tests | Darwin arm64, 0.025 and 0.083 s steps |
+| Vite 7.3.8 and Playwright Core 1.56.1 | Walkthrough | Chrome 1280 × 800 |
+| Experiment 72 | Control | Separate switchbacks and Quartz walks |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the repository root compare the switchback endpoint and boardwalk start. Their positions agreed within 0.000001 world units [1]. Separate departures previously reset the walk.
+
+### B. Change one condition
+
+2. Append the boardwalk stations after the Rim, retaining the original surface sampling on both legs [2]. Carry the journey state across return trips and manual continuations. Display remaining distance and accumulated walking.
+3. Compare each simulated position with the corresponding original leg. Exercise both starting ends at both walking speeds.
+
+### C. Verify
+
+4. Run `node mountain-staging.test.mjs`, `make test` and `node_modules/.bin/vite build`. With Vite on port 4173 run `HIKE=/tmp/hike73.png node island-road.browser.mjs`. Check manual continuation, the downhill crossing, automatic rest, reversal and restoration [3].
+
+## IV. Results
+
+**TABLE I. Connected walk checks**
+
+| Measure | Observation |
+|---|---:|
+| Simulated round trips completed | 4 of 4 |
+| Distance per round trip | 352.35 units |
+| Refuge stops per round trip | 2 |
+| Chrome distance at refuge from Quartz | 92.8 walked, 83.4 left |
+
+The suite, production build and Chrome walkthrough passed.
+
+![Walker approaching the gold switchbacks from the teal Quartz boardwalk](73-hike.png)
+
+*Fig. 1. The walker is three units from the Rim on the way to High pass.*
+
+## V. Discussion and limitations
+
+Chrome covered the Quartz departure through the refuge and checked the uphill start. Node covered both complete directions. The distance readout counts actual walking and excludes jumps from the individual leg shortcuts. Automatic freight remains disabled.
+
+## VI. Conclusion and next experiment
+
+Connect the eastern stairs to the hike for a mountain loop. Verify both directions and the Quartz turnaround before broader integration.
+
+## References
+
+[1] [Route comparisons](../mountain-staging.test.mjs)
+[2] [Connected hike](../switchback-walk.js)
+[3] [Browser walkthrough](../island-road.browser.mjs)

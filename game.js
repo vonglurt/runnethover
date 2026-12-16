@@ -1,4 +1,4 @@
-import {advanceSwitchback} from './switchback-walk.js'
+import {advanceSwitchback,connectedHike,startLeg} from './switchback-walk.js'
 import {islandRoad} from './island-road.js'
 import {quartzReplay} from './quartz-replay.js'
 import {quartzTrip} from './quartz-trip.js'
@@ -835,7 +835,7 @@ function inspectParking(id){
 let freightFit
 let joinedRoad,joinedView,rimDetail,bypassFit,bypassView,showBypass
 let trialTrip,trialHiker,trialStride,trialWalk
-let islandTrial,islandHiker,islandStride,islandWalking=false
+let fullHike,islandTrial,islandHiker,islandStride,islandWalking=false
 function enterIslandTrial(){
  freightFit??=throughFreight()
  joinedRoad??=supportedRoad(freightFit)
@@ -843,6 +843,7 @@ function enterIslandTrial(){
  trialTrip??=quartzTrip(bypassFit,joinedRoad,freightFit)
  if(!islandTrial){
   islandTrial=islandRoad(land,earthChunks,tile,freightFit,joinedRoad,bypassFit)
+  fullHike=connectedHike(islandTrial.climb.route,trialTrip.route)
   islandHiker=group(islandTrial.layer,0,0,0)
   islandStride=resident(islandHiker,0,parts)
   addPack(islandHiker)
@@ -855,8 +856,8 @@ function enterIslandTrial(){
  goalZoom=zoom=1.18
  goalAngle=angle=.14
 }
-function startIslandWalk(dir,route=trialTrip.route){
- trialWalk=Object.assign(hike.journey(dir===1?route.from:route.to),{route,track:route,dir,d:dir===1?0:route.length})
+function startIslandWalk(dir,route=trialTrip.route,previous){
+ trialWalk=startLeg(route,dir,previous)
  islandWalking=true
  islandHiker.visible=true
  goalZoom=zoom=.2
@@ -1281,7 +1282,7 @@ function refresh(){
   tip='Freight paused · Teal path to Quartz · Rice channel cover '+bypassFit.cover.toFixed(2)+' · Original hillside restored on exit'
   if(islandWalking){
    const w=trialWalk
-   const climb=w.track===islandTrial.climb.route
+   const climb=w.track.refuge!==undefined
    if(climb)tip='Gold switchbacks · Rest at the pink refuge · Freight paused'
    $('title').textContent=w.route?'Island walk · To '+hike.stops[hike.destination(w)][0]:'Reached '+hike.stops[w.at][0]
    if(w.route){
@@ -1289,12 +1290,20 @@ function refresh(){
     button('Turn around',()=>{w.dir*=-1;prev=''})
     if(climb){
      if(w.d===w.track.refuge&&w.paused)$('title').textContent='Resting at the refuge'
-     button('Refuge approach',()=>{w.d=w.track.refuge-w.dir*2;w.paused=false;prev=''})
+     if(w.track!==fullHike)button('Refuge approach',()=>{w.d=w.track.refuge-w.dir*2;w.paused=false;prev=''})
      button(w.fast?'Walk':'Hurry',()=>{w.fast=!w.fast;prev=''})
     }else button('Waiting point',()=>{w.d=trialTrip.hold.d;w.paused=true;prev=''})
-   }else button('Return trip',()=>startIslandWalk(-w.dir,w.track))
+   }else{
+    if(w.at==='peak'){
+     if(climb)button('Continue to Quartz',()=>startIslandWalk(1,trialTrip.route,w))
+     else button('Continue to High pass',()=>startIslandWalk(-1,islandTrial.climb.route,w))
+    }
+    button('Return trip',()=>startIslandWalk(-w.dir,w.track,w))
+   }
    button('Road overview',enterIslandTrial)
   }else{
+   button('High pass to Quartz',()=>startIslandWalk(1,fullHike))
+   button('Quartz to High pass',()=>startIslandWalk(-1,fullHike))
    button('Climb from High pass',()=>startIslandWalk(1,islandTrial.climb.route))
    button('Descend from Rim',()=>startIslandWalk(-1,islandTrial.climb.route))
    button('Walk to mine',()=>startIslandWalk(1))
@@ -1964,6 +1973,13 @@ renderer.setAnimationLoop(()=>{
   const tip=b?(b.r.side?'South':'North')+'bound · Rain '+b.rain.toFixed(2)+'/s · Stored '+b.storage.toFixed(1)+' · Outflow '+b.out.toFixed(2)+'/s':
    'Moist winds rise from the south. Select a lake to track rain, storage and river flow.'
   if($('tip').textContent!==tip)$('tip').textContent=tip
+ }
+ if(area===38&&islandWalking){
+  const w=trialWalk
+  const edge=w.track===fullHike&&(w.track.rim-w.d)*w.dir>0
+  const next=edge?'Rim in '+Math.abs(w.track.rim-w.d).toFixed(1)+' · ':''
+  const left=w.route?next+hike.left(w).toFixed(1)+' left · ':''
+  $('tip').textContent=left+w.steps.toFixed(1)+' walked · '+(w.track.refuge!==undefined?'Pink refuge · ':'')+'Freight paused'
  }
  if(area===37&&scanMode===13){
   const r=quartzRun

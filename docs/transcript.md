@@ -445,3 +445,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled updates, paraphrased) — Found a 0.4-unit mismatch between the old spur and the deck. Added a short walkway. Verified the refuge stop from both directions, checked camera visibility and repeated restoration.
 
 **Assistant** (closing update, paraphrased) — All four simulated trips passed at two speeds. Chrome and build passed. Next connect the switchbacks to the Quartz walk at the Rim.
+
+**Assistant** (scheduled updates, paraphrased) — Joined the switchbacks and boardwalk at the Rim. Four simulated round trips measured 352.35 units each. Chrome reached the refuge from Quartz with 92.8 walked and 83.4 remaining. Tests, build and restoration passed.
+
+**Assistant** (closing update, paraphrased) — The connected hike is available both ways in the island road trial. Next connect the eastern stairs for a loop.

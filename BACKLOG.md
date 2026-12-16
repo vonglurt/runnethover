@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — connected island hike (P0).** Let walkers continue from High pass through the Rim to Quartz and back without returning to the overview. Preserve direction, steps and refuge pauses. Test both directions and restoration.
+**Next experiment — mountain walking loop (P0).** Join the supported High pass–Rim–Quartz hike to the existing eastern stairs in the reversible trial. Check the Quartz turn, total distance, both loop directions, refuge pause and restoration. Keep freight off.
+
+- [x] Connected High pass and Quartz through the Rim. Verified four round trips, cumulative distance, continuation at the Rim, refuge stops and hillside restoration.
 
 - [x] Playable switchbacks in both directions, with a level approach to the pink refuge. Verified normal and fast travel, automatic rest, camera view and restoration.
 
