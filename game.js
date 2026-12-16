@@ -1,3 +1,4 @@
+import {advanceSwitchback} from './switchback-walk.js'
 import {islandRoad} from './island-road.js'
 import {quartzReplay} from './quartz-replay.js'
 import {quartzTrip} from './quartz-trip.js'
@@ -657,9 +658,10 @@ function frame(dt){
  const elevation=190+Math.min(zoom,2)*90
  let distance=area===38?(islandWalking?165:80):area===37&&scanMode===12?165:area===37&&scanMode>=7?45:area===35?125:area===34?87:250
  // Shorten the horizontal camera offset when a nearby ridge blocks the walker.
- if(area===31||(area===34&&zoom<2)){
+ if(area===31||(area===34&&zoom<2)||(area===38&&islandWalking)){
   for(let d=.75;d<=62;d+=.5){
-   const above=surface(center.x+d*sin(angle),center.z+d*cos(angle))-center.y+1.4
+   const x=center.x+d*sin(angle),z=center.z+d*cos(angle)
+   const above=(area===38?Math.max(islandTrial.ground(x,z),joinedRoad.surface(x,z)??-Infinity):surface(x,z))-center.y+1.4
    if(above>0)distance=Math.min(distance,elevation*d/above)
   }
  }
@@ -853,9 +855,8 @@ function enterIslandTrial(){
  goalZoom=zoom=1.18
  goalAngle=angle=.14
 }
-function startIslandWalk(dir){
- const {route}=trialTrip
- trialWalk=Object.assign(hike.journey(dir===1?'peak':'quartz'),{route,dir,d:dir===1?0:route.length})
+function startIslandWalk(dir,route=trialTrip.route){
+ trialWalk=Object.assign(hike.journey(dir===1?route.from:route.to),{route,track:route,dir,d:dir===1?0:route.length})
  islandWalking=true
  islandHiker.visible=true
  goalZoom=zoom=.2
@@ -1280,14 +1281,22 @@ function refresh(){
   tip='Freight paused · Teal path to Quartz · Rice channel cover '+bypassFit.cover.toFixed(2)+' · Original hillside restored on exit'
   if(islandWalking){
    const w=trialWalk
+   const climb=w.track===islandTrial.climb.route
+   if(climb)tip='Gold switchbacks · Rest at the pink refuge · Freight paused'
    $('title').textContent=w.route?'Island walk · To '+hike.stops[hike.destination(w)][0]:'Reached '+hike.stops[w.at][0]
    if(w.route){
     button(w.paused?'Resume':'Pause',()=>{w.paused=!w.paused;prev=''})
     button('Turn around',()=>{w.dir*=-1;prev=''})
-    button('Waiting point',()=>{w.d=trialTrip.hold.d;w.paused=true;prev=''})
-   }else button('Return trip',()=>startIslandWalk(-w.dir))
+    if(climb){
+     if(w.d===w.track.refuge&&w.paused)$('title').textContent='Resting at the refuge'
+     button('Refuge approach',()=>{w.d=w.track.refuge-w.dir*2;w.paused=false;prev=''})
+     button(w.fast?'Walk':'Hurry',()=>{w.fast=!w.fast;prev=''})
+    }else button('Waiting point',()=>{w.d=trialTrip.hold.d;w.paused=true;prev=''})
+   }else button('Return trip',()=>startIslandWalk(-w.dir,w.track))
    button('Road overview',enterIslandTrial)
   }else{
+   button('Climb from High pass',()=>startIslandWalk(1,islandTrial.climb.route))
+   button('Descend from Rim',()=>startIslandWalk(-1,islandTrial.climb.route))
    button('Walk to mine',()=>startIslandWalk(1))
    button('Walk to Rim',()=>startIslandWalk(-1))
   }
@@ -1912,10 +1921,11 @@ renderer.setAnimationLoop(()=>{
   const stride=area===38?islandStride:trialStride
   const w=trialWalk
   if(w.route&&!w.paused){
-   hike.advanceWalk(w,dt)
-   if(!w.route)prev=''
+   if(w.route.refuge!==undefined)advanceSwitchback(w,dt)
+   else hike.advanceWalk(w,dt)
+   if(!w.route||w.paused)prev=''
   }
-  const p=hike.sample(trialTrip.route,w.d)
+  const p=hike.sample(w.track??trialTrip.route,w.d)
   actor.position.set(p.x,p.y+.05,p.z)
   actor.rotation.y=p.yaw+(w.dir<0?Math.PI:0)
   stride(w.route&&!w.paused?'Walk':'Stand',w.steps)

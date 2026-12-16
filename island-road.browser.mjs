@@ -15,6 +15,15 @@ try{
   await p.waitForTimeout(600)
   await p.screenshot({path:process.env.ISLAND})
  }
+ for(const label of ['Climb from High pass','Descend from Rim']){
+  await click(label,'Hurry','Refuge approach')
+  await p.locator('#title').filter({hasText:'Resting at the refuge'}).waitFor()
+  if(process.env.REFUGE&&label==='Climb from High pass'){
+   await p.waitForTimeout(400)
+   await p.screenshot({path:process.env.REFUGE})
+  }
+  await click('Resume','Pause','Turn around','Road overview')
+ }
  await click('Walk to mine','Waiting point','Turn around','Resume')
  await p.locator('#title').filter({hasText:'Reached Caldera rim'}).waitFor({timeout:60000})
  await click('Return trip','Pause','Road overview','Walk to Rim','Pause','Restore hillside')

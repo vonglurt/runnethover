@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — playable switchbacks (P0).** Add a High pass to Rim walk along the supported deck in the reversible island trial. Check both directions, refuge entry, camera visibility and terrain restoration. Keep automatic freight off.
+**Next experiment — connected island hike (P0).** Let walkers continue from High pass through the Rim to Quartz and back without returning to the overview. Preserve direction, steps and refuge pauses. Test both directions and restoration.
+
+- [x] Playable switchbacks in both directions, with a level approach to the pink refuge. Verified normal and fast travel, automatic rest, camera view and restoration.
 
 - [x] Added Caldera → Island road trial with reversible terrain meshes and playable Quartz walks. Checked sculpt history, restoration, irrigation and both lake race directions.
 

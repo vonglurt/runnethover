@@ -441,3 +441,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled updates, paraphrased) — Added a reversible island trial under Caldera. Swapped affected meshes without modifying simulation heights. Chrome verified a return walk and repeated restoration. Checked irrigation, lake races and sculpt edits between visits.
 
 **Assistant** (closing update, paraphrased) — The suite, build and Chrome checks passed. Automatic mountain freight stays disabled. A playable switchback walk is next.
+
+**Assistant** (scheduled updates, paraphrased) — Found a 0.4-unit mismatch between the old spur and the deck. Added a short walkway. Verified the refuge stop from both directions, checked camera visibility and repeated restoration.
+
+**Assistant** (closing update, paraphrased) — All four simulated trips passed at two speeds. Chrome and build passed. Next connect the switchbacks to the Quartz walk at the Rim.

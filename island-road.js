@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
 import {idx,height,W,beds,caldera} from './terrain.js'
+import {switchbackWalk} from './switchback-walk.js'
 import {columns} from './atlas.js'
 import {addFreightDeck} from './supported-view.js'
 
@@ -14,7 +15,8 @@ export function islandRoad(parent,chunks,tile,fit,model,bypass){
  }
  const ground=(x,z)=>cells.has(idx(x,z))?bypass.ground(x,z):height(x,z)
  const layer=new T.Group()
- addFreightDeck(layer,model,fit,bypass)
+ const climb=switchbackWalk(fit,model)
+ addFreightDeck(layer,{...model,footing:climb.footing},fit,bypass)
  const replacements=[]
  const originals=new Map()
  parent.add(layer)
@@ -40,5 +42,5 @@ export function islandRoad(parent,chunks,tile,fit,model,bypass){
   }
   layer.visible=active
  }
- return {layer,show,ground,cells,keys}
+ return {layer,show,ground,cells,keys,climb}
 }

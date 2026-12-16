@@ -4656,3 +4656,71 @@ Walk the supported High pass to Rim deck in both directions and test refuge entr
 [2] [Island mesh swap](../island-road.js)
 [3] [Lake race checks](../lake.test.mjs)
 [4] [Browser walkthrough](../island-road.browser.mjs)
+
+# 72 · Can walkers reach the refuge from both ends of the deck?
+
+God Mode · 2026-12-16 · Baseline d941535
+*AI development record from route tests and Chrome inspection.*
+
+**Abstract—** The reversible island trial now supports a 137.62-unit switchback walk. A short connector resolves the elevation mismatch with the original spur. Both directions reached the pad at both walking speeds. Automatic freight remains off.
+
+**Index Terms—** switchbacks, pedestrian access, refuge, camera
+
+## I. Objective
+
+Walk between High pass and the Rim, stop on the refuge, resume in either direction and restore the hillside on exit.
+
+## II. Equipment and materials
+
+| Item and version | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Route checks | Darwin arm64, 0.025 and 0.083 s steps |
+| Vite 7.3.8 and Playwright Core 1.56.1 | Controls and camera | Chrome 1280 × 800 |
+| Experiment 71 | Control | Reversible road, Quartz walk only |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. In the repository root compare the old spur entrance at elevation 11.75 with the nearest deck station at 12.147. The old spur began below the new road.
+
+### B. Change one condition
+
+2. Extend a 16-section connector from the deck to the original pad. Adjust support heights. Insert the out-and-back spur into the deck centerline and stop at the pad even when a frame overshoots [1].
+3. Use the trial ground and deck heights to shorten camera distance near obstructions. Retain the existing restoration mechanism.
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. After sharing the normal movement routine, repeat `node mountain-staging.test.mjs` at both speeds and rebuild [2].
+5. With Vite on port 4173 run `REFUGE=/tmp/switch72.png node island-road.browser.mjs`. Check both approaches using the shortcut, pause, reverse and restore. Repeat the browser test after the movement change [3].
+
+## IV. Results
+
+**TABLE I. Switchback trial**
+
+| Check | Result |
+|---|---:|
+| Full simulated trips completed | 4 of 4 |
+| Automatic stops per trip | 1 |
+| Connector clearance samples passed | 94 of 94 |
+| Route length including refuge | 137.62 units |
+
+Build and Chrome checks passed. Repeated restoration and the Quartz return walk still passed.
+
+![Walker resting on the pink refuge above the switchbacks](72-switchback.png)
+
+*Fig. 1. The camera keeps the walker visible at the automatic refuge stop.*
+
+## V. Discussion and limitations
+
+Chrome checked the final two units of each approach via the shortcut. Node covered full trips. Camera inspection at the pad does not guarantee visibility from every orbit angle. The trial connector is separate from the original dispatch path.
+
+## VI. Conclusion and next experiment
+
+Link the switchback and Quartz walks at the Rim. Test continuous two-way travel and cumulative distance without an overview reset.
+
+## References
+
+[1] [Switchback route](../switchback-walk.js)
+[2] [Travel and clearance tests](../mountain-staging.test.mjs)
+[3] [Browser controls](../island-road.browser.mjs)

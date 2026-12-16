@@ -176,3 +176,30 @@ assert.deepEqual(heights,edited)
 assert.equal(changes(),historySize+1)
 undo()
 assert.deepEqual(heights,before)
+
+import {advanceSwitchback} from './switchback-walk.js'
+import {inspectSpace} from './stair-foundation.js'
+const {route:climb,bridge,footing}=island.climb
+const room=inspectSpace([...bridge,footing.pad],island.ground,[...footing.supports,...built.supports])
+console.log('Spur',room,climb.length,climb.refuge)
+assert.equal(room.terrain+room.posts+room.overhead,0)
+assert.ok(footing.supports.every(p=>p.rise>0))
+for(const dir of [1,-1])for(const fast of [false,true]){
+ const w=Object.assign(journey(dir===1?'fork':'peak'),{route:climb,dir,fast,d:dir===1?0:climb.length})
+ let visits=0
+ for(let i=0;w.route&&i<5000;i++){
+  advanceSwitchback(w,fast?.083:.025)
+  const p=sample(climb,w.d)
+  assert.ok(p.y+.06>=island.ground(p.x,p.z))
+  if(w.paused){
+   assert.ok(Math.hypot(p.x-footing.pad.x,p.z-footing.pad.z,p.y-footing.pad.y)<1e-6)
+   visits++
+   advanceSwitchback(w,.083)
+   assert.equal(w.d,climb.refuge)
+   w.paused=false
+  }
+ }
+ assert.equal(visits,1)
+ assert.equal(w.at,dir===1?'peak':'fork')
+ assert.ok(Math.abs(w.steps-climb.length)<1e-6)
+}
