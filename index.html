@@ -42,6 +42,15 @@ dialog{background:#123b3b;color:ivory;border:none;padding:16px;border-radius:18p
 #storeTrial td{padding:4px;color:#bce5d8;font-weight:700}
 #storeTrial #storeOutcome{margin:8px 0 0}
 #lanternStudy:has(#storeTrial:not([hidden])) :is(#mentorToggle,#lesson,#ruleNote){display:none}
+@media(max-height:500px) and (orientation:landscape){
+ .walking header{display:none}
+ .walking footer{left:8px;bottom:8px;width:36vw;max-height:calc(100vh - 16px);overflow:auto;padding:10px;font-size:12px}
+ .walking strong{font-size:19px}
+ .walking #actions button{margin:0;padding:10px}
+ .walking nav{right:8px;bottom:8px;font-size:12px}
+ #walkMap ol{columns:2;font-size:12px;line-height:1.5}
+}
+html:has(.walking){overflow:clip}
 .hiking>canvas{pointer-events:none}
 .hiking :is(#stock,#perf,#shape,#transport,#atlasBtn){display:none}
 #walkMap canvas{width:min(70vw,44vh);height:auto;cursor:default;border-radius:12px}

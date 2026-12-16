@@ -309,3 +309,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled excerpts) — “Paul, I’ll check the latest checkout and compare one cistern with two under the same storms.” “Two tanks prevented all four missed refills and cut overflow from 27 to 17 units. Sol still delivered eight crates in both trials.”
 
 **Assistant** (closing summary, paraphrased) — The browser verified the capacity guard and both reset modes. Next comes a narrow-screen trail check.
+
+**Assistant** (scheduled excerpts) — “I’ll check the caldera and Willow Lake trails on phone-sized screens next.” “In landscape, the trail panel covered the walker up to the hat.” “I also fixed a scaling issue that shrank the controls after rotation.”
+
+**Assistant** (closing summary, paraphrased) — Six simulated views passed. Seasonal lake levels are next.

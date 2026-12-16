@@ -2550,3 +2550,66 @@ Linked storage covered the tested dry intervals. Next check the caldera and lake
 [1] [Seasonal trials](../season.test.mjs)
 [2] [Capacity and runoff](../drainage.js)
 [3] [Linked tank controls](../tanks.browser.mjs)
+
+# 40 · Can phone players see the walker while choosing a trail?
+
+God Mode · 2026-12-15 · Baseline 74265c8
+*AI record from Chrome touch simulation and game screenshots.*
+
+**Abstract—** Landscape controls covered the walker at Caldera rim. A narrower panel and shifted camera restored visibility. Six simulated views retained their requested dimensions after rotation.
+
+**Index Terms—** trail map, touch controls, orthographic camera
+
+## I. Objective
+
+Keep the walker clear of controls at the rim and on the South pier approach while preserving map access.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Chrome and Playwright Core | Mobile emulation | Touch enabled at three sizes |
+| Vite 7.3.8 | Local game | Port 4173 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the repository root start `node_modules/.bin/vite --host 127.0.0.1 --port 4173`.
+2. In the initial rim-only version of [1], run `CAPTURE=/tmp/base- node phone.browser.mjs`. At 844 × 390 the panel began at y=170, covering the centered walker below the hat.
+
+### B. Change one condition
+
+3. Change walking layout only. Reserve a left column on short landscape screens and shift the camera projection toward the open area [2].
+4. Rotation still shrank the interface at 320 pixels. Clip root overflow during walking and check actual viewport dimensions.
+
+### C. Verify
+
+5. Run `CAPTURE=/tmp/phone- node phone.browser.mjs`, inspect the captures, then run `node walks.browser.mjs`, `make test` and `node_modules/.bin/vite build`.
+
+## IV. Results
+
+**TABLE I. Caldera rim and paused walk from Sail club**
+
+| Viewport | Walker visible | Map opened with 17 stops and closed |
+|---|---|---|
+| 390 × 844 | Both | Both |
+| 320 × 568 | Both | Both |
+| 844 × 390 | Both | Both |
+
+![Walker between the trail panel and orbit controls at Caldera rim](40-rim.png)
+
+*Fig. 1. The landscape panel ends at x=312 and the walker stands near x=538.*
+
+## V. Discussion and limitations
+
+The sampled views showed no scenery obstruction. They cover two positions in emulation. A full shoreline traversal on hardware remains open. Desktop stable entry and automated tests passed.
+
+## VI. Conclusion and next experiment
+
+Keep the walking layout. Next measure seasonal lake storage and overflow before routing spill to irrigation.
+
+## References
+
+[1] [Touch checks](../phone.browser.mjs)
+[2] [Camera projection](../game.js)

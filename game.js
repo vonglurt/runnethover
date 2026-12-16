@@ -615,11 +615,14 @@ function resize(){
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight)
 }
 resize();window.onresize=resize
+const trailSidebar=matchMedia('(max-height:500px) and (orientation:landscape)')
 function frame(dt){
  const t=1-Math.exp(-7*dt)
  center.lerp(dest,t);zoom+=(goalZoom-zoom)*t;angle+=(goalAngle-angle)*t
  const a=innerWidth/innerHeight,h=Math.max(24,35/a)*zoom
- Object.assign(camera,{left:-a*h,right:a*h,top:h,bottom:-h})
+ // Leave the left side for trail choices and the right edge for orbit controls.
+ const offset=area===31&&trailSidebar.matches ? (.36*innerWidth-72)*h/innerHeight : 0
+ Object.assign(camera,{left:-a*h-offset,right:a*h-offset,top:h,bottom:-h})
  const elevation=190+Math.min(zoom,2)*90
  let distance=area===35?125:area===34?87:250
  // Shorten the horizontal camera offset when a nearby ridge blocks the walker.
@@ -796,6 +799,7 @@ function refresh(){
  function go(i){button(places[i][0],()=>focus(i))}
  document.body.classList.toggle('inside',area===30||area===29||area===28||area>=24&&area<=26)
  $('tip').style.whiteSpace=area===35?'pre-line':''
+ document.body.classList.toggle('walking',area===31)
  document.body.classList.toggle('hiking',area===36||area===35||area===31||area===32||area===33||area===34)
  $('title').textContent=area===36?'Bean cistern · '+drainage.tank.water+' / '+drainage.tank.capacity:area===35?'Divide · Rain test':area===34?'The Great Divide':area===33?'Mountain weather':area===32?'Foundry':area===31?hike.stops[walk.route?hike.destination(walk):walk.at][0]:area===30?'Runoff · '+plot.tick+' / 40':area===29?'Shared pasture':area===28?'Willow trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt'):area===27?stops[stopIndex][0]:area===26?'Fern · '+horse.phase:area===25?'Residents · '+exercise:area===24?'Bakehouse · '+['Pantry','Kitchen','Dinette'][stage]:area===23?'Shape earth':area===22?'Terrain survey':places[area][0]
  let tip=''

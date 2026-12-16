@@ -1,6 +1,6 @@
 # Resume here
 
-**Next experiment — narrow-screen exploration.** Inspect the caldera rim and Willow Lake on a phone-sized viewport. Check walker visibility, scenery clearance and access to map and walking controls.
+**Next experiment — seasonal lake levels (P0).** Trace catchment inflow and overflow through a dry and wet cycle before connecting spill to irrigation.
 
 - [x] Linked cisterns prevented four missed refills in the two-minute seasonal trial. Deliveries remained at eight.
 
@@ -24,7 +24,8 @@
 - [ ] P2 · Compare imported tin with a separate granite district. Test downstream placer formation only where an upstream metal source exists.
 
 - [x] Original island walks · 12 stops, 24 directed trips, map and walking resident independent of the stable.
-- [ ] P1 · Inspect the caldera rim and lakeshore on a narrow screen for obstructed camera views and scenery collisions.
+- [x] Caldera rim and Willow Lake trail controls checked at three phone sizes. Walker clear at both sampled locations.
+- [ ] P2 · Check the complete shoreline walk on a physical phone.
 
 ## P0 · Current sequence
 
