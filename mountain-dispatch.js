@@ -2,7 +2,8 @@ import {distance} from './mountain-staging.js'
 import {alignment,halfWidth} from './mountain-deck.js'
 import {routes,sample} from './walks.js'
 
-const dt=.05,pace=1.85,clearance=2.6
+export const dt=.05,pace=1.85
+const clearance=2.6
 let site
 function survey(){
  const points=alignment(true).map(([x,,z])=>[x,z]),distances=[0]
@@ -227,7 +228,7 @@ export function refugeQueue(turnout,carts,arrivals,walkArrival=0,returnStop=fals
  // Reserve the single pad before joining the road queue. A waiting
  // walker must never block the current occupant from leaving the pad.
  const pad=crossing(),padTicks=travelers.map(()=>0)
- let peopleGap=Infinity,maxOccupancy=0,sharedTicks=0
+ let peopleGap=Infinity,peopleContacts=0,maxOccupancy=0,sharedTicks=0
  const follower=travelers.at(-1),leader=travelers[0]
  const share=second?.share&&second.arrival>=walkArrival&&turnout.up===second.turnout.up&&turnout.returnAt!==null
  // Once all carts park, separate arms allow an overlap. In the
@@ -248,6 +249,7 @@ export function refugeQueue(turnout,carts,arrivals,walkArrival=0,returnStop=fals
    const b=travelers[j],p=a.path[a.index],q=b.path[b.index]
    const gap=Math.hypot(p.x-q.x,p.z-q.z)
    const bothWalk=a.walk&&b.walk,bothCart=!a.walk&&!b.walk
+   if(bothWalk&&gap<.8)peopleContacts++
    if(bothWalk)peopleGap=Math.min(peopleGap,gap)
    else if(bothCart)cartGap=Math.min(cartGap,gap)
    else walkerGap=Math.min(walkerGap,gap)
@@ -268,6 +270,13 @@ export function refugeQueue(turnout,carts,arrivals,walkArrival=0,returnStop=fals
     continue
    }
    if(tick<t.arrival||t.index===t.path.length-1)continue
+   // The separate trail never owns the road or refuge. Keep its
+   // occupants in the same collision and endpoint checks as the carts.
+   if(t.walk?.independent){
+    if(++t.index===t.path.length-1)
+     events.push({time:(tick+1)*dt,id:t.id,finish:true,positions:travelers.map(v=>v.path[v.index])})
+    continue
+   }
    if(t.walk&&!pad.request(t.id)){padTicks[t.id]++;t.wait++;continue}
    const ahead=t.walk&&t.index===t.secondStop?passLimit:undefined
    if(!gate.request(t.id,ahead)){t.wait++;continue}
@@ -288,7 +297,7 @@ export function refugeQueue(turnout,carts,arrivals,walkArrival=0,returnStop=fals
   }
   if(release!==undefined)gate.leave(release)
  }
- return {done,order,events,contacts,walkerGap,cartGap,peopleGap,maxOccupancy,shared:sharedTicks*dt,
+ return {done,order,events,contacts,peopleContacts,walkerGap,cartGap,peopleGap,maxOccupancy,shared:sharedTicks*dt,
   padWait:padTicks.map(n=>n*dt),roadWait:travelers.map(t=>(t.wait-padTicks[t.id])*dt),
   wait:travelers.map(t=>t.wait*dt)}
 }

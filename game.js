@@ -1,3 +1,4 @@
+import {easternTimes} from './eastern-times.js'
 import {easternFooting} from './eastern-footing.js'
 import {refugeBypass} from './refuge-bypass.js'
 import {showMountainMap,quartzAhead} from './mountain-map.js'
@@ -930,7 +931,15 @@ function inspectTrip(dir){
  prev=''
 }
 let eastSurvey,eastMarkers,eastFit,eastView
+let compareEast,eastTiming
+function timeEastern(up=true,action='walk',late=false){
+ compareEast??=easternTimes(freightFit,trialTrip,eastFit)
+ const {east,road,opposing}=compareEast(up,action,2,late)
+ eastTiming={east,road,opposing,up,action,late}
+ prev=''
+}
 function inspectEastFit(){
+ eastTiming=null
  if(!eastFit){
   eastFit=easternFooting(eastSurvey,eastern,joinedRoad,bypassFit,freightFit)
   // Replace the boardwalk beyond the Rim hold in this isolated scene.
@@ -1444,11 +1453,24 @@ function refresh(){
     button('Back to bypass',()=>inspectSupports(true,true))
     break
    }
+   if(scanMode===14&&eastTiming){
+    const {up,action,late,road,east,opposing}=eastTiming
+    const labels={walk:'Walk',pause:'6 s pause',reverse:'Return after 6 s'}
+    $('title').textContent=(up?'High pass → Rim':'Rim → High pass')+' · '+labels[action]
+    tip='Between Quartz holds · '+(late?'Late':'Early')+' carts · Eastern stairs '+east.elapsed.toFixed(2)+' s · Shared road '+road.elapsed.toFixed(2)+
+     ' s · Road wait '+road.wait[0].toFixed(2)+' s · '+(opposing.peopleContacts?'Opposing walkers conflict · Solo trial only':'No opposing conflict sampled')
+    button(up?'From Rim':'From High pass',()=>timeEastern(!up,action,late))
+    button(late?'Early carts':'Late carts',()=>timeEastern(up,action,!late))
+    for(const [id,label] of Object.entries(labels))if(id!==action)button(label,()=>timeEastern(up,id,late))
+    button('Back to treads',inspectEastFit)
+    break
+   }
    if(scanMode===14){
     const {runs,supports,packs}=eastFit
     $('title').textContent='Eastern footpath · Tread fit'
     tip='Coral stairs · '+supports.length+' posts · '+runs.filter(r=>r.every(n=>!n)).length+'/18 loaded runs clear · Pack gaps '+packs.map(n=>n.toFixed(2)).join(' / ')+
      ' · Channel cover '+eastSurvey.cover.toFixed(2)+' · Trial only'
+    button('Compare times',()=>timeEastern())
     button('Eastern survey',surveyEast)
     button('Back to bypass',()=>inspectSupports(true,true))
     break

@@ -481,3 +481,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled updates, paraphrased) — Fitted the eastern path on copied terrain. The first pass logged 26 terrain contacts. Raised treads at bends and rechecked 4,279 standing samples. Chrome showed the 109-post preview and returned to walking. Pack gaps measured 0.63 and 0.53 units.
 
 **Assistant** (closing update, paraphrased) — All 18 loaded runs cleared the proposed treads and posts. Next compare walking times between the same waiting points. Live mountain freight stays off.
+
+**Assistant** (scheduled updates, paraphrased) — Compared walking between the Quartz holds with three carts. Eastern walkers were faster in all 288 matched trials. A continuous walk took 57.6 seconds against 82.45 to 165.25 seconds via the shared road. Simultaneous opposing walkers conflicted every time.
+
+**Assistant** (closing updates, paraphrased) — Chrome verified the comparison controls. The suite and build passed. Next survey a passing place for opposing walkers. Live freight stays off.

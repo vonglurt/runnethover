@@ -368,3 +368,37 @@ assert.ok(fitted.packs.every(n=>n>0))
 assert.ok(fitted.runs.length===18&&fitted.runs.every(count=>count.every(n=>n===0)))
 assert.equal(bypass.cover,built.cover)
 assert.deepEqual(before,heights)
+
+import {easternTimes} from './eastern-times.js'
+const compareTimes=easternTimes(joined,trip,fitted)
+const timing={}
+for(const action of ['walk','pause','reverse']){
+ const stats={pairs:0,min:Infinity,max:0,east:0,gap:Infinity,opposing:0}
+ for(const up of [true,false])for(let mask=0;mask<8;mask++)
+ for(const late of [false,true])for(const arrival of [0,12,60]){
+  const {road,east,opposing,path,shared}=compareTimes(up,action,mask,late,arrival)
+  for(const i of [0,-1]){
+   const a=path.at(i),b=shared.path.at(i)
+   assert.ok(Math.hypot(a.x-b.x,a.z-b.z,a.y-b.y)<1e-6)
+  }
+  for(const q of [road,east,opposing]){
+   assert.ok(q.done)
+   assert.deepEqual(q.order,late?[3,1,2]:[2,3,1])
+   assert.equal(q.contacts,q.peopleContacts)
+  }
+  assert.equal(road.contacts+east.contacts,0)
+  assert.equal(east.wait[0],0)
+  assert.ok(east.elapsed<road.elapsed)
+  assert.ok(Math.abs(east.elapsed-({walk:57.6,pause:63.6,reverse:121.2})[action])<1e-6)
+  stats.pairs++
+  stats.east=east.elapsed
+  stats.min=Math.min(stats.min,road.elapsed)
+  stats.max=Math.max(stats.max,road.elapsed)
+  stats.gap=Math.min(stats.gap,east.walkerGap)
+  if(opposing.peopleContacts)stats.opposing++
+ }
+ assert.equal(stats.opposing,stats.pairs)
+ timing[action]=stats
+}
+console.log('Matched travel seconds',timing)
+assert.deepEqual(before,heights)

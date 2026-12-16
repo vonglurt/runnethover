@@ -5347,3 +5347,71 @@ Compare travel time between the same holds on both routes. Include a stop and a 
 [1] [Footing model](../eastern-footing.js)
 [2] [Geometry tests](../mountain-staging.test.mjs)
 [3] [Chrome walkthrough](../dispatch.browser.mjs)
+
+# 82 · How long does it take to walk between the Quartz holds?
+
+God Mode · 2026-12-16 · Baseline 9a865a1
+*AI development record from matched queue simulations and Chrome inspection.*
+
+**Abstract—** A solo walker took 57.60 seconds on the fitted eastern stairs, compared with 82.45 to 165.25 seconds on the shared route. The stairs were faster in all 288 matched trials. Every simultaneous opposing control breached walker spacing. The timing preview remains a solo experiment.
+
+**Index Terms—** eastern stairs, walking time, opposing traffic, freight
+
+## I. Objective
+
+Compare routes between identical waiting points. Check departures and arrivals with parked and moving carts, and isolate walker conflicts from vehicle conflicts.
+
+## II. Equipment and materials
+
+| Item and version | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Queue tests | 0.05 s steps, horizontal pace 1.85 units/s |
+| Experiment 81 | Eastern geometry | Fitted path between the two Quartz holds |
+| Vite 7.3.8 and Playwright Core 1.56.1 | Chrome | 1280 × 800 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Use the shared mountain route and its refuge release rule. Match the start and finish coordinates to the eastern holds. Include time waiting for road access from the requested departure [1].
+
+### B. Change one condition
+
+2. Resample the eastern stairs at the same pace. Let this walker move independently of road reservations while checking all positions, including the holds [2].
+3. Compare a continuous walk, a six-second midpoint pause and a return after six seconds at the far hold. For each, vary direction, eight cart direction combinations, cart arrival lists of 4/1/2 or 60/70/55 seconds and walker arrivals at 0, 12 or 60 seconds. Repeat each eastern case with a simultaneous walker from the opposite end [3].
+
+### C. Verify
+
+4. Run `node mountain-staging.test.mjs`, `make test` and `node_modules/.bin/vite build`. Verify endpoints, completion, cart order and clearance. Count conflicts between walkers separately [3].
+5. With Vite on port 4173 run `TIMING=/tmp/time82.png node dispatch.browser.mjs`. Open Fit treads → Compare times. Change direction, pause, change cart arrivals and reverse before returning to walking [4].
+
+## IV. Results
+
+**TABLE I. Elapsed seconds per walker**
+
+| Trip | Matched pairs | Shared road range | Eastern stairs |
+|---|---:|---:|---:|
+| Continuous | 96 | 82.45–165.25 | 57.60 |
+| Midpoint pause | 96 | 88.45–171.25 | 63.60 |
+| Out and back | 96 | 191.10–253.70 | 121.20 |
+
+All solo trips completed without sampled conflicts. Carts finished in request order. The suite, build and Chrome walkthrough passed. The smallest eastern walker-to-cart gap was 3.247 units. In 288 of 288 opposing controls, walkers came within 0.8 units of one another. No vehicle clearance failures occurred.
+
+![Eastern timing comparison showing the two walking times and opposing walker warning](82-timing.png)
+
+*Fig. 1. Early carts produced 82.80 seconds of road waiting in the displayed run.*
+
+## V. Discussion and limitations
+
+The comparison uses a fixed horizontal pace, so it does not model fatigue on steep stairs. The measured endpoints are waiting positions outside High pass and the Rim. The comparison excludes travel beyond them. Opposing controls deliberately allowed walkers to pass through each other to detect conflicts. Automatic mountain freight remains off.
+
+## VI. Conclusion and next experiment
+
+Survey a passing place with separate waiting positions. Test whether opposing walkers can complete without blocking exits or violating 0.8-unit spacing while carts remain clear.
+
+## References
+
+[1] [Dispatch rules](../mountain-dispatch.js)
+[2] [Matched itineraries](../eastern-times.js)
+[3] [Schedule matrix](../mountain-staging.test.mjs)
+[4] [Browser checks](../dispatch.browser.mjs)

@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — Eastern walking times (P0).** Compare walking between the same Quartz holds via the fitted eastern path and via the shared road. Measure both directions, pauses and reversals with carts. Check endpoint access and report any walker conflicts separately. Keep live freight off.
+**Next experiment — Passing on the eastern stairs (P0).** Survey a passing place and distinct waiting positions beside the narrow trail. Replay opposite arrivals with pauses and reversals. Require at least 0.8 units between walkers, clear carts, unblocked exits and completion. Keep live freight off.
+
+- [x] Matched 288 solo trips between Quartz holds on the shared and eastern routes. Eastern walkers finished sooner in every trial. All 288 simultaneous opposing controls had walker conflicts. Added Fit treads → Compare times.
 
 - [x] Fitted 109 posts and eastern treads in the isolated trial. Verified 4,279 standing samples, both pack directions, 18 loaded runs, protected ground and unchanged channel cover. Eastern survey → Fit treads opens the preview.
 
