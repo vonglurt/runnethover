@@ -4,13 +4,14 @@ import {W,H,tint,height} from './terrain.js'
 export function trailSigns(parent,{box,group}){
  for(const id in stops){
   const {x,y,z}=walker(journey(id))
-  const pole=group(parent,x+.96,Math.max(y,height(x+.96,z+.46)),z+.46)
+  const signZ=z+(id==='fork'?1.4:.46)
+  const pole=group(parent,x+.96,Math.max(y,height(x+.96,signZ)),signZ)
   box(pole,0x71462f,0,.77,0,.13,1.54,.13)
   box(pole,0x176356,0,1.22,0,.82,.38,.16)
   box(pole,0xffdc78,0,1.22,0,.2,.2,.18).rotation.z=Math.PI/4
  }
  for(const r of routes){
-  if(r.kind==='mountain'||r.kind==='mine'||r.kind==='lake')continue
+  if(r.kind==='stairs'||r.kind==='mountain'||r.kind==='mine'||r.kind==='lake')continue
   for(let d=.15;d<r.length;d+=.3){
    const {x,y,z,yaw}=sample(r,d)
    const spring=z===4&&x<=-15.1&&x>=-23.6

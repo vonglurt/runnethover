@@ -1,17 +1,21 @@
 import * as T from 'three/webgpu'
-import {foundations,inspectSpace} from './stair-foundation.js'
+import {inspectSpace} from './stair-foundation.js'
 import {stairWidth} from './stair-width.js'
 import {idx} from './terrain.js'
 
-export function foundationView(){
- const {path,floor,ground,supports,cut,fill}=foundations()
+export function foundationView({path,floor,ground,supports,cut,fill}){
  const space=inspectSpace(path,ground,supports)
  const scene=new T.Scene()
  scene.background=new T.Color(0x87c8c9)
  const sun=new T.DirectionalLight(0xffefd2,2.2)
  sun.position.set(4,10,7)
  scene.add(sun,new T.HemisphereLight(0xfff8ed,0xaacddd,1.7))
- const tiles=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial(),3000)
+ addStairs(scene,{path,supports,floor,ground})
+ return {scene,path,cut,fill,posts:supports.length,space}
+}
+
+export function addStairs(scene,{path,supports,floor,ground}){
+ const tiles=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial(),path.length+supports.length+(ground?1215:0))
  const block=new T.Object3D()
  let n=0
  function add(color){
@@ -19,7 +23,7 @@ export function foundationView(){
   tiles.setMatrixAt(n,block.matrix)
   tiles.setColorAt(n++,new T.Color(color))
  }
- for(let x=-39;x<-12;x++)for(let z=-54;z<-9;z++){
+ if(ground)for(let x=-39;x<-12;x++)for(let z=-54;z<-9;z++){
   const h=ground(x,z)
   block.position.set(x+.5,(h-3)/2,z+.5)
   block.scale.set(1,h+3,1)
@@ -39,5 +43,4 @@ export function foundationView(){
  }
  tiles.count=n
  scene.add(tiles)
- return {scene,path,cut,fill,posts:supports.length,space}
 }

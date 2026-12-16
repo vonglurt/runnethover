@@ -1,6 +1,8 @@
 # Resume here
 
-**Next experiment — eastern walking connection (P0).** Integrate the trial deck from High pass to Quartz vein. Verify the animated walker, carried ore, scenery, signposts, reset and both directions. Preserve the rim route.
+**Next experiment — mountain dispatch (P0).** Simulate queued carts against walkers who pause, reverse or approach from either mine. Verify safe release and recovery before enabling live mountain jobs.
+
+- [x] High pass ↔ Quartz vein via eastern stairs. Verified 38 directed walks, pack clearance, ore delivery and reset.
 
 - [x] Tested copied stair foundations, three inspection views and 3,383 walker clearance samples per direction.
 

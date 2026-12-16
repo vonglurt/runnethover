@@ -361,3 +361,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled excerpts) — “I’ll test the eastern stair foundations on a terrain copy and check whether walkers have enough room at the bends and mine junction.” “The walker check found conflicts where the stairs double back.” “The revised model cleared 3,383 sampled positions, with both endpoints still at ground level.”
 
 **Assistant** (closing summary, paraphrased) — Three inspection views passed in Chrome. Animated walking and ore transport remain next.
+
+**Assistant** (scheduled excerpts) — “I’ll connect High pass to Quartz vein and test the animated walker with ore in both directions, while keeping the existing rim route available.” “All 38 directed walks passed in simulation, including the original rim route.” “The tightest sampled clearance under the pack was 0.74 units.”
+
+**Assistant** (closing summary, paraphrased) — The eastern stairs are open. Browser checks covered electrum delivery and reset. Queued carts and walking interruptions are next.

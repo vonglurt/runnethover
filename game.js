@@ -1,4 +1,5 @@
-import {foundationView} from './stair-view.js'
+import {installStairs} from './stair-install.js'
+import {foundationView,addStairs} from './stair-view.js'
 import {accessTrial,stairProfile} from './mountain-access.js'
 import {surveyWidth,stairWidth} from './stair-width.js'
 import {earthworks} from './mountain-works.js'
@@ -117,6 +118,13 @@ function rim(r,a){
  const q=r*coastScale(a)
  return [140*q*cos(a),104*q*sin(a)]
 }
+// Keep the survey comparison on the original, ungraded hillside.
+const surveys=[false,true].map(contour=>{
+ const stairs=stairProfile(contour)
+ return {stairs,edges:surveyWidth(stairs)}
+})
+const eastern=installStairs()
+addStairs(land,{path:eastern.path,supports:eastern.supports})
 const earthChunks=new Map()
 function rebuild(keys){
  for(const key of keys){
@@ -154,6 +162,7 @@ function path(x,z,X,Z,width=1.4){
 }
 for(const a of [[-10,0,-11,-6],[-10,0,-5,3],[-5,3,1,2],[1,2,4,-3],[1,2,8,7],[8,7,12,8],[-11,-6,-3,-4],[-3,-4,1,2],[10,-3,10,4],[10,4,8,7]])path(...a)
 function pine(x,z,h){
+ if(eastern.path.some(p=>(x-p.x)**2+(z-p.z)**2<(h*.28+.65)**2))return
  if(x> -71&&x< -30&&z< -11||x<15&&x> -100&&z>24&&z<50||x>52&&x<134&&z<25&&z> -26&&h>4)return
  const y=height(x,z);if(y<0||y>13||z< -26||z>50)return
  if(y===0)shadow(fixed,x,z,h*.54,h*.38)
@@ -732,7 +741,7 @@ function previewWorks(){
  worksLayer.instanceColor.needsUpdate=true
 }
 function previewAccess(contour=false){
- const stairs=stairProfile(contour),edges=surveyWidth(stairs)
+ const {stairs,edges}=surveys[Number(contour)]
  proposal.access={contour,ledge:Math.max(...edges.slice(contour?720:480).map(p=>p.rise)),edge:Math.max(...edges.map(p=>p.rise)),cut:Math.max(...edges.map(p=>p.cut)),shared:accessTrial(false),east:accessTrial(true,contour),rise:Math.max(...stairs.map(p=>p.rise))}
  const plate=new T.Object3D()
  for(let i=0;i<stairs.length-1;i++){
@@ -770,7 +779,7 @@ function setRoadOverlay(path){
 }
 let foundation,detail=0
 function inspectFoundation(i){
- foundation??=foundationView()
+ foundation??=foundationView(eastern)
  detail=i
  const p=foundation.path[[299,474,690][i]]
  survey(p.x,p.y,p.z)
@@ -1043,7 +1052,7 @@ function refresh(){
   break
  case 31:{
   if(walk.route){
-   tip='From '+hike.stops[walk.at][0]+' · '+(walk.paused?'Paused':'On foot')
+   tip=(walk.route.kind==='stairs'?'Eastern stairs · ':'')+'From '+hike.stops[walk.at][0]+' · '+(walk.paused?'Paused':'On foot')
    button(walk.paused?'Resume':'Pause',()=>walk.paused=!walk.paused)
    button(walk.fast?'Stroll':'Brisk pace',()=>walk.fast=!walk.fast)
    button('Turn back',()=>walk.dir*=-1)

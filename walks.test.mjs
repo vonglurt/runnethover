@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict'
 import {stops,routes,choices,other,journey,depart,advanceWalk,walker,left} from './walks.js'
+import {installStairs} from './stair-install.js'
+const eastern=installStairs()
+assert.equal(installStairs(),eastern)
+assert.equal(routes.length,19)
 const reached=new Set(['town'])
 for(const id of reached)for(const r of choices(id))reached.add(other(r,id))
 assert.equal(reached.size,Object.keys(stops).length)
@@ -68,3 +72,26 @@ assert.deepEqual(s.ore,[0,0,0])
 assert.equal(s.sluices,1)
 assert.equal(s.tin+s.bronze+s.iron,0)
 console.log('Three mine ledges and four-trip repair passed')
+
+import {sample} from './walks.js'
+import {sculpt,undo,stairCells} from './terrain.js'
+const approach=eastern.route
+for(const [i,p] of eastern.path.entries()){
+ const q=sample(approach,approach.distances[i])
+ assert.ok(Math.abs(q.y-p.y)<1e-6)
+}
+for(const dir of [1,-1]){
+ let clearance=Infinity
+ for(let d=0;d<approach.length;d+=.025){
+  const p=sample(approach,d),u=Math.sin(p.yaw)*dir,v=Math.cos(p.yaw)*dir
+  for(const w of [-.28,0,.28])for(const f of [-.49,-.26,-.04]){
+   const ground=height(p.x+w*v+f*u,p.z+f*v-w*u)
+   clearance=Math.min(clearance,p.y+1.075-ground)
+  }
+ }
+ assert.ok(clearance>.73)
+ console.log('Pack clearance',dir,clearance)
+}
+const edits=sculpt(-20,-32,1,6)
+assert.ok(edits.length&&edits.every(([k])=>!stairCells.has(k)))
+undo()

@@ -7,7 +7,7 @@ export const stops={
  town:['Old town',-2,0,'Three paths meet between the orchard and the village.'],
  pears:['Pear grove',-13.3,-7.1,'Six pear trees shelter the path to the hills.'],
  spring:['Spring bridge',-19,4,'Look downstream from the timber crossing.'],
- fork:['High pass',-36,-12,'The long switchbacks climb from here to the summit.'],
+ fork:['High pass',-36,-12,'Take the eastern stairs to quartz or the switchbacks to the rim.'],
  peak:['Caldera rim',-50,-33,'Look north into the collapsed volcanic basin.'],
  iron:['Iron mine',...minePaths[0].at(-1),'A limestone contact marks the iron workings.'],
  copper:['Copper mine',...minePaths[1].at(-1),'Follow the west ledge back to the iron workings.'],
@@ -65,7 +65,7 @@ function footpath(vertices){
  }
  return [...result,vertices.at(-1)]
 }
-export const routes=links.map(([from,to,via,kind])=>{
+function buildRoute([from,to,via,kind]){
  const vertices=[coords(from),...via,coords(to)]
  const points=kind?vertices:footpath(vertices)
  let length=0
@@ -74,7 +74,20 @@ export const routes=links.map(([from,to,via,kind])=>{
   return length
  })
  return {from,to,kind,points,distances,length}
-})
+}
+export const routes=links.map(buildRoute)
+export function connectStairs(path){
+ const quartz=routes.find(r=>r.to==='quartz')
+ const join=quartz.points.findIndex(([x,z])=>x===path.at(-1).x&&z===path.at(-1).z)
+ if(join<0)throw Error('Missing quartz stair landing')
+ const via=path.slice(1).map(p=>[p.x,p.z]).concat(quartz.points.slice(join+1,-1))
+ const stairs=buildRoute(['fork','quartz',via,'stairs'])
+ stairs.levels=path.map(p=>p.y)
+ stairs.quartz=quartz
+ stairs.start=quartz.distances[join]
+ routes.push(stairs)
+ return stairs
+}
 export const choices=id=>routes.filter(r=>r.from===id||r.to===id)
 export const other=(r,id)=>r.from===id?r.to:r.from
 function deck(x,z){
@@ -94,7 +107,7 @@ function horizontal(r,d){
  const dx=points[b][0]-points[a][0],dz=points[b][1]-points[a][1]
  const t=Math.max(0,Math.min(1,(d-distances[a])/(distances[b]-distances[a])))
  const x=points[a][0]+dx*t,z=points[a][1]+dz*t
- return {x,z,yaw:Math.atan2(dx,dz)}
+ return {x,z,yaw:Math.atan2(dx,dz),a,t}
 }
 function sampleGround(r,d){
  const {x,z}=horizontal(r,d)
@@ -110,7 +123,12 @@ for(const route of routes){
  route.profile=profile
 }
 export function sample(r,d){
- const {x,z,yaw}=horizontal(r,d)
+ const {x,z,yaw,a,t}=horizontal(r,d)
+ if(r.levels){
+  const end=r.levels.length-1
+  if(a>=end)return sample(r.quartz,r.start+(d-r.distances[end]))
+  return {x,z,yaw,y:r.levels[a]*(1-t)+r.levels[a+1]*t}
+ }
  let y=Math.max(height(x,z),deck(x,z))
  if(r.profile){
   const {profile}=r

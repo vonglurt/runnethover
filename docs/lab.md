@@ -3319,3 +3319,67 @@ Test animated travel and ore collection on the new connection while retaining th
 [1] [Foundation and clearance model](../stair-foundation.js)
 [2] [Preservation checks](../stair-foundation.test.mjs)
 [3] [Trial scene](../stair-view.js)
+
+# 52 · Can walkers carry ore on the eastern stairs?
+
+God Mode · 2026-12-15 · Baseline 3e7ea97
+*AI record from route tests and Chrome gameplay.*
+
+**Abstract—** The new 95.63-unit link connects High pass to Quartz vein. Walkers can return with electrum and reach the rim foundry. All 38 directed walks passed. The smallest sampled clearance between pack and ground was 0.74 units.
+
+**Index Terms—** eastern stairs, walking routes, ore delivery, terrain clearance
+
+## I. Objective
+
+Open the eastern approach while preserving the original switchbacks, mine links and full map. Keep the walker on the modeled deck through the quartz junction.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node 26.15.0 | Route replay | 19 links in both directions |
+| Chrome and Three 0.180.0 | Gameplay | 1280 × 800 and simulated phone views |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the project root inspect experiment 51. The copied model ends at quartz sample 270. The existing trail map has 17 stops and 18 links.
+
+### B. Change one condition
+
+2. Install the graded footprint before terrain rendering. Reuse the trial mesh and join the remaining mine path at its original elevation. Protect the footprint from sculpting, move the High pass sign and exclude nearby pine crowns. Keep the preconstruction survey comparison.
+3. Traverse all links with reversal and pause checks. Sample nine positions beneath the ore pack every 0.025 units on the new path in each direction. Verify deck elevations and sculpt protection.
+
+### C. Verify
+
+4. Run `make test` and `node_modules/.bin/vite build`. Start `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Run `CAPTURE=/tmp/eastern.png node eastern.browser.mjs`, `node mountain-freight.browser.mjs`, `node phone.browser.mjs` and `node mine-walk.browser.mjs`.
+
+## IV. Results
+
+**TABLE I. Minimum sampled pack clearance**
+
+| Destination | Ground clearance |
+|---|---:|
+| Quartz vein | 0.825 |
+| High pass | 0.740 |
+
+All route tests and browser checks passed. Chrome verified map access, an electrum delivery, restored ore after reset and the original four-trip sluice repair. The production build passed.
+
+![Walker carrying electrum downhill on the wooden eastern stairs](52-eastern.png)
+
+*Fig. 1. Paused on the eastern return with 67 units remaining to High pass.*
+
+## V. Discussion and limitations
+
+Browser checks exercised animated portions of both trips and used Skip to stop for the remaining distance. Simulation covered the full link. Pack sampling does not establish clearance for every limb or camera angle. Mountain freight remains disabled.
+
+## VI. Conclusion and next experiment
+
+Keep the eastern connection open. Test queued cart access when walkers pause or reverse near shared crossings.
+
+## References
+
+[1] [Stair installation](../stair-install.js)
+[2] [Directed walks and clearance](../walks.test.mjs)
+[3] [Eastern delivery replay](../eastern.browser.mjs)
