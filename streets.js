@@ -1,7 +1,7 @@
 import {CatmullRomCurve3,Vector3} from 'three'
 import {civic,street} from './districts.js'
 import {cityShift} from './divide.js'
-import {height,bayWings,landings,heights,foundationCells} from './terrain.js'
+import {streetSteps,height,bayWings,landings,heights,foundationCells} from './terrain.js'
 
 const pi=Math.PI
 export const cityRoads=[]
@@ -13,7 +13,7 @@ function lane(coords,width=1.45){
 }
 
 export const plazas=civic.slice(0,5).map(([,x,z],i)=>{
- for(let j=0;j<56;j++)path(...street(i,j*pi/28),...street(i,(j+1)*pi/28),1.57)
+
  for(const s of [-1,1])lane([[x,z+6.9],[x+s*2.38,z+4.6],[x+s*1.95,z+2.85],[x,z+1.2]],1)
  return {x,z:z+3.95,round:true,width:4,top:height(x,z+3.95)+.07}
 })
@@ -77,3 +77,21 @@ for(const t of bayWings)slab(t.x,t.z,t.w,t.d,t.yaw,t.level,0xdab77e)
 // Widen the terminus of the single lane below the estate stairs.
 const estate=landings.at(-1)
 slab(estate.x,estate.z+estate.d+.38,estate.w,.38,0,estate.level+.03,0xdfbd7d)
+
+// Keep connecting lanes below the graded treads at intersections.
+for(const tile of paving){
+ const base=tile.top-tile.depth
+ for(const t of streetSteps){
+  if(Math.abs(t.x-tile.x)>2||Math.abs(t.z-tile.z)>2)continue
+  const dx=t.x-tile.x,dz=t.z-tile.z,r=Math.hypot(tile.width,tile.length||0)/2
+  if(Math.abs(dx*Math.sin(t.yaw)+dz*Math.cos(t.yaw))<t.d+r&&
+     Math.abs(dx*Math.cos(t.yaw)-dz*Math.sin(t.yaw))<t.w+r)
+   tile.top=Math.min(tile.top,t.level+.025)
+ }
+ tile.depth=Math.max(.05,tile.top-base)
+}
+for(const t of streetSteps){
+ paving.push({x:t.x,z:t.z,yaw:t.yaw,width:t.w*2,length:t.d*2,top:t.level+.06,
+  depth:t.level-t.base+.1,color:0xdfbd7d})
+}
+for(let i=0;i<5;i++)for(let j=0;j<56;j++)path(...street(i,j*pi/28),...street(i,(j+1)*pi/28),1.57)

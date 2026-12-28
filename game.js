@@ -1,5 +1,5 @@
 import {tide} from './beaches.js'
-import {people,pose as streetPose,sole} from './street-walk.js'
+import {people,pose as streetPose,sole,coatWidth} from './street-walk.js'
 import {cityRoads,paving,plazas} from './streets.js'
 import {westernPaths} from './western-paths.js'
 import {easternWalk} from './eastern-walk.js'
@@ -604,7 +604,7 @@ function animateTown(t){
   placeFoot(i*2+1,p.right,p)
   dummy.quaternion.identity()
   dummy.position.set(p.x,p.hem+.56,p.z)
-  dummy.scale.set(.66,1.12,.64);dummy.updateMatrix();coats.setMatrixAt(i,dummy.matrix)
+  dummy.scale.set(coatWidth,1.12,.64);dummy.updateMatrix();coats.setMatrixAt(i,dummy.matrix)
   dummy.position.y+=.53;dummy.scale.set(.51,.56,.51);dummy.updateMatrix();faces.setMatrixAt(i,dummy.matrix)
  }
  for(const batch of [coats,faces,shoes,trousers])batch.instanceMatrix.needsUpdate=true

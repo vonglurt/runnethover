@@ -1,3 +1,4 @@
+import {streetGrade} from './street-grade.js'
 import {approaches} from './approaches.js'
 import {homes} from './village.js'
 import {shapeLand} from './watershed-land.js'
@@ -125,7 +126,12 @@ export const bayWings=[-1,1].map(side=>{
  for(const k of foundationCells(wing))heights[k]=min(heights[k],4*fire.level-1)
  return wing
 })
-for(const steps of [...doorPaths,landings])for(const step of steps){
+export const streetSteps=streetGrade(doorPaths)
+const floorCenters=new Set(pads.map(p=>idx(p.x,p.z)))
+for(const t of streetSteps)for(const i of foundationCells(t)){
+ if(!reserve[i]&&!floorCenters.has(i))heights[i]=min(heights[i],Math.floor(t.level*4))
+}
+for(const steps of [...doorPaths,landings,streetSteps])for(const step of steps){
  step.base=min(...foundationCells(step).map(i=>heights[i]/4))
 }
 for(const p of foundations){

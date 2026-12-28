@@ -10,6 +10,8 @@ test:
 	node paths.test.mjs
 	node streets.test.mjs
 	node street-walk.test.mjs
+	node pedestrian-spacing.test.mjs
+	node street-grade.test.mjs
 	node beaches.test.mjs
 	node residents.test.mjs
 	node stable.test.mjs

@@ -6391,3 +6391,77 @@ Keep the revised footing and coast. Measure how closely residents pass each othe
 [1] [Street gait](../street-walk.js) and [cycle checks](../street-walk.test.mjs)
 
 [2] [Shore generator](../beaches.js) and [pool checks](../beaches.test.mjs)
+
+# 95 · Can street residents turn without colliding and walk the hillside in small steps?
+
+Runneth Over · 2026-12-28 · Baseline 8803cae
+
+*AI development record from Paul's Firehouse and road requests, route comparisons and local Chrome walkthrough.*
+
+**Abstract—** In a two-minute simulation, 53 Firehouse pairs came within one coat width. Separate lanes and bounded turnarounds eliminated those encounters across five loops. Grading the paving reduced the largest sampled step from 1.965 to 0.25 units.
+
+**Index Terms—** pedestrian spacing, foot contact, street grade
+
+## I. Objective
+
+Keep the 160 residents moving without crossing one another. Preserve entrance clearance and keep sampled steps within a quarter unit.
+
+## II. Equipment and materials
+
+| Item | Role |
+|---|---|
+| Node, Three.js | Independent route comparisons and surface samples |
+| Chrome, Playwright, Vite | Local release at 1440 × 900 |
+
+## III. Procedure
+
+### A. Baseline
+
+1. Verify 8803cae on GitHub. For each district compare all 32 residents at 30 Hz for 120 seconds, counting distinct pairs closer than 0.66 horizontally. The closest Firehouse pair was 29 and 31, using zero-based local indices.
+2. Sample each ring at 2,048 intervals on its center and both walking lanes. Count absolute height changes above 0.251 units using the sole support function.
+
+### B. Change
+
+3. Offset the two lanes by ±0.43 and reserve 0.14 radians between neighboring turns. Fit smaller arcs where needed for foot contact. Compare independent positions on each arc and subtract a displacement allowance for unsampled positions [1].
+4. Interpolate stair levels between residential thresholds. The first grade ran beneath the Firehouse well and left an abrupt step at the Museum. Fit a landing to the well and keep two residential treads at the street level. Check the final step against the walking surface above the cut ground [2].
+
+### C. Verify
+
+5. Run `for f in pedestrian-spacing street-grade street-walk paths streets terrain village walks residents freight drainage stable riding lake; do node "$f.test.mjs" || exit 1; done` and `make pages`.
+6. Serve /pages/ locally. Inspect East city → Firehouse. Return to Island and choose South cape → South stable → Stable. Pet, groom, wait for Fern, fit bridle and saddle, mount, choose Willow trail, canter and halt.
+
+## IV. Results
+
+**TABLE I. Two-minute pair counts and sampled steps**
+
+| District | Overlapping pairs before | After | Abrupt rises or drops before | Largest final step |
+|---|---:|---:|---:|---:|
+| Firehouse | 53 | 0 | 57 | 0.25 |
+| Courthouse | 55 | 0 | 34 | 0.25 |
+| Library | 72 | 0 | 38 | 0.15625 |
+| Museum | 66 | 0 | 35 | 0.25 |
+| Police station | 65 | 0 | 35 | 0.25 |
+
+For all 12,720 pairs, the smallest conservative center separation was 0.7533 units against a 0.66 coat width. The largest sampled shoe radius from body center was 0.3245. All 86 entrance joins passed. The ride reached Willow trail at a canter and halted without page errors.
+
+![Firehouse with separated walkers before regrading](95-firehouse.png)
+
+*Fig. 1. Intermediate spacing pass.*
+
+![Firehouse with new steps around both sides of the well](95-streets.png)
+
+*Fig. 2. Graded loop in the local release.*
+
+## V. Discussion and limitations
+
+The spacing bound uses the present street formula and coat dimensions. Shoes and step heights were sampled. Some residents have shorter walks to keep the turning areas separate. This work covers neighborhood loops. The mountain cart road still needs a separate crossing review. A checklist count of 104 completed and 27 open does not estimate remaining effort.
+
+## VI. Conclusion and next experiment
+
+Keep the graded pedestrian routes. Locate the first shared mountain crossing and measure the gap between the cart supports and the walking route before installation.
+
+## References
+
+[1] [Lane selection](../street-walk.js) and [spacing comparison](../pedestrian-spacing.test.mjs)
+
+[2] [Street grading](../street-grade.js) and [step survey](../street-grade.test.mjs)

@@ -4,7 +4,10 @@ import {paving,plazas} from './streets.js'
 
 const {abs,cos,sin,PI,max,min,floor,hypot}=Math
 const stride=PI/14
-export const sole=.092
+export const sole=.092,coatWidth=.66
+// Lanes stay inside the 1.57-wide street. Leave more than one coat
+// between people even where the winding curb turns toward the other lane.
+const lane=.43,turnGap=.14
 // Index the same surfaces the renderer uses. Each shoe has a circular
 // sole, so a toe over a raised slab needs support even before its center.
 const buckets=new Map()
@@ -46,23 +49,33 @@ function route(lot,offset,center,span){
   const [x,z]=street(lot.i,center+span*sin((n+.5)*stride),offset+(n%2?.12:-.12))
   return {x,z,y:support(x,z)}
  })
- return {track,contacts,span}
+ return {track,contacts,span,center,offset}
 }
+// Bound both turnarounds by the angular midpoint to the next home.
+// Reserving this gap for every phase keeps spacing independent of speed.
 function select(lot,i){
+ const j=i>>1,base=lot.i*16,k=j-base
+ const prev=lots[base+(k+15)%16].a-(k===0?2*PI:0)
+ const next=lots[base+(k+1)%16].a+(k===15?2*PI:0)
+ const lo=(prev+lot.a+turnGap)/2,hi=(lot.a+next-turnGap)/2
+ const offset=i%2?lane:-lane
  let best,score=Infinity
- for(const span of [.26,.2,.14,.1])for(const shift of [0,.08,-.08,.16,-.16,.24,-.24,.32,-.32]){
-  const cost=(.26-span)*1.5+abs(shift)*.42
-  if(cost>=score)continue
-  const candidate=route(lot,i%2?.31:-.31,lot.a+shift,span)
-  let reach=0
-  for(let j=0;j<112;j++){
-   const p=pose(candidate,j*stride/4)
-   reach=max(reach,p.hem-min(p.plant.y,p.swing.y))
-   if(cost+max(0,reach-.59)>=score)break
+ for(const scale of [1,.85,.7,.55,.4,.25]){
+  const span=(hi-lo)*scale/2
+  for(const bias of scale===1?[0]:[0,-1,1,-.5,.5]){
+   const center=(lo+hi)/2+bias*((hi-lo)/2-span)
+   const cost=(1-scale)*.12+abs(center-lot.a)*.1
+   if(cost>=score)continue
+   const candidate=route(lot,offset,center,span)
+   let reach=0
+   for(let j=0;j<112;j++){
+    const p=pose(candidate,j*stride/4)
+    reach=max(reach,p.hem-min(p.plant.y,p.swing.y))
+    if(cost+max(0,reach-.59)>=score)break
+   }
+   const result=cost+max(0,reach-.59)
+   if(result<score){score=result;best=candidate}
   }
-  const result=cost+max(0,reach-.59)
-  if(result<score){score=result;best=candidate}
-  if(score===0)return best
  }
  return best
 }
@@ -80,6 +93,6 @@ export function pose(person,phase){
  const lift=.14*sin(PI*u)
  const swing={x,z,y:max(support(x,z),a.y+(b.y-a.y)*f)+lift}
  const [cx,cz]=person.track(phase)
- const hem=max(support(cx,cz,.33)+.035,plant.y+.24,swing.y+.12)
+ const hem=max(support(cx,cz,coatWidth/2)+.035,plant.y+.24,swing.y+.12)
  return {x:cx,z:cz,hem,plant,swing,left:n%2?swing:plant,right:n%2?plant:swing}
 }

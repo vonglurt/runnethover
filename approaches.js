@@ -13,12 +13,14 @@ export function approaches(pads,height){
   const end=height(X,Z)
   const limit=.25*Math.max(1,Math.floor(length/.24)-1)
   if(home)p.level=max(end-min(limit,.25),min(end+limit,p.level))
-  const n=max(2,ceil(length/.29),1+ceil(abs(end-p.level)/.25))
+  // Keep the last two residential treads flush with the walking lane.
+  const flat=home?2:1
+  const n=max(2,ceil(length/.29),flat+ceil(abs(end-p.level)/.25))
   const width=home?.72:index===lots.length?6:estate?2:1.8
   return Array.from({length:n},(_,j)=>{
    const t=(j+.5)/n
    return {x:x+(X-x)*t,z:z+(Z-z)*t,yaw,w:width/2,d:length/(2*n),
-    level:p.level+(end-p.level)*j/(n-1)}
+    level:p.level+(end-p.level)*min(1,j/max(1,n-flat))}
   })
  })
 }

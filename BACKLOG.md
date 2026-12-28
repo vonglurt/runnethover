@@ -1,7 +1,9 @@
 # Resume here
 
-**Next — Pedestrian spacing (P1, proposed).** Compare nearest body distances at the Firehouse and on the other four loops through a full stride and return. Identify shared turning points before changing routes. Timer paused.
+**Next — Shared mountain road crossings (P1, proposed).** Locate the first conflict between a cart support and a walking route. Compare clearances before changing the playable mountain. Timer paused.
 
+- [x] Separate all 160 street residents with independent turning limits and two lanes. Verified all 12,720 pairs (95).
+- [x] Grade the five neighborhood loops with short steps and level doorway and well approaches. Checked both walking lanes and street centers (95).
 - [x] Plant residents' feet on the rendered paving. Verified one cycle across five neighborhoods, including turns and landings (94).
 - [x] Expand the beach outside the race corridors. Add dune grass, rock rims and 11 tidal pools with a South cape viewpoint (94).
 - [ ] P2 · Check foot motion at slow speed on a physical device. Watch for sudden vertical changes at raised slab edges.

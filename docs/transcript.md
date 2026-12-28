@@ -631,3 +631,13 @@ See the [lab report](lab.md) for the results and design proposals.
 **Paul** — “push it. and continue with the next backlog item. check the residents feet against the streets and fix any floating or clipping., again. maybe expand the beaches, make dunes and tidal pools.”
 
 **Assistant** (paraphrased) — Confirmed f469454 on GitHub. The street residents used bobbing coats without separate feet. Added planted shoes and turned residents away from abrupt ledges. Sampled 71,680 poses. Expanded the cape, closed gaps in the rock rims and checked both Willow directions and the local Tide pools view.
+
+### 2026-12-28 · Pedestrian spacing and walking grades
+
+**Paul** — “push it. and continue with the next backlog item. fix the pedestrian spacing so residents don't walk through each other. start with the firehouse.”
+
+**Assistant** (paraphrased) — Verified 8803cae on GitHub. Found 53 overlapping pairs by the Firehouse and separated turning arcs and lanes across all five loops. Compared all pairs with independent timing.
+
+**Paul** — “can the raods have better stairs, or maybe slopes to allow for better walking agents, . also how can I ride my horse. how close are we to being done with backlog items”
+
+**Assistant** (paraphrased) — Explained the stable route, care sequence, mounting and three riding choices. Counted 102 checked and 27 open before recording this work. Found 199 abrupt changes across the loops and graded the paving. Confirmed the guided canter in Chrome. Fourteen focused checks passed. Updated the count to 104 checked and 27 open.

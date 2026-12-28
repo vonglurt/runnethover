@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {westernPaths} from './western-paths.js'
 import {height,doorPaths,pads} from './terrain.js'
+import {support} from './street-walk.js'
 import {lots} from './districts.js'
 const {sin,cos,hypot,abs,ceil,max}=Math
 function audit(original){
@@ -33,7 +34,7 @@ for(const [i,steps] of doorPaths.entries()){
   last=s.level
  }
  const s=steps.at(-1)
- const drop=abs(height(s.x+s.d*sin(s.yaw),s.z+s.d*cos(s.yaw))-last)
+ const drop=abs(support(s.x+s.d*sin(s.yaw),s.z+s.d*cos(s.yaw),0)-last-.06)
  worst=max(worst,drop)
  if(drop>.25)console.log('drop',i,drop)
 }
