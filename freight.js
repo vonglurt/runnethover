@@ -112,3 +112,17 @@ export function irrigate(r,tank){
  r.stock++
  return true
 }
+
+// Match the local X axis of the rendered plank span. The road datum is
+// zero, with the tops of the planks flush with the wagon's travel height.
+export const freightBridges=[
+ {x:-63,z:22.6,length:9,yaw:.06,width:3.6},
+ {x:-25,z:26.9,length:7,yaw:-.1,width:3.6}
+]
+export const deckTop=.05
+export function freightDeck(x,z){
+ return freightBridges.find(b=>{
+  const dx=x-b.x,dz=z-b.z,c=Math.cos(b.yaw),s=Math.sin(b.yaw)
+  return Math.abs(dx*c-dz*s)<=b.length/2&&Math.abs(dx*s+dz*c)<=b.width/2-.105
+ })
+}

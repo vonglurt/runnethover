@@ -1,7 +1,8 @@
 # Resume here
 
-**Next — Watershed crossings (P1, deferred).** Compare ground and deck heights on all freight and walking routes. Check the upper flume, switchbacks and both Willow directions. Reconcile old flat-ground and historical height assertions with the new riverbeds. Timer paused.
+**Next — Watershed crossings (P1, deferred).** Compare ground and deck heights on walking routes. Check the upper flume, switchbacks and both Willow directions. Reconcile old flat-ground and historical height assertions with the new riverbeds. Timer paused.
 
+- [x] Check freight crossings over both delta branches. Shared bridge geometry and sampled all three freight routes including shoulders (88).
 - [x] Render the western feeder, contour paddies, farm delta and extended southern sandbar in the Watershed view (87, visual only).
 - [ ] P2 · Connect seasonal flood extent and paddy storage to measured inflow. Keep the current surface animation distinct from water accounting.
 

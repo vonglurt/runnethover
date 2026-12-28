@@ -543,3 +543,9 @@ See the [lab report](lab.md) for the results and design proposals.
 **Paul** — The island looks compressed north to south. Extend the southern sandbar.
 
 **Assistant** — Extended the beach below both courses and showed the more overhead Watershed view. Deferred route and water checks.
+
+### 2026-12-27 · Freight crossings
+
+**Paul** — “SO. CAN YOU CONTINUE with backlog items. just one though.”
+
+**Assistant** (paraphrased) — Selected freight crossings only. Beans and squash each traverse about four units of channel. Wheat stays dry. Shared bridge dimensions and recorded the focused freight result. Other route checks remain queued.

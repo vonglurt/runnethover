@@ -1,4 +1,4 @@
-import {depotX,fields,routes,position} from './freight.js'
+import {freightDeck,depotX,fields,routes,position} from './freight.js'
 import {cityShift,crest,saddle} from './divide.js'
 import {height,heights,pads,surface,caldera,setLakeStorage,lakeLevel,trail,road,idx,W,H} from './terrain.js'
 import {lots,civic} from './districts.js'
@@ -10,7 +10,9 @@ assert.equal(height(depotX,20),0)
 for(const [,x,z] of civic.slice(0,6))assert.ok(height(x,z)>0)
 for(const route of routes())for(let d=0;d<=route.length;d+=.25){
  route.distance=d
- assert.equal(height(...position(route)),0,route.crop+' at '+d)
+ const [x,z]=position(route)
+ if(freightDeck(x,z))assert.ok(height(x,z)<=0,route.crop+' deck obstructed at '+d)
+ else assert.equal(height(x,z),0,route.crop+' at '+d)
 }
 for(const [,x] of fields)for(let u=x-14;u<=x+14;u++)for(let z=30;z<=48;z++)assert.equal(height(u,z),0)
 for(let z=-60;z<=80;z++)assert.ok(height(crest(z),z)>=4,'Spine at '+z)

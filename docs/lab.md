@@ -5772,3 +5772,64 @@ The overview shows the proposed geography. P1 Watershed crossings should compare
 [1] [Terrain shaping](../watershed-land.js)
 
 [2] [Watershed concept](watershed-concept.png)
+
+# 88 · Do the cart decks cover the new riverbeds?
+
+Pearlight Isle · 2026-12-27 · Baseline ea6a3b7
+
+*AI development record from local route samples and a game capture. Paul requested one backlog item.*
+
+**Abstract—** Both farm bridges covered the sampled channel crossings. Wheat remained on land. The cart and rendered spans now share a deck elevation.
+
+**Index Terms—** freight, bridge decks, route clearance
+
+## I. Objective
+
+Check support across each cart route without flattening the riverbeds.
+
+## II. Equipment and materials
+
+| Tool | Role |
+|---|---|
+| Node 26.15.1 | Route sampling |
+| Chrome, Playwright | Farm belt view at 1440 × 860 |
+
+## III. Procedure
+
+### A. Baseline
+
+1. Sample route centers every 0.05 units. Each wet route had 80 samples at elevation −0.5, contradicting the previous flat-ground assumption.
+
+### B. Change
+
+2. Share dimensions between the rendered spans and deck queries. Close plank seams and exclude post margins from usable width.
+
+### C. Verify
+
+3. Run `node freight.test.mjs` at 0.025 spacing and sample 16 shoulder points at radius 1.25. Capture Farm belt.
+
+## IV. Results
+
+**TABLE I. Below-grade center samples [1]**
+
+| Route | Samples | Support check |
+|---|---:|---|
+| Wheat | 0 | Pass |
+| Beans | 160 | Pass |
+| Squash | 160 | Pass |
+
+![Farm belt and timber crossings on both sides of wheat](88-freight.png)
+
+*Fig. 1. Both timber spans appear along the depot approaches.*
+
+## V. Discussion and limitations
+
+The return path retraces the sampled centerline. The discrete shoulder check does not establish continuous wheel or rail clearance. The wider terrain suite remains deferred.
+
+## VI. Conclusion and next experiment
+
+Freight support passed the focused check. Walking deck heights remain the next P1 crossing question.
+
+## References
+
+[1] [Freight sampling](../freight.test.mjs) and [bridge dimensions](../freight.js)

@@ -49,7 +49,7 @@ import {bakehouse} from './bakehouse.js'
 import {landscape,surface,waterline,height,trail,coastScale,sculpt,undo,changes,W,H} from './terrain.js'
 import {columns,atlas,updateDepth} from './atlas.js'
 import {civic,street,lots} from './districts.js'
-import {fields,bayDistance,depotX,depotBuildingX,barnOffset,routes,position,fleetStep} from './freight.js'
+import {freightBridges,deckTop,fields,bayDistance,depotX,depotBuildingX,barnOffset,routes,position,fleetStep} from './freight.js'
 import {homes} from './village.js'
 import {school,swim,shoreline} from './swimming.js'
 import {koi} from './koi.js'
@@ -516,14 +516,13 @@ function crossing(x,z,length,yaw,width){
  span.rotation.y=yaw
  for(let i=0;i<length;i++){
   const u=i-(length-1)/2
-  box(span,i%2?0xb8814b:0xcb945c,u,-.08,0,.985,.26,width)
+  box(span,i%2?0xb8814b:0xcb945c,u,deckTop-.13,0,1,.26,width)
   if(i%3===0)for(const side of [-1,1])box(span,timber,u,.08,side*width/2,.21,1.6,.21)
  }
  for(const side of [-1,1])box(span,wood,0,.76,side*width/2,length,.14,.15)
 }
 crossing(20,4,7,-.32,3)
-crossing(-63,22.6,9,.06,3.6)
-crossing(-25,26.9,7,-.1,3.6)
+for(const b of freightBridges)crossing(b.x,b.z,b.length,b.yaw,b.width)
 crossing(-20,17,6,pi/2,3)
 crossing(-42,16,6,pi/2,2.5)
 lane([[-42,9],[-36,3],[-39,-11]],1.72)
@@ -604,7 +603,7 @@ function animateTown(t){
   sign.rotation.y=angle
   const dx=x-cart.position.x,dz=z-cart.position.z
   if(dx||dz)cart.rotation.y=Math.atan2(dx,dz)
-  cart.position.set(x,.05,z);crates[i].visible=!!r.load
+  cart.position.set(x,deckTop,z);crates[i].visible=!!r.load
  })
 }
 
