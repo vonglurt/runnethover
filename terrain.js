@@ -1,3 +1,4 @@
+import {homes} from './village.js'
 import {shapeLand} from './watershed-land.js'
 import {cityShift,divide} from './divide.js'
 import {hillside,lots,civic} from './districts.js'
@@ -74,14 +75,29 @@ export const shaped=heights.map((h,i)=>+(h!==unshaped[i]))
 // Cut level foundations into the slope. The street can still follow the grade.
 export const pads=[...lots.map(({x,z,yaw})=>({x,z,yaw,w:1.2,d:1.15})),
  ...civic.slice(0,6).map(([,x,z])=>({x,z:z-1,yaw:0,w:3.6,d:2.4}))]
-for(const p of pads){
- const {x,z,yaw,w,d}=p
- p.level=height(x,z)
- for(let u=Math.floor(x)-5;u<=x+5;u++)for(let v=Math.floor(z)-5;v<=z+5;v++){
-  const dx=u+.5-x,dz=v+.5-z
-  if(abs(dx*cos(yaw)-dz*sin(yaw))<=w+.18&&abs(dx*sin(yaw)+dz*cos(yaw))<=d+.18)
-   heights[idx(u,v)]=4*p.level
+// Project each unit cell onto both footprint axes and vice versa.
+// A center-only check misses the outside corners of rotated buildings.
+export function foundationCells({x,z,yaw,w,d}){
+ const c=cos(yaw),s=sin(yaw),C=abs(c),S=abs(s),reach=(C+S)/2
+ const X=w*C+d*S,Z=w*S+d*C,cells=[]
+ for(let u=Math.floor(x-X);u<x+X;u++)for(let v=Math.floor(z-Z);v<z+Z;v++){
+  const a=u+.5-x,b=v+.5-z
+  if(abs(a*c-b*s)<w+reach&&abs(a*s+b*c)<d+reach)cells.push(idx(u,v))
  }
+ return cells
+}
+export const villagePads=homes.map(({x,z,yaw,w,d})=>({x,z,yaw,w:w/2+.25,d:d/2+.26,level:0}))
+for(const p of pads)p.level=height(p.x,p.z)
+// At shared corners the lower floor sets the grade. Extend the other
+// foundation to meet it instead of pushing ground through a wall.
+const foundations=[...pads,...villagePads],grades=new Map()
+for(const p of foundations)for(const i of foundationCells(p)){
+ grades.set(i,min(grades.get(i)??Infinity,p.level))
+}
+for(const [i,y] of grades)if(!reserve[i])heights[i]=4*y
+for(const p of foundations){
+ const base=min(...foundationCells(p).map(i=>heights[i]/4))
+ p.depth=p.level-base+.125
 }
 // Grade a shelf into the mountain. Alternating arcs reverse at hairpins.
 export const trail=[]

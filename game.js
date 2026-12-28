@@ -46,7 +46,7 @@ import {stops,cape} from './cape.js'
 import {stable,stableState,act as horseAct,tick as horseTick,options} from './stable.js'
 import {resident,practice,stride} from './residents.js'
 import {bakehouse} from './bakehouse.js'
-import {landscape,surface,waterline,height,trail,coastScale,sculpt,undo,changes,W,H} from './terrain.js'
+import {pads,landscape,surface,waterline,height,trail,coastScale,sculpt,undo,changes,W,H} from './terrain.js'
 import {columns,atlas,updateDepth} from './atlas.js'
 import {civic,street,lots} from './districts.js'
 import {freightBridges,deckTop,fields,bayDistance,depotX,depotBuildingX,barnOffset,routes,position,fleetStep} from './freight.js'
@@ -386,10 +386,11 @@ function lane(coords,width=1.45){
  const pts=line.getPoints(Math.max(5,Math.ceil(line.getLength()/1.2)))
  for(let j=1;j<pts.length;j++)path(pts[j-1].x,pts[j-1].z,pts[j].x,pts[j].z,width)
 }
-for(const {x,z,yaw,i,a} of lots){
+for(const [index,{x,z,yaw,i,a}] of lots.entries()){
  const b=group(fixed,x,height(x,z),z),w=1.8+rnd()*.53,h=1.45+rnd()*1.56
  b.rotation.y=yaw
- box(b,0x947960,0,-.46,0,w+.1,.95,2.3)
+ const depth=pads[index].depth
+ box(b,0x947960,0,-depth/2,0,w+.1,depth,2.3)
  const c=[0xb95137,0x25605c,0x507084,0xc57b38,0x984534][Math.floor(rnd()*5)]
  box(b,i%3?cream:0xe6b583,0,h/2,0,w,h,2.17)
  for(const s of [-1,1]){
@@ -405,7 +406,8 @@ for(const {x,z,yaw,i,a} of lots){
 }
 function landmark(i){
  const [,x,z,c]=civic[i],p=group(fixed,x,height(x,z-1),z)
- box(p,0x947960,0,-.75,-1,7.05,1.52,4.7)
+ const depth=pads[lots.length+i].depth
+ box(p,0x947960,0,-depth/2,-1,7.05,depth,4.7)
  if(i<5){
   for(let j=0;j<56;j++)path(...street(i,j*pi/28),...street(i,(j+1)*pi/28),1.57)
   const w=group(p,0,height(x,z+3.95)-p.position.y,3.95)

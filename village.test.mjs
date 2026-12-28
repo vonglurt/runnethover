@@ -28,7 +28,7 @@ for(const {name,x,z,yaw,r,w,d} of homes){
  for(let u=-(w+.5)/2;u<=(w+.5)/2+1e-9;u+=step)for(let v=-(d+.52)/2;v<=(d+.52)/2+1e-9;v+=step){
   const X=x+u*c+v*s,Z=z-u*s+v*c,y=height(X,Z)
   assert.ok(!wet(X,Z),name+' stands in the river')
-  assert.ok(y>=0&&y<=.25,name+' base is '+y+' from its ground')
+  assert.ok(y===0,name+' base is '+y+' from its ground')
   off+=y!==0
   for(const [a,b] of channel)gap=Math.min(gap,Math.hypot(X-a,Z-b)-Math.SQRT1_2)
  }
@@ -71,3 +71,20 @@ console.log('Fish pond to river',pondGap.toFixed(2))
 assert.ok(seatDistance(...well)<0&&seatDistance(10,-3-seat.radius-seat.blend)>=seat.blend-.5)
 assert.ok(height(10,-26)>=2)
 console.log('Old town seat',{ring,paint,riverBank:+bank.toFixed(2)})
+
+import {pads,villagePads,heights,foundationCells} from './terrain.js'
+for(const p of [...pads,...villagePads]){
+ for(const i of foundationCells(p)){
+  const y=heights[i]/4
+  assert.ok(y<=p.level&&y>=p.level-p.depth,'Unsupported or buried foundation at '+i)
+  assert.ok(!channelColors.includes(reserve[i]))
+ }
+}
+let ridge=0
+for(let x=-14;x<16;x++)for(let z=14;z<28;z++)ridge=Math.max(ridge,height(x,z))
+assert.ok(Math.abs(ridge-13.75/3)<=.25)
+console.log('Supported pads',pads.length+villagePads.length,'bean ridge peak',ridge)
+let spur=0
+for(let x=22;x<48;x++)for(let z=16;z<=30;z++)spur=Math.max(spur,height(x,z))
+assert.ok(spur>=14&&spur<=16)
+console.log('Eastern bean spur peak',spur)

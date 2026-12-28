@@ -603,3 +603,13 @@ See the [lab report](lab.md) for the results and design proposals.
 **Paul** (spelling corrected) — “Nice. Thanks. Rename them all. Make it consistent. Also I want to remove the hyphen, so the name is runnethover. No hyphen.”
 
 **Assistant** (paraphrased) — Renamed the crate, binary and GitHub repository to runnethover and the survey file to caldera-keep-heights.csv, updated the notebook title and rebuilt the pages folder. The full suite passed. Earlier reports keep the old names in their datelines, and the local folder was not renamed.
+
+### 2026-12-28 · Local integration and terrain review
+
+**Paul** — “hi .claude did some work on the backlog. can you review it. merge the branches. unify. also critiquie it. you are better.”
+
+**Assistant** (paraphrased) — The walking and village changes were already on main. The separate film checkout held untracked work. Merged 51 source pairs and tools, excluding render products and queue state.
+
+**Paul** — “yeah the height of the builings are off. also the river next to the fishfarm has a ridge that is 3x too high. reduce the size of that ridge next to the bean farm.”
+
+**Assistant** (paraphrased) — Located an uneven Boathouse apron and hillside lots sharing corner cells. Extended foundations to the lower grade. Reduced the riverbank and the eastern peak. Rechecked support, drainage and travel, rebuilt Pages locally and recorded remaining review concerns.

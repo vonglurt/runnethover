@@ -51,7 +51,10 @@ export function catchments(){
 export function pulse(basins,wind=0){
  // With crosswind, shift a fraction of a fixed cloud budget to the rising side.
  const up=basins.find(b=>b.side===wind)
- const shift=up?Math.min(6,Math.round(up.rise/8)):0
+ // Calibrate the shorter spur to retain the existing seasonal budget.
+ // A west wind carries more moisture per unit of rise than an east wind.
+ const risePerUnit=wind<0?2:3
+ const shift=up?Math.min(6,Math.max(0,Math.round(up.rise/risePerUnit))):0
  for(const b of basins){
   b.last=8+(b===up?shift:-shift)
   b.input+=b.last

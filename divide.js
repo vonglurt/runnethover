@@ -33,7 +33,10 @@ export function divide(x,z,old){
   const h=(4.5+(peak-4.5)*pass)*edge*ease((z+66)/27)*ease((100-z)/30)
   // Let the uplift die away below sea level toward the southern headland.
   const shore=ease((100-z-.035*u*u+1.4*cos(x*.33))/9)*ease((shoulder-abs(u))/5)
-  y=max(y,h-1.25*(1-shore))
+  // The short spur beside the fish pond used to rival the highlands.
+  // Keep the Wind pass and cistern sill, taper into the southern spine.
+  const spur=ease((z-8)/10)*ease((46-z)/15)*ease((x-19)/9)*ease((62-x)/14)
+  y=max(y,h*(1-2*spur/3)-1.25*(1-shore))
  }
  // A shorter spur separates the southern fields from the settlement.
  if(x> -30&&x<44){
@@ -41,7 +44,10 @@ export function divide(x,z,old){
   const gap=ease((abs(x-farmGap)-2)/8)
   const width=5.4+sin(x*.28)
   const foothill=(11+3*sin(x*.57)+1.8*cos(x*.95))*ease(1-abs(z-axis)/width)
-  y=max(y,foothill*gap*ease((x+30)/5))
+  // Reduce the riverbank ridge over the bean fields, blending back
+  // into Mill gap and the main divide without lowering either crest.
+  const beanBank=ease((x+22)/8)*ease((46-x)/10)
+  y=max(y,foothill*gap*ease((x+30)/5)*(1-2*beanBank/3))
  }
  return y
 }

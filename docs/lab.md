@@ -6101,3 +6101,77 @@ Old town meets the backlog criterion: no path segment is buried and every base i
 [4] [Pages build target](../Makefile) and [publishing workflow](../.github/workflows/pages.yml)
 
 [5] [Experiment 89](#89--do-the-walking-routes-stay-on-land-or-on-a-deck-across-the-new-riverbeds)
+
+# 91 · Can shared building corners and a lower divide coexist with the new crossings?
+
+Runneth Over · 2026-12-28 · Baseline 5ddcca2
+
+*AI development record from Paul's height observations, Git history, terrain sampling and Chrome captures.*
+
+**Abstract—** The review recovered 51 untracked film sources and exposed conflicts at rotated building corners. Using the lower shared grade supported 91 building footprints. The bean bank and eastern spur now peak at 4.5 and 15 units. Both runoff paths retained their outlets in the fixed storm trial.
+
+**Index Terms—** terrain grading, foundations, drainage, source integration
+
+## I. Objective
+
+Unify the two checkouts and lower the relief beside the pond without burying buildings or losing water delivery.
+
+## II. Equipment and materials
+
+| Item | Role |
+|---|---|
+| Git, Python 3 | Compare main and lab-films, resolve local links |
+| Node, Cargo, Vite, Chrome at 1520 × 940 | Geometry, simulation, local build and inspection |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Compare 5ddcca2 and 3e7ea97 with `git rev-list --left-right --count`. The latter was 44 commits behind. Inspect untracked files separately. Preserve the reports, forms and tools in ef2e0c0 and merge in 0b21344. Keep generated media and queue state local.
+2. Run `node village.test.mjs`. Three Boathouse samples were 0.25 above the floor. Compare the rotated footprint against each intersected cell. Assigning the last building's grade left 83 mismatched contacts across 52 pads in the intermediate trial.
+
+### B. Change
+
+3. Grade shared cells to the lower floor and extend stone bases to reach it [1]. Reduce the short bank and the local eastern spur while retaining the pass. Recalibrate west and east rain transfer to preserve the storm fixture [2].
+4. Repair two renamed survey links. Replace the film preview's session-specific directory and blanket deletion with a fresh temporary directory per invocation.
+
+### C. Verify
+
+5. Run `for f in village terrain walks drainage freight; do node "$f.test.mjs" || exit 1; done` and `make pages`. Open Old town and East city from a fresh local game. Rust tests ran before the terrain edits. For each series entry compare the form name with its slug and resolve the Markdown file targets relative to the report folder.
+
+## IV. Results
+
+**TABLE I. Focused checks**
+
+| Check | Observation |
+|---|---|
+| Film sources | 51 pairs, 283 local file references resolved |
+| Building support | 80 city homes, six civic buildings and five village homes passed |
+| Bank and eastern spur | Peaks of 4.5 and 15 terrain units |
+| Walks | 936 wet samples across four footbridges |
+| Drainage | Both outlets and 30 pulse budgets passed. Dry and full trials delivered 3 and 6 loads |
+| Local release | Pages built. Vite warned about the main chunk size |
+
+![Fish farm, lowered riverbank, eastern spur and bean farm](91-river.png)
+
+*Fig. 1. The road crosses the eastern saddle above the low spur. The pond and fields are visible together.*
+
+![East city foundations on the hillside](91-city.png)
+
+*Fig. 2. East city after grading the overlapping lots.*
+
+## V. Discussion and limitations
+
+The shared bridge geometry is a strength. Center samples alone missed corner intersections. The foundation check shares its footprint helper with construction, so it cannot independently guarantee rendered doorway clearance. Rain coefficients preserve gameplay and have no physical calibration. The film renderer was not run. The Pages workflow can publish stale assets when a source change omits a rebuild.
+
+## VI. Conclusion and next experiment
+
+Retain the lower relief. Sample western painted paths against terrain and count buried points by segment before changing their grade.
+
+## References
+
+[1] [Foundation grading](../terrain.js) and [building checks](../village.test.mjs)
+
+[2] [Divide](../divide.js) and [drainage trial](../drainage.test.mjs)
+
+[3] [Film series](../tools/films/series.json)
