@@ -16,7 +16,9 @@ export function islandRoad(parent,chunks,tile,fit,model,bypass){
  const ground=(x,z)=>cells.has(idx(x,z))?bypass.ground(x,z):height(x,z)
  const layer=new T.Group()
  const climb=switchbackWalk(fit,model)
- addFreightDeck(layer,{...model,footing:climb.footing},fit,bypass)
+ const boardwalk=new T.Group()
+ layer.add(boardwalk)
+ addFreightDeck(layer,{...model,footing:climb.footing},fit,bypass,false,boardwalk)
  const replacements=[]
  const originals=new Map()
  parent.add(layer)
@@ -42,5 +44,5 @@ export function islandRoad(parent,chunks,tile,fit,model,bypass){
   }
   layer.visible=active
  }
- return {layer,show,ground,cells,keys,climb}
+ return {layer,boardwalk,show,ground,cells,keys,climb}
 }

@@ -12,7 +12,7 @@ export function supportedView(model,fit,bypass=null){
  return scene
 }
 
-export function addFreightDeck(scene,model,fit,bypass,terrain=false){
+export function addFreightDeck(scene,model,fit,bypass,terrain=false,boardwalk=scene){
  const geometry=new T.BufferGeometry()
  geometry.setAttribute('position',new T.Float32BufferAttribute(model.triangles.flat(2),3))
  geometry.computeVertexNormals()
@@ -35,7 +35,7 @@ export function addFreightDeck(scene,model,fit,bypass,terrain=false){
  const {path,supports,pad}=model.footing
  addStairs(scene,{path,supports})
  box(pad.x,pad.y,pad.z,1,.12,1,0xea568b)
- if(bypass)addStairs(scene,{path:bypass.path,supports:bypass.supports,tint:0x34dfca})
+ if(bypass)addStairs(boardwalk,{path:bypass.path,supports:bypass.supports,tint:0x34dfca})
  else for(const {step,where} of model.access)if(step>1){
   const [x,y,z]=where
   box(x,y+step/2,z,.35,step,.35,0xed3048)

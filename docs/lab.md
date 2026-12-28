@@ -5622,3 +5622,80 @@ Introduce the fitted path as a solo option in the reversible island trial. Check
 [1] [Schedule matrix](../mountain-staging.test.mjs)
 [2] [Return rule](../eastern-exits.js)
 [3] [Chrome walkthrough](../dispatch.browser.mjs)
+
+# 86 · Which of six island checks reveal a problem?
+
+God Mode · 2026-12-27 · Baseline e475d82
+*AI development record from the tests and Chrome inspection. Paul approved one bounded pass.*
+
+**Abstract—** The new downhill view showed the loaded eastern walk through both bends. All 18 continuous cart routes met the grade and radius targets. A western storm supported three extra bean deliveries. The finite spring ran out before the fourth release. Eight feeding koi showed projected fin overlaps in 165 of 208 sampled frames. No balance rules changed.
+
+**Index Terms—** mountain trails, freight, irrigation, feeding, visual clearance
+
+## I. Objective
+
+Finish the reversible solo detour and measure transport, water and pond behavior before choosing further work. The scheduled timer stayed paused.
+
+## II. Equipment and materials
+
+| Item and version | Purpose | Configuration |
+|---|---|---|
+| Node 26.15.1 and Three 0.180.0 | Simulation and geometry | Fixed 60 Hz updates |
+| Vite 7.3.8 and Playwright Core 1.56.1 | Chrome | 1280 × 800 |
+| Rust farm function | Meal comparison | Six ripe pears, two fish and empty pantry |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Begin at the repository root. The earlier loaded round trip passed, but the uphill camera hid part of a switchback. Use the fitted line from experiment 81 and keep the original terrain and trail meshes available for restoration [1].
+2. Use the assembled road with parking approaches and aprons in both directions. Check the whole route using the existing moving grade and turn measurements, including samples across joins [2].
+
+### B. Change one condition
+
+3. Join the original trailheads to the fitted Quartz holds. Switch only the walking geometry during the detour and look downhill. In Chrome, pick up electrum, reverse while paused, consult the map, unload at the Rim, return to High pass and restore the hillside [3].
+4. For the water trial define a day as 60 simulated seconds. Start with an empty tank and three bean loads. Run ten days with an unlimited delivery sink. Add one western rain pulse at the start of day nine in the wet case. Separately request four units per round for six rounds with all gates repaired, harvesting after each request. Compare a 12-unit budget with unlimited spring water and no recharge [4].
+5. Compare two picks followed by immediate sharing or feeding and a paired harvest. Count actions to first and second meal, excluding navigation [5]. For 2, 4 and 8 fish run 120 seconds with a 2.6-second feeding window every 15 seconds. Sample every sixth simulation tick during feeding. Project each posed fin triangle onto the pond plane, test for overlap between fish and check fin vertices against the shoreline [4].
+
+### C. Verify
+
+6. Run `make test`, `cargo test --offline --locked`, `node island-batch.test.mjs` and `node_modules/.bin/vite build`. The meal test runs natively so it works without a prebuilt WebAssembly file. The browser function also yielded the same meals in a separate check.
+7. With game assets built and Vite on port 4173 run `DETOUR=/tmp/e86final.png node eastern-walk.browser.mjs`. Use a fresh page to reset inventory.
+
+## IV. Results
+
+**TABLE I. Six checks**
+
+| Check | Observation |
+|---|---|
+| Eastern detour | 125.52 units. Both exits matched the road. One electrum reached the foundry. |
+| Continuous road | Minimum radius 3.672 against 3.4 required. Maximum grade 23.0% against 25% allowed. |
+| Day-nine storm | Six units captured, one overflowed. Six cumulative bean deliveries versus three. Tank empty by day end. |
+| Limited spring | Four harvests versus eight. First missed release in round four. |
+| Feeding fins | Overlap in 2, 56 and 165 of 208 frames with 2, 4 and 8 fish respectively. No sampled fin vertex crossed shore. |
+| Two pears | First meal at action two by sharing or five by fishing. Both meals available after four or five actions respectively. Feeding adds fish immediately. |
+
+![Walker carrying electrum along the exposed coral switchbacks on the eastern detour](86-detour.png)
+
+*Fig. 1. Looking downhill keeps the walker, pack and neighboring bends visible.*
+
+## V. Discussion and limitations
+
+The full suite, separate native meal test, final water and fin checks, Chrome walkthrough and production build passed. Projected overlaps measure crowding as seen from above. They do not establish a three-dimensional collision. The day length and spring budget are test assumptions. The storm comparison concerns water and freight only. Meal counts omit travel time. Live mountain freight and automatic walkers remain disabled.
+
+## VI. Conclusion and next experiment
+
+Feeding crowding is the strongest measured issue. A later test could spread feeding targets and check overlap rates without changing meal yield. Paul also asked about the transition from mountains to lowlands. A proposed terrain trial would compare slope profiles on copied ground while preserving southbound drainage. The current northern ridge already tapers gradually and the three highland channels have fixed courses with variable discharge [6].
+
+## References
+
+[1] [Eastern walk](../eastern-walk.js)
+[2] [Through-route checks](../mountain-staging.test.mjs)
+[3] [Chrome walkthrough](../eastern-walk.browser.mjs)
+[4] [Water and koi tests](../island-batch.test.mjs)
+[5] [Farm actions and meal comparison](../src/lib.rs)
+[6] [Northern highlands and river flow](../highlands.js)
+
+### Follow-up proposal · 2026-12-27
+
+Paul proposed a river between towns, distinct elevations across the divide and a wider sandy southern coast. The current [terrain generator](../terrain.js) cuts the northern channels only north of the village region. Test the regional elevation layer first. Lower steep shoulders by moving material to lower neighbors, retain local peak and valley detail, then trace the drainage before grading roads or placing foundations. Compare elevation profiles, flow continuity and sand area against the original island. This is a proposed experiment.

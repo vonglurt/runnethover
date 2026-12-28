@@ -95,6 +95,10 @@ import {supportedRoad} from './supported-road.js'
 const built=supportedRoad(joined)
 console.log(built.off,built.cross,built.supports.length,built.access)
 assert.equal(built.off,0)
+const throughRadius=Math.min(...built.wheels.map(s=>s.radius))
+const throughGrade=Math.max(...built.wheels.map(s=>s.grade))
+assert.ok(throughRadius>=limits.radius&&throughGrade<=limits.grade)
+console.log("All 18 through runs",{throughRadius,throughGrade})
 assert.ok(built.cross<=limits.cross)
 assert.ok(built.supports.length>0&&built.supports.every(p=>p.rise>0&&p.base===built.ground(p.x,p.z)))
 assert.ok(Number.isFinite(built.cover)&&built.cover>=4)
@@ -495,3 +499,34 @@ console.log({returnsTested,returnGap,returnCartGap,maxMerge})
 assert.equal(returnsTested,1124)
 assert.ok(maxMerge<=8)
 assert.deepEqual(before,heights)
+
+import {easternWalk} from './eastern-walk.js'
+const oldStairs=new T.Group()
+const detour=easternWalk(island,installStairs(),oldStairs,joined,trip,bypass)
+const detourRoute=detour.route
+for(const dir of [1,-1]){
+ island.show(true)
+ detour.show(true)
+ assert.ok(detour.layer.visible&&!oldStairs.visible&&!island.boardwalk.visible)
+ const w=startLeg(detourRoute,dir)
+ const d=dir===1?0:detourRoute.length
+ const p=sample(detourRoute,d),q=sample(island.climb.route,dir===1?0:island.climb.route.length)
+ assert.ok(Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z)<.001)
+ for(let i=0;i<100;i++)advanceWalk(w,.05)
+ w.dir=-dir
+ for(let i=0;i<50;i++)advanceWalk(w,.05)
+ w.dir=dir
+ w.fast=true
+ for(let i=0;i<1000&&w.route;i++)advanceWalk(w,.05)
+ assert.equal(w.at,dir===1?'peak':'fork')
+ assert.ok(Math.abs(w.steps-detourRoute.length-9.25)<1e-6)
+ detour.show(false)
+ island.show(false)
+ assert.ok(!detour.layer.visible&&oldStairs.visible&&island.boardwalk.visible)
+}
+for(const [i,d] of detourRoute.holds.entries()){
+ const p=sample(detourRoute,d),q=fitted.path.at(i?-1:0)
+ assert.ok(Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z)<1e-6)
+}
+assert.deepEqual(before,heights)
+console.log('Playable eastern detour',detourRoute.length,detourRoute.holds)

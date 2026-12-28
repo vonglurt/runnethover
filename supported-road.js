@@ -90,5 +90,5 @@ export function supportedRoad(fit){
   }
   return {from:r.from,to:r.to,step,where}
  })
- return {cover,triangles,supports,ground,footing,surface,off,cross,access}
+ return {wheels,cover,triangles,supports,ground,footing,surface,off,cross,access}
 }

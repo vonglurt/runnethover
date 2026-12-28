@@ -497,3 +497,27 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (scheduled updates, paraphrased) — Tested both bay turns with simultaneous, delayed and absent walkers. Added a two-second head start and checked the turn boundary at 0.05-second intervals. Corrected the Rim test to 1.90 seconds of extra waiting for a 64-second departure.
 
 **Assistant** (closing updates, paraphrased) — All 1,124 returns completed. Minimum spacing was 0.91 between walkers and 2.81 to carts. The longest additional merge wait was eight seconds. Suite, build and Chrome passed. Next bring the solo route into the reversible island trial.
+
+**Assistant** (scheduled updates, paraphrased) — Connected the solo eastern detour between High pass and the Rim. The loaded Chrome round trip passed. Changed camera direction after seeing part of a switchback obscured. The second camera check did not run.
+
+**Paul** (voice handoff, paraphrased) — Asked whether scheduled game work had used his allowance.
+
+**Assistant** (paraphrased) — Confirmed scheduled coding sessions ran. Exact usage attribution is unavailable. Paused the five-minute timer pending Paul's preference and recorded the remaining verification.
+
+**Paul** (voice notes, paraphrased) — Asked about the paused timer, remaining allowance, current work, backlog size and how to run a single pass.
+
+**Assistant** (paraphrased) — Confirmed the timer was paused. Counted 19 open checkboxes and one active experiment. Proposed six small checks in one pass with no game balance changes.
+
+**Paul** (paraphrased) — Approved the six checks once. Asked about a separate limited research task, then withdrew it.
+
+**Assistant** (paraphrased) — The new camera revealed both bends. The continuous cart routes passed. One storm added three bean deliveries. Two pears produced two meals either way. Eight koi showed overlapping fins in 165 of 208 feeding frames. Dropped the side research.
+
+**Paul** (voice excerpts, paraphrased) — Asked about a general slope change where mountains meet lower terrain, like settling sand. Started a question about rivers. The river question was incomplete.
+
+**Assistant** (paraphrased) — Found erosion on the backlog and no dedicated slope-profile experiment. Juniper and Cloudwater drain south. North Beck drains north. Weather and storage affect flow in fixed channels.
+
+**Paul** (voice notes, paraphrased) — Explore different elevations across the north–south divide, highlands, midlands and grasslands, a northern river running between the towns, more sand in the south and downhill redistribution that preserves mountains and valleys.
+
+**Assistant** (paraphrased) — The current generator can separate broad relief from fine terrain details. Recorded the idea for a copied terrain comparison. No terrain regeneration in this batch.
+
+**Assistant** (closing update, paraphrased) — Completed the six-check batch. Tests, build and loaded browser walkthrough passed. The timer remains paused.

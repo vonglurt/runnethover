@@ -1,3 +1,4 @@
+import {easternWalk} from './eastern-walk.js'
 import {easternExits} from './eastern-exits.js'
 import {easternPassing} from './eastern-passing.js'
 import {dt as queueStep} from './mountain-dispatch.js'
@@ -143,7 +144,8 @@ const surveys=[false,true].map(contour=>{
  return {stairs,edges:surveyWidth(stairs)}
 })
 const eastern=installStairs()
-addStairs(land,{path:eastern.path,supports:eastern.supports})
+const originalStairs=group(land,0,0,0)
+addStairs(originalStairs,{path:eastern.path,supports:eastern.supports})
 const earthChunks=new Map()
 function rebuild(keys){
  for(const key of keys){
@@ -843,6 +845,11 @@ let freightFit
 let joinedRoad,joinedView,rimDetail,bypassFit,bypassView,showBypass
 let trialTrip,trialHiker,trialStride,trialWalk
 let fullHike,loopHike,islandTrial,islandHiker,islandPack,islandStride,islandWalking=false
+let detour
+function startDetour(dir){
+ detour??=easternWalk(islandTrial,eastern,originalStairs,freightFit,trialTrip,bypassFit)
+ startIslandWalk(dir,detour.route)
+}
 function enterIslandTrial(){
  freightFit??=throughFreight()
  joinedRoad??=supportedRoad(freightFit)
@@ -877,7 +884,7 @@ function startIslandWalk(dir,route=trialTrip.route,previous){
  islandWalking=true
  islandHiker.visible=true
  goalZoom=zoom=.2
- goalAngle=angle=-2.45
+ goalAngle=angle=route.kind==='detour'?.28:-2.45
  prev=''
 }
 let quartzRun,trafficPins
@@ -1403,6 +1410,7 @@ function act(code){
 }
 function refresh(){
  islandTrial?.show(area===38)
+ detour?.show(area===38&&islandWalking&&trialWalk.track===detour.route)
  const ripe=ledger&15,basket=ledger>>4&15,meals=ledger>>8&15,count=ledger>>12&15,thanks=ledger>>16&15
  const status=t=>t===240?'Thirst relieved':t>=150?'Drinking':t?'Walking to water':''
  const msg=notice&&time<until?notice:''
@@ -1446,6 +1454,7 @@ function refresh(){
    const climb=w.track.refuge!==undefined
    tip=islandProgress(w)
    $('title').textContent=w.route?'Island walk · To '+hike.stops[hike.destination(w)][0]:'Reached '+hike.stops[w.at][0]
+   if(w.track===detour?.route&&w.route)$('title').textContent='Eastern detour · To '+hike.stops[hike.destination(w)][0]
    if(w.track===loopHike){
     const finished=completedLoop(w)
     $('title').textContent=w.route?'Mountain loop · '+(w.dir===1?'Rim first':'Stairs first'):finished?'Mountain loop complete':'Back at High pass'
@@ -1453,14 +1462,14 @@ function refresh(){
    if(w.route){
     button(w.paused?'Resume':'Pause',()=>{w.paused=!w.paused;prev=''})
     button('Turn around',()=>{w.dir*=-1;w.collect=false;prev=''})
-    if(climb){
+    if(climb||w.track===detour?.route){
      if(w.d===w.track.refuge&&w.paused)$('title').textContent='Resting at the refuge'
      if(w.track===islandTrial.climb.route)button('Refuge approach',()=>{w.d=w.track.refuge-w.dir*2;w.paused=false;prev=''})
      button(w.fast?'Walk':'Hurry',()=>{w.fast=!w.fast;prev=''})
     }else button('Waiting point',()=>{w.d=trialTrip.hold.d;w.paused=true;prev=''})
    }else{
     if(w.at==='peak'){
-     if(climb)button('Continue to Quartz',()=>startIslandWalk(1,trialTrip.route,w))
+     if(climb||w.track===detour?.route)button('Continue to Quartz',()=>startIslandWalk(1,trialTrip.route,w))
      else button('Continue to High pass',()=>startIslandWalk(-1,islandTrial.climb.route,w))
     }
     if(w.track===loopHike)button('Reverse loop',()=>startIslandWalk(-w.dir,loopHike))
@@ -1485,6 +1494,8 @@ function refresh(){
    if(industry.cargo)tip='Carrying '+industry.cargo.toLowerCase()+' · Walk to Rim to unload'
    button('Loop via Rim',()=>startIslandWalk(1,loopHike))
    button('Loop via stairs',()=>startIslandWalk(-1,loopHike))
+   button('Eastern detour to Rim',()=>startDetour(1))
+   button('Eastern detour to High pass',()=>startDetour(-1))
    button('High pass to Quartz',()=>startIslandWalk(1,fullHike))
    button('Quartz to High pass',()=>startIslandWalk(-1,fullHike))
    button('Climb from High pass',()=>startIslandWalk(1,islandTrial.climb.route))

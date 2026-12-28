@@ -1,6 +1,13 @@
 # Resume here
 
-**Next experiment — Playable eastern detour (P0).** Bring the fitted trail into the reversible island trial for solo walks between Quartz holds. Check pack continuity, turns, both exits and hillside restoration. Keep live freight and automatic pedestrian dispatch off.
+**Next proposed experiment — Island relief and drainage (P1).** Compare copied elevation profiles before altering the playable island. Smooth the broad slopes and move loose material downhill. Preserve fine ridges, valley floors and the caldera rim. Check the transition from highlands through midlands to grassland and farm. Leave the timer paused.
+
+- [ ] P1 · Test different base elevations on opposite sides of the north–south divide. Compare cross sections, preserved relief and the southern sand apron. Keep settlements, mine access and both lake race directions usable.
+- [ ] P1 · Trace a northern river between Old Town and the eastern city to a southern outlet. Check continuous downhill flow, village crossings, paddies and bridges before moving buildings.
+
+- [x] Playable eastern detour from High pass to the Rim via both Quartz holds. Checked camera, loaded round trip, turnaround, delivery and restoration. Freight and automatic pedestrian dispatch stay off.
+- [x] Measured projected koi fin overlaps and shoreline clearance during feeding. See experiment 86 for the baseline.
+- [x] Compared two pears through sharing and fish harvest. Both yield two meals. The fish route needs one more action.
 
 - [x] One returning walker and an optional one-way walker finished all 1,124 schedules with clear exits and cart order preserved. Added Arrival bays → Return trip with replay and freeze.
 
@@ -101,7 +108,7 @@
 - [x] Raise East City on level pads and flood the caldera below the rim.
 - [x] Route modeled Crater Lake spill to rice irrigation. Compare wet and dry storm storage.
 - [x] Covered lake outlet, two trail crossings and a timed lift into the upper rice bed.
-- [ ] P2 · Compare a limited spring with the current free releases during drought.
+- [x] Compared a 12-unit spring against free releases over six dry rounds. The limited spring missed the fourth request.
 - [x] Trace spring releases into rice meals. Open and blocked gates verified.
 
 - [x] Caldera basin, curved ascent, three paddy levels, finite mines, tin trade and sluice repairs.
@@ -150,7 +157,7 @@ The sequence is provisional. Village scale informs human proportions, rider join
 - [x] Compare lantern work speed at skill four and verify workshop readings against native runs.
 - [x] Compare an optional mentor with skilled solo work, including payment and hunger priorities.
 - [x] Compare resistance and local storage against Take.
-- [ ] Test a day-nine storm against fair weather.
+- [x] Compared a day-nine western storm with fair weather for tank storage and bean deliveries.
 - [ ] Compare browser and native replays. Profile the 3D view on Mac and Linux.
 
 ## P2 · Explore
@@ -171,7 +178,7 @@ The sequence is provisional. Village scale informs human proportions, rider join
 ## Island milestone
 - [x] Continuous island, camera travel, pan, zoom and orbit. Both stone encounters verified.
 - [x] Orchard, feed, fish harvest and meal service tested together.
-- [ ] P1 · Test fish growth over time and balance feed against direct sharing. Both routes currently yield one meal per pear.
+- [ ] P1 · Decide whether to add growth time or rebalance feeding after the equal-yield comparison. Stock currently increases immediately.
 - [ ] P1 · Save island state and add terrain-aware placement and water flow.
 
 ## Other verified foundations
@@ -183,6 +190,6 @@ The sequence is provisional. Village scale informs human proportions, rider join
 - [x] Five well neighborhoods, 80 additional houses, 160 animated residents, five civic landmarks, hilltop estate and branching back roads.
 - [x] Three repeat cart assignments, cargo retention, camera follow and shared food storage.
 - [x] Lighthouse, cascade, paddies, elevation grid, mountain switchbacks, map travel, CSV export, sculpt and undo.
-- [ ] P0 · Verify a continuous cart-grade mountain route. Test slopes and hairpin radii before enabling mountain jobs.
+- [x] Verified grade, turning radius and wheel coverage on all 18 continuous mountain routes, including joins. Live jobs remain off.
 - [ ] P1 · Save and restore terrain edits. Add editable route stops, queue priorities and household demand. Give residents independent work schedules.
 - [x] Rainfall and lake overflow feed the rice terraces through the lift.

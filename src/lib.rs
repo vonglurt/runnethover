@@ -542,3 +542,25 @@ fn village_meals() {
     assert_eq!(farm(0, 6), 0);
     assert_eq!(farm(6, 5), 6);
 }
+
+#[test]
+fn compare_two_pear_meal_routes() {
+    let start = 6 + 2 * 4096;
+    let compare = |actions: &[u32]| {
+        let mut state = start;
+        let mut first = None;
+        for (i, &action) in actions.iter().enumerate() {
+            let next = farm(state, action);
+            assert_ne!(state, next);
+            state = next;
+            if state >> 8 & 15 > 0 {
+                first.get_or_insert(i + 1);
+            }
+        }
+        assert_eq!(state, 4 + 2 * 256 + 2 * 4096);
+        (first.unwrap(), actions.len())
+    };
+    assert_eq!(farm(farm(start, 1), 3) >> 12 & 15, 3);
+    assert_eq!(compare(&[1, 2, 1, 2]), (2, 4));
+    assert_eq!(compare(&[1, 3, 1, 3, 4]), (5, 5));
+}

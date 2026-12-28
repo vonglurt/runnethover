@@ -4,7 +4,7 @@ import {quartzHolds} from './quartz-trip.js'
 import {surveyWidth} from './stair-width.js'
 import {caldera} from './terrain.js'
 
-export function refugeBypass(fit,trip,bypass,adjust=true){
+export function easternLine(fit,trip,bypass,adjust=true){
  const arms=quartzHolds(fit,trip)
  const fork=arms.fork.find(h=>h.from==='quartz')
  const peak=arms.peak.find(h=>h.from==='quartz')
@@ -34,6 +34,11 @@ export function refugeBypass(fit,trip,bypass,adjust=true){
    }
   }
  }
+ return path
+}
+
+export function refugeBypass(fit,trip,bypass,adjust=true){
+ const path=easternLine(fit,trip,bypass,adjust)
  const runs=fit.runs.map(run=>{
   const line=run.points.map(([x,,z])=>[x,z])
   return Math.min(...path.map(p=>distance(p.x,p.z,line)))

@@ -55,5 +55,5 @@ export function koi(index){
   dorsal.position.z=bend(.55)
   fins.forEach((m,i)=>m.rotation.x=(i?1:-1)*(.16+.38*Math.sin(f.phase*.75)))
  }
- return {root,pose}
+ return {root,pose,finMeshes:[tail,dorsal,...fins]}
 }

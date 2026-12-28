@@ -4,7 +4,7 @@ import {inspectSpace} from './stair-foundation.js'
 import {treadObstacles} from './quartz-trip.js'
 import {sweep} from './cart-clearance.js'
 
-export function easternFooting(survey,stairs,road,bypass,fit){
+export function fitEasternPath(survey,bypass,fit){
  const {ground}=bypass
  // A standing walker also reaches around tread ends on sloping bends.
  const path=survey.path.map(p=>{
@@ -40,6 +40,12 @@ export function easternFooting(survey,stairs,road,bypass,fit){
   supports.push({x:p.x,z:p.z,base,rise})
   span=0
  }
+ return {path,supports,longest,walkers}
+}
+
+export function easternFooting(survey,stairs,road,bypass,fit){
+ const {ground}=bypass
+ const {path,supports,longest,walkers}=fitEasternPath(survey,bypass,fit)
  const posts=[...supports,...road.supports,...stairs.supports,...bypass.supports]
  const space=inspectSpace(path,ground,posts)
  const obstacles=treadObstacles(path,supports)
