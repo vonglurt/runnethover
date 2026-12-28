@@ -1,9 +1,10 @@
 # Resume here
 
-**Next — Datum-painted paths outside Old town (P1, proposed).** Every path west of x 20 is drawn at height zero. Compare each with its ground, starting with the farm lanes at x −42 and z 9. Done when each path has a count of buried samples and a decision: move the land or draw the path on the terrain. Timer paused.
+**Next — Street joins (P1, proposed).** Check both outer edges of each entrance where the last tread meets the rendered street or plaza. Start with the wide Firehouse apron and the stone sides by the well. Record gaps over 0.25 units. Timer paused.
 
+- [x] Surveyed the western paths including end caps, rerouted the High Pass turn and corrected the farm junction and falls trail. No buried samples in the revised survey (92).
+- [x] Graded 80 house approaches and six civic entrances. Maximum sampled center step 0.25 units (92).
 - [x] Integrated 51 film sources, corrected shared building foundations and lowered both ridges by Beans (91).
-- [ ] P1 · Check hillside doorsteps against approach slopes after the new grading. Measure the worst drop at each door.
 - [ ] P2 · Check Pages freshness against a clean build before release. The current workflow trusts committed assets.
 - [x] Old town seating. A level seat holds the foothill and river banks off the village, the river runs east of the houses and the fish pond, and new checks guard every base, path and rim (90).
 - [x] Island renamed Caldera Keep on screen on 2026-12-27 because Pearlight was taken. The survey file is now `docs/caldera-keep-heights.csv`.

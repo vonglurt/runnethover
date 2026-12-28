@@ -7,6 +7,7 @@ test:
 	node swimming.test.mjs
 	node island-batch.test.mjs
 	node village.test.mjs
+	node paths.test.mjs
 	node residents.test.mjs
 	node stable.test.mjs
 	node riding.test.mjs

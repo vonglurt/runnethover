@@ -613,3 +613,9 @@ See the [lab report](lab.md) for the results and design proposals.
 **Paul** — “yeah the height of the builings are off. also the river next to the fishfarm has a ridge that is 3x too high. reduce the size of that ridge next to the bean farm.”
 
 **Assistant** (paraphrased) — Located an uneven Boathouse apron and hillside lots sharing corner cells. Extended foundations to the lower grade. Reduced the riverbank and the eastern peak. Rechecked support, drainage and travel, rebuilt Pages locally and recorded remaining review concerns.
+
+### 2026-12-28 · Western paths and hillside entrances
+
+**Paul** — “push it. and continue with the buried paths and building entrances..”
+
+**Assistant** (paraphrased) — Pushed the integrated revision and verified main on GitHub. Found buried edges on the pass and falls paths and a buried cap at the farm junction. Changed the path geometry and graded door approaches. Regraded the whole foundation after finding a tall edge. The focused checks and local Pages build passed.

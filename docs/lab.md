@@ -6175,3 +6175,75 @@ Retain the lower relief. Sample western painted paths against terrain and count 
 [2] [Divide](../divide.js) and [drainage trial](../drainage.test.mjs)
 
 [3] [Film series](../tools/films/series.json)
+
+# 92 · Where do the western paths disappear and how high is the step to each door?
+
+Runneth Over · 2026-12-28 · Baseline 2b5cd76
+
+*AI development record from Paul's request, source comparisons, numerical surveys and local Chrome views.*
+
+**Abstract—** Sampling the width and rounded ends of western paths revealed 588 buried points. Adjusted paths cleared all 372,472 revised samples. Graded entrances at 86 buildings limited changes between consecutive tread heights and the ground at the exit center to 0.25 units.
+
+**Index Terms—** paths, terrain sampling, stair grading
+
+## I. Objective
+
+Preserve paddy banks while exposing the painted farm lanes. Connect hillside thresholds to street level without a large final drop.
+
+## II. Equipment and materials
+
+| Item | Role |
+|---|---|
+| Node, Three.js | Shared path geometry and sample positions [1] |
+| Vite, Chrome, 1520 × 940 | Firehouse and Farm belt views |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Push and verify the integrated baseline on main. Reconstruct the original western curves and straight segments in the survey [1]. Sample laterally and along the run at intervals up to 0.05 units. Include the starting semicircle. A centerline survey missed the east lane cap.
+2. Compare original home elevations with street center heights. The largest difference was 2.25 units.
+
+### B. Change
+
+3. Shift the pass turn and east lane start, narrow the falls path beside the dike and retain the flat field and freight lanes. Leave the bank elevations intact.
+4. Read street targets before regrading floors. Grade complete footprints and cut ground under stone treads. An intermediate center-only adjustment left a tall exposed side at a raised house.
+
+### C. Verify
+
+5. Run `for f in paths terrain village walks freight drainage; do node "$f.test.mjs" || exit 1; done` and `make pages`. Inspect East city → Firehouse and Farm belt from the home view.
+
+## IV. Results
+
+**TABLE I. Buried surface samples [1]**
+
+| Path | Original | Revised |
+|---|---:|---:|
+| High Pass | 358 | 0 |
+| Falls | 91 | 0 |
+| Farm east | 139 | 0 |
+| Farm north and all six field and freight groups | 0 | 0 |
+
+All six targeted checks and the release build passed. The 80 home and six civic approaches use 407 treads [2]. The five Old town homes retain their separately checked porches.
+
+![Firehouse and hillside thresholds](92-entrances.png)
+
+*Fig. 1. The firehouse steps descend toward the well.*
+
+![Farm belt junction and narrow trail beside the paddies](92-paths.png)
+
+*Fig. 2. The farm lane meets the trail east of the lower dike.*
+
+## V. Discussion and limitations
+
+The survey counts sampled points, including overlaps. It cannot exclude smaller gaps. The tread test includes lateral ground support but checks the street join only at the center. The change adds physical scenery without routing residents into buildings.
+
+## VI. Conclusion and next experiment
+
+Keep the corrected paths. Check the outer edges of the wide Firehouse apron against the rendered plaza and flag any step above 0.25 units.
+
+## References
+
+[1] [Survey](../paths.test.mjs) and [western routes](../western-paths.js)
+
+[2] [Entrance layout](../approaches.js) and [foundation grading](../terrain.js)

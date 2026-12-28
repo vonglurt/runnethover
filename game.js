@@ -1,3 +1,4 @@
+import {westernPaths} from './western-paths.js'
 import {easternWalk} from './eastern-walk.js'
 import {easternExits} from './eastern-exits.js'
 import {easternPassing} from './eastern-passing.js'
@@ -46,7 +47,7 @@ import {stops,cape} from './cape.js'
 import {stable,stableState,act as horseAct,tick as horseTick,options} from './stable.js'
 import {resident,practice,stride} from './residents.js'
 import {bakehouse} from './bakehouse.js'
-import {pads,landscape,surface,waterline,height,trail,coastScale,sculpt,undo,changes,W,H} from './terrain.js'
+import {doorPaths,pads,landscape,surface,waterline,height,trail,coastScale,sculpt,undo,changes,W,H} from './terrain.js'
 import {columns,atlas,updateDepth} from './atlas.js'
 import {civic,street,lots} from './districts.js'
 import {freightBridges,deckTop,fields,bayDistance,depotX,depotBuildingX,barnOffset,routes,position,fleetStep} from './freight.js'
@@ -400,8 +401,7 @@ for(const [index,{x,z,yaw,i,a}] of lots.entries()){
  for(let j=0;j<4;j++)box(b,cream,0,h+j*.15,0,w*(1-j*.25),.155,2.14)
  box(b,timber,0,.68,1.12,.58,1.36,.08)
  if(rnd()>.33)box(b,wood,-.5,h+.6,-.46,.37,1.1,.39)
- const [u,v]=street(i,a)
- path(x,z,u,v,.67)
+
  if(rnd()>.3)pine(x-2.2*sin(yaw),z-2.2*cos(yaw),1.9+rnd()*2.15)
 }
 function landmark(i){
@@ -424,8 +424,7 @@ function landmark(i){
  }
  const facade=i===0?0xcd5234:i===4?0x7092ab:0xffe7bc
  box(p,facade,0,1.85,-1,6.9,3.7,4.5)
- if(i<5)for(let j=0;j<4;j++)
-  box(p,0xd6ae74,0,-.09-j*.17,1.48+j*.21,i===0?6:2.1,.23,.28)
+
  box(p,c,0,3.81,-1,7.44,.4,4.99)
  box(p,wood,0,1.28,1.32,1.35,2.56,.22)
  for(const s of [-1,1]){
@@ -457,7 +456,15 @@ function landmark(i){
 }
 for(let i=0;i<6;i++)landmark(i)
 
-for(let i=0;i<16;i++)box(fixed,0xd2bc8b,47+cityShift,height(47+cityShift,1+i*.41)+.04,1+i*.41,2,.26,.52)
+// Stone thresholds follow the actual door yaw and street grade.
+for(const steps of doorPaths){
+ const first=steps[0],last=steps.at(-1)
+ paths.push([first.x,first.z,last.x,last.z])
+ for(const [j,s] of steps.entries()){
+  const top=s.level+.06,bottom=s.base-.045
+  box(fixed,j%2?0xd9b779:0xe7c991,s.x,(top+bottom)/2,s.z,2*s.w,top-bottom,2*s.d).rotation.y=s.yaw
+ }
+}
 // A pair of three-way forks threads each gap between greens.
 function S(i,q){
  const [x,z]=street(i,q*pi/2)
@@ -525,18 +532,7 @@ function crossing(x,z,length,yaw,width){
  for(const side of [-1,1])box(span,wood,0,.76,side*width/2,length,.14,.15)
 }
 for(const b of [...freightBridges,...hike.footbridges])crossing(b.x,b.z,b.length,b.yaw,b.width)
-lane([[-42,9],[-36,3],[-39,-11]],1.72)
-{
- // Paint the tread the walker follows and leave the plank spans bare.
- const trailhead=hike.routes.find(r=>r.to==='falls')
- const n=Math.ceil(trailhead.length/1.2)
- const at=i=>hike.sample(trailhead,trailhead.length*i/n)
- for(let i=0;i<n;i++){
-  const a=at(i),b=at(i+1)
-  if(!hike.footDeck((a.x+b.x)/2,(a.z+b.z)/2))path(a.x,a.z,b.x,b.z,1.4)
- }
-}
-path(-42,25.4,-42,9);path(-42,9,-21,9)
+for(const {x,z,X,Z,width} of westernPaths())path(x,z,X,Z,width)
 let lines=routes()
 const [bayX,bayZ]=position({...lines[1],distance:lines[1].length-bayDistance})
 const bayPad=group(land,bayX,.03,bayZ)
@@ -547,17 +543,9 @@ for(const side of [-1,1]){
  box(bayPad,0x218580,1.83,1.22,side*2,.38,.44,.38)
 }
 for(let j=-1;j<=1;j++)box(bayPad,0xffefbe,-1.58,.04,j*.86,.22,.025,.57)
-const carts=[],crates=[],waitingSigns=[],painted=new Set()
+const carts=[],crates=[],waitingSigns=[]
 for(const [i,line] of lines.entries()){
  const x=line.x,c=[0xedb841,0x72953d,0xe38332][i]
- path(x,36,x,48,2.1)
- for(let j=1;j<line.points.length;j++){
-  const segment=[...line.points[j-1],...line.points[j]]
-  const key=segment.join()
-  if(painted.has(key))continue
-  painted.add(key)
-  path(...segment,2.5)
- }
  for(let j=0;j<4;j++){
   const field=group(fixed,x+(j%2?8:-8),0,j<2?34:44)
 

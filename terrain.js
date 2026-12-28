@@ -1,3 +1,4 @@
+import {approaches} from './approaches.js'
 import {homes} from './village.js'
 import {shapeLand} from './watershed-land.js'
 import {cityShift,divide} from './divide.js'
@@ -90,11 +91,26 @@ export const villagePads=homes.map(({x,z,yaw,w,d})=>({x,z,yaw,w:w/2+.25,d:d/2+.2
 for(const p of pads)p.level=height(p.x,p.z)
 // At shared corners the lower floor sets the grade. Extend the other
 // foundation to meet it instead of pushing ground through a wall.
-const foundations=[...pads,...villagePads],grades=new Map()
-for(const p of foundations)for(const i of foundationCells(p)){
- grades.set(i,min(grades.get(i)??Infinity,p.level))
+const foundations=[...pads,...villagePads]
+function grades(){
+ const levels=new Map()
+ for(const p of foundations)for(const i of foundationCells(p)){
+  levels.set(i,min(levels.get(i)??Infinity,p.level))
+ }
+ return levels
 }
-for(const [i,y] of grades)if(!reserve[i])heights[i]=4*y
+// Read all street targets before changing any floors. Then regrade
+// entire footprints so a raised front door has solid ground under it.
+const initialGrades=grades()
+export const doorPaths=approaches(pads,(x,z)=>initialGrades.get(idx(x,z))??height(x,z))
+initialGrades.clear()
+for(const [i,y] of grades())if(!reserve[i])heights[i]=4*y
+for(const steps of doorPaths)for(const step of steps){
+ for(const i of foundationCells(step))if(!reserve[i])heights[i]=min(heights[i],Math.floor(step.level*4))
+}
+for(const steps of doorPaths)for(const step of steps){
+ step.base=min(...foundationCells(step).map(i=>heights[i]/4))
+}
 for(const p of foundations){
  const base=min(...foundationCells(p).map(i=>heights[i]/4))
  p.depth=p.level-base+.125
