@@ -175,7 +175,8 @@ The sequence is provisional. Village scale informs human proportions, rider join
 
 ## Owner decisions
 
-- [ ] Local repository and commits verified. Push remains an owner decision. MIT proposed. Confirm copyright attribution before adding license text.
+- [x] MIT license added on 2026-12-27, Copyright (c) 2026 Paul Richeson, on Paul's approval.
+- [ ] Push approved by Paul on 2026-12-27. No remote exists yet. Choose where it goes and whether it is public or private.
 - [ ] Review session excerpts before public release.
 
 ## Verified

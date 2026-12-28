@@ -559,3 +559,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Paul** — “Commit, and is the backlog done?”
 
 **Assistant** (paraphrased) — Committed report 89 and its changes to local main without pushing. Answered that the backlog is not done: the Watershed crossings item is, and the open items remain, with Old town seating proposed next.
+
+**Paul** (excerpt) — “Yes. Push. MIT is perfect.” He also asked what this style of game is called and for title ideas drawn from a biblical tale of man playing God.
+
+**Assistant** (paraphrased) — Added the MIT license with Paul's name. The repository has no remote, so nothing could be pushed until Paul chooses a destination. Gave the genre name and title suggestions.
