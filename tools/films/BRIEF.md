@@ -4,7 +4,7 @@ You write the form (the explainer front, three passes, diagrams, data) that turn
 
 **Read first:** this file; `~/code/orrery/tools/report/form-brief.md` sections 3.1 to 3.6 (every field of form.json, the rules of size); the docstring of `~/code/orrery/tools/report/uml.py` (every diagram kind); and the finished example `docs/films/god-mode-01-shared-harvest/form.json` with its report `docs/films/god-mode-01-shared-harvest-lab-report.md`. Match the example's shape, depth and compactness.
 
-**Where you work:** `/Users/user/code/god-mode-films` (a git worktree) and nothing else. Write only `docs/films/NAME/form.json` for your reports, and fix typos in `docs/films/NAME-lab-report.md`. Never write in `/Users/user/code/god-mode` (ChatGPT's Codex is working there live) or `/Users/user/code/orrery`. No commits, no servers, no browsers, no renders beyond `draft`.
+**Workspace** — Use the current checkout of Runneth Over. Preserve historical God Mode titles and file identifiers. Edit the assigned form and corresponding report only. The external Orrery toolchain is needed for previews and rendering. Run the render queue from only one checkout because outputs are shared.
 
 ## For each report, one at a time, in the order you were given
 

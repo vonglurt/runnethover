@@ -223,7 +223,7 @@ The chart is a count made for this film, not a simulation of play: non-ocean cel
 
 ## References
 
-[1] [Baseline CSV](../pearlight-heights.csv)
+[1] [Baseline CSV](../caldera-keep-heights.csv)
 
 [2] [Cape layout](../../cape.js) and [terrain](../../terrain.js)
 

@@ -15,6 +15,7 @@
 tools/films/series.json is the order of importance. orrery's tools are used as they stand (ORRERY, default
 ~/code/orrery); the films go to orrery/output/youtube/god-mode/, which git ignores, as orrery keeps every project's.
 """
+import tempfile
 import fcntl, json, os, re, shutil, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -124,10 +125,10 @@ def still(s):
     d = os.path.join(DOCS, s["name"], "form")
     print(run(["python3", "-I", os.path.join(T, "form.py"), md(s), "--still"]).strip())
     pngs = sorted(os.path.join(d, f) for f in os.listdir(d) if f.endswith(".png"))
-    sheets = os.path.join(os.environ.get("SHEETS", "/private/tmp/claude-501/s/978041661612/scratchpad"), s["name"])
-    os.makedirs(sheets, exist_ok=True)
-    for f in os.listdir(sheets):
-        os.remove(os.path.join(sheets, f))
+    # Give every preview a fresh directory, including concurrent drafts.
+    base = os.environ.get("SHEETS") or tempfile.gettempdir()
+    os.makedirs(base, exist_ok=True)
+    sheets = tempfile.mkdtemp(prefix=s["name"] + "-", dir=base)
     run(["magick", "montage"] + pngs + ["-tile", "2x4", "-geometry", "800x450+4+4", os.path.join(sheets, "sheet-%d.png")])
     print("look at:", " ".join(sorted(os.path.join(sheets, f) for f in os.listdir(sheets))))
 

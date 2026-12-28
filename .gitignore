@@ -3,3 +3,11 @@
 /node_modules
 /dist
 /public/care.wasm
+
+.DS_Store
+/tools/films/__pycache__/
+/docs/films/*
+!/docs/films/*-lab-report.md
+!/docs/films/god-mode-*/
+/docs/films/god-mode-*/*
+!/docs/films/god-mode-*/form.json

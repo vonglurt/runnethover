@@ -227,6 +227,6 @@ The chart is not a simulation. It plots heights from the baseline elevation file
 
 ## References
 
-[1] [Elevation model](../../terrain.js) and [baseline CSV](../pearlight-heights.csv)
+[1] [Elevation model](../../terrain.js) and [baseline CSV](../caldera-keep-heights.csv)
 
 [2] [Terrain renderer and contour map](../../atlas.js) and [tests](../../terrain.test.mjs)
