@@ -1,3 +1,4 @@
+export const postWidth=.15
 import {conduit} from './water-lift.js'
 import {halfWidth} from './mountain-deck.js'
 import {deckHeight} from './mountain-approach.js'

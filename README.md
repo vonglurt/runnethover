@@ -8,6 +8,8 @@ Before experimenting, use **Save → Save checkpoint**. **Reset** replaces the a
 
 Press **H** or use the eye button to hide and restore the interface. **Escape** restores hidden controls without changing the view. **F3** toggles performance readings. On narrow screens, zoom in to separate nearby map labels.
 
+Choose **Caldera → Island road trial → Flume crossing** for a close view of the irrigation channel above the switchback. Try **Climb from High pass** to walk the deck or **Restore hillside** to leave the trial. Mountain freight remains paused.
+
 Visit **South cape → Tide pools** for the dune belt below Willow Lake. The pools rise and fall every 48 seconds. This local tide leaves race surfaces and farm water unchanged.
 
 For seasonal watering, choose **Farm belt → Beans → Cistern → Use cistern → Start season**. A west storm arrives immediately and another follows 15 seconds later. The next cycle starts after 45 dry seconds. **Pause season** pauses automatic rain while crops and carts keep running. **Rain test → Dry reset** drains the tank and returns to manual rain.

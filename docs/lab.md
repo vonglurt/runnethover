@@ -6530,3 +6530,73 @@ Both recovery paths passed this fixture. The P2 follow-up in the [backlog](../BA
 [1] [Storage and controls](../island-save.js)
 [2] [Model checks](../island-save.test.mjs)
 [3] [Browser scenario](../island-save.browser.mjs)
+
+# 97 · Can walkers and loaded carts clear the mountain crossing?
+
+Runneth Over · 2026-12-28 · Baseline f3446b5
+
+*Development record written by AI from geometry probes and Chrome capture. Paul selected mountain crossings and clearance.*
+
+**Abstract—** Eight proposed posts intersect the original climb. The trial deck route avoids them. Moving the irrigation crossing 2.5 units east and delaying its descent cleared 18 loaded sweeps and both walking profiles. Shared traffic remains untested in this scene.
+
+**Index Terms—** switchback, flume, clearance, freight
+
+## I. Objective
+
+Keep the rice terraces connected visually while leaving room for the loaded cart, driver and a 2.2-unit walker. Locate the first support conflict before altering the mountain.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node v26.15.1, macOS arm64 | Geometry checks | Three bays at each end, both directions |
+| Chrome, playwright-core | Release view | 1280 × 800, fresh profile |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the repository root run `node crossing.test.mjs` [1]. Sample routes every 0.025 units with a 0.4-radius walker against 0.15-wide square posts. The first post encountered uphill was index 8 at x −42.33, z −12.71.
+2. Reconstruct the original nine flume sections from x −56 and a 0.16 fall per section. Sweep the first loaded run against rails and water. The driver and cargo both intersected the channel.
+
+### B. Change one condition
+
+3. Keep the trial deck and terrain fixed. Move the channel to x −53.5 and step the water down beyond the south shoulder [2]. Use the same boxes for drawing and testing.
+4. The first revision cleared carts but left 2.175 units of padded walking room. Raise the span 0.12 and repeat with the obstacle bottoms extended down 0.05.
+
+### C. Verify
+
+5. Repeat step 1. Run `make pages` and serve the repository with `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Run `GAME_URL=http://127.0.0.1:4173/pages/ CAPTURE=docs/97-flume.png node crossing.browser.mjs` [3]. Open the crossing and restore the hillside.
+
+## IV. Results
+
+**TABLE I. Sampled clearances in world units and collision counts**
+
+| Condition | Observation | Evidence |
+|---|---|---|
+| Original climb with proposed posts | 8 intersecting posts | [1] |
+| Trial deck climb | Minimum lateral margin 0.829 for vertically relevant posts | [1] |
+| Original flume, first run | 37 cargo and 34 driver sample hits | [1] |
+| Revised flume | 18 of 18 runs clear, zero off-deck wheel samples | [1] |
+| Padded headroom | Original walk 2.900, deck walk 2.295 | [1] |
+| Release view | Returned to Caldera, channel cover 5.10, no page errors | [3] |
+
+![Stepped timber flume spanning the trial deck beside the rice fields](97-flume.png)
+
+*Fig. 1. Water crosses above the switchback before dropping toward the lower terrace.*
+
+## V. Discussion and limitations
+
+The eight conflicts arise when superimposing two layouts. Keep the existing trial walk on the deck whenever the supports are visible. No terrain excavation was needed. The checks use sampled geometry. They do not establish safe simultaneous movement, structural strength or simulated water discharge.
+
+## VI. Conclusion and next experiment
+
+The revised span passes the focused checks. For the next P1 [backlog](../BACKLOG.md) experiment, hold a loaded cart at High pass and log the minimum separation as a walker approaches the refuge. Require zero overlaps before releasing traffic.
+
+## References
+
+[1] [Clearance comparison](../crossing.test.mjs)
+
+[2] [Shared flume geometry](../rice-flume.js)
+
+[3] [Browser check](../crossing.browser.mjs)

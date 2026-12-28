@@ -1,3 +1,4 @@
+import {flume} from './rice-flume.js'
 import {saveControls} from './island-save.js'
 import {tide} from './beaches.js'
 import {people,pose as streetPose,sole,coatWidth} from './street-walk.js'
@@ -492,11 +493,7 @@ for(const [x,z] of [[-96,-20],[-94,-18],[-112,-14],[-116,-12],[-99,6],[-119,6],
 }
 const spray=Array.from({length:22},(_,i)=>ball(land,0xddffff,-107+(i%7)*.48,0,3.8,.35,.33,.37))
 // Timber flume carries the lowest upper bench across the switchback.
-for(let i=0;i<9;i++){
- const z=-16+i,y=4.88-i*.16
- for(const side of [-1,1])box(fixed,wood,-56+side*.65,y,z,.2,.44,1.04)
- box(fixed,0x54bfc4,-56,y,z,1.16,.16,1.05)
-}
+for(const {x,y,z,w,h,d,water} of flume())box(fixed,water?0x54bfc4:wood,x,y,z,w,h,d)
 for(const [x,y,z] of landscape.rice){
  mesh(fixed,'cone',0xbcd85b,x,y+.36,z,.42,.86,.42)
 }
@@ -716,7 +713,7 @@ function frame(dt){
  const offset=area===31&&trailSidebar.matches ? (.36*innerWidth-72)*h/innerHeight : 0
  Object.assign(camera,{left:-a*h-offset,right:a*h-offset,top:h,bottom:-h})
  const elevation=190+Math.min(zoom,2)*90
- let distance=area===0&&goalAngle===0?177:area===38?(islandWalking?165:80):area===37&&scanMode===12?165:area===37&&scanMode>=7?45:area===35?125:area===34?87:250
+ let distance=area===0&&goalAngle===0?177:area===38?(islandWalking?165:80+235*Math.max(0,Math.min(1,(.6-zoom)/.36))):area===37&&scanMode===12?165:area===37&&scanMode>=7?45:area===35?125:area===34?87:250
  // Shorten the horizontal camera offset when a nearby ridge blocks the walker.
  if(area===31||(area===34&&zoom<2)||(area===38&&islandWalking)){
   for(let d=.75;d<=62;d+=.5){
@@ -1595,6 +1592,11 @@ function refresh(){
    button('Road overview',enterIslandTrial)
   }else{
    if(industry.cargo)tip='Carrying '+industry.cargo.toLowerCase()+' · Walk to Rim to unload'
+   button('Flume crossing',()=>{
+    dest.set(-53.5,3,-12)
+    goalZoom=.24
+    goalAngle=1.14
+   })
    button('Loop via Rim',()=>startIslandWalk(1,loopHike))
    button('Loop via stairs',()=>startIslandWalk(-1,loopHike))
    button('Eastern detour to Rim',()=>startDetour(1))

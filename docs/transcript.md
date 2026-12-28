@@ -647,3 +647,9 @@ See the [lab report](lab.md) for the results and design proposals.
 **Paul** — “push it. and continue with the next backlog item. lets do the saving and restoring of the island state like you suggested.”
 
 **Assistant** (progress and outcome paraphrased) — Pushed road and pedestrian work at 188294f and confirmed it on GitHub. Prioritized island persistence ahead of mountain crossings. Added browser autosave and a separate checkpoint. Explained terrain replay, Undo and local storage limits. Verified food, sculpting and Fern across reload and Reset in development and the release build. Checked malformed data and failed writes separately. Prepared the save feature for a local commit.
+
+## 2026-12-28 · Mountain crossings
+
+**Paul** — “push it. and continue with the next backlog item. lets do the mountain road crossings and cart clearance.. you are doing great. just love the art”
+
+**Assistant** (paraphrased) — Confirmed the save commit on GitHub. Compared original and trial paths against supports and found eight conflicts only on the original climb. Moved the flume and raised it after the walking check found a shortfall. Confirmed all 18 loaded runs and both walking profiles clear the span. Added a Flume crossing view, kept freight paused and recorded shared traffic as the next experiment.

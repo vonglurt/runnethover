@@ -1,6 +1,9 @@
 # Resume here
 
-**Next — Shared mountain road crossings (P1, proposed).** Locate the first conflict between a cart support and a walking route. Compare clearances before changing the playable mountain. Timer paused.
+**Next — Shared mountain traffic (P1, proposed).** In the island trial, hold a loaded cart at High pass while a walker enters the switchbacks. Measure separation through the refuge and the Rim before enabling live freight. Timer paused.
+
+- [x] Locate eight support conflicts on the original climb and verify the trial deck walk and approaches clear the posts (97).
+- [x] Share the flume geometry with the renderer and check driver, cargo and walker clearance. All 18 loaded runs clear the revised span (97).
 
 - [x] Resume island state and restore a manual checkpoint after Reset. Verified sculpt Undo, food and Fern in Chrome (96).
 - [ ] P2 · Open two tabs and verify a stale autosave cannot overwrite newer progress. Confirm recovery after reloading.
@@ -22,7 +25,6 @@
 - [ ] P2 · Ease the one-step east bank between the village river and the Wind pass, and add a favicon.
 
 - [x] Watershed crossings. Four shared footbridges carry all 936 wet walk samples, the top paddy dikes are whole and the full suite passes again (89).
-- [ ] P2 · Share the flume dimensions with a check and compare its 2.45 clearance with cart and driver heights. Depends on the supported road decision.
 - [ ] P2 · Move the Mill gap sign off the south end of the footbridge deck.
 - [ ] P2 · Proposed by Paul on 2026-12-27: add a lava side shaft to the caldera. Decide first whether it is scenery, a heat source for the Rim foundry or a hazard. Keep Crater Lake, the spill to the rice terraces and the rim trail intact.
 - [x] Check freight crossings over both delta branches. Shared bridge geometry and sampled all three freight routes including shoulders (88).

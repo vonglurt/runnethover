@@ -1,3 +1,4 @@
+import {postWidth} from './supported-road.js'
 import * as T from 'three/webgpu'
 import {addStairs} from './stair-view.js'
 import {idx} from './terrain.js'
@@ -31,7 +32,7 @@ export function addFreightDeck(scene,model,fit,bypass,terrain=false,boardwalk=sc
   const y=(bypass??model).ground(x,z)
   box(x+.5,(y-5)/2,z+.5,1,y+5,1,fit.floor.has(idx(x,z))?0x996948:y>18?0x888576:0x76975a)
  }
- for(const {x,z,base,rise} of model.supports)box(x,base+rise/2,z,.15,rise,.15,0x613b24)
+ for(const {x,z,base,rise} of model.supports)box(x,base+rise/2,z,postWidth,rise,postWidth,0x613b24)
  const {path,supports,pad}=model.footing
  addStairs(scene,{path,supports})
  box(pad.x,pad.y,pad.z,1,.12,1,0xea568b)
