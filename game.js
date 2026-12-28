@@ -224,7 +224,8 @@ for(let i=0;i<6;i++){
  fruit.push(bunch)
 }
 const plaza=group(fixed,10,0,-3)
-disc(plaza,0x83ab52,0,.024,0,12,12)
+// The outer green stops short of the river, ten units east of the well.
+disc(plaza,0x83ab52,0,.024,0,9.6,9.6)
 disc(plaza,0xe9cc95,0,.05,0,8.65,8.65)
 disc(plaza,0x9dbc60,0,.065,0,7.15,7.15)
 disc(plaza,0xe6c594,0,.08,0,4.9,4.9)

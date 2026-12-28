@@ -1,4 +1,4 @@
-# Pearlight’s volcanic district
+# Caldera Keep’s volcanic district
 
 ![Island overview with the basin, mine portals and the southern approach](caldera-overview.png)
 

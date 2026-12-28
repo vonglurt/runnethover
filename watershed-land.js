@@ -10,11 +10,21 @@ const lake=channel(rivers[0],-66)
 export const shelfClearance=3.25
 // Reserved colours of open channel cells, shared with the crossing checks.
 export const channelColors=[0x289eaf,0x46beba]
+// Old town was built on the datum: the well, five houses, the green and its
+// paths all stand at zero. Hold the foothill back from this seat and let it
+// rise over the blend beyond (experiment 90).
+export const seat={a:[-8,-2],b:[10,-3],radius:10.5,blend:9}
+export function seatDistance(x,z){
+ const [ax,az]=seat.a,[bx,bz]=seat.b,ux=bx-ax,uz=bz-az
+ const t=min(1,max(0,((x-ax)*ux+(z-az)*uz)/(ux*ux+uz*uz)))
+ return hypot(x-ax-ux*t,z-az-uz*t)-seat.radius
+}
 const fork=[-24,17,-.5,2],mouth=[-86,57,-1,3]
 export const reaches=[
  [[lake.x,-66,18,2],[-101,-57,17,2],[-99,-46,15,1.8],[-108,-31,12,2.6],[-101,-18,10,1.7],[-106,-8,8,2],[-106,0,8,2]],
  [[-106,1,7,2],[-106,4,0,2],[-106,8,-.25,6],[-116,10,-.5,3],[-126,16,-.75,2],[-145,12,-1,3]],
- [[5,-80,32,3],[1,-67,23,2],[10,-53,16,2],[6,-40,11,2.5],[14,-28,6,2],[11,-17,2,2],[19,-8,0,2],[20,4,-.25,2],[21,13,-.25,2],[9,18,-.5,2.4],[-6,16,-.5,1.8],fork],
+ // East of the Old town seat, wide at the Pond bend span, then east of the fish pond.
+ [[5,-80,32,3],[1,-67,23,2],[10,-53,16,2],[6,-40,11,2.5],[14,-28,6,2],[17,-17,.25,1.7],[21.5,-8,0,1.5],[21.5,0,-.25,1.5],[20,4.5,-.25,2],[22,9,-.25,1.5],[22,12,-.25,1.5],[21,15.5,-.25,1.7],[10,19.5,-.5,2],[-6,16,-.5,1.8],fork],
  [fork,[-25,27,-.5,1.6],[-23,38,-.75,2],[-25,49,-.75,2],[-38,54,-.75,1.8],[-51,51,-.75,1.7],[-63,53,-1,2],mouth],
  [fork,[-36,15,-.5,1.5],[-49,18,-.5,1.5],[-62,20,-.5,2],[-64,33,-.75,2],[-61,45,-.75,1.8],[-66,53,-1,2],mouth],
  [mouth,[-98,60,-1,2],[-101,68,-1,2.3],[-112,78,-1,4]],
@@ -48,7 +58,7 @@ export function shapeLand({heights:h,reserve,idx,W,H,sea}){
   // Extend the windward shoulder below the rugged upper peaks.
   if(z<10&&z> -61){
    const west=ease((-x-74)/19)*ease((x+141)/22)
-   const middle=ease((x+15)/15)*ease((30-x)/12)
+   const middle=ease((x+15)/15)*ease((30-x)/12)*ease(seatDistance(x,z)/seat.blend)
    const foot=12*ease((7-z+3*sin(x*.2))/54)*max(west,middle)
    const spur=(8+6*ease(-z/46))*ease((27-abs(x+109+4*sin(z*.17)))/22)*ease((7-z)/10)
    h[i]=max(h[i],round(4*max(foot,spur)))
@@ -116,7 +126,10 @@ export function shapeLand({heights:h,reserve,idx,W,H,sea}){
    reserve[i]=channelColors[d< -1?0:1]
   }else{
    const bank=max(0,y+.25)
-   h[i]=round(h[i]+(bank*4-h[i])*ease(1-d/apron))
+   const level=round(h[i]+(bank*4-h[i])*ease(1-d/apron))
+   // A raised bank would bury the house lots at the edge of the seat.
+   if(level>h[i]&&seatDistance(i%W-W/2+.5,Math.floor(i/W)-H/2+.5)<0)continue
+   h[i]=level
    color[i]=y<=-1?0xe7cb90:0x739956
   }
  }

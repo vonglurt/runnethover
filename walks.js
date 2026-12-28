@@ -32,8 +32,9 @@ export function signPosition(id){
 // Timber spans over the watershed channels. The renderer draws the same
 // rectangles: local X follows the walk and the planks sit on the freight datum.
 export const footbridges=[
- // Six planks at Pond bend. A seventh met the slope of the Wind pass.
- {name:'Pond bend',x:20,z:4,length:6,yaw:-.32,width:3},
+ // Six planks at Pond bend, aligned with the Wind pass route. The river
+ // bends back west here, below the Boathouse (experiment 90).
+ {name:'Pond bend',x:20,z:4,length:6,yaw:-.345,width:3},
  {name:'Mill gap',x:-20,z:17,length:6,yaw:Math.PI/2,width:3},
  {name:'Paddy foot',x:-42,z:16,length:6,yaw:Math.PI/2,width:2.5},
  {name:'River bend',x:-58.72,z:18.62,length:9,yaw:-.398,width:1.8}

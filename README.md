@@ -1,6 +1,6 @@
 # Runneth Over · Festival of First Light
 
-## Play Pearlight Isle
+## Play Caldera Keep
 
 For seasonal watering, choose **Farm belt → Beans → Cistern → Use cistern → Start season**. A west storm arrives immediately and another follows 15 seconds later. The next cycle starts after 45 dry seconds. **Pause season** pauses automatic rain while crops and carts keep running. **Rain test → Dry reset** drains the tank and returns to manual rain.
 

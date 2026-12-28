@@ -76,8 +76,10 @@ for(let z=55;z<=89;z++)assert.equal(height(0,z),0)
 assert.equal(sculpt(34,89,1,6).length,0)
 assert.equal(sculpt(-34,89,1,6).length,0)
 assert.equal(sculpt(0,78,-1,6).length,0)
-// Measured in experiment 89. House lots stay off the reshaped ground.
-assert.deepEqual([unchanged,reshaped,cleared],[3397,2500,11])
+// Measured in experiment 89 as 3397, 2500 and 11. Experiment 90 held the
+// foothill off the Old town seat, which returned 380 cells to the survey.
+// House lots stay off the reshaped ground.
+assert.deepEqual([unchanged,reshaped,cleared],[3777,2120,11])
 for(const {x,z} of lots)assert.equal(shaped[idx(x,z)],0)
 console.log({gain,loss,water,unchanged,reshaped,cleared})
 

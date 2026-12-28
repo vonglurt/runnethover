@@ -591,3 +591,11 @@ See the [lab report](lab.md) for the results and design proposals.
 **Paul** (excerpt, spelling corrected) — “If it's a repo for Cargo, what's the style? Lowercase? No space? ... Yes, rename to runneth-over and push.”
 
 **Assistant** (paraphrased) — Renamed the crate, binary, on-screen title and GitHub repository to runneth-over. The full suite passed. Earlier lab reports and the local folder keep the old name.
+
+### 2026-12-27 · Old town seating
+
+**Paul** (spelling corrected) — “Continue with the next backlog item, old town seating. And the name Pearlight is taken. Let's use our secondary names for the island above.”
+
+**Paul** (spelling corrected, sent during the work) — “In the game: can it be built so that we have a working game on GitHub Pages? Create a folder and I can start the Pages deployment.”
+
+**Assistant** (paraphrased) — Surveyed Old town and found the well under 1 to 2.5 units of ground, three houses and the fish pond rim partly in the river, and 8 of 10 painted paths buried. Held the foothill off a level seat, moved the river east of the houses and the pond, refitted the Pond bend footbridge and added checks to the village test. The full suite and 12 browser walkthroughs pass. Renamed the island Caldera Keep on screen, the assistant's choice from the earlier list. Built the game into a `pages` folder with a workflow that publishes it, tested locally under a subpath. Committed and pushed. Turning Pages on is left to Paul.

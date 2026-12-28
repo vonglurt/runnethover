@@ -36,13 +36,18 @@ run: build
 compare: build
 	@for mode in wait offer take; do target/debug/runneth-over $$mode || exit 1; done
 
-.PHONY: play web
+.PHONY: play web pages
 node_modules/.ready: package-lock.json
 	npm ci --cache target/npm --no-audit --no-fund
 	touch $@
 web: node_modules/.ready
 	sh wasm.sh
 	node_modules/.bin/vite build
+# A copy that runs from any subpath, kept in the repository for GitHub Pages.
+pages: node_modules/.ready
+	sh wasm.sh
+	node_modules/.bin/vite build --base=./ --outDir pages --emptyOutDir
+	touch pages/.nojekyll
 play: web
 	node_modules/.bin/vite preview --host 127.0.0.1 --open
 

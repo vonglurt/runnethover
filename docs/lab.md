@@ -5972,3 +5972,132 @@ Walkers now cross every channel on a deck that the renderer and the walk model s
 [4] [Trial road earthworks](../mountain-freight.test.mjs)
 
 [5] [Experiment 87](#87--can-the-island-show-a-continuous-landscape-from-headwaters-to-sandbars) and [experiment 88](#88--do-the-cart-decks-cover-the-new-riverbeds)
+
+# 90 · Does Old town stand on its ground again, clear of the village river?
+
+Caldera Keep · 2026-12-27 · Baseline e9dacce
+
+*AI development record from terrain samples, test output and local game captures. Paul chose the task: "continue with the next backlog item, old town seating."*
+
+**Abstract—** Experiment 87 raised a foothill and cut a river through ground that Old town had always treated as the datum. A survey found the well under 1.00 to 2.50 units of ground, the Pottery and Bakehouse set in ground 2.00 to 4.00 high, three houses and the fish pond rim standing partly in open channel, and 8 of 10 painted path segments at least partly buried. The foothill is now held back from a level seat around the village, river banks no longer rise inside that seat, and the river runs east of the houses, widens at the Pond bend footbridge and passes east of the fish pond. All five house bases, the well, the path ring, the ten paths and the pond rim are level and dry, except 3 of 288 Boathouse samples that touch a 0.25 rise older than the watershed. `make test` exits 0 and 12 browser walkthroughs pass.
+
+**Index Terms—** village seat, foothill mask, river alignment, footbridge abutments, voxel terrain
+
+## I. Objective
+
+Backlog P1, Old town seating: compare each building base, the well and the painted paths with the ground beneath them. Success is zero buried path segments and every base within 0.25 of its ground, shown in one capture.
+
+## II. Equipment and materials
+
+| Item and version | Role | Relevant configuration |
+|---|---|---|
+| macOS, Darwin 25.6.0 | Host | Local checkout of e9dacce |
+| Node 26.15.1 | Terrain sampling and suites | `make test`, 27 Node suites plus `cargo test` |
+| Vite 7.3.8, Chrome, playwright-core 1.56.1 | Running game | Dev server on port 4189, 1440 × 860 |
+| Commit 7ff54e8 | Control terrain | Last commit before the watershed |
+| Commit d40f9c5 | Terrain of experiment 89 | Extracted with `git archive` |
+
+## III. Procedure
+
+### A. Measure before changing anything
+
+1. Sample the ground every 0.25 units under each house's grass apron, the well, the plaza discs, the ten painted paths, the orchard, the pasture, the spring and the fish pond. Run the same script on 7ff54e8 as the control. Table I gives the result.
+2. Read the renderer. The plaza, the houses, the well and every path west of x 20 are drawn at fixed heights near zero. The potter and the animals walk at zero. Old town never reads the terrain.
+
+Two causes followed from the land-shaping code. The foothill's middle lobe begins at z 7 and spans x −15 to 30, which covers the village. The river's control points at (19, −8) and (20, 4) put a channel four cells wide through the eastern houses. Lifting every Old town object onto sloping ground would have touched the potter's walk, the animals and the village test, so the land was corrected and the village left alone.
+
+### B. Change one condition at a time
+
+1. Define a seat as a capsule of radius 10.5 around the line from (−8, −2) to (10, −3). Multiply the middle lobe by a smooth step that is zero inside the seat and one 9 units beyond it. Re-survey.
+2. Move the river's two village control points east to x 21.5 and narrow the channel from half width 2 to 1.5. Re-survey.
+3. Skip the bank blend for cells inside the seat when it would raise them. This removed the 0.25 rise under the Pear cottage (43 samples) and the Weaver's loft (9 samples).
+4. Reduce the outer plaza green from radius 12 to 9.6. At 12 it covered 338 samples of open channel.
+5. Route the river south of the fish pond, whose rim reaches z 15.
+6. Refit the Pond bend footbridge. Table II lists the alignments tried.
+
+The footbridge decided the river's path. The walk on the Wind pass is grade-limited to one unit of rise per unit of travel, so a tall cell just beyond the east abutment lifts the walker while still over water. With a straight, narrow river at x 21.5 the hill stood 1.25 high one cell beyond the bank and the check failed. Bending the river back west below the Boathouse and widening it to half width 2 at the crossing reproduces the conditions of experiment 89 at that one place.
+
+### C. Record the result as tests
+
+1. Add Old town checks to `village.test.mjs`: every house base within 0 to 0.25 and dry, each porch walk at zero, the path ring of radius 8.65 at zero and dry, the outer green dry, all ten painted paths at zero across a 1.4 width, the potter's walk at zero, and the pond rim at zero and dry.
+2. Re-measure the height attribution in `terrain.test.mjs` and record the cause of the change.
+3. Run `make test`, then the browser walkthroughs against the dev server.
+
+## IV. Data and results
+
+**TABLE I. Ground under Old town features, sampled every 0.25 units**
+
+| Feature | Before watershed (7ff54e8) | Experiment 89 (d40f9c5) | Now |
+|---|---|---|---|
+| Pottery base, 208 samples | 0.00 | 2.00 to 3.25 | 0.00 |
+| Bakehouse base, 270 | 0.00 | 2.25 to 4.00 | 0.00 |
+| Weaver's loft base, 210 | 0.00 | 0.50 to 2.75, 9 in channel | 0.00 |
+| Pear cottage base, 221 | 0.00 | 0.00 to 2.00, 35 in channel | 0.00 |
+| Boathouse base, 288 | 0.00 to 0.75, 3 off datum | −0.25 to 1.25, 51 in channel | 0.00 to 0.25, 3 off datum |
+| Well, radius 2.6, 334 | 0.00 | 1.00 to 2.50 | 0.00 |
+| Path ring, radius 8.65, 3,751 | 0.00 | −0.25 to 3.75, 96 in channel | 0.00 |
+| Painted paths, 10 segments | All level | 8 at least partly buried | All level |
+| Fish pond rim, 2,880 | Level and dry | 197 in channel | Level and dry |
+
+**TABLE II. River and footbridge alignments**
+
+| River past the village | Footbridge | Result |
+|---|---|---|
+| x 19 to 20, half width 2 (experiment 89) | Center (20, 4), six planks | Three houses and the pond rim in channel |
+| x 21.5 straight, half width 1.5 | Center (21.5, 4.56), five planks | Passed until the river was moved off the pond; then the walker rose over water |
+| x 22 straight, half width 1.5 | Center (22, 4.74), five planks | Failed the walk check, and an old hill toe stood 1.25 to 1.50 high beside the Pear cottage |
+| x 21.5, then (20, 4.5) at half width 2, then x 22 past the pond | Center (20, 4), six planks, yaw −0.345 | Passed: 170 wet samples, margin 0.88, clearance 0.30 |
+
+**TABLE III. Clearances after the change**
+
+| Measure | Value | Test floor |
+|---|---|---|
+| Boathouse base to open channel | 0.57 | 0.50 |
+| Pear cottage base to open channel | 1.33 | — |
+| Weaver's loft base to open channel | 2.75 | — |
+| Fish pond sand rim to open channel | 0.53 | 0.50 |
+| Cells in the survey window matching the 8f84d90 survey | 3,777 (was 3,397) | Exact |
+| Cells in the window changed by shaping | 2,120 (was 2,500) | Exact |
+
+**TABLE IV. Suites**
+
+| Check | Result |
+|---|---|
+| Node suites | 27 of 27 pass |
+| `cargo test` | 16 pass |
+| Browser walkthroughs, dev server | 12 of 12 pass: walks, residents, inspection, orchard, grazing, care, runoff, freight, mountains, lake, drainage, waterline |
+| Browser walkthroughs, built copy under a subpath | 4 of 4 pass: walks, care, orchard, residents |
+
+![Old town with the village level around its well, whole footpaths, the river running east of the houses and a footbridge below the Boathouse](90-old-town.png)
+
+*Fig. 1. Old town on the working tree, same view as Fig. 2 of report 89. The well, the path ring and all five houses are visible and the river passes between the village and the Wind pass.*
+
+The only console error in every run is a 404 for `/favicon.ico`, which predates this work.
+
+## V. Discussion and limitations
+
+The seat restores the ground that Old town was built for. It does not make Old town follow terrain: the renderer still draws the village at fixed heights, so any later reshaping inside the seat would bury it again. The new test is the guard.
+
+The foothill now begins about 12 units north of the well and climbs over the 9-unit blend. The east bank of the river meets the Wind pass hill in one step, from 0.25 to 2.50 or more. Both are steeper than the land of experiment 87 at those places.
+
+The Boathouse stands 0.57 from open water and the pond rim 0.53. Nothing models flooding, so these gaps are geometric only. Three Boathouse samples still touch a 0.25 rise that was there before the watershed.
+
+Only Old town was surveyed. Every path west of x 20 is painted at the datum, and those outside the seat were not compared with their ground. Sampling is discrete at 0.25 units.
+
+Two things changed outside the experiment at Paul's direction. The island's displayed name is now Caldera Keep, because Pearlight was taken; the survey file keeps its name `pearlight-heights.csv`. A prebuilt copy of the game is in `pages/`, made by `make pages` with relative paths, and a workflow publishes that folder to GitHub Pages. It was tested locally under a subpath, not on GitHub. The folder is a build output and goes stale until `make pages` is run again.
+
+## VI. Conclusion and next experiment
+
+Old town meets the backlog criterion: no path segment is buried and every base is within 0.25 of its ground. Next, P1: survey every datum-painted path outside Old town against its ground, starting with the farm lanes at x −42 and z 9. Success is a count of buried samples per path and a decision for each: move the land, or draw the path on the terrain.
+
+## References
+
+[1] [Village seat and river reaches](../watershed-land.js)
+
+[2] [Old town seat checks](../village.test.mjs) and [height attribution](../terrain.test.mjs)
+
+[3] [Pond bend footbridge](../walks.js) and [crossing checks](../walks.test.mjs)
+
+[4] [Pages build target](../Makefile) and [publishing workflow](../.github/workflows/pages.yml)
+
+[5] [Experiment 89](#89--do-the-walking-routes-stay-on-land-or-on-a-deck-across-the-new-riverbeds)

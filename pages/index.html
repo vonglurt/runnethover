@@ -1,0 +1,93 @@
+<!doctype html><html lang="en">
+<script type="module" crossorigin src="./assets/index-DGte35pr.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Runneth Over · Caldera Keep</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;color:#163d38;background:#57bec7;font:14px system-ui}canvas{display:block;touch-action:none;cursor:grab}button{font:inherit;font-weight:600;color:inherit;background:#fff9e9;border:none;border-radius:22px;padding:10px 16px;cursor:pointer;box-shadow:0 3px 8px #12363220}button:hover{background:#ffe097}button:disabled{cursor:default;opacity:.58}button:focus-visible{outline:3px solid #fcaf45}header,nav,footer,aside,#perf{position:fixed;z-index:2}
+header{left:22px;top:22px;background:#fff9e9ed;border-radius:18px;padding:14px 22px}small{font:bold 10px system-ui;letter-spacing:3px;color:#47776c}h1{font:normal 33px Georgia;margin:2px 0;letter-spacing:-1px}aside{right:22px;top:22px;display:flex;gap:17px;background:#103c3be8;color:#fffbe8;padding:14px 20px;border-radius:32px}aside b{color:#ffdb81;font-size:17px}nav{right:22px;bottom:24px;display:grid;gap:6px}nav button{padding:8px 12px}footer{left:22px;bottom:24px;max-width:min(480px,calc(100vw - 145px));padding:17px 21px;background:#103c3bf5;color:ivory;border-radius:18px;box-shadow:0 8px 26px #00352f33}strong{font:normal 24px Georgia;color:#ffe5a1}p{min-height:41px;margin:6px 0;line-height:1.45}#actions{display:flex;gap:6px;flex-wrap:wrap}#actions button{margin-top:5px;padding:8px 13px;color:#153e37}#actions button:first-child{background:#ffda81}#perf{right:23px;top:79px;font-size:11px;color:#fff;background:#153e37bc;padding:5px 10px;border-radius:12px}
+.marker{position:fixed;transform:translate(-50%,-100%);padding:7px 14px;white-space:nowrap;box-shadow:0 4px 10px #00322a44}.marker:after{content:'';position:absolute;top:99%;left:50%;border:6px solid transparent;border-top-color:#fff9e9}
+@media(max-width:720px){header{top:10px;left:10px;padding:7px 13px}h1{font-size:23px}aside{top:78px;left:10px;right:auto;font-size:12px;padding:6px 12px;gap:10px}#perf{top:14px;right:8px}footer{bottom:10px;left:10px;padding:10px;max-width:calc(100vw - 96px);font-size:12px}nav{bottom:10px;right:7px;font-size:12px}.marker{font-size:11px;padding:5px 8px}strong{font-size:19px}}
+dialog{background:#123b3b;color:ivory;border:none;padding:16px;border-radius:18px}dialog::backdrop{background:#0a2225aa}#map{width:min(85vw,93vh);height:auto;cursor:crosshair;margin:12px 0}#coords{float:right}dialog button{color:#143935;padding:7px 15px}.inside>canvas{pointer-events:none}.inside nav button:not(#reset):not(#home){display:none}#villagePanel:not([hidden])+footer{display:none}
+#villagePanel{position:fixed;top:126px;left:22px;z-index:3;background:#fff9e9f7;border-radius:18px;width:min(350px,88vw);max-height:calc(100vh - 155px);overflow:auto;padding:18px 21px;box-shadow:0 6px 22px #163d3833}
+#villagePanel h2{font:normal 26px Georgia;margin:0 0 7px}
+#villagePanel div{padding:9px 0;border-top:1px solid #dcdac5;line-height:1.4}
+#villagePanel span{display:block;color:#436962;font-size:13px}
+#villagePanel button{background:#165650;color:white;margin:7px 5px 0 0}
+#villagePanel p{font-size:13px}
+@media(max-height:740px){#villagePanel{top:10px;max-height:95vh}}
+#raceHud,.racing #stock,.racing #perf,.racing header{display:none}
+.racing #raceHud{position:fixed;display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;top:16px;left:50%;transform:translateX(-50%);width:min(590px,94vw);border-radius:18px;padding:15px 22px;color:#fff8da;background:#103c3bf5;font-variant-numeric:tabular-nums;pointer-events:none}
+#raceHud progress{width:100%;height:12px;border:0;border-radius:6px;overflow:hidden;accent-color:#ffda81}
+#raceHud progress::-webkit-progress-bar{background:#537670}
+#raceHud progress::-webkit-progress-value{background:#ffda81}
+#raceHud #charge::-webkit-progress-value{background:#84e0c3}
+#raceHud span{font-size:13px}
+@media(max-width:550px){.racing #raceHud{gap:4px 12px;padding:10px 14px}#raceHud span{font-size:11px}}
+#lanternStudy{width:min(540px,96vw);padding:clamp(14px,4vw,30px);background:#103c3b;color:#fff9e9}
+#lanternStudy small{color:#90d6bd}
+#lanternStudy h2{font:normal clamp(23px,5vw,34px) Georgia;margin:5px 0 18px}
+#exitStudy{float:right}
+#lanternStudy button[aria-pressed=true]{background:#ffda81;box-shadow:inset 0 -3px #d99430}
+#lanternStudy p{min-height:0;margin:15px 0}
+#workDays{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+#workDays button{padding:8px 0}
+#lanternCounts{background:#082d2e;border-radius:13px;padding:12px;margin-bottom:16px}
+#lanternCounts>div{display:grid;grid-template-columns:22% auto 6%;align-items:center;gap:8px;height:50px}
+#lanternCounts>div>div{display:flex;justify-content:space-around;border-top:1px solid #80a89e}
+#lanternCounts i{width:9%;height:25px;border-radius:42%;background:#335453;margin-top:4px;border-block:3px solid #7d9387}
+#lanternCounts i.lit{background:radial-gradient(#ffef92,#fd9f29);border-color:#db7128;box-shadow:0 2px 14px #ffc85d55}
+#lanternCounts b{font-size:21px;color:#ffdb81}
+#ruleNote{color:#bce5d8;line-height:1.5}
+#storeTrial{background:#082d2e;border-radius:12px;padding:12px;margin-bottom:12px}
+#storeTrial h3{margin:0 0 8px;color:#ffda81}
+#storeTrial table{width:100%;font-size:clamp(11px,2.8vw,14px);text-align:center}
+#storeTrial th:first-child{text-align:left}
+#storeTrial td{padding:4px;color:#bce5d8;font-weight:700}
+#storeTrial #storeOutcome{margin:8px 0 0}
+#lanternStudy:has(#storeTrial:not([hidden])) :is(#mentorToggle,#lesson,#ruleNote){display:none}
+@media(max-height:500px) and (orientation:landscape){
+ .walking header{display:none}
+ .walking footer{left:8px;bottom:8px;width:36vw;max-height:calc(100vh - 16px);overflow:auto;padding:10px;font-size:12px}
+ .walking strong{font-size:19px}
+ .walking #actions button{margin:0;padding:10px}
+ .walking nav{right:8px;bottom:8px;font-size:12px}
+ #walkMap ol{columns:2;font-size:12px;line-height:1.5}
+}
+html:has(.walking){overflow:clip}
+.hiking>canvas{pointer-events:none}
+.hiking :is(#stock,#perf,#shape,#transport,#atlasBtn){display:none}
+#walkMap canvas{width:min(70vw,44vh);height:auto;cursor:default;border-radius:12px}
+#walkMap section{display:flex;align-items:center;gap:10px;margin:12px 0;flex-wrap:wrap}
+#walkMap ol{line-height:1.85;padding-left:26px;margin:0}
+#walkMap button{color:#153e37}
+@media(max-width:580px){#walkMap ol{columns:2;font-size:12px;line-height:1.6}#walkMap section{justify-content:center}}
+#mountainMap{width:min(94vw,660px,calc(104dvh - 108px));max-height:96dvh;padding:14px}
+#mountainMap canvas{width:100%;height:auto;border-radius:12px;margin:10px 0;cursor:default}
+#mountainMap form{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#mountainMap output{display:block;line-height:1.45}
+#mountainMap strong{font:600 18px system-ui}
+@media(max-height:500px) and (orientation:landscape){
+ #mountainMap[open]{display:grid;grid-template-columns:1fr 168px;gap:12px;width:min(94vw,calc(98dvh + 200px));align-items:center}
+ #mountainMap canvas{grid-area:1/1/3/2;margin:0}
+ #mountainMap form{flex-wrap:wrap;align-self:end}
+ #mountainMap output{align-self:start}
+ .hiking footer{max-height:calc(100dvh - 36px);overflow:auto}
+}
+</style>
+<header><small>RUNNETH OVER　 /　03</small><h1>Caldera Keep</h1></header>
+<aside id="stock"></aside><div id="perf">Starting…</div>
+<section id="raceHud" aria-label="Race progress">
+<b id="remaining"></b><b id="energy"></b>
+<progress aria-label="Course completed" id="runProgress" max="1"></progress><progress aria-label="Sprint energy" id="charge" max="100"></progress>
+<span id="lineHint"></span><span id="paceHint"></span>
+<span id="comparison"></span><span>Canter +4/s · Walk +10/s</span></section>
+<nav><button id="shape">Sculpt</button><button id="atlasBtn">Map</button><button id="transport">Routes</button><button id="home">Island</button><button id="plus" aria-label="Zoom in">＋</button><button id="minus" aria-label="Zoom out">−</button><button id="spin">Orbit ↻</button><button id="reset">Reset</button></nav>
+<section id="villagePanel" hidden aria-label="Village inspection"></section>
+<footer><strong id="title">Raising the island…</strong><p id="tip" aria-live="polite"></p><div id="actions"></div></footer>
+<dialog id="mountainMap" aria-label="Mountain trails">
+<form method="dialog"><strong>Mountain trails</strong><span>North ↑</span><button>Close</button></form>
+<canvas width="1280" height="1120" role="img"></canvas><output></output>
+</dialog>
+<dialog id="walkMap" aria-label="Island trails"><strong>Island trails</strong>　 North ↑
+<section><canvas width="800" height="832" aria-label="Red circle marks your location"></canvas><ol></ol></section>
+<form method="dialog">Red ring · You　 ✓ Visited　 <button>Back</button></form></dialog>
+<dialog id="atlas"><b>Height map · North ↑</b><span id="coords">Select land to travel</span><canvas id="map"></canvas>Contours every 5 units · Gold roads　<button id="csv">Save CSV</button> <button id="closeMap">Close</button></dialog></html>

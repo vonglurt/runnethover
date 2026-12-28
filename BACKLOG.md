@@ -1,6 +1,11 @@
 # Resume here
 
-**Next — Old town seating (P1, proposed).** Ground rose through the village in experiment 87. Compare each building base, the well and the painted paths with the ground beneath them. Done when no path segment is buried and every base sits within 0.25 of its ground, shown in one capture. Evidence so far: Fig. 2 of report 89. Timer paused.
+**Next — Datum-painted paths outside Old town (P1, proposed).** Every path west of x 20 is drawn at height zero. Compare each with its ground, starting with the farm lanes at x −42 and z 9. Done when each path has a count of buried samples and a decision: move the land or draw the path on the terrain. Timer paused.
+
+- [x] Old town seating. A level seat holds the foothill and river banks off the village, the river runs east of the houses and the fish pond, and new checks guard every base, path and rim (90).
+- [x] Island renamed Caldera Keep on screen on 2026-12-27 because Pearlight was taken. The survey file keeps its name.
+- [ ] Owner step · Turn on GitHub Pages with source “GitHub Actions”. The workflow publishes the prebuilt `pages/` folder. Run `make pages` and commit before each release. Pages makes the game public, and a private repository needs a paid GitHub plan for it.
+- [ ] P2 · Ease the one-step east bank between the village river and the Wind pass, and add a favicon.
 
 - [x] Watershed crossings. Four shared footbridges carry all 936 wet walk samples, the top paddy dikes are whole and the full suite passes again (89).
 - [ ] P2 · Share the flume dimensions with a check and compare its 2.45 clearance with cart and driver heights. Depends on the supported road decision.
