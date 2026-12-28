@@ -35,7 +35,7 @@ for(const r of routes)for(const start of [r.from,r.to]){
 }
 console.log(reached.size,'stops reached,',routes.length*2,'directed walks passed')
 
-import {idx,caldera,reserve,road,height} from './terrain.js'
+import {idx,caldera,reserve,road,height,heights,W,H} from './terrain.js'
 import {foundry,work,sites} from './geology.js'
 assert.equal(caldera.size,1257)
 for(const r of routes.filter(r=>r.kind==='mine')){
@@ -95,3 +95,77 @@ for(const dir of [1,-1]){
 const edits=sculpt(-20,-32,1,6)
 assert.ok(edits.length&&edits.every(([k])=>!stairCells.has(k)))
 undo()
+
+// Watershed crossings. A walker over open channel always stands on a
+// plank deck that both the renderer and the walk share.
+import {footbridges,footDeck} from './walks.js'
+import {freightBridges,deckTop,routes as cartRoutes,position} from './freight.js'
+import {channelColors,shelfClearance} from './watershed-land.js'
+import {landscape,trail} from './terrain.js'
+const open=new Set([...channelColors,0x329eba])
+const local=(b,x,z)=>{
+ const dx=x-b.x,dz=z-b.z,c=Math.cos(b.yaw),s=Math.sin(b.yaw)
+ return [dx*c-dz*s,dx*s+dz*c]
+}
+const spans=new Map(footbridges.map(b=>[b,{routes:new Set(),wet:0,reach:0,side:0,clear:Infinity}]))
+for(const r of routes)for(let d=0;d<=r.length;d+=.025){
+ const p=sample(r,d)
+ if(!open.has(reserve[idx(p.x,p.z)]))continue
+ const b=footDeck(p.x,p.z)
+ assert.ok(b,r.from+' to '+r.to+' enters open water at '+p.x.toFixed(2)+','+p.z.toFixed(2))
+ assert.ok(Math.abs(p.y-deckTop)<1e-9)
+ const [u,v]=local(b,p.x,p.z),span=spans.get(b)
+ span.routes.add(r.from+'-'+r.to)
+ span.wet++
+ span.reach=Math.max(span.reach,Math.abs(u))
+ span.side=Math.max(span.side,Math.abs(v))
+ span.clear=Math.min(span.clear,p.y-height(p.x,p.z))
+}
+const outside=(b,x,z)=>{
+ const [u,v]=local(b,x,z)
+ return Math.hypot(Math.max(0,Math.abs(u)-b.length/2),Math.max(0,Math.abs(v)-b.width/2))
+}
+for(const [b,span] of spans){
+ assert.ok(span.wet>0,b.name+' carries no walk')
+ // Planks reach land at both ends, the 0.425 half tread stays between the
+ // rails and the deck clears the bed.
+ const margin=b.length/2-span.reach
+ assert.ok(margin>=.75&&b.width/2-span.side>=.45&&span.clear>=.29)
+ for(const end of [-1,1]){
+  const x=b.x+end*b.length/2*Math.cos(b.yaw),z=b.z-end*b.length/2*Math.sin(b.yaw)
+  assert.ok(height(x,z)===0&&!open.has(reserve[idx(x,z)]),b.name+' abutment')
+ }
+ let gap=Infinity
+ for(let u=-1;u<=1;u+=.02)for(const v of [-1,1])for(const cart of freightBridges){
+  const x=b.x+u*b.length/2*Math.cos(b.yaw)+v*b.width/2*Math.sin(b.yaw)
+  const z=b.z-u*b.length/2*Math.sin(b.yaw)+v*b.width/2*Math.cos(b.yaw)
+  gap=Math.min(gap,outside(cart,x,z))
+ }
+ assert.ok(gap>=.75,b.name+' meets a cart deck')
+ console.log(b.name,[...span.routes].join(' '),{wet:span.wet,margin:+margin.toFixed(2),side:+span.side.toFixed(2),clear:span.clear,cartDeck:+gap.toFixed(2)})
+}
+// The falls trail leaves the south bank before the squash cart bridge.
+const falls=routes.find(r=>r.to==='falls'),squash=cartRoutes().find(r=>r.crop==='Squash')
+let nearest=Infinity
+for(let d=0;d<=squash.length;d+=.05){
+ squash.distance=d
+ const [x,z]=position(squash)
+ for(let e=12;e<=falls.length;e+=.05){
+  const p=sample(falls,e)
+  nearest=Math.min(nearest,Math.hypot(p.x-x,p.z-z))
+ }
+}
+assert.ok(nearest>=3)
+// No dike stands within the switchback shoulder, and every dike is
+// higher than the paddy it holds.
+const dike=0x999346,paddy=new Set([0x63b7a0,0x72c6ad])
+let dikes=0
+for(let i=0;i<reserve.length;i++){
+ if(reserve[i]!==dike)continue
+ dikes++
+ const x=i%W-W/2+.5,z=Math.floor(i/W)-H/2+.5
+ for(const [a,,b] of trail)assert.ok(Math.hypot(x-a,z-b)>=shelfClearance)
+ for(const j of [i-1,i+1,i-W,i+W])if(paddy.has(reserve[j]))assert.ok(heights[i]>heights[j])
+}
+assert.equal(landscape.rice.length,480)
+console.log('Falls trail to squash carts',nearest.toFixed(2),'dikes',dikes,'rice plants',landscape.rice.length)

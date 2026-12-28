@@ -41,16 +41,24 @@ assert.deepEqual(heights,initial)
 console.log('Brush sizes and smoothing passed',small,large,count)
 
 import {readFileSync} from 'node:fs'
-import {reserve,sea} from './terrain.js'
+import {reserve,sea,shaped} from './terrain.js'
 const baseline=readFileSync(new URL('./docs/pearlight-heights.csv',import.meta.url),'utf8').trim().split(/[,\n]/).map(Number)
 assert.equal(baseline.length,W*H)
-let unchanged=0,gain=0,loss=0,water=0
+// The watershed reshaped much of the surveyed window on purpose. Attribute
+// every difference: a cell matches the 8f84d90 survey, was changed by
+// shapeLand, or lost one of the seven oval paddy mounds retired in ea6a3b7.
+const retired=(x,z)=>[0,1,2,3,4,5,6].some(j=>Math.hypot((x+59.5-j*1.5)/(12.5-j*.5),(z+10.5-j*4.25)/3)<1)
+let unchanged=0,reshaped=0,cleared=0,gain=0,loss=0,water=0
 for(let i=0;i<W*H;i++){
  const z=Math.floor(i/W)-H/2
  const x=i%W-W/2
  if(z>=-27&&z<55&&x<10&&!(x< -90&&z<0)&&!(x>=-30&&z>=12)&&!(x< -54&&z>=20)&&(Math.hypot(x+.5+50,z+.5+57)>49||z> -9)){
-  assert.equal(heights[i],baseline[i]*4)
-  unchanged++
+  if(heights[i]===baseline[i]*4)unchanged++
+  else if(shaped[i])reshaped++
+  else{
+   assert.ok(retired(x,z)&&heights[i]<baseline[i]*4,'Unattributed height change at '+x+','+z)
+   cleared++
+  }
  }
  if(heights[i]>4*sea&&baseline[i]===sea)gain++
  if(heights[i]===4*sea&&baseline[i]>sea)loss++
@@ -68,7 +76,10 @@ for(let z=55;z<=89;z++)assert.equal(height(0,z),0)
 assert.equal(sculpt(34,89,1,6).length,0)
 assert.equal(sculpt(-34,89,1,6).length,0)
 assert.equal(sculpt(0,78,-1,6).length,0)
-console.log({gain,loss,water,unchanged})
+// Measured in experiment 89. House lots stay off the reshaped ground.
+assert.deepEqual([unchanged,reshaped,cleared],[3397,2500,11])
+for(const {x,z} of lots)assert.equal(shaped[idx(x,z)],0)
+console.log({gain,loss,water,unchanged,reshaped,cleared})
 
 import {sites,foundry,work} from './geology.js'
 import {outcrops,beds} from './terrain.js'

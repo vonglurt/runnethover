@@ -1,9 +1,15 @@
 import {channel,rivers} from './highlands.js'
+import {ascent} from './geology.js'
 const {min,max,abs,hypot,sin,cos,round}=Math
 const ease=t=>{t=min(1,max(0,t));return t*t*(3-2*t)}
 const lake=channel(rivers[0],-66)
 // Control points are x, south, surface level and half width. Keep grade
 // linear along each reach so a bend cannot introduce a local uphill step.
+// The trail blends its shoulder over 2.65 units. The supported road trial
+// still met one dike at 3.0 and cleared at 3.25 (experiment 89).
+export const shelfClearance=3.25
+// Reserved colours of open channel cells, shared with the crossing checks.
+export const channelColors=[0x289eaf,0x46beba]
 const fork=[-24,17,-.5,2],mouth=[-86,57,-1,3]
 export const reaches=[
  [[lake.x,-66,18,2],[-101,-57,17,2],[-99,-46,15,1.8],[-108,-31,12,2.6],[-101,-18,10,1.7],[-106,-8,8,2],[-106,0,8,2]],
@@ -61,6 +67,9 @@ export function shapeLand({heights:h,reserve,idx,W,H,sea}){
   }
  }
  // A single bowed hillside, benched at seven equal elevation intervals.
+ // The switchback shelf is graded later. Keep every dike clear of the
+ // tread, its blended shoulder and the surveyed cart deck beside it.
+ const shelf=ascent.filter(([x,,z])=>z> -13-shelfClearance&&x< -41+shelfClearance)
  const tier=new Uint8Array(h.length)
  for(let z=-13;z<17;z++)for(let x=-80;x< -41;x++){
   const i=idx(x,z),u=x+59-.26*z-2*sin(z*.21)
@@ -68,6 +77,7 @@ export function shapeLand({heights:h,reserve,idx,W,H,sea}){
   const width=15+2*cos(z*.33)-.018*z*z
   const band=Math.ceil((16-grade)/4)
   if(abs(u)>width||band<1||band>7)continue
+  if(shelf.some(([a,,b])=>hypot(x+.5-a,z+.5-b)<shelfClearance))continue
   tier[i]=band
   h[i]=2*band
  }
@@ -103,7 +113,7 @@ export function shapeLand({heights:h,reserve,idx,W,H,sea}){
  for(const [i,{d,y,apron}] of nearest){
   if(d<=0){
    h[i]=round(y*4)
-   reserve[i]=d< -1?0x289eaf:0x46beba
+   reserve[i]=channelColors[d< -1?0:1]
   }else{
    const bank=max(0,y+.25)
    h[i]=round(h[i]+(bank*4-h[i])*ease(1-d/apron))

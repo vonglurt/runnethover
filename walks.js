@@ -1,6 +1,7 @@
 import {cityShift,saddle,farmGap} from './divide.js'
 import {height,trail,minePaths} from './terrain.js'
 import {lakePoint,lakeLength} from './lake.js'
+import {deckTop} from './freight.js'
 
 // The two ends of an edge share a named stop. Either end can be the departure.
 export const stops={
@@ -28,6 +29,24 @@ export function signPosition(id){
  const [,x,z]=stops[id]
  return [x+.96,z+.46]
 }
+// Timber spans over the watershed channels. The renderer draws the same
+// rectangles: local X follows the walk and the planks sit on the freight datum.
+export const footbridges=[
+ // Six planks at Pond bend. A seventh met the slope of the Wind pass.
+ {name:'Pond bend',x:20,z:4,length:6,yaw:-.32,width:3},
+ {name:'Mill gap',x:-20,z:17,length:6,yaw:Math.PI/2,width:3},
+ {name:'Paddy foot',x:-42,z:16,length:6,yaw:Math.PI/2,width:2.5},
+ {name:'River bend',x:-58.72,z:18.62,length:9,yaw:-.398,width:1.8}
+]
+export function footDeck(x,z){
+ return footbridges.find(b=>{
+  const dx=x-b.x,dz=z-b.z,c=Math.cos(b.yaw),s=Math.sin(b.yaw)
+  return Math.abs(dx*c-dz*s)<=b.length/2&&Math.abs(dx*s+dz*c)<=b.width/2
+ })
+}
+// Cross at the paddy foot, follow the south bank, then leave it early so
+// the long span stays clear of the squash cart bridge.
+export const fallsTrail=[[-42,11],[-42,21],[-54,20.6],[-64,16.4],[-75,12],[-87,10]]
 const halfLake=Array.from({length:159},(_,i)=>{
  const {x,z}=lakePoint(lakeLength*(1-(i+1)/160)/2)
  return [x,z]
@@ -45,8 +64,8 @@ const links=[
  ['peak','quartz',minePaths[2].slice(1,-1),'mine'],
  ['spring','rice',[[-22.6,4],[-23.6,4],[-26,6.7],[-30,9]]],
  ['rice','fork',[[-36,3],[-38,-4]]],
- ['rice','falls',[[-38,15],[-42,20],[-55,21],[-65,18],[-75,12],[-87,10]]],
- ['rice','gap',[[-32,13],[-23,14],[-20,17]]],
+ ['rice','falls',fallsTrail],
+ ['rice','gap',[[-32,13],[-23,13],[-20,14]]],
  ['spring','gap',[[-22.6,4],[-23.6,4],[-24,10],[-20,15]]],
  ['gap','fields',[[-20,24]]],
  ['fields','sails',[[-20,46],[-20,61],[-25,64]],'boardwalk'],
@@ -100,6 +119,7 @@ function deck(x,z){
  // The existing spring bridge spans the creek. A raised boardwalk crosses the cape rim.
  if(z===4&&x>=-23.6&&x<=-15.1)return Math.min(.42,(-15.1-x)*.42,(x+23.6)*.42)
  if(x===-20&&z>=46&&z<=61)return Math.min(2.5,(z-46)*.44,(61-z)*.54)
+ if(footDeck(x,z))return deckTop
  return 0
 }
 function horizontal(r,d){
@@ -117,7 +137,7 @@ function horizontal(r,d){
 }
 function sampleGround(r,d){
  const {x,z}=horizontal(r,d)
- return height(x,z)
+ return footDeck(x,z)?deckTop:height(x,z)
 }
 // The protected switchbacks sometimes cross a taller voxel at a hairpin.
 // Bound the grade in both directions on a common 0.05 unit sampling grid.

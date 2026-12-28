@@ -549,3 +549,13 @@ See the [lab report](lab.md) for the results and design proposals.
 **Paul** — “SO. CAN YOU CONTINUE with backlog items. just one though.”
 
 **Assistant** (paraphrased) — Selected freight crossings only. Beans and squash each traverse about four units of channel. Wheat stays dry. Shared bridge dimensions and recorded the focused freight result. Other route checks remain queued.
+
+### 2026-12-27 · Watershed crossings (voice excerpt, spelling and punctuation corrected)
+
+**Paul** — “So we're in this project called God Mode right now, and we have a bunch of backlog items. Can you pick one backlog item to implement, and also talk me through what you do ... because we like to write lab reports and talk about it. So describe, please, the process.”
+
+**Assistant** (paraphrased) — Chose the item at the top of the backlog, Watershed crossings. Ran the deferred suites first and found four failing. Surveyed all 19 walking routes and found five crossings over open channel with no deck in the walk model, plus four dike cells of the top paddy cut by the switchback. Added four footbridges shared by the renderer and the walk, rerouted the falls and Mill gap trails, and kept the terraces 3.25 units from the switchback. Re-measured three stale figures and recorded the cause of each. The full suite and eight browser walkthroughs pass. Reported that Old town ground rose in experiment 87 and proposed that as the next item. Nothing was committed.
+
+**Paul** — “Commit, and is the backlog done?”
+
+**Assistant** (paraphrased) — Committed report 89 and its changes to local main without pushing. Answered that the backlog is not done: the Watershed crossings item is, and the open items remain, with Old town seating proposed next.

@@ -5833,3 +5833,142 @@ Freight support passed the focused check. Walking deck heights remain the next P
 ## References
 
 [1] [Freight sampling](../freight.test.mjs) and [bridge dimensions](../freight.js)
+
+# 89 · Do the walking routes stay on land or on a deck across the new riverbeds?
+
+Pearlight Isle · 2026-12-27 · Baseline d40f9c5
+
+*AI development record from route samples, test output and local game captures. Paul chose the task by asking for one backlog item with the process explained.*
+
+**Abstract—** The watershed of experiment 87 left four test suites failing and no walking check. A survey of all 19 routes at 0.05 spacing found five route crossings over open channel with no deck in the walk model: one walker waded at −0.25 and four stood at the datum over a −0.5 bed. The trail carve had also cut four dike cells of the top paddy from 3.75 to as low as 1.25. Four shared footbridge rectangles now serve both the renderer and the walk, two trails were rerouted, and the terraces keep 3.25 units from the switchback. All 27 Node suites, the Rust tests and eight browser walkthroughs pass. Three stale assertions were re-measured and documented instead of bending the land back. Old town ground rose in experiment 87 and still needs its own check.
+
+**Index Terms—** footbridges, route sampling, terrace dikes, regression baselines, voxel terrain
+
+## I. Objective
+
+Backlog P1, Watershed crossings: compare ground and deck heights on walking routes, check the upper flume, the switchbacks and both Willow directions, and reconcile the old flat-ground and historical height assertions with the new riverbeds. Success means that no sampled walker position is over open channel without a deck, every dike stands above its paddy, and `make test` exits 0 with each changed expectation explained.
+
+## II. Equipment and materials
+
+| Item and version | Role | Relevant configuration |
+|---|---|---|
+| macOS, Darwin 25.6.0 | Host | Local checkout, no remote |
+| Node 26.15.1 | Route sampling and suites | `make test`, 27 Node suites plus `cargo test` |
+| Vite 7.3.8, Chrome, playwright-core 1.56.1 | Running game | Dev server on port 4189, 1440 × 860 |
+| Commit 7ff54e8 | Control terrain | Last commit before the watershed, extracted with `git archive` |
+| [Height survey](pearlight-heights.csv) | Historical baseline | 352 × 272 cells from 8f84d90 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. In the repository root on d40f9c5, run 14 terrain and route suites one at a time with `node NAME.test.mjs`. Four failed: `walks`, `terrain`, `mountain-staging` and `mountain-freight`. The other ten passed.
+2. Sample every walking route every 0.05 units with `sample(route,d)` and list each run where the ground is below zero or the cell carries a channel color. Table I gives the result.
+
+The walk model takes a walker's height as the larger of the ground and a deck, and the deck defaults to zero. That default held four walkers at the datum above water, so the old test saw only the fifth, who waded. The stair foundation near High pass also reads below zero (40 cells, all from experiment 51). Those are dry and intended, so the rule to enforce is about open channel, not about every low cell.
+
+3. Recompute the terrace outline and compare each cell with its design level. Of 739 terrace cells, 4 were off level, all dike cells of step 7 at x −55 to −53, z −13 and −12. The switchback is carved after the terraces and does not respect reserved cells. Two dikes stood at or below the paddy they hold.
+4. Print the five cells that block the two road trials. All carry the dike color `0x999346` on rows −12 and −13.
+
+Each failure therefore needed its own verdict. For the routes the terrain was right and the walk model was incomplete. For the top paddy the terrain was wrong. The historical figures remained to be judged.
+
+### B. Change one condition at a time
+
+5. **Footbridges.** Add `footbridges` and `footDeck` to [walks.js](../walks.js) and draw the same list in [game.js](../game.js), as experiment 88 did for freight. The deck top is the freight datum, 0.05. Route profiles sample the deck where one exists.
+6. **Routes.** Move the last bend of Rice terraces → Mill gap to (−20, 14) so it joins the bank before the span. Send the falls trail over the existing farm span at (−42, 16). A character map showed paddy dike on row 16 and water on row 17, so there is no north bank to follow and the trail must cross again at the river bend.
+7. A first span on the old alignment touched the squash cart bridge (gap 0.00 at four alignments and three deck sizes). A search over the two bend vertices kept 1,241 valid alignments. The shortest with at least 0.75 of separation uses vertices (−54, 20.6) and (−64, 16.4): a 9 × 1.8 span centered at (−58.72, 18.62).
+8. **Terraces.** Skip terrace cells within `shelfClearance` of the switchback in [watershed-land.js](../watershed-land.js). Table II records the sweep that set the value to 3.25.
+9. The new abutment rule failed once: the seventh plank of the Pond bend span, drawn since experiment 87, ended where the Wind pass slope stands at 0.75. The span is now six planks long with both ends at the datum.
+
+With the routes and dikes corrected, two suites still failed. Both compared the present land with figures recorded on earlier land, so the next question was what had changed underneath them.
+
+### C. Reconcile the recorded figures
+
+10. Compare the trial road earthworks on 7ff54e8 and on the working tree. Fourteen of 344 floor cells changed, all on row −12, where a 2.75 bench stood before the watershed. Cuts are identical. Fill rose from 87 cells and 32 units to 90 cells and 45.25 units. The assertion in [mountain-freight.test.mjs](../mountain-freight.test.mjs) now records both.
+11. Export `shaped` from [terrain.js](../terrain.js), marking cells whose height `shapeLand` changed. The historical window in [terrain.test.mjs](../terrain.test.mjs) now attributes each of its 5,908 cells: 3,397 match the survey, 2,500 were reshaped and 11 fit neither class. Tracing those 11 through three checkouts showed that ea6a3b7 deleted the loop that built seven oval paddy mounds. The test names that removal and rejects any other difference.
+
+### D. Verify
+
+12. Run `make test`. Start `node_modules/.bin/vite --host 127.0.0.1 --port 4189 --strictPort` and run eight walkthroughs with `GAME_URL=http://127.0.0.1:4189 node NAME.browser.mjs`: walks, freight, mountains, mine-walk, mountain-map, island-road, quartz-collection and eastern-walk.
+13. In the game choose Trails → Spring bridge → Rice terraces → Beacon falls, set Brisk pace, pause after 6.6 seconds and capture. Stop the server afterward. No reset is needed because nothing is saved.
+
+## IV. Results
+
+**TABLE I. Walking routes over open channel at 0.05 spacing, before the change**
+
+| Route | From → to (x, z) | Wet samples | Bed | Walker height |
+|---|---|---:|---:|---:|
+| Pond bend → Wind pass | (18.0, 3.3) → (22.0, 4.7) | 85 | −0.25 | −0.25 |
+| Rice terraces → Beacon falls | (−37.8, 14.0) → (−39.6, 17.0) | 70 | −0.5 | 0 |
+| Rice terraces → Beacon falls | (−58.4, 20.0) → (−63.0, 18.6) | 97 | −0.5 | 0 |
+| Rice terraces → Mill gap | (−22.0, 15.0) → (−20.0, 19.0) | 95 | −0.5 | 0 |
+| Spring bridge → Mill gap | (−20.2, 15.0) → (−20.0, 19.0) | 80 | −0.5 | 0 |
+
+The other 14 routes, including the switchbacks, the three mine ledges, the boardwalk and the Willow Lake shore, had no wet samples.
+
+**TABLE II. Terrace clearance from the switchback**
+
+| Clearance | Terrace cells | Rice plants | Dikes not above paddy | Blocked cells, through road | Blocked cells, first trial |
+|---:|---:|---:|---:|---:|---:|
+| 0 (d40f9c5) | 739 | 489 | 2 | 5 | 7 |
+| 2.65 | 735 | 487 | 0 | 1 | 3 |
+| 3.00 | 732 | 485 | 0 | 1 | 3 |
+| **3.25** | **727** | **480** | **0** | **0** | **2** |
+| 3.50 | 724 | 477 | 0 | 0 | 2 |
+
+The recorded values for the two trials were 0 and 2. The trail blends its shoulder over 2.65 units, which restores the dikes. The wider trial deck needs 3.25.
+
+**TABLE III. Footbridges after the change, 0.025 spacing [1]**
+
+| Span | Routes | Wet samples | Deck past water | Off center | Deck above bed | Gap to cart deck |
+|---|---|---:|---:|---:|---:|---:|
+| Pond bend | Pond bend ↔ Wind pass | 170 | 0.88 | 0.05 | 0.30 | 43.42 |
+| Mill gap | Rice ↔ gap, Spring ↔ gap | 321 | 1.00 | 0.18 | 0.55 | 5.41 |
+| Paddy foot | Rice ↔ falls | 160 | 1.00 | 0.00 | 0.55 | 13.72 |
+| River bend | Rice ↔ falls | 285 | 0.94 | 0.00 | 0.55 | 0.82 |
+
+All 936 wet samples stand on a deck. The falls trail grew from 66.85 to 68.84 units. Its closest approach to the squash cart centerline rose from 2.44 to 3.15. The 38 directed walks still finish with no step above 0.35.
+
+**TABLE IV. Suites**
+
+| Check | Before | After |
+|---|---|---|
+| Node suites | 4 of 14 sampled failed | 27 of 27 pass |
+| `cargo test` | Not run in 87 or 88 | 16 pass |
+| Browser walkthroughs | Not run | 8 of 8 pass, no page errors |
+
+![A walker paused on the new River bend footbridge with the squash cart bridge at lower left and intact paddy dikes behind](89-crossings.png)
+
+*Fig. 1. Rice terraces → Beacon falls, paused 39 units from the falls. A strip of bank separates the footbridge from the cart deck.*
+
+The flume was checked by arithmetic from its drawn dimensions, since it exists only in the renderer. Its lowest side rail passes 2.45 above the switchback tread at (−56.7, −13.6). The pack check uses 1.075 above the feet. Both ends rest on ground.
+
+## V. Discussion and limitations
+
+The three verdicts differ and the record should keep them apart. Five crossings were missing decks. One paddy was breached. Three recorded figures described land that had since changed on purpose. Re-measuring those figures is defensible only because each difference was traced to a cause: 14 cells to the lost bench and 11 cells to the retired ovals.
+
+The terrace clearance leaves cleared cells at natural ground. The terraces are a mound on flat land, and d40f9c5 already had datum cells between the trail ramp and the dikes on row −11. The change widens that gap by one row. Raising those cells instead would put walls beside the tread and change the cart sweep counts, which still match their recorded values.
+
+Sampling is discrete. A deck is a rectangle with no rail collision. The flume clearance is not an automated check, and cart and driver heights were not compared with it. The sign at Mill gap stands at the south end of the deck. Terrace storage and channel flow remain unmodeled.
+
+![Old town with stepped ground rising through the village and footpaths broken into fragments](89-old-town.png)
+
+*Fig. 2. Old town on the working tree. This ground was raised in experiment 87 and was not changed here.*
+
+One observation falls outside this experiment. In the box x −16 to 12, z −12 to 12, 382 of 725 cells differ from the survey, and the Old town and Pond bend stops rose from 0 to 0.25. Fig. 2 shows footpaths painted at the datum disappearing under the raised ground and houses meeting stepped slopes. The 80 East city lots are untouched: the new test asserts that none stands on reshaped ground.
+
+## VI. Conclusion and next experiment
+
+Walkers now cross every channel on a deck that the renderer and the walk model share, and the regression suite is green for the first time since the watershed. Next, P1 Old town seating: compare each Old town building base, the well and the painted paths with the ground beneath them. Success is zero buried path segments and every base within 0.25 of its ground, shown in one capture.
+
+## References
+
+[1] [Walk routes and footbridges](../walks.js) and [crossing checks](../walks.test.mjs)
+
+[2] [Terrace clearance and channel colors](../watershed-land.js)
+
+[3] [Height attribution](../terrain.test.mjs) and [shaping footprint](../terrain.js)
+
+[4] [Trial road earthworks](../mountain-freight.test.mjs)
+
+[5] [Experiment 87](#87--can-the-island-show-a-continuous-landscape-from-headwaters-to-sandbars) and [experiment 88](#88--do-the-cart-decks-cover-the-new-riverbeds)

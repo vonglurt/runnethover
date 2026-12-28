@@ -521,12 +521,18 @@ function crossing(x,z,length,yaw,width){
  }
  for(const side of [-1,1])box(span,wood,0,.76,side*width/2,length,.14,.15)
 }
-crossing(20,4,7,-.32,3)
-for(const b of freightBridges)crossing(b.x,b.z,b.length,b.yaw,b.width)
-crossing(-20,17,6,pi/2,3)
-crossing(-42,16,6,pi/2,2.5)
+for(const b of [...freightBridges,...hike.footbridges])crossing(b.x,b.z,b.length,b.yaw,b.width)
 lane([[-42,9],[-36,3],[-39,-11]],1.72)
-lane([[-37,9],[-38,15],[-42,20],[-55,21],[-65,18],[-75,12],[-87,10],[-94,8]],1.4)
+{
+ // Paint the tread the walker follows and leave the plank spans bare.
+ const trailhead=hike.routes.find(r=>r.to==='falls')
+ const n=Math.ceil(trailhead.length/1.2)
+ const at=i=>hike.sample(trailhead,trailhead.length*i/n)
+ for(let i=0;i<n;i++){
+  const a=at(i),b=at(i+1)
+  if(!hike.footDeck((a.x+b.x)/2,(a.z+b.z)/2))path(a.x,a.z,b.x,b.z,1.4)
+ }
+}
 path(-42,25.4,-42,9);path(-42,9,-21,9)
 let lines=routes()
 const [bayX,bayZ]=position({...lines[1],distance:lines[1].length-bayDistance})

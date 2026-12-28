@@ -1,7 +1,10 @@
 # Resume here
 
-**Next — Watershed crossings (P1, deferred).** Compare ground and deck heights on walking routes. Check the upper flume, switchbacks and both Willow directions. Reconcile old flat-ground and historical height assertions with the new riverbeds. Timer paused.
+**Next — Old town seating (P1, proposed).** Ground rose through the village in experiment 87. Compare each building base, the well and the painted paths with the ground beneath them. Done when no path segment is buried and every base sits within 0.25 of its ground, shown in one capture. Evidence so far: Fig. 2 of report 89. Timer paused.
 
+- [x] Watershed crossings. Four shared footbridges carry all 936 wet walk samples, the top paddy dikes are whole and the full suite passes again (89).
+- [ ] P2 · Share the flume dimensions with a check and compare its 2.45 clearance with cart and driver heights. Depends on the supported road decision.
+- [ ] P2 · Move the Mill gap sign off the south end of the footbridge deck.
 - [x] Check freight crossings over both delta branches. Shared bridge geometry and sampled all three freight routes including shoulders (88).
 - [x] Render the western feeder, contour paddies, farm delta and extended southern sandbar in the Watershed view (87, visual only).
 - [ ] P2 · Connect seasonal flood extent and paddy storage to measured inflow. Keep the current surface animation distinct from water accounting.

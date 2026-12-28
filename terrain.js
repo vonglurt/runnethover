@@ -67,7 +67,10 @@ for(let i=0;i<heights.length;i++){
  }
  heights[i]=Math.round(4*y)
 }
+const unshaped=heights.slice()
 export const landscape=shapeLand({heights,reserve,idx,W,H,sea})
+// Record the watershed footprint so later checks can attribute each change.
+export const shaped=heights.map((h,i)=>+(h!==unshaped[i]))
 // Cut level foundations into the slope. The street can still follow the grade.
 export const pads=[...lots.map(({x,z,yaw})=>({x,z,yaw,w:1.2,d:1.15})),
  ...civic.slice(0,6).map(([,x,z])=>({x,z:z-1,yaw:0,w:3.6,d:2.4}))]

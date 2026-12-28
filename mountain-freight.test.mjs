@@ -54,7 +54,10 @@ const revised=alignment(true)
 const works=earthworks(revised)
 assert.equal(works.blocked.size,0)
 assert.equal(works.floor.size,344)
-assert.deepEqual([works.cut,works.fill,works.removed,works.added],[169,87,82.75,32])
+// The watershed removed the 2.75 bench south of the first leg. Fourteen
+// floor cells on row -12 now start lower, so fill rose from 87 cells and
+// 32 units (7ff54e8) while every cut stayed the same (experiment 89).
+assert.deepEqual([works.cut,works.fill,works.removed,works.added],[169,90,82.75,45.25])
 assert.deepEqual(works.scans.map(s=>s.count),[[0,0,0,1988],[0,0,0,1991]])
 for(const path of [revised,[...revised].reverse()]){
  assert.ok(surveyClimb(path,contact).every(s=>s.score<=1))
