@@ -6317,3 +6317,77 @@ Keep the new landings. Compare resident foot positions with the revised street s
 [1] [Street layout](../streets.js) and [landing grading](../terrain.js)
 
 [2] [Transition survey](../streets.test.mjs) and [controls](../index.html)
+
+# 94 · Can residents hold a foot on the paving while the cape gains a tidal shore?
+
+Runneth Over · 2026-12-28 · Baseline f469454
+
+*AI development record from Paul’s footing and beach request, simulation traces and local browser captures.*
+
+**Abstract—** The old figures followed ground height with a bobbing coat. The revised figures hold a stance foot on the upper surface through each step. All 71,680 sampled poses passed contact checks. The new shore adds 626 land cells and 11 tidal pools outside the protected courses.
+
+**Index Terms—** foot placement, instanced animation, tidal pools, dune terrain
+
+## I. Objective
+
+Keep planted soles on the visible street across all five neighborhoods. Add a dune belt and shallow rock basins while preserving both Willow Lake race directions.
+
+## II. Equipment and materials
+
+| Item | Role |
+|---|---|
+| Node and Three.js | Terrain, slab contacts and rendered figure transforms |
+| Vite and Chrome at 1440 × 900 | Local release walkthrough |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Push the previous revision and verify GitHub main at f469454. Reconstruct the former lower coat center against the highest street surface, using 112 phases per resident and a 0.01-unit tolerance. The coat is a proxy because the old figures had no shoes.
+2. A first direct foot placement left a reach over two units near a Firehouse ledge. Search nearby arcs on the same street to reduce leg extension.
+
+### B. Change
+
+3. Index terrain, paving, well plazas and steps. Keep one sole fixed while lifting the other over the surface [1]. Render legs and shoes as instanced geometry.
+4. Extend the cape beyond reserved cells. Add wind-shaped dune ridges, grass, rocks and water moving between −0.85 and −0.47 units. Close low rim cells found at the coast [2].
+
+### C. Verify
+
+5. Run `for f in street-walk beaches streets terrain walks residents riding lake oval; do node "$f.test.mjs" || exit 1; done` and `make pages`. Sample 16 midpoints per stance to avoid ambiguity at the exact change of feet. Check low and high tide against all orthogonal pool boundaries.
+6. Serve the release at /pages/. Open East city → Firehouse, then Island → South cape → Tide pools → Willow Lake → Grass oval.
+
+## IV. Results
+
+**TABLE I. Old coat center and new foot contact samples**
+
+| District | Below grade | Above grade | New poses passed |
+|---|---:|---:|---:|
+| Firehouse | 2683 | 578 | 14336 |
+| Courthouse | 2280 | 840 | 14336 |
+| Library | 2643 | 614 | 14336 |
+| Museum | 2351 | 775 | 14336 |
+| Police station | 2518 | 675 | 14336 |
+
+All nine focused suites passed. Both Willow directions completed their gates in 35.27 simulated seconds each. The 11 basins cover 396 cells. Chrome reported no page errors.
+
+![Residents around the Firehouse](94-feet.png)
+
+*Fig. 1. Firehouse neighborhood. The numerical contact traces provide the evidence for the soles.*
+
+![Rock pools, dune ridges and grass below the Willow Lake pier](94-tide.png)
+
+*Fig. 2. The western group of pools at the southern cape.*
+
+## V. Discussion and limitations
+
+The old coat and new soles are different contact models. The checks establish sampled support, with an independent paving scan at each stance. They do not prove collision-free movement between residents or smooth motion at every frame. The tide is a local 48-second animation with no sediment transport or exchange with the irrigation simulation. The build retained its large-chunk warning.
+
+## VI. Conclusion and next experiment
+
+Keep the revised footing and coast. Measure how closely residents pass each other on the adjusted arcs, starting with Firehouse turns.
+
+## References
+
+[1] [Street gait](../street-walk.js) and [cycle checks](../street-walk.test.mjs)
+
+[2] [Shore generator](../beaches.js) and [pool checks](../beaches.test.mjs)

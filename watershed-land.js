@@ -1,3 +1,4 @@
+import {beaches} from './beaches.js'
 import {channel,rivers} from './highlands.js'
 import {ascent} from './geology.js'
 const {min,max,abs,hypot,sin,cos,round}=Math
@@ -133,5 +134,6 @@ export function shapeLand({heights:h,reserve,idx,W,H,sea}){
    color[i]=y<=-1?0xe7cb90:0x739956
   }
  }
- return {rice,color,flows}
+ const beach=beaches({heights:h,reserve,idx,color,sea})
+ return {rice,color,flows,beach}
 }

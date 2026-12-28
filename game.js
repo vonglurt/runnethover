@@ -1,3 +1,5 @@
+import {tide} from './beaches.js'
+import {people,pose as streetPose,sole} from './street-walk.js'
 import {cityRoads,paving,plazas} from './streets.js'
 import {westernPaths} from './western-paths.js'
 import {easternWalk} from './eastern-walk.js'
@@ -50,7 +52,7 @@ import {resident,practice,stride} from './residents.js'
 import {bakehouse} from './bakehouse.js'
 import {doorPaths,pads,landscape,surface,waterline,height,trail,coastScale,sculpt,undo,changes,W,H} from './terrain.js'
 import {columns,atlas,updateDepth} from './atlas.js'
-import {civic,street,lots} from './districts.js'
+import {civic,lots} from './districts.js'
 import {freightBridges,deckTop,fields,bayDistance,depotX,depotBuildingX,barnOffset,routes,position,fleetStep} from './freight.js'
 import {homes} from './village.js'
 import {school,swim,shoreline} from './swimming.js'
@@ -551,23 +553,61 @@ for(const [i,line] of lines.entries()){
 box(fixed,0xe7b865,depotBuildingX,1.62,20,4,3.24,4)
 box(fixed,0x285650,depotBuildingX,3.37,20,4.6,.48,4.5)
 box(fixed,wood,depotBuildingX+2,1.16,20,.18,2.3,2.7)
-const walkers=lots.length*2,dummy=new T.Object3D()
-const crowd=(g,color)=>{
- const m=new T.InstancedMesh(geo[g],new T.MeshStandardMaterial({color}),walkers)
+// The rock basins retain water at low tide. One shared vertical offset
+// moves the shallow surfaces without changing terrain or race physics.
+const {water:poolCells,rocks,grass}=landscape.beach
+const saltwater=group(land,0,0,0)
+const poolSheet=new T.InstancedMesh(geo.box,new T.MeshStandardMaterial({roughness:.3}),poolCells.length)
+const poolMatrix=new T.Object3D()
+for(const [j,[x,z,d]] of poolCells.entries()){
+ poolMatrix.position.set(x,-.02,z)
+ poolMatrix.scale.set(1,.04,1)
+ poolMatrix.updateMatrix()
+ poolSheet.setMatrixAt(j,poolMatrix.matrix)
+ poolSheet.setColorAt(j,new T.Color(d<.6?0x269da7:d<.84?0x42b8b0:0x78d4bb))
+}
+saltwater.add(poolSheet)
+for(const [x,y,z,g] of rocks){
+ mesh(fixed,'gem',g>.65?0x66594e:0x99846b,x,y+.16,z,.7+g,.45+g*.76,.68+g*.4)
+}
+for(const [x,y,z] of grass){
+ for(let j=-1;j<=1;j++){
+  mesh(fixed,'cone',j?0xb0a54c:0x839149,x+j*.2,y+.29,z,.22,.78+.2*sin(x+j),.23).rotation.z=.24+j*.26
+ }
+}
+const walkers=people.length,dummy=new T.Object3D()
+const crowd=(g,color,count=walkers)=>{
+ const m=new T.InstancedMesh(geo[g],new T.MeshStandardMaterial({color}),count)
  m.frustumCulled=false;land.add(m);return m
 }
 const coats=crowd('cone',0xffffff),faces=crowd('ball',0xefbd8d)
 for(let i=0;i<walkers;i++)coats.setColorAt(i,new T.Color([0x365775,0xb25233,0x347864,0xed992c][i%4]))
+const shoes=crowd('disk',0x493126,2*walkers),trousers=crowd('disk',0x344247,2*walkers)
+const up=new T.Vector3(0,1,0),legAxis=new T.Vector3()
+function placeFoot(index,foot,p){
+ dummy.position.set(foot.x,foot.y+.047,foot.z)
+ dummy.scale.set(sole*2,.094,sole*2)
+ dummy.quaternion.identity()
+ dummy.updateMatrix();shoes.setMatrixAt(index,dummy.matrix)
+ legAxis.set(p.x-foot.x,p.hem+.075-foot.y,p.z-foot.z)
+ dummy.position.addScaledVector(legAxis,.5)
+ dummy.scale.set(.116,legAxis.length(),.116)
+ dummy.quaternion.setFromUnitVectors(up,legAxis.normalize())
+ dummy.updateMatrix();trousers.setMatrixAt(index,dummy.matrix)
+}
 function animateTown(t){
+ saltwater.position.y=tide(t)
  spray.forEach((m,i)=>{const q=(t*1.05+i/22)%1;m.position.y=8.14-7.93*q*q;m.position.z=1.98+q*3.15})
  for(let i=0;i<walkers;i++){
-  const lot=lots[i>>1],phase=t*(.52+i%5*.04)+i*1.3
-  const [x,z]=street(lot.i,lot.a+.26*sin(phase),i%2?.31:-.31)
-  dummy.position.set(x,height(x,z)+.73+.045*sin(phase*14),z)
-  dummy.scale.set(.84,1.36,.76);dummy.updateMatrix();coats.setMatrixAt(i,dummy.matrix)
-  dummy.position.y+=.59;dummy.scale.set(.51,.56,.51);dummy.updateMatrix();faces.setMatrixAt(i,dummy.matrix)
+  const p=streetPose(people[i],t*(.52+i%5*.04)+i*1.3)
+  placeFoot(i*2,p.left,p)
+  placeFoot(i*2+1,p.right,p)
+  dummy.quaternion.identity()
+  dummy.position.set(p.x,p.hem+.56,p.z)
+  dummy.scale.set(.66,1.12,.64);dummy.updateMatrix();coats.setMatrixAt(i,dummy.matrix)
+  dummy.position.y+=.53;dummy.scale.set(.51,.56,.51);dummy.updateMatrix();faces.setMatrixAt(i,dummy.matrix)
  }
- coats.instanceMatrix.needsUpdate=faces.instanceMatrix.needsUpdate=true
+ for(const batch of [coats,faces,shoes,trousers])batch.instanceMatrix.needsUpdate=true
  bayPad.visible=lines[1].bay
  lines.forEach((r,i)=>{
   const [x,z]=position(r),cart=carts[i]
@@ -1956,7 +1996,7 @@ function refresh(){
   break
  }
  case 27:
-  tip=['The central trail links Willow Lake to the grass oval.','Follow the sandy bank around the lake.','A level track surrounds the striped infield.','Visit Fern in the practice ring.'][stopIndex]
+  tip=['The central trail links Willow Lake to the grass oval.','Follow the sandy bank around the lake.','A level track surrounds the striped infield.','Visit Fern in the practice ring.','Watch the saltwater rise among the rocks below the dune grass.'][stopIndex]
   if(stopIndex===3)button('Stable',enterStable)
   stops.forEach(([label],i)=>{if(i!==stopIndex)button(label,()=>visitCape(i))})
   go(0);break
@@ -2160,6 +2200,7 @@ canvas.onpointerup=e=>{
  places.forEach(([,x,z],i)=>{const r=Math.hypot(point.x-x,point.z-z);if(i&&r<d){best=i;d=r}})
  if(surface(point.x,point.z)>6&&!(best>=14&&best<=20&&d<7.6))survey(point.x,surface(point.x,point.z),point.z)
  else if(d<7.6)focus(best)
+ else if(point.z>=119&&Math.abs(point.x)<76)visitCape(4)
  else if(cape(point.x,point.z))visitCape(point.x< -5?1:point.x>10?2:3)
  else if(Math.hypot(point.x/140,point.z/104)<1){area=0;dest.set(point.x,height(point.x,point.z),point.z);goalZoom=.37}
  }

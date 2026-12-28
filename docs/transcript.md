@@ -625,3 +625,9 @@ See the [lab report](lab.md) for the results and design proposals.
 **Paul** — “push it. and continue with the next backlog item. check where the building entrances meet the streets, starting with the firehouse..  fix the UI. the font is too big in the interface, we need to have thie interface game centric, not ui centric.”
 
 **Assistant** (paraphrased) — Confirmed 2c92d83 on GitHub. Located a low corner at the Firehouse, then surveyed the full width of all 86 eastern entrances. Added landings and stone wings, corrected covered paving, reduced the interface and checked its visibility controls in desktop and phone views. The local build passed.
+
+### 2026-12-28 · Footing and the southern shore
+
+**Paul** — “push it. and continue with the next backlog item. check the residents feet against the streets and fix any floating or clipping., again. maybe expand the beaches, make dunes and tidal pools.”
+
+**Assistant** (paraphrased) — Confirmed f469454 on GitHub. The street residents used bobbing coats without separate feet. Added planted shoes and turned residents away from abrupt ledges. Sampled 71,680 poses. Expanded the cape, closed gaps in the rock rims and checked both Willow directions and the local Tide pools view.

@@ -1,7 +1,10 @@
 # Resume here
 
-**Next — Resident footing (P1, proposed).** Compare resident feet with the raised street slabs at the Firehouse and four other neighborhood loops. Count visible clipping and floating through one cycle. Timer paused.
+**Next — Pedestrian spacing (P1, proposed).** Compare nearest body distances at the Firehouse and on the other four loops through a full stride and return. Identify shared turning points before changing routes. Timer paused.
 
+- [x] Plant residents' feet on the rendered paving. Verified one cycle across five neighborhoods, including turns and landings (94).
+- [x] Expand the beach outside the race corridors. Add dune grass, rock rims and 11 tidal pools with a South cape viewpoint (94).
+- [ ] P2 · Check foot motion at slow speed on a physical device. Watch for sudden vertical changes at raised slab edges.
 - [x] Checked 86 street joins across both edges, graded the Firehouse apron and matched street and plaza paving (93).
 - [x] Compact game interface, hide controls with H or the eye, desktop and phone viewport checks (93).
 - [ ] P2 · Try the compact controls on a physical phone. Check label reachability, navigation and text scaling.
