@@ -1,7 +1,7 @@
 import {crater,refill} from './crater.js'
 import * as T from 'three/webgpu'
 import {channel,humidity,watershed,weatherStep} from './highlands.js'
-import {height,caldera,idx,waterline,setLakeStorage,W,H,tint} from './terrain.js'
+import {landscape,reserve,height,caldera,idx,waterline,setLakeStorage,W,H,tint} from './terrain.js'
 
 export function mountainWeather(land){
  const canvas=document.createElement('canvas')
@@ -42,6 +42,8 @@ export function mountainWeather(land){
   sheet.position.y=waterline-.001
  }
  syncLake()
+ const currents=markers(landscape.flows.length*28,0xd5ffff,.66)
+ let drift=0
  const lake=markers(44,0xc0ffff,.56)
  const systems=state.basins.map(({r,clouds})=>{
   const mist=new T.SpriteMaterial({map:texture,transparent:true,depthWrite:false})
@@ -61,6 +63,17 @@ export function mountainWeather(land){
   refill(pool,humidity(state),dt)
   syncLake()
   const t=state.time
+  drift=(drift+dt*(.025+.032*Math.min(2,state.basins[0].out)))%1
+  landscape.flows.forEach((points,k)=>{
+   for(let n=0;n<28;n++){
+    const [u,z]=points[Math.floor(((drift+n/28)%1)*points.length)]
+    const x=u+.7*Math.sin(n*17)
+    const c=reserve[idx(x,z)]
+    const visible=c===0x289eaf||c===0x46beba
+    put(currents,k*28+n,x,height(x,z)+.04,z,visible?.52:0,.035,.12)
+   }
+  })
+  currents.instanceMatrix.needsUpdate=true
   for(let i=0;i<lake.count;i++){
    const x=-50+Math.sin(i*17.3)*15,z=-57+Math.cos(i*4.3)*14+(t*.54+i)%4-2
    put(lake,i,x,waterline+.035,z,caldera.has(idx(x,z))&&height(x,z)<waterline?.78+.52*Math.sin(i+t):0,.025,.09)
@@ -95,5 +108,5 @@ export function mountainWeather(land){
    for(const m of [rain,flow,water])m.instanceMatrix.needsUpdate=true
   })
  }
- return {tick,get pool(){return pool},get state(){return state},reset(){pool=crater();syncLake();state=watershed(height);systems.forEach(s=>s.phase=0)}}
+ return {tick,get pool(){return pool},get state(){return state},reset(){drift=0;pool=crater();syncLake();state=watershed(height);systems.forEach(s=>s.phase=0)}}
 }

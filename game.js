@@ -46,7 +46,7 @@ import {stops,cape} from './cape.js'
 import {stable,stableState,act as horseAct,tick as horseTick,options} from './stable.js'
 import {resident,practice,stride} from './residents.js'
 import {bakehouse} from './bakehouse.js'
-import {surface,waterline,height,trail,coastScale,sculpt,undo,changes,W,H} from './terrain.js'
+import {landscape,surface,waterline,height,trail,coastScale,sculpt,undo,changes,W,H} from './terrain.js'
 import {columns,atlas,updateDepth} from './atlas.js'
 import {civic,street,lots} from './districts.js'
 import {fields,bayDistance,depotX,depotBuildingX,barnOffset,routes,position,fleetStep} from './freight.js'
@@ -481,18 +481,53 @@ for(let j=0;j<5;j++)disc(bluff,j%2?0xb54832:cream,0,9+j*2,0,5-j*.48,5-j*.48,2)
 disc(bluff,timber,0,18.1,0,4.6,4.6,.55)
 disc(bluff,0xffd769,0,19.32,0,2.7,2.7,2)
 mesh(bluff,'cone',0xa32d21,0,21.23,0,5.2,2,5.2)
-disc(bluff,0x3ca8b7,4,.15,11,20,12)
-disc(bluff,0x58c5c5,4,8.09,3,5,5)
-for(let i=0;i<4;i++)box(bluff,0x55d7db,4,7.08-i*2,5+i*.86,3.6,2.34,2.1)
-const spray=Array.from({length:22},(_,i)=>ball(land,0xddffff,-107+(i%7)*.48,0,3.8,.35,.33,.37))
-for(let j=0;j<7;j++){
- const x=-59+j*1.5,z=-10+j*4.25,y=(6-j)*.44
- disc(fixed,0x88663b,x,y*.5,z,25-j,6,y+.35)
- disc(fixed,0x58b8b2,x,y+.2,z,23-j,5.12)
- for(let m=-9;m<=9;m++)for(let k=-1;k<=1;k++)if(Math.hypot(m/((23-j)/2),k/2.5)<.94)
- mesh(fixed,'cone',0xaec753,x+m,y+.67,z+k,.62,1.19,.62)
+for(let j=0;j<12;j++){
+ const a=j*pi/6
+ box(bluff,timber,2*cos(a),18.76,2*sin(a),.13,1.25,.13)
 }
-lane([[-42,9],[-36,3],[-39,-11],[-52,-17],[-74,-11],[-98,-2]],1.72)
+for(let i=0;i<5;i++){
+ box(bluff,0x55d7db,4,7.2-i*1.65,4.6+i*.87,3.8,1.94,1.9)
+ box(bluff,0xc1eeeb,4,8.16-i*1.65,5.36+i*.87,3.86,.08,.34)
+}
+// Clumps on the outer bends leave gaps for the freight roads.
+for(const [x,z] of [[-96,-20],[-94,-18],[-112,-14],[-116,-12],[-99,6],[-119,6],
+ [6,-24],[7,-20],[17,-13],[20,-12],[24,10],[-69,39],[-68,41],[-58,37],
+ [-75,53],[-78,52],[-98,55],[-96,54],[-94,67],[-96,68],[-104,60]]){
+ const y=height(x,z)
+ if(y<0)continue
+ const size=1.4+.52*sin(x+z)
+ box(fixed,timber,x,y+1,z,.34,2,.34)
+ mesh(fixed,'gem',0x438358,x,y+1.8,z,size*2,size*1.9,size*2)
+ mesh(fixed,'gem',0x78a54b,x+.32,y+2.6,z,size*1.5,size*1.42,size*1.5)
+}
+const spray=Array.from({length:22},(_,i)=>ball(land,0xddffff,-107+(i%7)*.48,0,3.8,.35,.33,.37))
+// Timber flume carries the lowest upper bench across the switchback.
+for(let i=0;i<9;i++){
+ const z=-16+i,y=4.88-i*.16
+ for(const side of [-1,1])box(fixed,wood,-56+side*.65,y,z,.2,.44,1.04)
+ box(fixed,0x54bfc4,-56,y,z,1.16,.16,1.05)
+}
+for(const [x,y,z] of landscape.rice){
+ mesh(fixed,'cone',0xbcd85b,x,y+.36,z,.42,.86,.42)
+}
+// The water stays below the cart deck. Align railings with each approach.
+function crossing(x,z,length,yaw,width){
+ const span=group(fixed,x,0,z)
+ span.rotation.y=yaw
+ for(let i=0;i<length;i++){
+  const u=i-(length-1)/2
+  box(span,i%2?0xb8814b:0xcb945c,u,-.08,0,.985,.26,width)
+  if(i%3===0)for(const side of [-1,1])box(span,timber,u,.08,side*width/2,.21,1.6,.21)
+ }
+ for(const side of [-1,1])box(span,wood,0,.76,side*width/2,length,.14,.15)
+}
+crossing(20,4,7,-.32,3)
+crossing(-63,22.6,9,.06,3.6)
+crossing(-25,26.9,7,-.1,3.6)
+crossing(-20,17,6,pi/2,3)
+crossing(-42,16,6,pi/2,2.5)
+lane([[-42,9],[-36,3],[-39,-11]],1.72)
+lane([[-37,9],[-38,15],[-42,20],[-55,21],[-65,18],[-75,12],[-87,10],[-94,8]],1.4)
 path(-42,25.4,-42,9);path(-42,9,-21,9)
 let lines=routes()
 const [bayX,bayZ]=position({...lines[1],distance:lines[1].length-bayDistance})
@@ -517,11 +552,13 @@ for(const [i,line] of lines.entries()){
  }
  for(let j=0;j<4;j++){
   const field=group(fixed,x+(j%2?8:-8),0,j<2?34:44)
-  box(field,0x966539,0,.06,0,12.8,.13,8.45)
+
   for(let k=0;k<10;k++){
    const u=k*1.23-5.55
-   box(field,c,u,.28,0,.94,.46,8.15)
-   for(let m=0;m<8;m++)mesh(field,'gem',c,u,.56,m-3.5,.86,.72,.86)
+   const bend=.68*sin(.32*u+j+x)
+   box(field,0x966539,u,.06,bend,1.25,.13,8.45)
+   box(field,c,u,.28,bend,.94,.46,8.15)
+   for(let m=0;m<8;m++)mesh(field,'gem',c,u,.56,bend+m-3.5,.86,.72,.86)
   }
  }
  const barn=group(fixed,x+barnOffset,0,29)
@@ -665,7 +702,7 @@ function frame(dt){
  const offset=area===31&&trailSidebar.matches ? (.36*innerWidth-72)*h/innerHeight : 0
  Object.assign(camera,{left:-a*h-offset,right:a*h-offset,top:h,bottom:-h})
  const elevation=190+Math.min(zoom,2)*90
- let distance=area===38?(islandWalking?165:80):area===37&&scanMode===12?165:area===37&&scanMode>=7?45:area===35?125:area===34?87:250
+ let distance=area===0&&goalAngle===0?177:area===38?(islandWalking?165:80):area===37&&scanMode===12?165:area===37&&scanMode>=7?45:area===35?125:area===34?87:250
  // Shorten the horizontal camera offset when a nearby ridge blocks the walker.
  if(area===31||(area===34&&zoom<2)||(area===38&&islandWalking)){
   for(let d=.75;d<=62;d+=.5){
@@ -1967,6 +2004,7 @@ function refresh(){
  case 0:
  $('title').textContent='A harvest to share'
  tip='85 homes · 160 city residents · 12 fields. Scroll to zoom, drag to pan, right-drag to orbit.'
+ button('Watershed',()=>{dest.set(-12,4,25);goalAngle=0;goalZoom=Math.max(4.62,171/Math.max(24*innerWidth/innerHeight,35))})
  go(6);go(7);go(9);go(3);button('South cape',()=>visitCape(0));button('Trails',()=>{focus(0);area=31;zoom=goalZoom=.26});button('Caldera',()=>focus(8));button('Mountains',()=>visitRange(-1));button('Divide',divideView);break
  case 1:
  tip=ripe+' of 6 trees ripe. Pick pears for Billy’s neighbors or feed the fish. One tree ripens every 12 seconds.'

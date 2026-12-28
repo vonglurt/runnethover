@@ -5709,3 +5709,66 @@ Paul supplied the overhead game view and requested an annotated terrain study. T
 *Concept figure. Generated paintover of Paul's screenshot. The channels, receding rock faces and settlement positions are illustrative. The game terrain is unchanged.*
 
 The paddy stack still looks too regular. Trace individual level curves in the height map, vary shelf widths and show the feeder ditch reaching the highest field. Check that each outlet is lower than its inlet before setting field boundaries.
+
+# 87 · Can the island show a continuous landscape from headwaters to sandbars?
+
+Pearlight Isle · 2026-12-27 · Concept baseline 7ff54e8
+
+*AI development record from Paul’s terrain direction, source changes and local game captures.*
+
+**Abstract—** A western feeder, seven lower paddies and two delta outlets now appear in the playable overview. Extending the southern shoal and raising the viewing angle exposed more of the coast. The capture documents appearance only.
+
+**Index Terms—** voxel terrain, contour terraces, river delta, coastal relief
+
+## I. Objective
+
+Make the falls, village, farms and coast readable together while retaining the race layouts.
+
+## II. Equipment and materials
+
+| Item | Use |
+|---|---|
+| Vite, Chrome, Playwright | Local game capture at 1680 × 1040 |
+| Terrain generator and concept [1], [2] | Compare relief and channel placement |
+
+## III. Procedure
+
+### A. Baseline
+
+1. Compare the isolated pool and oval paddies in the supplied view with the proposed catchments.
+
+### B. Change
+
+2. Grade foothills and redistribute quarter blocks over three passes on selected slopes.
+3. Cut curved reaches, step the lower paddies and add crossings. Extend the southwest fan and southern spit.
+
+### C. Verify
+
+4. Open the local game on port 4173, choose Watershed and capture the rendered overview. Defer automated checks at Paul’s request.
+
+## IV. Results
+
+**TABLE I. Visible changes**
+
+| Condition | Observation | Evidence |
+|---|---|---|
+| First render | Farm branches met the shoreline almost immediately | Development observation |
+| Revised terrain | Two outlets cross sand west of Willow. A longer beach wraps both loops. | Fig. 1 |
+
+![Playable Watershed overview with terraced hillside, western falls, farm outlets and southern spit](87-watershed.png)
+
+*Fig. 1. North faces up. The southern beach extends inside the existing grid.*
+
+## V. Discussion and limitations
+
+Surface marks respond to western outflow. The new channels and flume do not simulate conserved discharge or seasonal flooding. The historic height comparison and flat freight assumptions may conflict with cut channels under raised decks. No regression suite was run.
+
+## VI. Conclusion and next experiment
+
+The overview shows the proposed geography. P1 Watershed crossings should compare deck clearance and route continuity in both directions before treating transport as verified.
+
+## References
+
+[1] [Terrain shaping](../watershed-land.js)
+
+[2] [Watershed concept](watershed-concept.png)

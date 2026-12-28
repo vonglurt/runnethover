@@ -1,6 +1,9 @@
 # Resume here
 
-**Next proposed experiment — Island relief and drainage (P1).** Compare copied elevation profiles before altering the playable island. Smooth the broad slopes and move loose material downhill. Preserve fine ridges, valley floors and the caldera rim. Check the transition from highlands through midlands to grassland and farm. Leave the timer paused.
+**Next — Watershed crossings (P1, deferred).** Compare ground and deck heights on all freight and walking routes. Check the upper flume, switchbacks and both Willow directions. Reconcile old flat-ground and historical height assertions with the new riverbeds. Timer paused.
+
+- [x] Render the western feeder, contour paddies, farm delta and extended southern sandbar in the Watershed view (87, visual only).
+- [ ] P2 · Connect seasonal flood extent and paddy storage to measured inflow. Keep the current surface animation distinct from water accounting.
 
 - [ ] P1 · Test different base elevations on opposite sides of the north–south divide. Compare cross sections, preserved relief and the southern sand apron. Keep settlements, mine access and both lake race directions usable.
 - [ ] P1 · Trace a northern river between Old Town and the eastern city to a southern outlet. Check continuous downhill flow, village crossings, paddies and bridges before moving buildings.

@@ -525,3 +525,21 @@ See the [lab report](lab.md) for the results and design proposals.
 **Paul** (voice notes, paraphrased) — Asked for western mountain water feeding Beacon Falls, a more prominent lighthouse overlooking the water, rice terraces following contours and farms in a flood delta. Supplied an overhead screenshot for an annotated artistic assessment.
 
 **Assistant** (paraphrased) — Produced a watershed concept showing the western stream, lighthouse, village river and delta. The next refinement would vary the terrace outlines and show the upper irrigation inlet. No game terrain changed.
+
+### 2026-12-27 · Watershed implementation (voice excerpts paraphrased, audio omitted)
+
+**Paul** — Asked how to launch the game and whether the illustrated watershed could be generated.
+
+**Assistant** — Restored the local server and distinguished the concept from the playable island.
+
+**Paul** — Approved implementing the terrain. Asked about a commit and push, then explained the project name was unsettled.
+
+**Assistant** — Confirmed the local project had no remote. Kept it unpublished and committed the concept separately.
+
+**Paul** — Prioritize rapid development and record further tests for later.
+
+**Assistant** — Added the stream, village river, terraces and farm channels. The first overview showed little room at the mouths. Extended the delta and added a flume.
+
+**Paul** — The island looks compressed north to south. Extend the southern sandbar.
+
+**Assistant** — Extended the beach below both courses and showed the more overhead Watershed view. Deferred route and water checks.

@@ -1,0 +1,114 @@
+import {channel,rivers} from './highlands.js'
+const {min,max,abs,hypot,sin,cos,round}=Math
+const ease=t=>{t=min(1,max(0,t));return t*t*(3-2*t)}
+const lake=channel(rivers[0],-66)
+// Control points are x, south, surface level and half width. Keep grade
+// linear along each reach so a bend cannot introduce a local uphill step.
+const fork=[-24,17,-.5,2],mouth=[-86,57,-1,3]
+export const reaches=[
+ [[lake.x,-66,18,2],[-101,-57,17,2],[-99,-46,15,1.8],[-108,-31,12,2.6],[-101,-18,10,1.7],[-106,-8,8,2],[-106,0,8,2]],
+ [[-106,1,7,2],[-106,4,0,2],[-106,8,-.25,6],[-116,10,-.5,3],[-126,16,-.75,2],[-145,12,-1,3]],
+ [[5,-80,32,3],[1,-67,23,2],[10,-53,16,2],[6,-40,11,2.5],[14,-28,6,2],[11,-17,2,2],[19,-8,0,2],[20,4,-.25,2],[21,13,-.25,2],[9,18,-.5,2.4],[-6,16,-.5,1.8],fork],
+ [fork,[-25,27,-.5,1.6],[-23,38,-.75,2],[-25,49,-.75,2],[-38,54,-.75,1.8],[-51,51,-.75,1.7],[-63,53,-1,2],mouth],
+ [fork,[-36,15,-.5,1.5],[-49,18,-.5,1.5],[-62,20,-.5,2],[-64,33,-.75,2],[-61,45,-.75,1.8],[-66,53,-1,2],mouth],
+ [mouth,[-98,60,-1,2],[-101,68,-1,2.3],[-112,78,-1,4]],
+ [mouth,[-91,64,-1,2],[-87,71,-1,2],[-96,87,-1,3]]
+]
+export function shapeLand({heights:h,reserve,idx,W,H,sea}){
+ const color=new Uint32Array(h.length),rice=[],flows=[]
+ const eligible=new Uint8Array(h.length)
+ for(let i=0;i<h.length;i++){
+  const x=i%W-W/2+.5,z=Math.floor(i/W)-H/2+.5
+  if(reserve[i])continue
+  // A hooked spit broadens the cape beyond the two protected loops.
+  if(z>106&&x> -86&&x<76){
+   const beach=131+2.4*cos(.09*x+1)+.85*sin(.24*x)-.016*max(0,abs(x+6)-38)**2-z
+   const hook=4.6-hypot((x+61)/3,z-125-3*sin(.13*x))
+   const depth=max(beach,hook)
+   if(depth>0){
+    h[i]=max(h[i],depth<2?-3:depth<4?-1:round(3*ease((depth-4)/5)*(.5+.5*sin(.3*x+z))))
+    if(depth<9+2*sin(x*.22))color[i]=depth<2?0xf6dfa6:0xe9c77e
+   }
+  }
+  // Sediment accumulates beyond the old shore, outside the horse cape.
+  if(x< -82&&z>47){
+   const fan=hypot((x+91)/22,(z-58)/20)+.06*sin(.43*x+.35*z)+.04*cos(.55*z)
+   if(fan<1){
+    h[i]=max(h[i],fan<.62?0:-2)
+    color[i]=fan<.65?0x9db65f:0xe9cd93
+   }
+  }
+  if(h[i]<=sea*4)continue
+  // Extend the windward shoulder below the rugged upper peaks.
+  if(z<10&&z> -61){
+   const west=ease((-x-74)/19)*ease((x+141)/22)
+   const middle=ease((x+15)/15)*ease((30-x)/12)
+   const foot=12*ease((7-z+3*sin(x*.2))/54)*max(west,middle)
+   const spur=(8+6*ease(-z/46))*ease((27-abs(x+109+4*sin(z*.17)))/22)*ease((7-z)/10)
+   h[i]=max(h[i],round(4*max(foot,spur)))
+   if((west||middle)&&z< -6&&h[i]<65)eligible[i]=1
+  }
+  const edge=hypot(max(0,abs(x)-42),z-88)
+  if(z>55&&h[i]<10&&(edge>33+sin(x*.19)&&!color[i]))color[i]=0xe8c886
+ }
+ // Move a quarter-block to the lower neighbour across steep faces.
+ for(let pass=0;pass<3;pass++){
+  const src=h.slice()
+  for(let i=0;i<h.length;i++)if(eligible[i])for(const j of [i+1,i+W]){
+   if(!eligible[j]||abs(src[i]-src[j])<5)continue
+   const step=Math.sign(src[i]-src[j])
+   h[i]-=step;h[j]+=step
+  }
+ }
+ // A single bowed hillside, benched at seven equal elevation intervals.
+ const tier=new Uint8Array(h.length)
+ for(let z=-13;z<17;z++)for(let x=-80;x< -41;x++){
+  const i=idx(x,z),u=x+59-.26*z-2*sin(z*.21)
+  const grade=z+u*u*.018+1.4*sin(x*.24)
+  const width=15+2*cos(z*.33)-.018*z*z
+  const band=Math.ceil((16-grade)/4)
+  if(abs(u)>width||band<1||band>7)continue
+  tier[i]=band
+  h[i]=2*band
+ }
+ tier.forEach((level,i)=>{
+  if(!level)return
+  const rim=[i+1,i-1,i+W,i-W].some(j=>tier[j]<level||!tier[j])
+  if(rim){h[i]++;reserve[i]=0x999346}
+  else{
+   reserve[i]=level%2?0x63b7a0:0x72c6ad
+   rice.push([i%W-W/2+.5,h[i]/4,Math.floor(i/W)-H/2+.5])
+  }
+ })
+ const nearest=new Map()
+ for(const line of reaches){
+  const samples=[]
+  flows.push(samples)
+  for(let k=1;k<line.length;k++){
+  const a=line[k-1],b=line[k],p=line[k-2]||a,q=line[k+1]||b
+  for(let n=0;n<=96;n++){
+   const t=n/96,s=1-t
+   const curve=j=>a[j]*s+b[j]*t+.5*s*t*(s*(2*a[j]-p[j]-b[j])+t*(2*b[j]-a[j]-q[j]))
+   const x=curve(0),z=curve(1),y=a[2]*s+b[2]*t,r=a[3]*s+b[3]*t
+   if(n%4===0)samples.push([x,z])
+   const apron=z< -10?6:2
+   for(let u=Math.floor(x-r-apron);u<=x+r+apron;u++)for(let v=Math.floor(z-r-apron);v<=z+r+apron;v++){
+    const i=idx(u,v),d=hypot(u+.5-x,v+.5-z)-r
+    if(d>apron||reserve[i]||h[i]<=sea*4||d>=nearest.get(i)?.d)continue
+    nearest.set(i,{d,y,apron})
+   }
+  }
+ }
+ }
+ for(const [i,{d,y,apron}] of nearest){
+  if(d<=0){
+   h[i]=round(y*4)
+   reserve[i]=d< -1?0x289eaf:0x46beba
+  }else{
+   const bank=max(0,y+.25)
+   h[i]=round(h[i]+(bank*4-h[i])*ease(1-d/apron))
+   color[i]=y<=-1?0xe7cb90:0x739956
+  }
+ }
+ return {rice,color,flows}
+}

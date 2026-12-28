@@ -1,3 +1,4 @@
+import {shapeLand} from './watershed-land.js'
 import {cityShift,divide} from './divide.js'
 import {hillside,lots,civic} from './districts.js'
 import {uplift,cutRiver} from './highlands.js'
@@ -39,7 +40,6 @@ function earth(x,z){
  }
  h=max(h,3.25*sat((7.6-hypot(x-47-cityShift,z+1))/3))
  h=max(h,8*sat((11-hypot(x+110,(z+4)*1.2))/3.6))
- for(let j=0;j<7;j++)if(hypot((x+59-j*1.5)/(12.5-j*.5),(z+10-j*4.25)/3)<1)h=max(h,(6-j)*.44)
  return h*coast+sea*(1-coast)
 }
 export const beds=new Uint8Array(W*H)
@@ -67,6 +67,7 @@ for(let i=0;i<heights.length;i++){
  }
  heights[i]=Math.round(4*y)
 }
+export const landscape=shapeLand({heights,reserve,idx,W,H,sea})
 // Cut level foundations into the slope. The street can still follow the grade.
 export const pads=[...lots.map(({x,z,yaw})=>({x,z,yaw,w:1.2,d:1.15})),
  ...civic.slice(0,6).map(([,x,z])=>({x,z:z-1,yaw:0,w:3.6,d:2.4}))]
@@ -166,6 +167,7 @@ export function tint(i){
  if(road[i])return 0xe8bb74
  if(outcrops.has(i))return rockColors[outcrops.get(i)]
  if(y<=sea)return 0x287f9a
+ if(landscape.color[i])return landscape.color[i]
  if(y<0)return 0xeaca87
  if(y<.25)return 0x9ebe65
  if(y<4)return 0x86ad59
