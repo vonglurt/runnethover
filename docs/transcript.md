@@ -641,3 +641,9 @@ See the [lab report](lab.md) for the results and design proposals.
 **Paul** — “can the raods have better stairs, or maybe slopes to allow for better walking agents, . also how can I ride my horse. how close are we to being done with backlog items”
 
 **Assistant** (paraphrased) — Explained the stable route, care sequence, mounting and three riding choices. Counted 102 checked and 27 open before recording this work. Found 199 abrupt changes across the loops and graded the paving. Confirmed the guided canter in Chrome. Fourteen focused checks passed. Updated the count to 104 checked and 27 open.
+
+## 2026-12-28 · Island persistence
+
+**Paul** — “push it. and continue with the next backlog item. lets do the saving and restoring of the island state like you suggested.”
+
+**Assistant** (progress and outcome paraphrased) — Pushed road and pedestrian work at 188294f and confirmed it on GitHub. Prioritized island persistence ahead of mountain crossings. Added browser autosave and a separate checkpoint. Explained terrain replay, Undo and local storage limits. Verified food, sculpting and Fern across reload and Reset in development and the release build. Checked malformed data and failed writes separately. Prepared the save feature for a local commit.

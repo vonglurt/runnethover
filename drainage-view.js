@@ -83,5 +83,12 @@ export function drainageView(land,{group,box,mesh}){
   const name=locked?'Drain to 6 to unlink':tank.capacity===tankCapacity?'Link second tank':'Unlink tank'
   button(name,()=>toggleTank(tank),locked)
  }
- return {tick,reset,panel,toggle,storage,advance:()=>advanceSeason(weather,basins),get status(){return rainStatus(weather)},get tank(){return basins[0].tank}}
+ function snapshot(){
+  return {weather,basins:basins.map(({path,...state})=>state)}
+ }
+ function restore(data){
+  weather=data.weather
+  basins.forEach((b,i)=>Object.assign(b,data.basins[i]))
+ }
+ return {snapshot,restore,tick,reset,panel,toggle,storage,advance:()=>advanceSeason(weather,basins),get status(){return rainStatus(weather)},get tank(){return basins[0].tank}}
 }

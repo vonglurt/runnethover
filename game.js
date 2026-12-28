@@ -1,3 +1,4 @@
+import {saveControls} from './island-save.js'
 import {tide} from './beaches.js'
 import {people,pose as streetPose,sole,coatWidth} from './street-walk.js'
 import {cityRoads,paving,plazas} from './streets.js'
@@ -47,10 +48,10 @@ import {lakeScenery,lakePoint,lakeLength,landmarks} from './lake.js'
 import {physicalGate,newLap,ovalPoint,lapLength} from './oval.js'
 import {setPace,length as rideLength,startRide,advanceRide,position as ridePosition,trees,lookout} from './riding.js'
 import {stops,cape} from './cape.js'
-import {stable,stableState,act as horseAct,tick as horseTick,options} from './stable.js'
+import {validHorse,stable,stableState,act as horseAct,tick as horseTick,options} from './stable.js'
 import {resident,practice,stride} from './residents.js'
 import {bakehouse} from './bakehouse.js'
-import {doorPaths,pads,landscape,surface,waterline,height,trail,coastScale,sculpt,undo,changes,W,H} from './terrain.js'
+import {terrainStrokes,doorPaths,pads,landscape,surface,waterline,height,trail,coastScale,sculpt,undo,changes,W,H} from './terrain.js'
 import {columns,atlas,updateDepth} from './atlas.js'
 import {civic,lots} from './districts.js'
 import {freightBridges,deckTop,fields,bayDistance,depotX,depotBuildingX,barnOffset,routes,position,fleetStep} from './freight.js'
@@ -1447,6 +1448,45 @@ function reset(){
  swimmers.splice(0,8,...school());growth=0;feeding=-10;drag=null;focus(0)
 }
 reset()
+function captureIsland(){
+ const {at,route,seen,paused,fast,steps,d,dir}=walk
+ return {
+  ledger,queue,pearBasket,harvestId,stage,growth,feeding,time,swimmers,
+  goatTick,personTick,goatClear,personClear,thirsty,demo,transfer,care:log.snapshot(),
+  rock:drag?.obj===rock?[0,.59,0]:rock.position.toArray(),rotation:rock.rotation.x,
+  block:drag?.obj===block?[7,.59,-3]:block.position.toArray(),
+  horse,bests:[...bests],walk:{at,route:hike.routes.indexOf(route),seen:[...seen],paused,fast,steps,d,dir},
+  carts:lines.map(({points,distances,crop,x,worker,length,...cart})=>cart),
+  industry:industry.snapshot(),climate:climate.snapshot(),drainage:drainage.snapshot(),
+  plot,flowClock,pasture:pastureTrial,strokes:terrainStrokes()
+ }
+}
+function validIsland(s){
+ const w=s.walk,r=hike.routes[w.route]
+ return Object.hasOwn(hike.stops,w.at)&&w.seen.includes(w.at)&&w.seen.every(id=>Object.hasOwn(hike.stops,id))&&
+  (w.route===-1||(r&&[r.from,r.to].includes(w.at)&&w.d>=0&&w.d<=r.length))&&
+  [1,-1].includes(w.dir)&&s.carts.every((cart,i)=>cart.distance>=0&&cart.distance<=2*lines[i].length)&&
+  ['Auto','Rain','Clear'].includes(s.climate.mode)&&validHorse(s.horse)
+}
+function restoreIsland(s){
+ reset()
+ for(const stroke of s.strokes)sculpt(...stroke)
+ if(s.strokes.length){rebuild(tiles);atlas(places,paths,survey)}
+ ;({ledger,harvestId,stage,growth,feeding,time,goatTick,personTick,goatClear,personClear,
+    thirsty,demo,transfer,horse,plot,flowClock,pasture:pastureTrial}=s)
+ queue.push(...s.queue);pearBasket.push(...s.pearBasket)
+ swimmers.splice(0,swimmers.length,...s.swimmers)
+ log=careLog(s.care)
+ rock.position.fromArray(s.rock);rock.rotation.x=s.rotation
+ block.position.fromArray(s.block)
+ for(const [key,splits] of s.bests)bests.set(key,splits)
+ walk={...s.walk,seen:new Set(s.walk.seen),route:hike.routes[s.walk.route]??null}
+ lines.forEach((line,i)=>Object.assign(line,s.carts[i]))
+ industry.restore(s.industry);climate.restore(s.climate);drainage.restore(s.drainage)
+ acc=0;ride=startRide();prev='';editMsg=''
+}
+const saves=saveControls(captureIsland,restoreIsland,validIsland)
+function resetIsland(){reset();saves.autosave();refresh()}
 function deliverMeal(source,color){
  if((ledger>>8&15)>=12)return false
  queue.push({source,color})
@@ -2130,7 +2170,7 @@ function refresh(){
  while(panel.children.length>used)panel.lastChild.remove()
  $('tip').textContent=msg||tip
 }
-$('transport').onclick=()=>focus(9);$('home').onclick=()=>focus(0);$('reset').onclick=()=>{reset();refresh()}
+$('transport').onclick=()=>focus(9);$('home').onclick=()=>focus(0);$('reset').onclick=resetIsland
 function scale(s){goalZoom=clamp(goalZoom*s,.115,5.6)}
 $('plus').onclick=()=>scale(.72);$('minus').onclick=()=>scale(1.38)
 $('spin').onclick=()=>goalAngle+=pi/4
@@ -2215,7 +2255,7 @@ hudToggle.onclick=()=>{
  hudToggle.title=label+' (H)'
 }
 window.onkeydown=e=>{
- if($('mountainMap').open||$('walkMap').open||$('atlas').open||$('lanternStudy').open)return
+ if($('savePanel').open||$('mountainMap').open||$('walkMap').open||$('atlas').open||$('lanternStudy').open)return
  if(e.ctrlKey||e.metaKey||e.altKey)return
  if(e.key.toLowerCase()==='h'&&!e.repeat)hudToggle.click()
  if(e.key==='F3'){e.preventDefault();document.body.classList.toggle('showStats')}
@@ -2223,13 +2263,15 @@ window.onkeydown=e=>{
   if(document.body.classList.contains('cleanView'))hudToggle.click()
   else{cancel();focus(0)}
  }
- if(e.key==='r'){reset();refresh()}
+ if(e.key==='r')resetIsland()
  if(e.key==='q')goalAngle-=pi/6
  if(e.key==='e')goalAngle+=pi/6
 }
 let previous=performance.now(),frames=[]
 renderer.setAnimationLoop(()=>{
  const now=performance.now(),dt=Math.min(.083,(now-previous)/1000)
+ if($('savePanel').open){previous=now;return}
+ saves.tick(now)
  frames.push(now-previous);previous=now;time+=dt;acc+=dt
  if(frames.length===120){
  const avg=frames.reduce((a,b)=>a+b)/120,p95=frames.sort((a,b)=>a-b)[113]

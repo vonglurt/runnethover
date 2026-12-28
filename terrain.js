@@ -239,6 +239,9 @@ export function tint(i){
 }
 
 const history=[]
+// Replay strokes through the normal brush to preserve protected cells
+// and rebuild Undo without storing the generated height map.
+export const terrainStrokes=()=>history.map(entry=>entry.stroke)
 export const stairCells=new Set()
 export const changes=()=>history.length
 export function sculpt(x,z,direction,radius=3){
@@ -255,11 +258,11 @@ export function sculpt(x,z,direction,radius=3){
   const after=min(288,max(0,before+delta))
   if(after!==before){edits.push([i,before]);heights[i]=after}
  }
- if(edits.length)history.push(edits)
+ if(edits.length)history.push({stroke:[x,z,direction,radius],edits})
  return edits
 }
 export function undo(){
- const edits=history.pop()||[]
+ const edits=history.pop()?.edits||[]
  for(const [i,v] of edits)heights[i]=v
  return edits
 }

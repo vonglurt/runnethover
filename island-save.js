@@ -1,0 +1,161 @@
+// No scene objects, DOM nodes, generated paths or executable actions.
+const version=1
+export const slots={resume:'runnethover.island.resume',checkpoint:'runnethover.island.checkpoint'}
+const number=Number.isFinite
+const integer=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max
+const list=(a,check)=>Array.isArray(a)&&a.every(check)
+const variable={
+ strokes:a=>list(a,t=>Array.isArray(t)&&t.length===4&&number(t[0])&&number(t[1])&&
+  Math.abs(t[0])<182&&Math.abs(t[1])<142&&[-1,0,1].includes(t[2])&&[1,3,6].includes(t[3])),
+ queue:a=>list(a,m=>typeof m.source==='string'&&number(m.color)),
+ pearBasket:a=>list(a,p=>integer(p.tree,1,6)&&number(p.id)),
+ bests:a=>list(a,([course,splits])=>typeof course==='string'&&list(splits,number)&&splits.length===4),
+ 'walk.seen':a=>list(a,id=>typeof id==='string'),
+ 'industry.foundry.carried':x=>x===null||integer(x,0,2),
+ 'pasture.history':a=>list(a,row=>['day','side','served','short','waiting'].every(k=>number(row[k]))),
+ 'care.events':a=>list(a,e=>number(e.tick)&&typeof e.resident==='string'&&typeof e.action==='string'),
+ 'care.helpers':o=>o&&Object.keys(o).every(k=>['Billy','Potter'].includes(k)&&typeof o[k]==='string'),
+ 'care.first':x=>x===null||typeof x==='string',
+ 'care.clear':x=>x===null||number(x),
+ 'care.started':x=>x===null||number(x)
+}
+// Match fixed-size model arrays and primitive fields against a clean game.
+// Validate before replacing any of the live simulation.
+function matches(value,model,path=''){
+ if(Object.hasOwn(variable,path))return variable[path](value)
+ if(model===null)return value===null
+ if(typeof model==='number')return number(value)
+ if(typeof model!=='object')return typeof value===typeof model
+ if(!value||typeof value!=='object'||Array.isArray(model)!==Array.isArray(value))return false
+ return Object.keys(model).length===Object.keys(value).length&&Object.keys(model).every(k=>
+  Object.hasOwn(value,k)&&matches(value[k],model[k],path?path+'.'+k:k))
+}
+
+export function islandStore(storage,model,checkWorld){
+ function decode(raw){
+  if(raw===null)return null
+  const {format,date,state}=JSON.parse(raw)
+  if(format!==version||!number(date)||!matches(state,model)||
+    !integer(state.ledger,0,0xfffff)||state.pearBasket.length!==(state.ledger>>4&15)||
+    state.queue.length!==(state.ledger>>8&15)||(state.ledger>>12&15)>8||
+    !checkWorld(state))throw Error('Incompatible island')
+  return {date,state}
+ }
+ function read(slot){return decode(storage.getItem(slots[slot]))}
+ function write(slot,state){
+  const raw=JSON.stringify({format:version,date:Date.now(),state})
+  const saved=decode(raw)
+  storage.setItem(slots[slot],raw)
+  return saved
+ }
+ return {read,write}
+}
+
+export function saveControls(capture,apply,checkWorld){
+ const el=id=>document.getElementById(id)
+ const dialog=el('savePanel'),status=el('saveStatus'),save=el('checkpoint'),load=el('restoreIsland')
+ const model=structuredClone(capture())
+ let store,expected,conflict=false,last=performance.now(),pending=''
+ function warn(message){
+  el('saveMenu').textContent='Save !'
+  el('saveMenu').title=message
+  status.textContent=message
+ }
+ function autosave(){
+  if(!store||conflict)return
+  try{
+   if(localStorage.getItem(slots.resume)!==expected){
+    conflict=true
+    warn('Another tab saved this island. Reload to resume it, or save a checkpoint here.')
+    return
+   }
+   store.write('resume',capture())
+   expected=localStorage.getItem(slots.resume)
+   last=performance.now()
+   el('saveMenu').textContent='Save'
+   el('saveMenu').title='Save or restore this island'
+   return true
+  }catch{warn('Autosave failed. Check browser storage. Your last save is unchanged.')}
+ }
+ function details(){
+  pending=''
+  save.textContent='Save checkpoint'
+  load.textContent='Restore'
+  load.disabled=true
+  try{
+   const saved=store.read('checkpoint')
+   if(!saved){el('savedIsland').textContent='No checkpoint yet.';return}
+   const {ledger,strokes,horse}=saved.state
+   const meals=ledger>>8&15
+   el('savedIsland').textContent=new Date(saved.date).toLocaleString()+' · '+strokes.length+
+    ' terrain edit'+(strokes.length===1?'':'s')+' · '+meals+' meal'+(meals===1?'':'s')+' · Fern '+horse.bond+'/3'
+   load.disabled=false
+  }catch{el('savedIsland').textContent='Checkpoint unavailable or incompatible.'}
+ }
+ try{
+  store=islandStore(localStorage,model,checkWorld)
+  expected=localStorage.getItem(slots.resume)
+  const previous=store.read('resume')
+  if(previous)apply(previous.state)
+ }catch{
+  conflict=true
+  warn('Could not resume. Automatic saving is paused to protect your data.')
+ }
+ el('saveMenu').onclick=()=>{
+  details()
+  if(!store)save.disabled=true
+  el('resumeHere').hidden=!store||!conflict
+  el('resumeHere').textContent='Resume saving here'
+  if(!conflict&&el('saveMenu').textContent==='Save')status.textContent='Autosaves here every 30 seconds and when you leave.'
+  dialog.showModal()
+ }
+ el('resumeHere').onclick=()=>{
+  try{
+   const raw=localStorage.getItem(slots.resume)
+   if(pending!=='resume:'+raw){
+    details();pending='resume:'+raw
+    el('resumeHere').textContent='Replace autosave'
+    status.textContent='Confirm to replace the previous autosave with this island.'
+    return
+   }
+   expected=raw;conflict=false
+   if(autosave()){
+    el('resumeHere').hidden=true
+    status.textContent='Automatic saving resumed in this tab.'
+    details()
+   }
+  }catch{warn('Automatic saving unavailable. Check your browser storage settings.')}
+ }
+ save.onclick=()=>{
+  try{
+   const current=localStorage.getItem(slots.checkpoint)
+   if(current&&pending!==current){
+    pending=current;save.textContent='Replace checkpoint'
+    load.textContent='Restore'
+    status.textContent='Save again to replace the existing checkpoint.'
+    return
+   }
+   store.write('checkpoint',capture())
+   details()
+   status.textContent=autosave()?'Checkpoint saved on this device.':'Checkpoint saved. Automatic saving is unavailable.'
+  }catch{warn('Save failed. Check available storage. Your previous checkpoint is unchanged.')}
+ }
+ load.onclick=()=>{
+  try{
+   const raw=localStorage.getItem(slots.checkpoint)
+   const saved=store.read('checkpoint')
+   if(!saved){details();return}
+   if(pending!=='restore:'+raw){
+    pending='restore:'+raw;load.textContent='Confirm restore';save.textContent='Save checkpoint'
+    status.textContent='Restore again to replace the current island and return to the overview.'
+    return
+   }
+   apply(saved.state)
+   dialog.close()
+   autosave()
+  }catch{warn('Could not restore this checkpoint.')}
+ }
+ window.addEventListener('pagehide',autosave)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)autosave()})
+ return {autosave,tick(now){if(now-last>=30000){last=now;autosave()}}}
+}

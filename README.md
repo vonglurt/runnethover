@@ -2,6 +2,10 @@
 
 ## Play Caldera Keep
 
+The island autosaves every 30 seconds and when you leave. Reopen the same address in the same browser profile to resume from the overview. Time stands still while the game is closed. Active rides, races and trials end on restore.
+
+Before experimenting, use **Save → Save checkpoint**. **Reset** replaces the autosave with a fresh island and keeps your checkpoint. Choose **Save → Restore → Confirm restore** to return to it. Both saves live in browser storage. Clearing site data removes them. Local play and GitHub Pages have separate saves.
+
 Press **H** or use the eye button to hide and restore the interface. **Escape** restores hidden controls without changing the view. **F3** toggles performance readings. On narrow screens, zoom in to separate nearby map labels.
 
 Visit **South cape → Tide pools** for the dune belt below Willow Lake. The pools rise and fall every 48 seconds. This local tide leaves race surfaces and farm water unchanged.
@@ -20,11 +24,11 @@ Choose **Caldera → Mines & foundry**. For each of three sluices, collect two l
 
 To walk to the rim, choose **Trails → Pear grove → High pass → Caldera rim**. Choose **Iron mine → Copper mine** on the western ledge or **Quartz vein** on the eastern rim. Pack one lot per trip. A repair takes two copper trips, one iron trip and one electrum trip. Return to **Caldera rim → Unload ore → Foundry** to use it. On-foot collection and the foundry menu draw from the same finite deposits.
 
-Choose **Trails** from the island screen to start on foot in Old town. Pick a destination at each signpost. Open **Trail map** to pause and check your position. For Willow Lake, take Spring bridge → Mill gap → Farm lane → Sail club → South pier. **Island** leaves your walk in place until you return, reset or reload.
+Choose **Trails** from the island screen to start on foot in Old town. Pick a destination at each signpost. Open **Trail map** to pause and check your position. For Willow Lake, take Spring bridge → Mill gap → Farm lane → Sail club → South pier. **Island** leaves your walk in place until you return or reset.
 
-Run `make play` to build and open the local browser scene. Click a destination or the ground to travel. Drag to pan, scroll to zoom, right-drag to orbit. Escape returns to the island. R resets all progress. Pick three pears, share one, feed two to the fish, harvest a pair and serve a meal in the village. Clear both stones by dragging toward grass. Progress lasts until reload or reset. Stop the server with Ctrl-C. Use `make web` for static output in dist.
+Run `make play` to build and open the local browser scene. Click a destination or the ground to travel. Drag to pan, scroll to zoom, right-drag to orbit. Escape returns to the island. R resets the current island. Pick three pears, share one, feed two to the fish, harvest a pair and serve a meal in the village. Clear both stones by dragging toward grass. Stop the server with Ctrl-C. Use `make web` for static output in dist.
 
-Visit **Old town → Village → Stable** to meet Fern. Pet her, groom her and wait for her to return. Fit the bridle and saddle, then mount and walk the ring. Halt to dismount and switch riders. Leaving the stable pauses the session. Reset or reload clears familiarity.
+Visit **Old town → Village → Stable** to meet Fern. Pet her, groom her and wait for her to return. Fit the bridle and saddle, then mount and walk the ring. Halt to dismount and switch riders. Leaving the stable pauses the session. Reset clears familiarity.
 
 Requires Rust stable via rustup, Node 22.12+ with npm, Make, curl, tar and shasum. First build downloads locked packages and optionally a checksum-verified Rust target under target/. The care rule uses a direct WebAssembly export. Three.js handles rendering and picking. The island has a separate farm ledger. The orchard remains a separate CLI experiment.
 
@@ -63,7 +67,7 @@ Choose Village → Tour homes → Next house to see the five exteriors. Back to 
 
 Run `make play` with Node, npm and Rust installed. Use Old town for the original encounters. Choose East city and select a landmark. Routes → Beans → Assign Sol → Follow cart starts a repeat job. Choose another route to assign its worker independently. Each delivery adds one meal up to 12. Serve meals in Village to free capacity.
 
-Map shows five-unit contours. Hover for height, select land to travel or Save CSV for the current elevation grid. Sculpt opens the mountain brush. Click to raise or lower, drag to pan and use Undo to reverse edits. Editable bands are north of Z −26 and south of Z 50. Roads on the mountain are protected. Reload or Reset loses edits and game progress. Export before leaving.
+Map shows five-unit contours. Hover for height, select land to travel or Save CSV for the current elevation grid. Sculpt opens the mountain brush. Click to raise or lower, drag to pan and use Undo to reverse edits. Editable bands are north of Z −26 and south of Z 50. Roads on the mountain are protected. Saved brush strokes support Undo after reload.
 
 The headerless [baseline CSV](docs/caldera-keep-heights.csv) has 272 rows north to south and 352 columns west to east. Zero-based cell (column, row) starts at (column − 176, row − 136) in X,Z. One horizontal unit per cell and 0.25 vertical increments. Town ground is zero. Ocean cells use −1.25. Buildings and decorative water are separate from ground heights.
 
@@ -81,7 +85,7 @@ At **Old town → Billy’s pasture**, choose **Watch shepherd**. After Billy dr
 
 In **Village → Village totals**, compare household resources and work. Choose **Trace water** to follow the potter’s shortage to the well. The water count covers one tracked resident. Shared meals are counted once, including meals in preparation.
 
-**Sprint** uses 20 energy per simulation second on straights and gentle arcs, or 40 on tight turns. Fern returns to a canter when empty. Cantering restores 4 points per second, walking 10. Sprint again at 40%. The upper display compares gate times with your fastest completed lap for this direction. Reset or reload clears the session records.
+**Sprint** uses 20 energy per simulation second on straights and gentle arcs, or 40 on tight turns. Fern returns to a canter when empty. Cantering restores 4 points per second, walking 10. Sprint again at 40%. The upper display compares gate times with your fastest completed lap for this direction. Reset clears lap records.
 
 ## Shared pasture
 

@@ -2,6 +2,8 @@
 
 **Next — Shared mountain road crossings (P1, proposed).** Locate the first conflict between a cart support and a walking route. Compare clearances before changing the playable mountain. Timer paused.
 
+- [x] Resume island state and restore a manual checkpoint after Reset. Verified sculpt Undo, food and Fern in Chrome (96).
+- [ ] P2 · Open two tabs and verify a stale autosave cannot overwrite newer progress. Confirm recovery after reloading.
 - [x] Separate all 160 street residents with independent turning limits and two lanes. Verified all 12,720 pairs (95).
 - [x] Grade the five neighborhood loops with short steps and level doorway and well approaches. Checked both walking lanes and street centers (95).
 - [x] Plant residents' feet on the rendered paving. Verified one cycle across five neighborhoods, including turns and landings (94).
@@ -207,7 +209,7 @@ The sequence is provisional. Village scale informs human proportions, rider join
 - [x] Continuous island, camera travel, pan, zoom and orbit. Both stone encounters verified.
 - [x] Orchard, feed, fish harvest and meal service tested together.
 - [ ] P1 · Decide whether to add growth time or rebalance feeding after the equal-yield comparison. Stock currently increases immediately.
-- [ ] P1 · Save island state and add terrain-aware placement and water flow.
+- [ ] P1 · Add terrain-aware placement and water flow.
 
 ## Other verified foundations
 - [x] Orchard extracted into a library. All 48 replay records preserved.
@@ -219,5 +221,5 @@ The sequence is provisional. Village scale informs human proportions, rider join
 - [x] Three repeat cart assignments, cargo retention, camera follow and shared food storage.
 - [x] Lighthouse, cascade, paddies, elevation grid, mountain switchbacks, map travel, CSV export, sculpt and undo.
 - [x] Verified grade, turning radius and wheel coverage on all 18 continuous mountain routes, including joins. Live jobs remain off.
-- [ ] P1 · Save and restore terrain edits. Add editable route stops, queue priorities and household demand. Give residents independent work schedules.
+- [ ] P1 · Add editable route stops, queue priorities and household demand. Give residents independent work schedules.
 - [x] Rainfall and lake overflow feed the rice terraces through the lift.

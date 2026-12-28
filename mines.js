@@ -86,5 +86,9 @@ export function mines(land,fixed,{group,box,mesh}){
    button('Foundry',()=>open(-1))
   }
  }
- return {tick,get lifting(){return lift.load},reset,panel,trailPanel,get cargo(){return sites[s.carried]?.ore},select(i){site=i;return i===-3?sump:sites[i]}}
+ function restore(data){
+  s=data.foundry;c=data.cascade;lift=data.lift
+  drawLift(lift);update()
+ }
+ return {snapshot:()=>({foundry:s,cascade:c,lift}),restore,tick,get lifting(){return lift.load},reset,panel,trailPanel,get cargo(){return sites[s.carried]?.ore},select(i){site=i;return i===-3?sump:sites[i]}}
 }

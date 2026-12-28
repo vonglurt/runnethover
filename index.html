@@ -45,7 +45,7 @@ p{margin:5px 0;line-height:1.4}
 @media(max-width:365px){header h1{display:none}}
 @media(pointer:coarse){nav button,#actions button{min-height:34px}}
 @media(max-height:520px){nav{grid-template-columns:repeat(2,1fr);max-height:calc(100dvh - 110px)}footer{max-width:calc(100vw - 172px);max-height:55dvh}}
-dialog{background:#123b3b;color:ivory;border:none;padding:16px;border-radius:18px}dialog::backdrop{background:#0a2225aa}#map{width:min(85vw,93vh);height:auto;cursor:crosshair;margin:12px 0}#coords{float:right}dialog button{color:#143935;padding:7px 15px}.inside>canvas{pointer-events:none}.inside nav button:not(#reset):not(#home){display:none}#villagePanel:not([hidden])+footer{display:none}
+dialog{background:#123b3b;color:ivory;border:none;padding:16px;border-radius:18px}dialog::backdrop{background:#0a2225aa}#map{width:min(85vw,93vh);height:auto;cursor:crosshair;margin:12px 0}#coords{float:right}dialog button{color:#143935;padding:7px 15px}.inside>canvas{pointer-events:none}.inside nav button:not(#reset):not(#home):not(#saveMenu){display:none}#villagePanel:not([hidden])+footer{display:none}
 #villagePanel{position:fixed;top:126px;left:22px;z-index:3;background:#fff9e9f7;border-radius:18px;width:min(350px,88vw);max-height:calc(100vh - 155px);overflow:auto;padding:18px 21px;box-shadow:0 6px 22px #163d3833}
 #villagePanel h2{font:normal 21px Georgia;margin:0 0 7px}
 #villagePanel div{padding:9px 0;border-top:1px solid #dcdac5;line-height:1.4}
@@ -111,6 +111,11 @@ html:has(.walking){overflow:clip}
  #mountainMap output{align-self:start}
  .hiking footer{max-height:calc(100dvh - 36px);overflow:auto}
 }
+#savePanel{width:min(370px,94vw);padding:20px}
+#savePanel p{margin:10px 0;color:#daeae4}
+#savePanel form{display:flex;gap:6px;flex-wrap:wrap}
+#savePanel #savedIsland{border-block:1px solid #ffffff35;padding:12px 0;color:#ffda87}
+#checkpoint{background:#ffda87}
 </style>
 <header aria-label="Runneth Over"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/><circle cx="12" cy="12" r="2" fill="#103734"/></svg><h1>Caldera Keep</h1></header>
 <aside id="stock"></aside><div id="perf">Starting…</div>
@@ -119,10 +124,18 @@ html:has(.walking){overflow:clip}
 <progress aria-label="Course completed" id="runProgress" max="1"></progress><progress aria-label="Sprint energy" id="charge" max="100"></progress>
 <span id="lineHint"></span><span id="paceHint"></span>
 <span id="comparison"></span><span>Canter +4/s · Walk +10/s</span></section>
-<nav><button id="shape">Sculpt</button><button id="atlasBtn">Map</button><button id="transport">Routes</button><button id="home">Island</button><button id="plus" aria-label="Zoom in">＋</button><button id="minus" aria-label="Zoom out">−</button><button id="spin">Orbit ↻</button><button id="reset">Reset</button></nav>
+<nav><button id="shape">Sculpt</button><button id="atlasBtn">Map</button><button id="transport">Routes</button><button id="home">Island</button><button id="plus" aria-label="Zoom in">＋</button><button id="minus" aria-label="Zoom out">−</button><button id="spin">Orbit ↻</button><button id="saveMenu" title="Save or restore this island">Save</button><button id="reset">Reset</button></nav>
 <button id="hudToggle" aria-label="Hide interface" aria-pressed="false" title="Hide interface (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3.5"/><path class="slash" d="M3 3L21 21"/></svg></button>
 <section id="villagePanel" hidden aria-label="Village inspection"></section>
 <footer><strong id="title">Raising the island…</strong><p id="tip" aria-live="polite"></p><div id="actions"></div></footer>
+<dialog id="savePanel" aria-labelledby="saveHeading">
+<strong id="saveHeading">Save island</strong>
+<p id="saveStatus" role="status"></p>
+<p id="savedIsland"></p>
+<p>Checkpoints survive Reset. Saves stay in this browser. Restoring ends active rides and trials.</p>
+<form method="dialog"><button type="button" id="checkpoint">Save checkpoint</button>
+<button type="button" id="restoreIsland">Restore</button><button hidden type="button" id="resumeHere">Resume saving here</button><button>Close</button></form>
+</dialog>
 <dialog id="mountainMap" aria-label="Mountain trails">
 <form method="dialog"><strong>Mountain trails</strong><span>North ↑</span><button>Close</button></form>
 <canvas width="1280" height="1120" role="img"></canvas><output></output>

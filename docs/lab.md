@@ -6465,3 +6465,68 @@ Keep the graded pedestrian routes. Locate the first shared mountain crossing and
 [1] [Lane selection](../street-walk.js) and [spacing comparison](../pedestrian-spacing.test.mjs)
 
 [2] [Street grading](../street-grade.js) and [step survey](../street-grade.test.mjs)
+
+# 96 · Can a player undo a terrain edit after reload and recover it after Reset?
+
+Runneth Over · 2026-12-28 · Baseline 188294f
+*Development record written by AI from source, test output and Chrome capture. Paul chose island persistence as the priority.*
+
+**Abstract—** One checkpoint preserved a brush stroke, food and stable progress. Reload retained Undo. Reset cleared the basket, then manual restore recovered the pear, Undo and Mount. The trial covered one browser profile.
+
+**Index Terms—** island persistence, terrain replay, checkpoint, browser storage
+
+## I. Objective
+
+Let a player return after closing the game and keep a separate fallback while experimenting. Check that undo history still works and Reset leaves the fallback available.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| macOS arm64 | Build and model checks | Node v26.15.1 |
+| Chrome with playwright-core | UI run | Fresh profile, 1280 × 800 |
+| Island | Fixture | Two picks, one shared pear, Fern saddled, one brush stroke |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. In the repository root, inspect the prior reload behavior with `git show 188294f:README.md | grep reload` (reconstruction). The previous instructions said reload discarded edits and familiarity.
+
+### B. Change one condition
+
+2. Add separate versioned autosave and manual slots [1]. Reapply strokes through the sculpt tool so each operation rebuilds its undo data. Run `node island-save.test.mjs` to compare heights before and after replay [2].
+3. Serve the root with `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Run `node island-save.browser.mjs` [3]. Save the fixture, reload, undo, reset, confirm restore and revisit the stable. The first capture exposed plural labels for single items. Correct the labels.
+
+### C. Verify
+
+4. Run `make pages`, then `GAME_URL=http://127.0.0.1:4173/pages/ CAPTURE=docs/96-checkpoint.png node island-save.browser.mjs` in a fresh profile. Compare stock and available actions with the development run.
+
+## IV. Results
+
+**TABLE I. Recovery by operation**
+
+| Condition | Observation | Evidence |
+|---|---|---|
+| Three model strokes | Replay matched edited heights exactly. Undo recovered original heights. | [2] |
+| Malformed input, unsupported version or failed write | Stored bytes unchanged | [2] |
+| Reload in both builds | 1 pear, 2 fish, 1 meal. One Undo exhausted the history. | [3] |
+| Reset then restore | Pear count went from 0 to 1. Undo and Mount available. No page errors. | [3] |
+
+![Save island panel showing one edit, one meal and Fern at 3/3](96-checkpoint.png)
+
+*Fig. 1. Release build checkpoint before reload. The panel shows the saved counts and explains what survives Reset.*
+
+## V. Discussion and limitations
+
+Reset updated the automatic slot independently. Browser storage is specific to the site and profile. Clearing it removes both copies. Restore returns to the overview and ends active rides and trials. The fixture did not exercise concurrent tabs or every simulation subsystem.
+
+## VI. Conclusion and next experiment
+
+Both recovery paths passed this fixture. The P2 follow-up in the [backlog](../BACKLOG.md) is to modify one island from two tabs and confirm that the stale tab pauses saving until the player resolves the conflict. The next P1 task is to locate the first cart support crossing a mountain walking route.
+
+## References
+
+[1] [Storage and controls](../island-save.js)
+[2] [Model checks](../island-save.test.mjs)
+[3] [Browser scenario](../island-save.browser.mjs)

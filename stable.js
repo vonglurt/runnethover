@@ -21,6 +21,9 @@ const steps={
  Mounted:['Walk','Walking','Both boots are in the stirrups. Walk the ring or dismount.'],
  Walking:['Halt','Mounted','Walking the ring. Halt before dismounting.']
 }
+export function validHorse(s){
+ return Object.hasOwn(steps,s.phase)&&[0,1].includes(s.build)&&[0,1,2,3].includes(s.bond)
+}
 export function options(s){
  const [action,next,hint]=steps[s.phase]
  const actions=action?[[action,next]]:[]

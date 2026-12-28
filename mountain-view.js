@@ -108,5 +108,13 @@ export function mountainWeather(land){
    for(const m of [rain,flow,water])m.instanceMatrix.needsUpdate=true
   })
  }
- return {tick,get pool(){return pool},get state(){return state},reset(){drift=0;pool=crater();syncLake();state=watershed(height);systems.forEach(s=>s.phase=0)}}
+ function snapshot(){
+  return {pool,time:state.time,mode:state.mode,basins:state.basins.map(({clouds,r,...b})=>b)}
+ }
+ function restore(data){
+  pool=data.pool;state.time=data.time;state.mode=data.mode
+  state.basins.forEach((b,i)=>Object.assign(b,data.basins[i]))
+  syncLake()
+ }
+ return {snapshot,restore,tick,get pool(){return pool},get state(){return state},reset(){drift=0;pool=crater();syncLake();state=watershed(height);systems.forEach(s=>s.phase=0)}}
 }

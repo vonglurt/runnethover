@@ -1,7 +1,8 @@
-export function careLog(){
+export function careLog(saved){
  let tick=0,started=null,first=null,clear=null
- const events=[]
- const helpers={}
+ if(saved)({tick,started,first,clear}=saved)
+ const events=saved?.events??[]
+ const helpers=saved?.helpers??{}
  function record(resident,action,actor,outcome){
   events.push({mode:'Care',tick,resident,action,actor,obstacle:'stone',outcome})
  }
@@ -11,6 +12,7 @@ export function careLog(){
   if(resident==='Potter'&&started!==null)clear=tick-started
  }
  return {
+  snapshot:()=>({tick,started,first,clear,events,helpers}),
   events,open,step(){tick++},
   begin(){started=tick;first=null;clear=null},
   action(label){
