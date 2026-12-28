@@ -4,7 +4,7 @@ use std::process::Command;
 fn preserve_original_orchard_replay() {
     let mut replay = Vec::new();
     for mode in ["wait", "offer", "take"] {
-        let out = Command::new(env!("CARGO_BIN_EXE_god-mode"))
+        let out = Command::new(env!("CARGO_BIN_EXE_runneth-over"))
             .arg(mode)
             .output()
             .unwrap();

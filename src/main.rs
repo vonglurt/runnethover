@@ -1,3 +1,3 @@
 fn main() {
-    god_mode::orchard_cli()
+    runneth_over::orchard_cli()
 }

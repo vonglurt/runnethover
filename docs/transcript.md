@@ -567,3 +567,27 @@ See the [lab report](lab.md) for the results and design proposals.
 **Paul** (excerpt, spelling corrected) — “Maybe Ezekiel, or Tyre. Unknown. I like the idea of midst of the seas. As Gods is nice. To Tend is nice. Also the idea of the sixth day is nice. Perhaps God Dominion, or Dominion Ezekiel. But easier to say. Something in the theme of our game. Let's explore this.”
 
 **Assistant** (paraphrased) — Created a private remote and pushed main. Compared title candidates by how they sound aloud and which side of the game they name, pride or care. No title was chosen.
+
+**Paul** (excerpt, spelling corrected) — “Also, since there are horses and taking care of your horse and racing it: Pure Pwny, a joke on Pure Pwnage. Pure Pwnyage. Or Pwnage Island. Pwny Dominion.”
+
+**Assistant** (paraphrased) — Liked Pwny Dominion best of the four. Noted that the joke names cover the horses but not the rest of the island, and that Pure Pwnage is someone else's series. Suggested keeping a serious title and giving the joke to the riding mode or race cup. No title was chosen.
+
+**Paul** (excerpt) — “Maybe equestrian. Or the theme of the city economy simulator. I need more names.”
+
+**Assistant** (paraphrased) — Offered more titles in three groups: equestrian, economy and blends. Leading suggestions were Still Waters, Dominion Downs, Seven Good Years and Loaves and Fishes. No title was chosen.
+
+**Paul** — “We have a caldera island.”
+
+**Assistant** (paraphrased) — Offered caldera titles. Leading suggestions were Runneth Over, Caldera Downs and Caldera Keep. No title was chosen.
+
+**Paul** (excerpt, spelling corrected) — “So Runneth Over is taken, or at least the .com and .org domains ... But what about Smoke on the Hills, if we add a lava caldera side shaft?”
+
+**Assistant** (paraphrased) — Said a taken domain does not block a game title. Supported Smoke on the Hills if a side vent is added, suggested the vent heat the Rim foundry, and noted the echo of the song “Smoke on the Water”. Added the lava side shaft to the backlog as a P2 proposal. No title was chosen.
+
+**Paul** — “I like Runneth Over. It sounds like a creation story. And yeah, Smoke on the Hills is too long for a name.”
+
+**Assistant** (paraphrased) — Recorded Runneth Over as the favored title and dropped Smoke on the Hills. Kept the lava side shaft as a separate idea. Nothing in the game was renamed.
+
+**Paul** (excerpt, spelling corrected) — “If it's a repo for Cargo, what's the style? Lowercase? No space? ... Yes, rename to runneth-over and push.”
+
+**Assistant** (paraphrased) — Renamed the crate, binary, on-screen title and GitHub repository to runneth-over. The full suite passed. Earlier lab reports and the local folder keep the old name.

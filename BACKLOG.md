@@ -5,6 +5,7 @@
 - [x] Watershed crossings. Four shared footbridges carry all 936 wet walk samples, the top paddy dikes are whole and the full suite passes again (89).
 - [ ] P2 · Share the flume dimensions with a check and compare its 2.45 clearance with cart and driver heights. Depends on the supported road decision.
 - [ ] P2 · Move the Mill gap sign off the south end of the footbridge deck.
+- [ ] P2 · Proposed by Paul on 2026-12-27: add a lava side shaft to the caldera. Decide first whether it is scenery, a heat source for the Rim foundry or a hazard. Keep Crater Lake, the spill to the rice terraces and the rim trail intact.
 - [x] Check freight crossings over both delta branches. Shared bridge geometry and sampled all three freight routes including shoulders (88).
 - [x] Render the western feeder, contour paddies, farm delta and extended southern sandbar in the Watershed view (87, visual only).
 - [ ] P2 · Connect seasonal flood extent and paddy storage to measured inflow. Keep the current surface animation distinct from water accounting.
@@ -177,7 +178,8 @@ The sequence is provisional. Village scale informs human proportions, rider join
 
 - [x] MIT license added on 2026-12-27, Copyright (c) 2026 Paul Richeson, on Paul's approval.
 - [x] Pushed main to a private GitHub repository on 2026-12-27 on Paul's approval. Going public still waits on the excerpt review below.
-- [ ] Choose a title. Paul likes "midst of the seas", "As Gods", "To Tend", the sixth day and "Dominion", and wants it easy to say. Candidates on 2026-12-27: Midst of the Seas, Sixth Day, Prince of Tyre, As Gods, Tend and Keep.
+- [x] Renamed to Runneth Over on 2026-12-27 on Paul's decision (Psalm 23:5; the caldera as the cup). Crate, binary, GitHub repository and on-screen title changed. Earlier lab reports keep the old name. The local folder is still god-mode.
+- [ ] P2 · Check for other games named Runneth Over and choose a domain. The .com and .org are taken.
 - [ ] Review session excerpts before public release.
 
 ## Verified
