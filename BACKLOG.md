@@ -176,7 +176,8 @@ The sequence is provisional. Village scale informs human proportions, rider join
 ## Owner decisions
 
 - [x] MIT license added on 2026-12-27, Copyright (c) 2026 Paul Richeson, on Paul's approval.
-- [ ] Push approved by Paul on 2026-12-27. No remote exists yet. Choose where it goes and whether it is public or private.
+- [x] Pushed main to a private GitHub repository on 2026-12-27 on Paul's approval. Going public still waits on the excerpt review below.
+- [ ] Choose a title. Paul likes "midst of the seas", "As Gods", "To Tend", the sixth day and "Dominion", and wants it easy to say. Candidates on 2026-12-27: Midst of the Seas, Sixth Day, Prince of Tyre, As Gods, Tend and Keep.
 - [ ] Review session excerpts before public release.
 
 ## Verified
