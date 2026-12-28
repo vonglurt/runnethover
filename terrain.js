@@ -108,7 +108,24 @@ for(const [i,y] of grades())if(!reserve[i])heights[i]=4*y
 for(const steps of doorPaths)for(const step of steps){
  for(const i of foundationCells(step))if(!reserve[i])heights[i]=min(heights[i],Math.floor(step.level*4))
 }
-for(const steps of doorPaths)for(const step of steps){
+// The last half unit belongs to the street. Cut protruding ground
+// under its full width; leave room for the circular plaza around each well.
+export const landings=doorPaths.map((steps,i)=>{
+ const plaza=i>=lots.length&&i<lots.length+5
+ const t=steps.at(-1),d=plaza ? .145 : .29
+ const x=t.x+sin(t.yaw)*(t.d+d),z=t.z+cos(t.yaw)*(t.d+d)
+ const landing={...t,x,z,d,w:t.w+.045}
+ const edge={...landing,d:d+(plaza ? .25 : .08)}
+ for(const k of foundationCells(edge))if(!reserve[k])heights[k]=min(heights[k],4*t.level-(plaza?1:0))
+ return landing
+})
+const fire=landings[lots.length]
+export const bayWings=[-1,1].map(side=>{
+ const wing={x:fire.x+side*2.125,z:fire.z+fire.d+.64,w:.925,d:.64,yaw:0,level:fire.level-.12}
+ for(const k of foundationCells(wing))heights[k]=min(heights[k],4*fire.level-1)
+ return wing
+})
+for(const steps of [...doorPaths,landings])for(const step of steps){
  step.base=min(...foundationCells(step).map(i=>heights[i]/4))
 }
 for(const p of foundations){

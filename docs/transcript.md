@@ -619,3 +619,9 @@ See the [lab report](lab.md) for the results and design proposals.
 **Paul** — “push it. and continue with the buried paths and building entrances..”
 
 **Assistant** (paraphrased) — Pushed the integrated revision and verified main on GitHub. Found buried edges on the pass and falls paths and a buried cap at the farm junction. Changed the path geometry and graded door approaches. Regraded the whole foundation after finding a tall edge. The focused checks and local Pages build passed.
+
+### 2026-12-28 · Firehouse and compact controls
+
+**Paul** — “push it. and continue with the next backlog item. check where the building entrances meet the streets, starting with the firehouse..  fix the UI. the font is too big in the interface, we need to have thie interface game centric, not ui centric.”
+
+**Assistant** (paraphrased) — Confirmed 2c92d83 on GitHub. Located a low corner at the Firehouse, then surveyed the full width of all 86 eastern entrances. Added landings and stone wings, corrected covered paving, reduced the interface and checked its visibility controls in desktop and phone views. The local build passed.

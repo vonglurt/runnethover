@@ -2,6 +2,8 @@
 
 ## Play Caldera Keep
 
+Press **H** or use the eye button to hide and restore the interface. **Escape** restores hidden controls without changing the view. **F3** toggles performance readings. On narrow screens, zoom in to separate nearby map labels.
+
 For seasonal watering, choose **Farm belt → Beans → Cistern → Use cistern → Start season**. A west storm arrives immediately and another follows 15 seconds later. The next cycle starts after 45 dry seconds. **Pause season** pauses automatic rain while crops and carts keep running. **Rain test → Dry reset** drains the tank and returns to manual rain.
 
 Choose **Farm belt → Depot traffic** to assign drivers, see the queue and inspect pantry space. Choose **Open bay** to let Sol stage closer to the depot and enter once a returning western cart has cleared the junction. **Close bay** restores the single-lane rule. Amber markers indicate waiting carts. A paused cart in the shared lane keeps its place until you assign that driver again. If the pantry is full, serve a meal in the village.

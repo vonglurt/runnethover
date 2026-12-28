@@ -1,7 +1,10 @@
 # Resume here
 
-**Next — Street joins (P1, proposed).** Check both outer edges of each entrance where the last tread meets the rendered street or plaza. Start with the wide Firehouse apron and the stone sides by the well. Record gaps over 0.25 units. Timer paused.
+**Next — Resident footing (P1, proposed).** Compare resident feet with the raised street slabs at the Firehouse and four other neighborhood loops. Count visible clipping and floating through one cycle. Timer paused.
 
+- [x] Checked 86 street joins across both edges, graded the Firehouse apron and matched street and plaza paving (93).
+- [x] Compact game interface, hide controls with H or the eye, desktop and phone viewport checks (93).
+- [ ] P2 · Try the compact controls on a physical phone. Check label reachability, navigation and text scaling.
 - [x] Surveyed the western paths including end caps, rerouted the High Pass turn and corrected the farm junction and falls trail. No buried samples in the revised survey (92).
 - [x] Graded 80 house approaches and six civic entrances. Maximum sampled center step 0.25 units (92).
 - [x] Integrated 51 film sources, corrected shared building foundations and lowered both ridges by Beans (91).

@@ -6247,3 +6247,73 @@ Keep the corrected paths. Check the outer edges of the wide Firehouse apron agai
 [1] [Survey](../paths.test.mjs) and [western routes](../western-paths.js)
 
 [2] [Entrance layout](../approaches.js) and [foundation grading](../terrain.js)
+
+# 93 · Do both sides of the Firehouse steps meet visible paving?
+
+Runneth Over · 2026-12-28 · Baseline 2c92d83
+
+*AI development record from Paul’s request for smaller controls and an entrance review, source inspection and local Chrome captures.*
+
+**Abstract—** Centerline checks missed a 1.75-unit ground drop at the west corner of the Firehouse. The revised survey found visible paving across 86 entrances with a maximum sampled height difference of 0.24 units. Smaller controls and an optional unobstructed view leave the island easier to inspect.
+
+**Index Terms—** terrain grading, street geometry, game interface
+
+## I. Objective
+
+Keep the transition to street paving within 0.25 units across each threshold. Reduce visual clutter while preserving camera controls.
+
+## II. Equipment and materials
+
+| Item | Role |
+|---|---|
+| Node and Three.js | Shared street slabs, rounded ends, landings and well plazas [1] |
+| Vite, Chrome and Playwright | Local Pages build at 1440 × 900 and 390 × 844 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Verify the prior push at 2c92d83. Compare ground at the center and ends of the final tread. At the Firehouse the ground at the western edge was 7 units high against an 8.75-unit grade. Adding the tread surface gave a 1.81-unit difference.
+2. Reconstruct the original road and plaza surfaces from the renderer. At offsets 0.001, 0.12 and 0.24, 44 entrances had a missing painted surface or exceeded the height tolerance.
+
+### B. Change
+
+3. Share street geometry with the test, cut landings, support the Firehouse bays beside the well and widen the estate lane. Add a fourth row just beyond each landing. A separate visibility check exposed paving under ground at 33 entrances in an intermediate version. Adjust the cuts and slab heights.
+4. Reduce headings, badges and action buttons, hide performance readings by default and add an eye button. Suppress colliding labels on small screens.
+
+### C. Verify
+
+5. Run `for f in streets paths terrain village walks freight drainage; do node "$f.test.mjs" || exit 1; done` and `make pages`. Serve locally with `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Open /pages/, toggle F3 twice, hide with H and restore with Escape. Visit East city → Firehouse. Return to Island and test the eye twice at phone width.
+
+## IV. Results
+
+**TABLE I. Street transitions and controls**
+
+| Measure | Observation |
+|---|---|
+| 41 points across four rows at 86 doors | 14,104 samples with exposed paving |
+| Maximum absolute height difference | 0.24 units |
+| Home action panel | 405 × 135 desktop, 299 × 163 phone viewport, CSS pixels |
+| Checks | Seven focused suites and local build passed. No page errors recorded |
+
+![Firehouse with graded stone wings at the well](93-firehouse.png)
+
+*Fig. 1. The two engine bays meet the plaza on either side of the well.*
+
+![Compact home controls and island overview](93-island.png)
+
+*Fig. 2. Desktop controls with performance readings hidden.*
+
+## V. Discussion and limitations
+
+The survey compares shared geometric surfaces at discrete locations [2]. It omits moving feet, evaluates the plaza as a disk and does not model every rendered triangle. The phone check used a resized viewport. Touch comfort remains unmeasured. The release build retained the existing large-chunk warning.
+
+## VI. Conclusion and next experiment
+
+Keep the new landings. Compare resident foot positions with the revised street surface along all five loops, starting at the Firehouse.
+
+## References
+
+[1] [Street layout](../streets.js) and [landing grading](../terrain.js)
+
+[2] [Transition survey](../streets.test.mjs) and [controls](../index.html)

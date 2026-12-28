@@ -8,6 +8,7 @@ test:
 	node island-batch.test.mjs
 	node village.test.mjs
 	node paths.test.mjs
+	node streets.test.mjs
 	node residents.test.mjs
 	node stable.test.mjs
 	node riding.test.mjs

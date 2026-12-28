@@ -1,3 +1,4 @@
+import {cityRoads,paving,plazas} from './streets.js'
 import {westernPaths} from './western-paths.js'
 import {easternWalk} from './eastern-walk.js'
 import {easternExits} from './eastern-exits.js'
@@ -170,15 +171,6 @@ for(let i=0;i<340;i++){
 function path(x,z,X,Z,width=1.4){
  paths.push([x,z,X,Z])
  const d=Math.hypot(X-x,Z-z)
- if(Math.max(x,X)>20&&Math.min(z,Z)<25){
-  const n=Math.ceil(d/.46)
-  for(let k=0;k<n;k++){
-   const t=(k+.5)/n,u=x+(X-x)*t,v=z+(Z-z)*t
-   box(fixed,0xdfbd7d,u,height(u,v)-.08,v,width,.23,d/n+.11).rotation.y=Math.atan2(X-x,Z-z)
-  }
-  disc(fixed,0xdfbd7d,x,height(x,z)+.026,z,width,width,.035)
-  return
- }
  box(fixed,0xdfbd7d,(X+x)/2,.009,(Z+z)/2,width,.015,d).rotation.y=Math.atan2(X-x,Z-z)
  disc(fixed,0xdfbd7d,x,.014,z,width,width,.012)
 }
@@ -382,11 +374,6 @@ for(let i=0;i<430;i++){
  if((x>19&&x<99&&z>-27&&z<27)||(x<-36&&z>-19&&z<23)||Math.abs(z-26)<2||Math.abs(x+42)<2||Math.hypot(x/108,z/83)>.73||!(x< -26&&z<28||z< -25||z>51||x>70))continue
  pine(x,z,2+rnd()*4)
 }
-function lane(coords,width=1.45){
- const line=new T.CatmullRomCurve3(coords.map(([x,z])=>new T.Vector3(x,0,z)))
- const pts=line.getPoints(Math.max(5,Math.ceil(line.getLength()/1.2)))
- for(let j=1;j<pts.length;j++)path(pts[j-1].x,pts[j-1].z,pts[j].x,pts[j].z,width)
-}
 for(const [index,{x,z,yaw,i,a}] of lots.entries()){
  const b=group(fixed,x,height(x,z),z),w=1.8+rnd()*.53,h=1.45+rnd()*1.56
  b.rotation.y=yaw
@@ -409,15 +396,13 @@ function landmark(i){
  const depth=pads[lots.length+i].depth
  box(p,0x947960,0,-depth/2,-1,7.05,depth,4.7)
  if(i<5){
-  for(let j=0;j<56;j++)path(...street(i,j*pi/28),...street(i,(j+1)*pi/28),1.57)
-  const w=group(p,0,height(x,z+3.95)-p.position.y,3.95)
+  const w=group(p,0,plazas[i].top-.059-p.position.y,3.95)
   disc(w,0x947960,0,-.42,0,4,4,.88)
   disc(w,0xe5c695,0,.039,0,4,4)
   disc(w,0xb68a61,0,.55,0,2.38,2.38,1.06)
   disc(w,0x46c6de,0,1.1,0,1.91,1.91)
   for(let j=0;j<12;j++)box(w,cream,1.08*sin(j*pi/6),1.1,1.08*cos(j*pi/6),.54,.38,.35).rotation.y=j*pi/6
   for(const s of [-1,1]){
-   lane([[x,z+6.9],[x+s*2.38,z+4.6],[x+s*1.95,z+2.85],[x,z+1.2]],1)
    pine(x+s*4.5,z+1.6,2.8)
    mesh(p,'gem',0x78a74d,s*4.7,height(x+s*4.7,z-2)-p.position.y+.12,-2,2.6,1.37,3.5)
   }
@@ -456,6 +441,12 @@ function landmark(i){
 }
 for(let i=0;i<6;i++)landmark(i)
 
+for(const segment of cityRoads)paths.push(segment.slice(0,4))
+for(const t of paving){
+ const y=t.top-t.depth/2
+ if(t.round)disc(fixed,0xdfbd7d,t.x,y,t.z,t.width,t.width,t.depth)
+ else box(fixed,t.color??0xdfbd7d,t.x,y,t.z,t.width,t.depth,t.length).rotation.y=t.yaw
+}
 // Stone thresholds follow the actual door yaw and street grade.
 for(const steps of doorPaths){
  const first=steps[0],last=steps.at(-1)
@@ -465,20 +456,6 @@ for(const steps of doorPaths){
   box(fixed,j%2?0xd9b779:0xe7c991,s.x,(top+bottom)/2,s.z,2*s.w,top-bottom,2*s.d).rotation.y=s.yaw
  }
 }
-// A pair of three-way forks threads each gap between greens.
-function S(i,q){
- const [x,z]=street(i,q*pi/2)
- return [x-cityShift,z]
-}
-for(const a of [
- [S(0,1),[33,-1],S(2,3)],[[33,-1],[37,-3],[40,-8],[44,-11],S(0,0)],
- [[44,-11],[49,-12],S(1,2)],[[49,-12],[51,-9],[55,-5],[62,-1]],
- [S(1,1),[62,-1],S(3,3)], [S(2,0),[45,10],[50,10],S(3,2)],
- [[45,10],[47,8],[47,7]],[[50,10],[51,6],[55,2],[62,-1]],
- [S(1,0),[75,-14],[79,-8],[80,-1]], [S(3,0),[74,11],[79,6],[80,-1]],
- [[80,-1],S(4,2)], [S(2,2),[21,12],[20,20]],[[21,12],[21,5],[18,3]],
- [[21,5],[21,-5],[22,-11],S(0,2)], [S(2,1),[33,23],[30,26]]
-])lane(a.map(([x,z])=>[x+cityShift,z]),1.69)
 for(const [u,z] of [[39,2],[55,-1],[47,-17],[73,0],[25,0],[37,-23],[67,21],[75,-5],[45,15]]){
  const x=u+cityShift
  mesh(fixed,'gem',0x81a84f,x,height(x,z)+.12,z,4.4,1.75,3.7)
@@ -709,10 +686,23 @@ function frame(dt){
  }
  camera.position.copy(center).add(new T.Vector3(distance*sin(angle),elevation,distance*cos(angle)))
  camera.lookAt(center);camera.updateProjectionMatrix();camera.updateMatrixWorld()
+ const labelBounds=[]
  for(const {el,pos,id} of marks){
  const v=pos.clone().project(camera)
  el.hidden=area===38||area===37||area===36||area===35||area===34||area===33||area===8||area===32||area===31||area===30||area===29||area===28||area===27||area===26||area===25||area===24||area===23||area===22?true:id>=14?(id<20?(area!==7||zoom<.83):zoom<1.5):zoom>2.1?!(id>=6&&id<=9):zoom<.53||id===6||(id>9&&zoom<.85&&area!==9)||(id<6&&zoom>1.47)
- el.style.left=(1+v.x)*50+'%';el.style.top=(1-v.y)*50+'%'
+ if(el.hidden)continue
+ const x=(1+v.x)*innerWidth/2,y=(1-v.y)*innerHeight/2
+ // Keep the main destinations first. Avoid overlapping touch targets
+ // without forcing a layout read for each label on every frame.
+ const half=el.textContent.length*3.4+10
+ if(innerWidth<720){
+  if(labelBounds.some(b=>Math.abs(b.y-y)<29&&Math.abs(b.x-x)<b.half+half)){
+   el.hidden=true
+   continue
+  }
+  labelBounds.push({x,y,half})
+ }
+ el.style.left=x+'px';el.style.top=y+'px'
  }
 }
 let ledger,goatTick,personTick,goatClear,personClear,thirsty,time=0,acc=0,growth,feeding,drag,prev='',notice='',until=0
@@ -1999,7 +1989,7 @@ function refresh(){
   break
  case 0:
  $('title').textContent='A harvest to share'
- tip='85 homes · 160 city residents · 12 fields. Scroll to zoom, drag to pan, right-drag to orbit.'
+ tip=innerWidth<720?'Choose a destination or drag to explore.':'Scroll to zoom · Drag to pan · Right-drag to orbit · H to hide'
  button('Watershed',()=>{dest.set(-12,4,25);goalAngle=0;goalZoom=Math.max(4.62,171/Math.max(24*innerWidth/innerHeight,35))})
  go(6);go(7);go(9);go(3);button('South cape',()=>visitCape(0));button('Trails',()=>{focus(0);area=31;zoom=goalZoom=.26});button('Caldera',()=>focus(8));button('Mountains',()=>visitRange(-1));button('Divide',divideView);break
  case 1:
@@ -2175,9 +2165,23 @@ canvas.onpointerup=e=>{
  }
  drag=null
 }
+const hudToggle=$('hudToggle')
+hudToggle.onclick=()=>{
+ const hidden=document.body.classList.toggle('cleanView')
+ const label=hidden?'Show interface':'Hide interface'
+ hudToggle.setAttribute('aria-pressed',String(hidden))
+ hudToggle.setAttribute('aria-label',label)
+ hudToggle.title=label+' (H)'
+}
 window.onkeydown=e=>{
  if($('mountainMap').open||$('walkMap').open||$('atlas').open||$('lanternStudy').open)return
- if(e.key==='Escape'){cancel();focus(0)}
+ if(e.ctrlKey||e.metaKey||e.altKey)return
+ if(e.key.toLowerCase()==='h'&&!e.repeat)hudToggle.click()
+ if(e.key==='F3'){e.preventDefault();document.body.classList.toggle('showStats')}
+ if(e.key==='Escape'){
+  if(document.body.classList.contains('cleanView'))hudToggle.click()
+  else{cancel();focus(0)}
+ }
  if(e.key==='r'){reset();refresh()}
  if(e.key==='q')goalAngle-=pi/6
  if(e.key==='e')goalAngle+=pi/6

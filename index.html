@@ -1,24 +1,65 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Runneth Over · Caldera Keep</title>
 <style>
-*{box-sizing:border-box}body{margin:0;overflow:hidden;color:#163d38;background:#57bec7;font:14px system-ui}canvas{display:block;touch-action:none;cursor:grab}button{font:inherit;font-weight:600;color:inherit;background:#fff9e9;border:none;border-radius:22px;padding:10px 16px;cursor:pointer;box-shadow:0 3px 8px #12363220}button:hover{background:#ffe097}button:disabled{cursor:default;opacity:.58}button:focus-visible{outline:3px solid #fcaf45}header,nav,footer,aside,#perf{position:fixed;z-index:2}
-header{left:22px;top:22px;background:#fff9e9ed;border-radius:18px;padding:14px 22px}small{font:bold 10px system-ui;letter-spacing:3px;color:#47776c}h1{font:normal 33px Georgia;margin:2px 0;letter-spacing:-1px}aside{right:22px;top:22px;display:flex;gap:17px;background:#103c3be8;color:#fffbe8;padding:14px 20px;border-radius:32px}aside b{color:#ffdb81;font-size:17px}nav{right:22px;bottom:24px;display:grid;gap:6px}nav button{padding:8px 12px}footer{left:22px;bottom:24px;max-width:min(480px,calc(100vw - 145px));padding:17px 21px;background:#103c3bf5;color:ivory;border-radius:18px;box-shadow:0 8px 26px #00352f33}strong{font:normal 24px Georgia;color:#ffe5a1}p{min-height:41px;margin:6px 0;line-height:1.45}#actions{display:flex;gap:6px;flex-wrap:wrap}#actions button{margin-top:5px;padding:8px 13px;color:#153e37}#actions button:first-child{background:#ffda81}#perf{right:23px;top:79px;font-size:11px;color:#fff;background:#153e37bc;padding:5px 10px;border-radius:12px}
-.marker{position:fixed;transform:translate(-50%,-100%);padding:7px 14px;white-space:nowrap;box-shadow:0 4px 10px #00322a44}.marker:after{content:'';position:absolute;top:99%;left:50%;border:6px solid transparent;border-top-color:#fff9e9}
-@media(max-width:720px){header{top:10px;left:10px;padding:7px 13px}h1{font-size:23px}aside{top:78px;left:10px;right:auto;font-size:12px;padding:6px 12px;gap:10px}#perf{top:14px;right:8px}footer{bottom:10px;left:10px;padding:10px;max-width:calc(100vw - 96px);font-size:12px}nav{bottom:10px;right:7px;font-size:12px}.marker{font-size:11px;padding:5px 8px}strong{font-size:19px}}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;color:#163d38;background:#57bec7;font:13px system-ui}canvas{display:block;touch-action:none;cursor:grab}button{font:inherit;font-weight:600;color:inherit;background:#fff9e9;border:none;border-radius:22px;padding:10px 16px;cursor:pointer;box-shadow:0 3px 8px #12363220}button:hover{background:#ffe097}button:disabled{cursor:default;opacity:.58}button:focus-visible{outline:3px solid #fcaf45}header,nav,footer,aside,#perf{position:fixed;z-index:2}
+/* Keep the viewport clear. Only the contextual controls have a solid backing. */
+:root{--ink:#103b37;--hud:#103734e8;--gold:#ffda87;--edge:14px}
+header,aside,footer,nav,#hudToggle,#perf{background:var(--hud);color:#fffbea;border:1px solid #fff8db30;box-shadow:0 2px 8px #06201f26}
+header,aside{top:var(--edge);display:flex;align-items:center;min-height:34px;border-radius:18px;padding:5px 13px;pointer-events:none}
+header{left:var(--edge);gap:8px}
+header svg{width:17px;height:17px;fill:var(--gold)}
+h1{font:normal 17px Georgia;margin:0;letter-spacing:.2px}
+small{font:bold 10px system-ui;letter-spacing:2px}
+aside{right:var(--edge);font-size:12px;gap:13px;font-variant-numeric:tabular-nums}
+aside b{color:var(--gold);font-size:13px}
+#perf{display:none;right:var(--edge);top:56px;font-size:11px;padding:4px 9px;border-radius:12px}
+.showStats #perf{display:block}
+nav{right:var(--edge);bottom:58px;display:grid;padding:3px;gap:1px;border-radius:13px;max-height:calc(100dvh - 118px);overflow:auto}
+nav button,#actions button,#hudToggle{font-size:12px;font-weight:550;box-shadow:none;min-height:29px}
+nav button{padding:4px 8px;background:transparent;color:inherit;border-radius:9px}
+nav button:hover,#hudToggle:hover{color:var(--ink);background:var(--gold)}
+nav #plus,nav #minus{font-size:16px;line-height:1}
+nav #reset{border-top:1px solid #ffffff30;border-radius:0 0 9px 9px}
+#hudToggle{position:fixed;z-index:4;bottom:var(--edge);right:var(--edge);display:grid;place-items:center;width:35px;height:35px;padding:0}
+#hudToggle svg{width:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round}
+#hudToggle[aria-pressed=false] .slash{display:none}
+body.cleanView :is(header,nav,footer,aside,#perf,.marker,#villagePanel,#raceHud){display:none}
+footer{left:var(--edge);bottom:var(--edge);width:fit-content;max-width:min(405px,calc(100vw - 108px));max-height:40dvh;overflow:auto;border-radius:13px;padding:11px 13px}
+strong{font:normal 17px Georgia;color:#ffe5a1}
+p{margin:5px 0;line-height:1.4}
+#tip{font-size:12px;color:#e1eee5;margin:4px 0 8px}
+#tip:empty{display:none}
+#actions{display:flex;gap:4px;flex-wrap:wrap}
+#actions button{padding:5px 8px;border-radius:8px;color:#fffbee;background:#ffffff17;border:1px solid #ffffff1f}
+#actions button:first-child,#actions button:hover{color:var(--ink);background:var(--gold)}
+.marker{position:fixed;transform:translate(-50%,-100%);padding:4px 9px;font:600 11.5px system-ui;white-space:nowrap;box-shadow:0 2px 5px #00322a38}
+.marker:after{content:'';position:absolute;top:99%;left:50%;border:4px solid transparent;border-top-color:#fff9e9}
+@media(max-width:720px){
+ :root{--edge:8px}
+ header{padding:5px 8px;gap:5px}h1{font-size:14px}
+ aside{gap:7px;padding:4px 9px;font-size:11px}aside b{font-size:12px}
+ footer{padding:9px;max-width:calc(100vw - 91px)}
+ nav{bottom:50px}nav button{padding:5px 7px}
+ .marker{font-size:11px;padding:5px 7px}
+ strong{font-size:16px}
+}
+@media(max-width:365px){header h1{display:none}}
+@media(pointer:coarse){nav button,#actions button{min-height:34px}}
+@media(max-height:520px){nav{grid-template-columns:repeat(2,1fr);max-height:calc(100dvh - 110px)}footer{max-width:calc(100vw - 172px);max-height:55dvh}}
 dialog{background:#123b3b;color:ivory;border:none;padding:16px;border-radius:18px}dialog::backdrop{background:#0a2225aa}#map{width:min(85vw,93vh);height:auto;cursor:crosshair;margin:12px 0}#coords{float:right}dialog button{color:#143935;padding:7px 15px}.inside>canvas{pointer-events:none}.inside nav button:not(#reset):not(#home){display:none}#villagePanel:not([hidden])+footer{display:none}
 #villagePanel{position:fixed;top:126px;left:22px;z-index:3;background:#fff9e9f7;border-radius:18px;width:min(350px,88vw);max-height:calc(100vh - 155px);overflow:auto;padding:18px 21px;box-shadow:0 6px 22px #163d3833}
-#villagePanel h2{font:normal 26px Georgia;margin:0 0 7px}
+#villagePanel h2{font:normal 21px Georgia;margin:0 0 7px}
 #villagePanel div{padding:9px 0;border-top:1px solid #dcdac5;line-height:1.4}
 #villagePanel span{display:block;color:#436962;font-size:13px}
 #villagePanel button{background:#165650;color:white;margin:7px 5px 0 0}
 #villagePanel p{font-size:13px}
 @media(max-height:740px){#villagePanel{top:10px;max-height:95vh}}
 #raceHud,.racing #stock,.racing #perf,.racing header{display:none}
-.racing #raceHud{position:fixed;display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;top:16px;left:50%;transform:translateX(-50%);width:min(590px,94vw);border-radius:18px;padding:15px 22px;color:#fff8da;background:#103c3bf5;font-variant-numeric:tabular-nums;pointer-events:none}
+.racing #raceHud{position:fixed;display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;top:16px;left:50%;transform:translateX(-50%);width:min(460px,94vw);border-radius:12px;padding:9px 14px;color:#fff8da;background:#103c3bf5;font-variant-numeric:tabular-nums;pointer-events:none}
 #raceHud progress{width:100%;height:12px;border:0;border-radius:6px;overflow:hidden;accent-color:#ffda81}
 #raceHud progress::-webkit-progress-bar{background:#537670}
 #raceHud progress::-webkit-progress-value{background:#ffda81}
 #raceHud #charge::-webkit-progress-value{background:#84e0c3}
-#raceHud span{font-size:13px}
+#raceHud span{font-size:12px}
 @media(max-width:550px){.racing #raceHud{gap:4px 12px;padding:10px 14px}#raceHud span{font-size:11px}}
 #lanternStudy{width:min(540px,96vw);padding:clamp(14px,4vw,30px);background:#103c3b;color:#fff9e9}
 #lanternStudy small{color:#90d6bd}
@@ -45,8 +86,8 @@ dialog{background:#123b3b;color:ivory;border:none;padding:16px;border-radius:18p
 @media(max-height:500px) and (orientation:landscape){
  .walking header{display:none}
  .walking footer{left:8px;bottom:8px;width:36vw;max-height:calc(100vh - 16px);overflow:auto;padding:10px;font-size:12px}
- .walking strong{font-size:19px}
- .walking #actions button{margin:0;padding:10px}
+ .walking strong{font-size:16px}
+ .walking #actions button{margin:0;padding:6px 8px}
  .walking nav{right:8px;bottom:8px;font-size:12px}
  #walkMap ol{columns:2;font-size:12px;line-height:1.5}
 }
@@ -71,7 +112,7 @@ html:has(.walking){overflow:clip}
  .hiking footer{max-height:calc(100dvh - 36px);overflow:auto}
 }
 </style>
-<header><small>RUNNETH OVER　 /　03</small><h1>Caldera Keep</h1></header>
+<header aria-label="Runneth Over"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/><circle cx="12" cy="12" r="2" fill="#103734"/></svg><h1>Caldera Keep</h1></header>
 <aside id="stock"></aside><div id="perf">Starting…</div>
 <section id="raceHud" aria-label="Race progress">
 <b id="remaining"></b><b id="energy"></b>
@@ -79,6 +120,7 @@ html:has(.walking){overflow:clip}
 <span id="lineHint"></span><span id="paceHint"></span>
 <span id="comparison"></span><span>Canter +4/s · Walk +10/s</span></section>
 <nav><button id="shape">Sculpt</button><button id="atlasBtn">Map</button><button id="transport">Routes</button><button id="home">Island</button><button id="plus" aria-label="Zoom in">＋</button><button id="minus" aria-label="Zoom out">−</button><button id="spin">Orbit ↻</button><button id="reset">Reset</button></nav>
+<button id="hudToggle" aria-label="Hide interface" aria-pressed="false" title="Hide interface (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3.5"/><path class="slash" d="M3 3L21 21"/></svg></button>
 <section id="villagePanel" hidden aria-label="Village inspection"></section>
 <footer><strong id="title">Raising the island…</strong><p id="tip" aria-live="polite"></p><div id="actions"></div></footer>
 <dialog id="mountainMap" aria-label="Mountain trails">
