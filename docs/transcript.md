@@ -521,3 +521,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Assistant** (paraphrased) — The current generator can separate broad relief from fine terrain details. Recorded the idea for a copied terrain comparison. No terrain regeneration in this batch.
 
 **Assistant** (closing update, paraphrased) — Completed the six-check batch. Tests, build and loaded browser walkthrough passed. The timer remains paused.
+
+**Paul** (voice notes, paraphrased) — Asked for western mountain water feeding Beacon Falls, a more prominent lighthouse overlooking the water, rice terraces following contours and farms in a flood delta. Supplied an overhead screenshot for an annotated artistic assessment.
+
+**Assistant** (paraphrased) — Produced a watershed concept showing the western stream, lighthouse, village river and delta. The next refinement would vary the terrace outlines and show the upper irrigation inlet. No game terrain changed.

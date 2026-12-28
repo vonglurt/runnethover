@@ -5699,3 +5699,13 @@ Feeding crowding is the strongest measured issue. A later test could spread feed
 ### Follow-up proposal · 2026-12-27
 
 Paul proposed a river between towns, distinct elevations across the divide and a wider sandy southern coast. The current [terrain generator](../terrain.js) cuts the northern channels only north of the village region. Test the regional elevation layer first. Lower steep shoulders by moving material to lower neighbors, retain local peak and valley detail, then trace the drainage before grading roads or placing foundations. Compare elevation profiles, flow continuity and sand area against the original island. This is a proposed experiment.
+
+### Art direction · 2026-12-27 · Western watershed and delta
+
+Paul supplied the overhead game view and requested an annotated terrain study. The current view puts an isolated waterfall pool on the bluff, repeated oval paddies below the caldera and rectangular farms on a flat shelf. The proposed western stream links the high lake to the lighthouse headland. A separate river passes the village bridge and divides into shallow channels among the fields. Keep barns and paths above seasonal flooding. Preserve the high eastern settlement and let the foothills soften toward the lower western plain.
+
+![Proposed western headwaters, Beacon Falls, terraced slopes, town bridge and sandy delta](watershed-concept.png)
+
+*Concept figure. Generated paintover of Paul's screenshot. The channels, receding rock faces and settlement positions are illustrative. The game terrain is unchanged.*
+
+The paddy stack still looks too regular. Trace individual level curves in the height map, vary shelf widths and show the feeder ditch reaching the highest field. Check that each outlet is lower than its inlet before setting field boundaries.
