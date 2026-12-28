@@ -42,7 +42,7 @@ console.log('Brush sizes and smoothing passed',small,large,count)
 
 import {readFileSync} from 'node:fs'
 import {reserve,sea,shaped} from './terrain.js'
-const baseline=readFileSync(new URL('./docs/pearlight-heights.csv',import.meta.url),'utf8').trim().split(/[,\n]/).map(Number)
+const baseline=readFileSync(new URL('./docs/caldera-keep-heights.csv',import.meta.url),'utf8').trim().split(/[,\n]/).map(Number)
 assert.equal(baseline.length,W*H)
 // The watershed reshaped much of the surveyed window on purpose. Attribute
 // every difference: a cell matches the 8f84d90 survey, was changed by

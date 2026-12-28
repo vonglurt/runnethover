@@ -1,3 +1,3 @@
 fn main() {
-    runneth_over::orchard_cli()
+    runnethover::orchard_cli()
 }

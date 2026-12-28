@@ -3,7 +3,7 @@
 **Next — Datum-painted paths outside Old town (P1, proposed).** Every path west of x 20 is drawn at height zero. Compare each with its ground, starting with the farm lanes at x −42 and z 9. Done when each path has a count of buried samples and a decision: move the land or draw the path on the terrain. Timer paused.
 
 - [x] Old town seating. A level seat holds the foothill and river banks off the village, the river runs east of the houses and the fish pond, and new checks guard every base, path and rim (90).
-- [x] Island renamed Caldera Keep on screen on 2026-12-27 because Pearlight was taken. The survey file keeps its name.
+- [x] Island renamed Caldera Keep on screen on 2026-12-27 because Pearlight was taken. The survey file is now `docs/caldera-keep-heights.csv`.
 - [ ] Owner step · Turn on GitHub Pages with source “GitHub Actions”. The workflow publishes the prebuilt `pages/` folder. Run `make pages` and commit before each release. Pages makes the game public, and a private repository needs a paid GitHub plan for it.
 - [ ] P2 · Ease the one-step east bank between the village river and the Wind pass, and add a favicon.
 
@@ -183,7 +183,7 @@ The sequence is provisional. Village scale informs human proportions, rider join
 
 - [x] MIT license added on 2026-12-27, Copyright (c) 2026 Paul Richeson, on Paul's approval.
 - [x] Pushed main to a private GitHub repository on 2026-12-27 on Paul's approval. Going public still waits on the excerpt review below.
-- [x] Renamed to Runneth Over on 2026-12-27 on Paul's decision (Psalm 23:5; the caldera as the cup). Crate, binary, GitHub repository and on-screen title changed. Earlier lab reports keep the old name. The local folder is still god-mode.
+- [x] Renamed to Runneth Over on 2026-12-27 on Paul's decision (Psalm 23:5; the caldera as the cup). Crate, binary, GitHub repository and on-screen title changed. The crate and repository became `runnethover`, with no hyphen, later the same day. Earlier lab reports keep the old name. The local folder is still god-mode.
 - [ ] P2 · Check for other games named Runneth Over and choose a domain. The .com and .org are taken.
 - [ ] Review session excerpts before public release.
 

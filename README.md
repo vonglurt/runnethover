@@ -61,7 +61,7 @@ Run `make play` with Node, npm and Rust installed. Use Old town for the original
 
 Map shows five-unit contours. Hover for height, select land to travel or Save CSV for the current elevation grid. Sculpt opens the mountain brush. Click to raise or lower, drag to pan and use Undo to reverse edits. Editable bands are north of Z −26 and south of Z 50. Roads on the mountain are protected. Reload or Reset loses edits and game progress. Export before leaving.
 
-The headerless [baseline CSV](docs/pearlight-heights.csv) has 272 rows north to south and 352 columns west to east. Zero-based cell (column, row) starts at (column − 176, row − 136) in X,Z. One horizontal unit per cell and 0.25 vertical increments. Town ground is zero. Ocean cells use −1.25. Buildings and decorative water are separate from ground heights.
+The headerless [baseline CSV](docs/caldera-keep-heights.csv) has 272 rows north to south and 352 columns west to east. Zero-based cell (column, row) starts at (column − 176, row − 136) in X,Z. One horizontal unit per cell and 0.25 vertical increments. Town ground is zero. Ocean cells use −1.25. Buildings and decorative water are separate from ground heights.
 
 ## Ride South Cape
 

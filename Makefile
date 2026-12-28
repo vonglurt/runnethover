@@ -32,9 +32,9 @@ test:
 	node drainage.test.mjs
 	node season.test.mjs
 run: build
-	@target/debug/runneth-over $(MODE)
+	@target/debug/runnethover $(MODE)
 compare: build
-	@for mode in wait offer take; do target/debug/runneth-over $$mode || exit 1; done
+	@for mode in wait offer take; do target/debug/runnethover $$mode || exit 1; done
 
 .PHONY: play web pages
 node_modules/.ready: package-lock.json

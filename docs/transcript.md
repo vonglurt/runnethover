@@ -599,3 +599,7 @@ See the [lab report](lab.md) for the results and design proposals.
 **Paul** (spelling corrected, sent during the work) — “In the game: can it be built so that we have a working game on GitHub Pages? Create a folder and I can start the Pages deployment.”
 
 **Assistant** (paraphrased) — Surveyed Old town and found the well under 1 to 2.5 units of ground, three houses and the fish pond rim partly in the river, and 8 of 10 painted paths buried. Held the foothill off a level seat, moved the river east of the houses and the pond, refitted the Pond bend footbridge and added checks to the village test. The full suite and 12 browser walkthroughs pass. Renamed the island Caldera Keep on screen, the assistant's choice from the earlier list. Built the game into a `pages` folder with a workflow that publishes it, tested locally under a subpath. Committed and pushed. Turning Pages on is left to Paul.
+
+**Paul** (spelling corrected) — “Nice. Thanks. Rename them all. Make it consistent. Also I want to remove the hyphen, so the name is runnethover. No hyphen.”
+
+**Assistant** (paraphrased) — Renamed the crate, binary and GitHub repository to runnethover and the survey file to caldera-keep-heights.csv, updated the notebook title and rebuilt the pages folder. The full suite passed. Earlier reports keep the old names in their datelines, and the local folder was not renamed.

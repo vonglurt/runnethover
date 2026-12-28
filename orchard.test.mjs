@@ -5,7 +5,7 @@ import {readDay,readStore} from './orchard.js'
 const {instance:{exports:{orchard_day,take_store}}}=await WebAssembly.instantiate(readFileSync('public/care.wasm'))
 for(const [mode,name] of ['wait','offer','take'].entries()){
  for(const rule of [0,1,2]){
-  const rows=execFileSync('target/debug/runneth-over',[name,...(rule===2?['--mentor']:rule?['--skilled']:[])],{encoding:'utf8'}).trim().split('\n').map(line=>JSON.parse(line))
+  const rows=execFileSync('target/debug/runnethover',[name,...(rule===2?['--mentor']:rule?['--skilled']:[])],{encoding:'utf8'}).trim().split('\n').map(line=>JSON.parse(line))
   for(let day=1;day<=8;day++){
    const [ira,sol]=rows.filter(r=>r.day===day)
    assert.deepEqual(readDay(orchard_day,mode,day,rule),{lanterns:ira.lanterns,ira:ira.craft,sol:sol.craft,pantry:ira.pantry,thanks:ira.thanks,taught:rule===2&&mode===1&&day>=4})
@@ -15,7 +15,7 @@ for(const [mode,name] of ['wait','offer','take'].entries()){
 assert.throws(()=>readDay(orchard_day,0,9,false),RangeError)
 console.log('72 orchard snapshots match native output')
 for(const enabled of [false,true]){
- const rows=execFileSync('target/debug/runneth-over',['take',...(enabled?['--local']:[])],{encoding:'utf8'}).trim().split('\n').map(line=>JSON.parse(line))
+ const rows=execFileSync('target/debug/runnethover',['take',...(enabled?['--local']:[])],{encoding:'utf8'}).trim().split('\n').map(line=>JSON.parse(line))
  let meals=0
  for(let day=1;day<=8;day++){
   const today=rows.filter(r=>r.day===day)

@@ -1,4 +1,4 @@
-# God Mode · Development laboratory notebook
+# Runneth Over · Development laboratory notebook
 
 [Reporting directives](lab-directives.md) · [Blank template](lab-template.md) · [Session excerpts](transcript.md)
 
@@ -480,7 +480,7 @@ The geometry and export share one editable array. Next measure maximum grade bet
 
 ## References
 
-[1] [Elevation model](../terrain.js) and [baseline CSV](pearlight-heights.csv)  
+[1] [Elevation model](../terrain.js) and [baseline CSV](caldera-keep-heights.csv)  
 [2] [Terrain renderer and contour map](../atlas.js) and [tests](../terrain.test.mjs)
 
 # 08 · Can a meal survive a visit to the bakehouse?
@@ -742,7 +742,7 @@ For P1 item 7, place Fern on the cape and walk from the stable to a lookout and 
 
 ## References
 
-[1] [Baseline CSV](pearlight-heights.csv)  
+[1] [Baseline CSV](caldera-keep-heights.csv)  
 [2] [Cape layout](../cape.js) and [terrain](../terrain.js)  
 [3] [Terrain tests](../terrain.test.mjs)  
 [4] [Travel test](../cape.browser.mjs)
@@ -5856,7 +5856,7 @@ Backlog P1, Watershed crossings: compare ground and deck heights on walking rout
 | Node 26.15.1 | Route sampling and suites | `make test`, 27 Node suites plus `cargo test` |
 | Vite 7.3.8, Chrome, playwright-core 1.56.1 | Running game | Dev server on port 4189, 1440 × 860 |
 | Commit 7ff54e8 | Control terrain | Last commit before the watershed, extracted with `git archive` |
-| [Height survey](pearlight-heights.csv) | Historical baseline | 352 × 272 cells from 8f84d90 |
+| [Height survey](caldera-keep-heights.csv) | Historical baseline | 352 × 272 cells from 8f84d90 |
 
 ## III. Procedure
 
@@ -6084,7 +6084,7 @@ The Boathouse stands 0.57 from open water and the pond rim 0.53. Nothing models 
 
 Only Old town was surveyed. Every path west of x 20 is painted at the datum, and those outside the seat were not compared with their ground. Sampling is discrete at 0.25 units.
 
-Two things changed outside the experiment at Paul's direction. The island's displayed name is now Caldera Keep, because Pearlight was taken; the survey file keeps its name `pearlight-heights.csv`. A prebuilt copy of the game is in `pages/`, made by `make pages` with relative paths, and a workflow publishes that folder to GitHub Pages. It was tested locally under a subpath, not on GitHub. The folder is a build output and goes stale until `make pages` is run again.
+Two things changed outside the experiment at Paul's direction. The island's displayed name is now Caldera Keep, because Pearlight was taken; the survey file was renamed `caldera-keep-heights.csv` afterward, and earlier reports keep the island's old name in their datelines. A prebuilt copy of the game is in `pages/`, made by `make pages` with relative paths, and a workflow publishes that folder to GitHub Pages. It was tested locally under a subpath, not on GitHub. The folder is a build output and goes stale until `make pages` is run again.
 
 ## VI. Conclusion and next experiment
 

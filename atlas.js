@@ -73,6 +73,6 @@ export function atlas(places,paths,travel){
  el('csv').onclick=()=>{
  const rows=[]
  for(let i=0;i<H;i++)rows.push(Array.from(heights.subarray(i*W,(i+1)*W),v=>v/4).join(','))
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));a.download='pearlight-heights.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));a.download='caldera-keep-heights.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
  }
 }
