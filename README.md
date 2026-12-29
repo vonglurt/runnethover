@@ -8,7 +8,9 @@ Before experimenting, use **Save → Save checkpoint**. **Reset** replaces the a
 
 Press **H** or use the eye button to hide and restore the interface. **Escape** restores hidden controls without changing the view. **F3** toggles performance readings. On narrow screens, zoom in to separate nearby map labels.
 
-Choose **Caldera → Island road trial → Flume crossing** for a close view of the irrigation channel above the switchback. Try **Climb from High pass** to walk the deck or **Restore hillside** to leave the trial. Mountain freight remains paused.
+Choose **Caldera → Island road trial → Flume crossing** for a close view of the irrigation channel above the switchback. Try **Climb from High pass** to walk the deck or **Restore hillside** to leave the trial. Choose **Walk with cart** with an empty pack for a guided uphill trip. The cart waits for a four-unit lead. Press **Resume** at the refuge. The driver parks at the Rim and you continue to Quartz. Other walks keep freight paused.
+
+Choose **Farm belt → Wheat → Assign Ira**. After the first accepted delivery, **Delivery crew** shows the firehouse neighborhood. Sol specializes in beans and Mae in squash. At 1, 3 and 6 deliveries each crew earns a hat, a band and a gold pin. Each milestone brings another resident per neighborhood into uniform. Crop emoji mark successful handoffs. Restore a checkpoint to recover the corresponding ranks.
 
 Visit **South cape → Tide pools** for the dune belt below Willow Lake. The pools rise and fall every 48 seconds. This local tide leaves race surfaces and farm water unchanged.
 

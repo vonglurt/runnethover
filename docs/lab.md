@@ -6600,3 +6600,78 @@ The revised span passes the focused checks. For the next P1 [backlog](../BACKLOG
 [2] [Shared flume geometry](../rice-flume.js)
 
 [3] [Browser check](../crossing.browser.mjs)
+
+# 98 · Can a loaded wagon follow a walker safely, and can townspeople show delivery progress?
+
+Runneth Over · 2026-12-28 · Baseline 9f87262
+
+*Development record written by AI from simulation output and Chrome captures. Paul requested shared crossings, skill growth, emojis and hats.*
+
+**Abstract—** A fast walker returned from the refuge into the wagon’s path in the initial model. Reserving future visits increased the minimum measured center gap to 3.27 units across four runs. Accepted farm deliveries also produce crop-specific uniforms and short celebrations. The guided crossing runs uphill only.
+
+**Index Terms—** pedestrian priority, refuge, freight, delivery skills
+
+## I. Objective
+
+Park one cart at the Rim while its pedestrian guide continues to Quartz. Require a center gap above 2.6 units, a safe refuge stop and both arrivals. Give residents visible crop specialties and award progress only for accepted deliveries.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| macOS arm64, Node v26.15.1 | Model checks | First uphill run, two walking speeds |
+| Chrome and playwright-core | Interaction | Fresh 1280 × 800 page |
+| Farm fleet | Rank control | Three crops, blocked and accepting depot |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the repository root run `node shared-crossing.test.mjs` [1]. The early distance-only implementation admitted a 0.132-unit gap at hurry speed. The current test reproduces the corrected trial. To reconstruct the early control, omit the future-visit condition in the cart step.
+
+### B. Change one condition
+
+2. Reserve each wagon station until the walker has left every nearby section of the hike [2]. Hold for the first four walking units and on pause. Compare normal and hurry speeds at 1/60 and 0.083 seconds per frame with 30 paused frames at the refuge.
+3. For town, derive crew rank from the saved accepted-delivery counter. Run `node delivery-skills.test.mjs`, `node freight.test.mjs` and `node island-save.test.mjs`. Block the depot before allowing six handoffs per crop [3].
+
+### C. Verify
+
+4. Run `make pages`. With `node_modules/.bin/vite --host 127.0.0.1 --port 4173` serving the repository, run `GAME_URL=http://127.0.0.1:4173/pages/ CAPTURE=1 node shared-crossing.browser.mjs` [4]. Assign Ira, inspect the crew, start Walk with cart, hurry, pause, resume and restore the hillside.
+
+## IV. Results
+
+**TABLE I. Observed gap and delivery milestones**
+
+| Condition | Result | Evidence |
+|---|---|---|
+| Walk, 1/60 and 0.083 s | Minimum gaps 3.311 and 3.295 units | [1] |
+| Hurry, same steps | Minimum gaps 3.295 and 3.275 units. All four runs parked and reached Quartz. | [1] |
+| Depot blocked | Zero ranks earned across three crops | [3] |
+| 1, 3 and 6 accepted | Hat, band and pin. 5, 10 and 15 residents per crop qualify. | [3] |
+| Release UI | Ira reached Apprentice. Wagon waited at 4.6 units. No page errors. | [4] |
+
+![Cart waiting behind the guide on a switchback](98-crossing.png)
+
+*Fig. 1. Pause holds the loaded wagon short of the guide.*
+
+![Wheat hat and crop badge by the firehouse](98-crew.png)
+
+*Fig. 2. First accepted wheat delivery unlocks a gold hat and a temporary wheat badge.*
+
+## V. Discussion and limitations
+
+The guided route reserves future crossings for one walker. It does not handle reversals or opposing traffic. The cart is a trial vehicle and does not add pantry stock. The browser check covered the early bend. Full arrivals were verified in simulation. Residents have assigned specialties and share their crew’s progress. Skills are cosmetic and derive from delivery totals, so checkpoint compatibility needs no additional fields.
+
+## VI. Conclusion and next experiment
+
+The guided uphill trip and town milestones passed focused checks. The next P1 [experiment](../BACKLOG.md) should release a downhill cart only after an uphill walker reaches the refuge. Check both arrivals and the same gap threshold.
+
+## References
+
+[1] [Crossing simulation](../shared-crossing.test.mjs)
+
+[2] [Reservation logic](../shared-crossing.js)
+
+[3] [Crew checks](../delivery-skills.test.mjs)
+
+[4] [Browser scenario](../shared-crossing.browser.mjs)

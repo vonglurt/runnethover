@@ -1,3 +1,5 @@
+import {convoy} from './shared-crossing.js'
+import {crews,rank,skill,crewFor} from './delivery-skills.js'
 import {flume} from './rice-flume.js'
 import {saveControls} from './island-save.js'
 import {tide} from './beaches.js'
@@ -593,11 +595,52 @@ function placeFoot(index,foot,p){
  dummy.quaternion.setFromUnitVectors(up,legAxis.normalize())
  dummy.updateMatrix();trousers.setMatrixAt(index,dummy.matrix)
 }
+// Small crop badges are shared across neighborhoods and fade after a handoff.
+const badges=crews.map(({icon})=>{
+ const canvas=document.createElement('canvas')
+ canvas.width=canvas.height=128
+ const ctx=canvas.getContext('2d')
+ ctx.fillStyle='#fff8de';ctx.beginPath();ctx.arc(64,64,58,0,Math.PI*2);ctx.fill()
+ ctx.font='76px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle'
+ ctx.fillStyle='#193834';ctx.fillText(icon,64,67)
+ const map=new T.CanvasTexture(canvas)
+ map.colorSpace=T.SRGBColorSpace
+ return new T.SpriteMaterial({map,transparent:true,depthWrite:false})
+})
+function uniform(i){
+ const {shape,color}=crews[i],hat=group(land,0,0,0)
+ disc(hat,color,0,0,0,.62,.62,.075)
+ mesh(hat,shape,color,0,.12,0,.46,.32,.46)
+ const band=disc(hat,cream,0,.075,0,.475,.475,.065)
+ const pin=mesh(hat,'gem',0xffdb42,.14,.17,.18,.14,.14,.14)
+ const badge=new T.Sprite(badges[i])
+ land.add(badge)
+ badge.scale.set(1.15,1.15,1)
+ return (x,y,z,tier,cheer)=>{
+  hat.visible=!!tier;badge.visible=cheer
+  if(tier){
+   hat.position.set(x,y,z)
+   band.visible=tier>=2;pin.visible=tier>=3
+  }
+  if(cheer)badge.position.set(x,y+1.12+.12*sin(time*5),z)
+ }
+}
+const uniforms=people.map((_,i)=>{
+ const crew=crewFor(i)
+ return crew&&{...crew,wear:uniform(crew.crop)}
+})
+const drivers=crews.map((_,i)=>uniform(i))
+const cheers=[0,0,0]
 function animateTown(t){
  saltwater.position.y=tide(t)
  spray.forEach((m,i)=>{const q=(t*1.05+i/22)%1;m.position.y=8.14-7.93*q*q;m.position.z=1.98+q*3.15})
  for(let i=0;i<walkers;i++){
   const p=streetPose(people[i],t*(.52+i%5*.04)+i*1.3)
+  const crew=uniforms[i]
+  if(crew){
+   const tier=rank(lines[crew.crop].delivered)
+   crew.wear(p.x,p.hem+1.34,p.z,tier>=crew.level?tier:0,crew.level===1&&cheers[crew.crop]>t)
+  }
   placeFoot(i*2,p.left,p)
   placeFoot(i*2+1,p.right,p)
   dummy.quaternion.identity()
@@ -615,6 +658,7 @@ function animateTown(t){
   sign.rotation.y=angle
   const dx=x-cart.position.x,dz=z-cart.position.z
   if(dx||dz)cart.rotation.y=Math.atan2(dx,dz)
+  drivers[i](x+.97*sin(cart.rotation.y),deckTop+2.1,z+.97*cos(cart.rotation.y),rank(r.delivered),cheers[i]>t)
   cart.position.set(x,deckTop,z);crates[i].visible=!!r.load
  })
 }
@@ -906,7 +950,7 @@ let freightFit
 let joinedRoad,joinedView,rimDetail,bypassFit,bypassView,showBypass
 let trialTrip,trialHiker,trialStride,trialWalk
 let fullHike,loopHike,islandTrial,islandHiker,islandPack,islandStride,islandWalking=false
-let detour
+let detour,escort,mountainWagon,cartReport
 function startDetour(dir){
  detour??=easternWalk(islandTrial,eastern,originalStairs,freightFit,trialTrip,bypassFit)
  startIslandWalk(dir,detour.route)
@@ -918,12 +962,17 @@ function enterIslandTrial(){
  trialTrip??=quartzTrip(bypassFit,joinedRoad,freightFit)
  if(!islandTrial){
   islandTrial=islandRoad(land,earthChunks,tile,freightFit,joinedRoad,bypassFit)
+  mountainWagon=carts[0].clone()
+  mountainWagon.children[carts[0].children.indexOf(crates[0])].visible=true
+  islandTrial.layer.add(mountainWagon)
   fullHike=connectedHike(islandTrial.climb.route,trialTrip.route)
   loopHike=mountainLoop(fullHike,trialTrip.eastern)
   islandHiker=group(islandTrial.layer,0,0,0)
   islandStride=resident(islandHiker,0,parts)
   islandPack=addPack(islandHiker)
  }
+ escort=null
+ mountainWagon.visible=false
  islandWalking=false
  islandHiker.visible=false
  survey(-44,12,-25)
@@ -938,6 +987,7 @@ function islandProgress(w){
   const next=edge?edge[1]+' in '+Math.abs(edge[0]-w.d).toFixed(1)+' · ':''
   const left=w.route?next+hike.left(w).toFixed(1)+' left · ':''
   const cargo=industry.cargo?'Carrying '+industry.cargo.toLowerCase()+' → Caldera rim':w.collect?'Stopping at Quartz':'Freight paused'
+  if(escort)return left+'Cart · '+cartReport.status+' · Gap '+cartReport.gap.toFixed(1)
   return left+w.steps.toFixed(1)+' walked · '+cargo
  }
 function startIslandWalk(dir,route=trialTrip.route,previous){
@@ -1430,6 +1480,7 @@ function visitMine(i){
  goalAngle=angle=i===-3?.95:site?0:.27
 }
 function reset(){
+ cheers.fill(0)
  drainage.reset()
  climate.reset()
  industry.reset()
@@ -1559,6 +1610,16 @@ function refresh(){
     const finished=completedLoop(w)
     $('title').textContent=w.route?'Mountain loop · '+(w.dir===1?'Rim first':'Stairs first'):finished?'Mountain loop complete':'Back at High pass'
    }
+   if(escort){
+    $('title').textContent=w.paused&&w.d===w.track.refuge?'Resting at the refuge':w.route?'Shared crossing · To Quartz':'Reached Quartz'
+    if(w.route){
+     button(w.paused?'Resume':'Pause',()=>{w.paused=!w.paused;prev=''})
+     button(w.fast?'Walk':'Hurry',()=>{w.fast=!w.fast;prev=''})
+    }
+    button('Road overview',enterIslandTrial)
+    button('Restore hillside',()=>focus(8))
+    break
+   }
    if(w.route){
     button(w.paused?'Resume':'Pause',()=>{w.paused=!w.paused;prev=''})
     button('Turn around',()=>{w.dir*=-1;w.collect=false;prev=''})
@@ -1592,6 +1653,14 @@ function refresh(){
    button('Road overview',enterIslandTrial)
   }else{
    if(industry.cargo)tip='Carrying '+industry.cargo.toLowerCase()+' · Walk to Rim to unload'
+   button('Walk with cart',()=>{
+    startIslandWalk(1,fullHike)
+    escort=convoy(freightFit.runs[0].points,fullHike)
+    cartReport=escort.step(trialWalk,0)
+    mountainWagon.visible=true
+    goalZoom=zoom=.32
+    goalAngle=angle=.52
+   },!!industry.cargo)
    button('Flume crossing',()=>{
     dest.set(-53.5,3,-12)
     goalZoom=.24
@@ -2162,8 +2231,15 @@ function refresh(){
  }
  const r=lines[area-11]
  const phase=!r.active?'Off duty':r.waiting?'Waiting for lane':r.load&&r.distance===r.length?'Depot full':r.load?'Taking cargo to town':r.distance?'Returning':'At farm'
- tip=r.worker+' · '+phase+' · '+r.stock+' crates ready · '+r.delivered+' delivered. '+(r.irrigated?'Cistern '+drainage.tank.water+'/'+drainage.tank.capacity+' · Needs 2 per crate.':'Fields refill every 10 seconds.')
+ tip=skill(r,area-11,phase)+' · '+r.stock+' crates ready · '+r.delivered+' delivered. '+(r.irrigated?'Cistern '+drainage.tank.water+'/'+drainage.tank.capacity+' · Needs 2 per crate.':'Fields refill every 10 seconds.')
  button(r.active?'Pause '+r.worker:'Assign '+r.worker,()=>r.active=!r.active)
+ button('Delivery crew',()=>{
+  const i=area-11
+  focus(14)
+  const p=streetPose(people[i],time*(.52+i*.04)+i*1.3)
+  dest.set(p.x,p.hem+1,p.z);goalZoom=.19
+  if(lines[i].delivered)cheers[i]=time+4
+ })
  button('Follow cart',()=>{follow=area-11;goalZoom=.32})
  if(area===12)button('Cistern',cisternView)
  go(9);go(10);go(3)
@@ -2282,7 +2358,9 @@ renderer.setAnimationLoop(()=>{
  while(acc>=1/60){
  drainage.advance()
  fleetStep(lines,1/60,r=>{
-   return deliverMeal(r.crop+' field · '+r.worker+' → Depot',0xf4b24d)
+   const accepted=deliverMeal(r.crop+' field · '+r.worker+' → Depot',0xf4b24d)
+   if(accepted)cheers[lines.indexOf(r)]=time+4
+   return accepted
   },drainage.tank)
   swim(swimmers,ledger>>12&15,time,1/60,time-feeding<2.6)
  careStep()
@@ -2335,11 +2413,22 @@ renderer.setAnimationLoop(()=>{
    else hike.advanceWalk(w,dt)
    if(!w.route||w.paused||beforeQuartz!==quartzAhead(w))prev=''
   }
+  if(area===38&&escort){
+   if(!$('mountainMap').open)cartReport=escort.step(w,dt)
+   const c=cartReport
+   mountainWagon.position.set(c.x,c.y+.05,c.z)
+   mountainWagon.rotation.set(c.pitch,c.yaw,0,'YXZ')
+  }
   const p=hike.sample(w.track??trialTrip.route,w.d)
   actor.position.set(p.x,p.y+.05,p.z)
   actor.rotation.y=p.yaw+(w.dir<0?Math.PI:0)
   stride(moving?'Walk':'Stand',w.steps)
   dest.set(p.x,p.y+1,p.z)
+  if(area===38&&escort){
+   const mix=Math.min(.5,4/Math.max(1,cartReport.gap))
+   dest.x+=(cartReport.x-p.x)*mix
+   dest.z+=(cartReport.z-p.z)*mix
+  }
   center.copy(dest)
  }
  hiker.visible=area===31||(area===37&&scanMode===6)

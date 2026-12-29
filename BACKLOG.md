@@ -1,6 +1,10 @@
 # Resume here
 
-**Next — Shared mountain traffic (P1, proposed).** In the island trial, hold a loaded cart at High pass while a walker enters the switchbacks. Measure separation through the refuge and the Rim before enabling live freight. Timer paused.
+**Next — Opposing mountain traffic (P1, proposed).** Hold a downhill cart at the Rim while an uphill walker takes the refuge. Verify a safe pass and both arrivals before enabling two-way dispatch. Timer paused.
+
+- [x] Lead one loaded cart from High pass to the Rim with a guided walker continuing to Quartz. Checked two speeds, a refuge pause and both arrivals (98).
+- [x] Give crop crews skill ranks, emoji reactions and matching hats for accepted deliveries. Verify full-depot behavior and saved ranks (98).
+- [ ] P2 · Let a resident change preferred crops through individual delivery assignments. Keep earlier skill progress when switching.
 
 - [x] Locate eight support conflicts on the original climb and verify the trial deck walk and approaches clear the posts (97).
 - [x] Share the flume geometry with the renderer and check driver, cargo and walker clearance. All 18 loaded runs clear the revised span (97).

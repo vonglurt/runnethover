@@ -653,3 +653,9 @@ See the [lab report](lab.md) for the results and design proposals.
 **Paul** — “push it. and continue with the next backlog item. lets do the mountain road crossings and cart clearance.. you are doing great. just love the art”
 
 **Assistant** (paraphrased) — Confirmed the save commit on GitHub. Compared original and trial paths against supports and found eight conflicts only on the original climb. Moved the flume and raised it after the walking check found a shortfall. Confirmed all 18 loaded runs and both walking profiles clear the span. Added a Flume crossing view, kept freight paused and recorded shared traffic as the next experiment.
+
+## 2026-12-28 · Shared crossing and delivery crews
+
+**Paul** — “push it. and continue with the next backlog item. lets get the carts and pedestrians working together at the shared mountain crossings. yes.  make the town look lively. like emojis and skills get built up. and they develop hats on their preferred delivery.”
+
+**Assistant** (paraphrased) — Pushed 9f87262 and confirmed GitHub main. Added a guided uphill cart and crew rewards from saved crop totals. Found a refuge conflict at hurry speed and reserved future walking space. Four runs passed above 3.27 units. Verified a wheat hat and emoji, blocked-depot behavior and a paused cart in Chrome. Adjusted camera framing. Recorded two-way traffic and individual preferences as follow-ups.

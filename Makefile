@@ -32,6 +32,8 @@ test:
 	node mountain-dispatch.test.mjs
 	node mountain-staging.test.mjs
 	node crossing.test.mjs
+	node shared-crossing.test.mjs
+	node delivery-skills.test.mjs
 	node stair-foundation.test.mjs
 	node traffic.test.mjs
 	node terrain.test.mjs
