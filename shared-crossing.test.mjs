@@ -48,3 +48,46 @@ for(const fast of [false,true])for(const dt of [1/60,.083]){
  console.log('Opposing',{fast,dt,min,passed,at:w.at})
  assert.ok(min>2.6&&passed&&w.at==='quartz')
 }
+
+import {twoWay} from './two-way.js'
+import {surveyClimb,limits} from './mountain-freight.js'
+import {sweep} from './cart-clearance.js'
+for(const dt of [1/60,.083]){
+ const w=startLeg(route,1),service=twoWay(fit,route)
+ const wheels=surveyClimb(service.down.points,(_,i,x,z)=>{
+  const y=road.surface(x,z)
+  return {on:y!==undefined,y:y??road.ground(x,z)}
+ })
+ const off=wheels.reduce((n,r)=>n+r.off,0)
+ const cross=Math.max(...wheels.map(s=>s.cross)),radius=Math.min(...wheels.map(s=>s.radius))
+ const hits=sweep(service.down.points,bypass.ground,new Map()).count
+ let carts=Infinity,foot=Infinity,met=false,done=false,overlap=0
+ const start=service.step(w,0)
+ const gap=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z)
+ let previous=start
+ for(let n=0;n<16000&&w.route;n++){
+  advanceSwitchback(w,dt)
+  const p=service.step(w,dt)
+  if(gap(p,previous)>0&&gap(p.other,previous.other)>0)overlap+=dt
+  previous=p
+  carts=Math.min(carts,p.separation)
+  foot=Math.min(foot,p.gap)
+  if(w.d<route.refuge)assert.equal(p.time,0)
+  if(p.locked){
+   assert.equal(w.d,route.refuge)
+   if(!met&&p.time>=service.meetTime){
+    service.paused=true
+    assert.deepEqual(service.step(w,dt),service.step(w,dt))
+    service.paused=false
+    met=true
+   }
+  }else if(w.paused){
+   assert.equal(p.status,'Both parked')
+   assert.ok(gap(p,start.other)<1e-6&&gap(p.other,start)<1e-6)
+   w.paused=false;done=true
+  }
+ }
+ console.log('Paired',{dt,overlap,carts,foot,met,done,off,cross,radius,hits})
+ assert.ok(overlap>10&&met&&done&&w.at==='quartz'&&foot>2.6&&carts>3)
+ assert.ok(off===0&&cross<=limits.cross&&radius>=limits.radius&&hits.every(n=>!n))
+}

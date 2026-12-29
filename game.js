@@ -1,3 +1,5 @@
+import {twoWay} from './two-way.js'
+import {ranchJobs,validJobs,jobRide,ranchAction,handoff,skills,level} from './ranch-jobs.js'
 import {ranchScene} from './ranch-view.js'
 import {northRows} from './grid.js'
 import {convoy} from './shared-crossing.js'
@@ -627,7 +629,7 @@ function uniform(i){
   if(cheer)badge.position.set(x,y+1.12+.12*sin(time*5),z)
  }
 }
-let roster=profiles(),selected=-1,profileOpen=false,training=false,lesson=0,inStall=false,feedUntil=0
+let roster=profiles(),selected=-1,profileOpen=false,training=false,jobs=ranchJobs(),lesson=0,inStall=false,feedUntil=0
 const uniforms=[],wardrobes=people.map(()=>[]),celebrate=new Float64Array(walkers)
 function visitHelper(i){
  focus(14+Math.floor(i/32))
@@ -966,7 +968,7 @@ let freightFit
 let joinedRoad,joinedView,rimDetail,bypassFit,bypassView,showBypass
 let trialTrip,trialHiker,trialStride,trialWalk
 let fullHike,loopHike,islandTrial,islandHiker,islandPack,islandStride,islandWalking=false
-let detour,escort,mountainWagon,cartReport
+let detour,escort,mountainWagon,returnWagon,cartReport
 function startDetour(dir){
  detour??=easternWalk(islandTrial,eastern,originalStairs,freightFit,trialTrip,bypassFit)
  startIslandWalk(dir,detour.route)
@@ -980,7 +982,9 @@ function enterIslandTrial(){
   islandTrial=islandRoad(land,earthChunks,tile,freightFit,joinedRoad,bypassFit)
   mountainWagon=carts[0].clone()
   mountainWagon.children[carts[0].children.indexOf(crates[0])].visible=true
-  islandTrial.layer.add(mountainWagon)
+  returnWagon=carts[1].clone()
+  returnWagon.children[carts[1].children.indexOf(crates[1])].visible=true
+  islandTrial.layer.add(mountainWagon,returnWagon)
   fullHike=connectedHike(islandTrial.climb.route,trialTrip.route)
   loopHike=mountainLoop(fullHike,trialTrip.eastern)
   islandHiker=group(islandTrial.layer,0,0,0)
@@ -988,7 +992,7 @@ function enterIslandTrial(){
   islandPack=addPack(islandHiker)
  }
  escort=null
- mountainWagon.visible=false
+ returnWagon.visible=mountainWagon.visible=false
  islandWalking=false
  islandHiker.visible=false
  survey(-44,12,-25)
@@ -1003,6 +1007,7 @@ function islandProgress(w){
   const next=edge?edge[1]+' in '+Math.abs(edge[0]-w.d).toFixed(1)+' · ':''
   const left=w.route?next+hike.left(w).toFixed(1)+' left · ':''
   const cargo=industry.cargo?'Carrying '+industry.cargo.toLowerCase()+' → Caldera rim':w.collect?'Stopping at Quartz':'Freight paused'
+  if(escort?.paired)return cartReport.status+' · Wagons '+cartReport.separation.toFixed(1)+' apart · Walker gap '+cartReport.gap.toFixed(1)
   if(escort)return left+'Cart · '+cartReport.status+' · Gap '+cartReport.gap.toFixed(1)+(cartReport.locked?' · Wait here for clearance':'')
   return left+w.steps.toFixed(1)+' walked · '+cargo
  }
@@ -1496,7 +1501,7 @@ function visitMine(i){
  goalAngle=angle=i===-3?.95:site?0:.27
 }
 function reset(){
- cheers.fill(0);celebrate.fill(0);roster=profiles();selected=-1;lesson=0;training=false
+ cheers.fill(0);celebrate.fill(0);roster=profiles();selected=-1;lesson=0;jobs=ranchJobs();training=false
  drainage.reset()
  climate.reset()
  industry.reset()
@@ -1515,7 +1520,7 @@ reset()
 function captureIsland(){
  const {at,route,seen,paused,fast,steps,d,dir}=walk
  return {
-  ledger,queue,pearBasket,harvestId,stage,growth,feeding,time,swimmers,roster,selected,lesson,
+  ledger,queue,pearBasket,harvestId,stage,growth,feeding,time,swimmers,roster,selected,lesson,jobs,
   goatTick,personTick,goatClear,personClear,thirsty,demo,transfer,care:log.snapshot(),
   rock:drag?.obj===rock?[0,.59,0]:rock.position.toArray(),rotation:rock.rotation.x,
   block:drag?.obj===block?[7,.59,-3]:block.position.toArray(),
@@ -1530,7 +1535,7 @@ function validIsland(s){
  return Object.hasOwn(hike.stops,w.at)&&w.seen.includes(w.at)&&w.seen.every(id=>Object.hasOwn(hike.stops,id))&&
   (w.route===-1||(r&&[r.from,r.to].includes(w.at)&&w.d>=0&&w.d<=r.length))&&
   [1,-1].includes(w.dir)&&s.carts.every((cart,i)=>cart.distance>=0&&cart.distance<=2*lines[i].length)&&
-  Number.isInteger(s.selected)&&s.selected>=-1&&s.selected<s.roster.length&&[0,1,2].includes(s.lesson)&&
+  Number.isInteger(s.selected)&&s.selected>=-1&&s.selected<s.roster.length&&[0,1,2].includes(s.lesson)&&validJobs(s.jobs,s.lesson)&&
   s.roster.every(p=>[0,1,2].includes(p.favorite)&&[0,1,2].includes(p.job)&&p.xp.every(x=>Number.isSafeInteger(x)&&x>=0))&&
   ['Auto','Rain','Clear'].includes(s.climate.mode)&&validHorse(s.horse)
 }
@@ -1538,7 +1543,7 @@ function restoreIsland(s){
  reset()
  for(const stroke of s.strokes)sculpt(...stroke)
  if(s.strokes.length){rebuild(tiles);atlas(places,paths,survey)}
- ;({ledger,roster,selected,lesson,harvestId,stage,growth,feeding,time,goatTick,personTick,goatClear,personClear,
+ ;({ledger,roster,selected,lesson,jobs,harvestId,stage,growth,feeding,time,goatTick,personTick,goatClear,personClear,
     thirsty,demo,transfer,horse,plot,flowClock,pasture:pastureTrial}=s)
  queue.push(...s.queue);pearBasket.push(...s.pearBasket)
  swimmers.splice(0,swimmers.length,...s.swimmers)
@@ -1632,6 +1637,10 @@ function refresh(){
     $('title').textContent=w.paused&&w.d===w.track.refuge?'Resting at the refuge':w.route?'Shared crossing · To Quartz':'Reached Quartz'
     if(w.route){
      if(escort.downhill&&w.d<w.track.refuge-2)button('Refuge approach',()=>{w.d=w.track.refuge-2;w.paused=false;prev=''})
+     if(escort.paired&&cartReport.locked){
+      $('title').textContent='High pass ↔ Rim'
+      button(escort.paused?'Run carts':'Pause carts',()=>{escort.paused=!escort.paused;prev=''})
+     }
      button(cartReport.locked?'Wait for cart':w.paused?'Resume':'Pause',()=>{w.paused=!w.paused;prev=''},cartReport.locked)
      button(w.fast?'Walk':'Hurry',()=>{w.fast=!w.fast;prev=''})
     }
@@ -1672,9 +1681,11 @@ function refresh(){
    button('Road overview',enterIslandTrial)
   }else{
    if(industry.cargo)tip='Carrying '+industry.cargo.toLowerCase()+' · Walk to Rim to unload'
-   for(const down of [false,true])button(down?'Meet downhill cart':'Walk with cart',()=>{
+   for(const mode of ['Two-way carts','Meet downhill cart','Walk with cart'])button(mode,()=>{
+    const down=mode==='Meet downhill cart'
     startIslandWalk(1,fullHike)
-    escort=convoy(freightFit.runs[down?1:0].points,fullHike,down)
+    escort=mode==='Two-way carts'?twoWay(freightFit,fullHike):convoy(freightFit.runs[down?1:0].points,fullHike,down)
+    returnWagon.visible=!!escort.paired
     cartReport=escort.step(trialWalk,0)
     mountainWagon.visible=true
     goalZoom=zoom=.32
@@ -2116,13 +2127,17 @@ function refresh(){
   tip=(end?(ride.dir===1?'Shore reached':'Stable reached'):ride.dir===1?'To the shore via the lookout':'Back to South stable')+' · '+Math.round(ride.d)+' / '+Math.round(rideLength)+' units from stable.'
   if(ride.ranch){
    $('title').textContent='Pine trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt')
-   tip=(ride.dir<0?'Return to South stable':lesson===0?'Stop at Pine ranch to collect provisions':lesson===1?'Take the saddlebags to River beach':'Shore delivery complete')+' · '+Math.round(ride.d)+' / '+Math.round(total)
-   if(!ride.speed&&Math.abs(ride.d-ranchStop)<1&&lesson===0)button('Load supplies',()=>{lesson=1;ride.supplies=true;prev=''})
-   if(ride.d===total&&lesson===1){
-    tip=meals===12?'Pantry full. Serve a meal before unloading.':'The beach hut is ready for supplies.'
-    button('Unload supplies',()=>{
-     if(deliverMeal('Pine ranch · Fern → River beach',0xffca67)){ride.supplies=false;lesson=2;prev=''}
-    },meals===12)
+   const action=ranchAction(jobs,ride,lesson)
+   const task=jobs.mail?'Mail for Nell · Ride to South stable':lesson===1?'Take supplies to River beach':
+    ride.dir<0?'Return to South stable':ride.d===total?'Shore delivery complete':'Collect supplies at Pine ranch'
+   tip=task+' · '+Math.round(ride.d)+' / '+Math.round(total)+' · '+skills(jobs)
+   if(action){
+    const full=action==='Unload supplies'&&meals===12
+    if(full)tip='Pantry full. Serve a meal before unloading.'
+    button(action,()=>{
+     lesson=handoff(jobs,ride,lesson,action,()=>deliverMeal('Pine ranch · Fern → River beach',0xffca67))
+     prev=''
+    },full)
    }
   }
   if(!end){
@@ -2154,15 +2169,15 @@ function refresh(){
   const {hint,actions}=options(horse)
   tip='Familiarity '+horse.bond+'/3 · '+hint
   if(['Ready','Mounted','Walking'].includes(horse.phase))tip+=' Rider '+(horse.build+1)+'.'
-  if(lesson===2)tip+=' · 🏅 Shore delivery'
+  if(jobs.packing)tip+=' · 🏅 '+skills(jobs)
   if(training){
    $('title').textContent='Trainer Nell · Fern'
-   tip=(horse.phase==='Mounted'?(lesson===0?'Take Pine trail. Fern will stop at the ranch for supplies.':lesson===1?'Ride Pine trail to the beach hut and unload.':'You and Fern earned the shore delivery badge.'):hint)+' · Bond '+horse.bond+'/3'
+   tip=(horse.phase==='Mounted'?(lesson===0?'Take Pine trail. Fern will stop at the ranch for supplies.':lesson===1?'Ride Pine trail to the beach hut and unload.':jobs.mail?'Bring the letters home to me.':'Ride out for provisions or bring back mail. '+skills(jobs)):hint)+' · Bond '+horse.bond+'/3'
   }
   button(training?'Finish lesson':'Ask trainer',()=>{training=!training;prev=''})
   for(const [label] of actions)button(label,()=>horseAct(horse,label))
   if(horse.phase==='Mounted'){
-   button('Pine trail',()=>enterRide({...startRide(),ranch:true,supplies:lesson===1}))
+   button('Pine trail',()=>enterRide(jobRide(jobs,lesson)))
    button('Willow trail',()=>enterRide(startRide()))
    button('Lake race',()=>enterRide(newLap(true)))
    button('Time trial',()=>enterRide(newLap()))
@@ -2478,13 +2493,24 @@ renderer.setAnimationLoop(()=>{
    const c=cartReport
    mountainWagon.position.set(c.x,c.y+.05,c.z)
    mountainWagon.rotation.set(c.pitch,c.yaw,0,'YXZ')
+   if(c.other){
+    const b=c.other
+    returnWagon.position.set(b.x,b.y+.05,b.z)
+    returnWagon.rotation.set(b.pitch,b.yaw,0,'YXZ')
+   }
   }
   const p=hike.sample(w.track??trialTrip.route,w.d)
   actor.position.set(p.x,p.y+.05,p.z)
   actor.rotation.y=p.yaw+(w.dir<0?Math.PI:0)
   stride(moving?'Walk':'Stand',w.steps)
   dest.set(p.x,p.y+1,p.z)
-  if(area===38&&escort){
+  if(area===38&&escort?.paired&&cartReport.locked){
+   const {x,y,z,other:b,separation}=cartReport
+   dest.set((x+b.x)/2,(y+b.y)/2+1,(z+b.z)/2)
+   goalAngle=.18
+   goalZoom=Math.max(.27,(separation+6)/43)
+  }else if(area===38&&escort){
+   if(escort.paired)goalZoom=.32
    const mix=Math.min(.5,4/Math.max(1,cartReport.gap))
    dest.x+=(cartReport.x-p.x)*mix
    dest.z+=(cartReport.z-p.z)*mix
@@ -2505,8 +2531,9 @@ renderer.setAnimationLoop(()=>{
   if(ride.race)advanceRace(ride,dt)
   else{
    const before=ride.d
-   advanceRide(ride,dt)
-   if(ride.ranch&&lesson===0&&before<ranchStop&&ride.d>=ranchStop){
+   const trained=ride.ranch&&ride.supplies?level(jobs.mail?jobs.homing:jobs.packing):0
+   advanceRide(ride,dt*(1+.04*trained))
+   if(ride.ranch&&!jobs.mail&&lesson!==1&&before<ranchStop&&ride.d>=ranchStop){
     ride.d=ranchStop;ride.speed=0;prev=''
    }
   }

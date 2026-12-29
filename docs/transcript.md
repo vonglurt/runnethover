@@ -665,3 +665,9 @@ See the [lab report](lab.md) for the results and design proposals.
 **Paul** — “push it. and continue with the next backlog item. lets get the two way mountain traffic working. and give the residents their own individual preferences and skills.. i want more of a horse trainer. helpfull horse. living in stable. the map needs to extend more south, perhaps along the river, add about 10% more north to south on the map. in the new region, make it  the ridge going into forest with horse ranch near horse area.  we need more beach access with sand and water interface.”
 
 **Assistant** (paraphrased) — Pushed 6c58f0f. Added a downhill encounter with a protected refuge stop, individual work assignments and saved crop skills. Extended the southern grid by 28 rows. Added trainer Nell, a stall and a guided supply run to the beach. Reported a 3.50 minimum opposing gap, softened the ridge join, verified planted hooves and earlier XP after reload. Eleven focused checks passed. Widened the overview to include the northern peaks and southern shore. Documented single-wagon dispatch and the one-time lesson.
+
+## 2026-12-28 · Simultaneous carts and repeatable ranch work
+
+**Paul** — “push it. and continue with the next backlog item. lets get the mountain carts working in both directions at the same time. and give Fern some repeatable ranch jobs so she can build up her skills too.”
+
+**Assistant** (paraphrased) — Confirmed c7f4358 on GitHub. Widened the upper deck for a simultaneous pass above the rice fields. Measured 3.50 units between wagon centers at closest approach and about 27 seconds of concurrent travel. Added repeatable supply and mail work for Fern, with saved Packing and Homing ranks. Fixed second-load save validation and a missed menu step in the browser test. Eight focused checks passed. Chrome restored both stars and verified a second delivery. Recorded real foundry orders as the next proposed experiment.

@@ -1,6 +1,12 @@
 # Resume here
 
-**Next — Opposing mountain traffic (P1, proposed).** Hold a downhill cart at the Rim while an uphill walker takes the refuge. Verify a safe pass and both arrivals before enabling two-way dispatch. Timer paused.
+**Next — Mountain freight orders (P1, proposed).** Link a paired trip to one real foundry order and a return load. Verify both handoffs happen once, including after a pause or early exit. Timer paused.
+
+- [x] Dispatch loaded carts simultaneously in both directions with a shared refuge hold and a passing lane above the rice terraces (100).
+- [x] Give Fern repeatable supply and mail jobs, saved Packing and Homing XP and cargo-specific speed bonuses (100).
+- [ ] P2 · Let Nell post a choice of ranch tasks with projected rewards and remaining pantry space.
+- [x] Meet a downhill cart at the refuge, preserve individual resident skills and add the Pine ranch shore lesson on the expanded coast (99).
+- [ ] P2 · Connect the southern spring to seasonal runoff. Check dry-season flow at the mouth.
 
 - [x] Lead one loaded cart from High pass to the Rim with a guided walker continuing to Quartz. Checked two speeds, a refuge pause and both arrivals (98).
 - [x] Give crop crews skill ranks, emoji reactions and matching hats for accepted deliveries. Verify full-depot behavior and saved ranks (98).

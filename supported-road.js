@@ -1,3 +1,4 @@
+import {siding} from './two-way.js'
 export const postWidth=.15
 import {conduit} from './water-lift.js'
 import {halfWidth} from './mountain-deck.js'
@@ -50,6 +51,8 @@ export function supportedRoad(fit){
     return [X,id?deckHeight(id,X):y,Z]
    }
    const pair=[edge(-halfWidth),edge(halfWidth)]
+   // Widen only the south edge. Keep posts and earthworks outside the rice.
+   if(points===fit.road)pair[1][2]+=siding(x,z)
    if(prev){
     triangle(prev[0],prev[1],pair[0])
     triangle(pair[0],prev[1],pair[1])

@@ -6784,3 +6784,81 @@ The opposing pass, personal skills and mounted delivery passed their focused che
 [5] [Beach checks](../beaches.test.mjs)
 
 [6] [Priorities](../BACKLOG.md)
+
+# 100 · Can two wagons pass safely while Fern earns skills on repeat deliveries?
+
+Runneth Over · 2026-12-28 · Baseline c7f4358
+
+*Development record written by AI from route samples, save fixtures and Chrome playthroughs. Paul requested simultaneous mountain traffic and repeatable jobs for Fern.*
+
+**Abstract—** A passing lane allowed loaded wagons to travel in opposite directions at the same time. The smallest sampled separation was 3.50 units. Seven simulated supply and mail cycles credited both skills once per successful handoff. Blocked and repeated handoffs gave no extra XP. The trial covers a designated pair of bays.
+
+**Index Terms—** cart dispatch, passing lane, refuge, ranch jobs, skill progression
+
+## I. Objective
+
+Send two loaded wagons through a shared mountain road, keep the walker at the refuge during the pass and release the walker after both arrivals. Give Fern a reason to ride home and retain progress across saves.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node v26.15.1, macOS arm64 | Simulation | First uphill route and its reverse, 1/60 and 0.083 s steps |
+| Chrome, playwright-core | Controls and screenshots | Fresh profiles at 1280 × 800 |
+| Pine trail | Job fixture | Empty bags, ranch pickup, beach hut and stable |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. In the repository root inspect `git show c7f4358:shared-crossing.js`. One wagon could follow or oppose the walker. The original shore lesson ended with one meal and a badge.
+
+### B. Change one condition at a time
+
+2. Widen the south edge of the upper deck above the rice bench. Ease out to a 3.5-unit offset over nine units, hold parallel for three units and ease back. Synchronize both approaches at the midpoint. Keep the pedestrian gate closed until both wagons park [1].
+3. Run `node shared-crossing.test.mjs`. Check wheel contacts, terrain, cart separation, pedestrian clearance, pause and arrival. In Chrome, choose **Two-way carts → Refuge approach** and pause the pair at the pass [2].
+4. Add a mail pickup at the hut and a handoff to Nell. Run `node ranch-jobs.test.mjs`. The first validator rejected an in-progress second supply job because it expected zero prior XP. Preserve earlier XP during loading and repeat the checkpoint test [3].
+
+### C. Verify
+
+5. Run `for f in ranch-jobs island-save south shared-crossing crossing stable riding mountain-staging; do node "$f.test.mjs" || exit 1; done`. Serve the repository with `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Run `CAPTURE=1 CARTS_ONLY=1 node paired-jobs.browser.mjs` for the development trial.
+6. Run `make pages` followed by `GAME_URL=http://127.0.0.1:4173/pages/ CAPTURE=1 JOBS_ONLY=1 node paired-jobs.browser.mjs` for the release ride [4].
+
+## IV. Results
+
+**TABLE I. Paired runs and skill checks**
+
+| Condition | Observation | Evidence |
+|---|---|---|
+| 1/60 s and 0.083 s | Minimum cart gaps 3.501 and 3.500. Walker gaps 2.836 and 2.837. Both wagons parked and the walker reached Quartz. | [2] |
+| Downhill lane | Zero off-deck samples and terrain hits. Minimum radius 3.672. Maximum wheel crossfall 0.130. | [2] |
+| Seven model round trips | 7 meals, 7 Packing XP and 7 Homing XP. Second-load and mail checkpoints preserved progress. | [3] |
+| Previous shore lesson | Existing badge credited 1 Packing XP | [3] |
+
+![Loaded carts traveling in opposite directions on the widened bend](100-pass.png)
+
+*Fig. 1. Pausing both wagons on approach held their separation at 5.9 units. The minimum came later in the pass.*
+
+![Fern at South stable with one star in Packing and Homing](100-jobs.png)
+
+*Fig. 2. After the first return, Fern has 1 XP in each skill. Reload retained both. The next delivery reached 2 Packing XP.*
+
+## V. Discussion and limitations
+
+An added endpoint check measured 26.83 and 26.89 simulated seconds of concurrent movement and confirmed that both carts reached the other’s starting bay. These sampled distances apply to the selected pair. The synchronized trial does not handle arbitrary departures, structural loading or live inventory orders.
+
+The first Chrome job script timed out after skipping Pine ranch. Correcting the menu path let the release playthrough complete. Each matching star adds 4% speed while carrying that cargo. The three thresholds are 1, 3 and 6 successful handoffs. Loaded rides resume at the pickup point after reload. Returning mail earns Homing XP independently of the pantry.
+
+## VI. Conclusion and next experiment
+
+Both simultaneous travel and repeatable progress passed the focused checks. The next proposed [backlog experiment](../BACKLOG.md) is a paired foundry order. Count each handoff exactly once after a pause, arrival or early exit.
+
+## References
+
+[1] [Paired travel and passing lane](../two-way.js)
+
+[2] [Crossing and wheel checks](../shared-crossing.test.mjs)
+
+[3] [Ranch handoff and checkpoint checks](../ranch-jobs.test.mjs)
+
+[4] [Chrome playthrough](../paired-jobs.browser.mjs)

@@ -1,3 +1,4 @@
+import {ranchJobs} from './ranch-jobs.js'
 import {profiles} from './delivery-skills.js'
 // No scene objects, DOM nodes, generated paths or executable actions.
 const version=1
@@ -42,6 +43,7 @@ export function islandStore(storage,model,checkWorld){
    state.selected=-1
    state.lesson=0
   }
+  if(model.jobs&&state&&!Object.hasOwn(state,'jobs'))state.jobs=ranchJobs(state.lesson)
   if(format!==version||!number(date)||!matches(state,model)||
     !integer(state.ledger,0,0xfffff)||state.pearBasket.length!==(state.ledger>>4&15)||
     state.queue.length!==(state.ledger>>8&15)||(state.ledger>>12&15)>8||

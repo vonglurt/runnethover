@@ -33,6 +33,7 @@ test:
 	node mountain-staging.test.mjs
 	node crossing.test.mjs
 	node shared-crossing.test.mjs
+	node ranch-jobs.test.mjs
 	node south.test.mjs
 	node delivery-skills.test.mjs
 	node stair-foundation.test.mjs
