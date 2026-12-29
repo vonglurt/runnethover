@@ -35,6 +35,7 @@ test:
 	node shared-crossing.test.mjs
 	node foundry-orders.test.mjs
 	node ranch-jobs.test.mjs
+	node ranch-board.test.mjs
 	node south.test.mjs
 	node delivery-skills.test.mjs
 	node stair-foundation.test.mjs

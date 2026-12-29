@@ -6931,3 +6931,73 @@ The paired route now feeds bronze casting without duplicate credits. The next pr
 [2] [Inventory and route checks](../foundry-orders.test.mjs)
 
 [3] [Browser handoff scenario](../foundry-orders.browser.mjs)
+
+# 103 · Can Fern take a job when the pantry is full?
+
+Runneth Over · 2026-12-29 · Baseline 4026db1
+
+*Development record written by AI from model checks and Chrome. Paul requested delivery choices, rewards, Fern’s skills and available pantry space.*
+
+**Abstract—** Nell’s board shows both deliveries, current skills and remaining pantry space. With 12 meals stored, Fern set aside supplies and earned one Homing XP by delivering mail. The pantry remained full. A separate model check verified that mail can be the first job.
+
+**Index Terms—** ranch jobs, pantry capacity, skill progress, delivery selection
+
+## I. Objective
+
+Let the rider compare rewards before departure. Keep the mail route usable independently of pantry capacity and avoid granting XP for undelivered supplies.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node and Vite | Model checks and build | Repository root |
+| Chrome and playwright-core | Interaction | Fresh profile, 1280 × 800 and 375 × 680 |
+| Disposable save | Full pantry control | 12 meals, supplies loaded, 3 Packing XP and 1 Homing XP |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Inspect `git show 4026db1:ranch-jobs.js`. Picking up mail required a completed supply lesson. A full pantry could block that first handoff.
+
+### B. Change one condition
+
+2. Separate the mail pickup from the lesson prerequisite. Use the same saved XP, cargo and meal values in the job board and ride controls [1]. Disable supplies when the pantry fills. Allow the rider to set aside the load without taking a reward.
+3. Run `node ranch-board.test.mjs` for all 13 pantry counts. In the first Chrome run an immediate assertion fired during the mounting animation. Wait for the enabled ride button before starting the trail.
+
+### C. Verify
+
+4. Serve with `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Run `CAPTURE=1 node ranch-board.browser.mjs`. Start a supply ride, return to the ring, then load the full-pantry fixture. Set aside supplies, switch to a narrow viewport, ride to the beach and deliver mail to Nell [2].
+5. Run `for f in ranch-board ranch-jobs stable riding island-save; do node "$f.test.mjs" || exit 1; done`. Update Nell’s mail-first hint and run `make pages`.
+
+## IV. Results
+
+**TABLE I. Job availability and progress**
+
+| Condition | Observation | Evidence |
+|---|---|---|
+| Empty pantry | 12 spaces free. Supply ride started after mounting. | [2] |
+| Full pantry | Supplies disabled. Mail available after setting the load aside. | [2] |
+| Returned letters | Homing increased from 1 to 2 XP. Zero free spaces before and after. | [2] |
+| Narrow view | No horizontal dialog overflow at 375 px | [2] |
+| First job is mail | Valid handoff with zero Packing XP | [3] |
+
+![Nell’s job board with a full pantry, supply and mail rewards and Fern’s skills](103-board.png)
+
+*Fig. 1. Shore mail remains available while the supply button reports a full pantry.*
+
+## V. Discussion and limitations
+
+The board reports current capacity. It does not reserve a slot against other deliveries. The full-pantry fixture models a load blocked after departure. It does not measure a concurrent arrival by another driver.
+
+## VI. Conclusion and next experiment
+
+Mail provides a full-pantry alternative. The next proposed [backlog item](../BACKLOG.md) is to show ore and shipments in village totals and compare them with foundry stock during each handoff.
+
+## References
+
+[1] [Job board](../ranch-board.js)
+
+[2] [Chrome scenario](../ranch-board.browser.mjs)
+
+[3] [Model checks](../ranch-board.test.mjs)

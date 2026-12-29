@@ -1,3 +1,4 @@
+import {ranchBoard} from './ranch-board.js'
 import {validBook} from './foundry-orders.js'
 import {twoWay} from './two-way.js'
 import {ranchJobs,validJobs,jobRide,ranchAction,handoff,skills,level} from './ranch-jobs.js'
@@ -815,6 +816,12 @@ let ride=startRide()
 function enterRide(route){
  area=28;follow=-1;ride=route;goalZoom=zoom=route.lake?.255:.175;goalAngle=angle=.68;prev=''
 }
+const board=ranchBoard(
+ ()=>({jobs,lesson,meals:ledger>>8&15,mounted:horse.phase==='Mounted'}),
+ mail=>{drawStable??=stable(parts,sun);enterRide(jobRide(jobs,lesson,mail));refresh()},
+ ()=>{training=true;enterStable();prev='';refresh()},
+ ()=>{if(lesson===1){lesson=jobs.packing?2:0;saves.autosave();prev='';refresh()}}
+)
 let stopIndex=0
 function visitCape(i){
  const [,x,z,scale]=stops[i]
@@ -1623,6 +1630,7 @@ function refresh(){
  const msg=notice&&time<until?notice:''
  const key=[inStall&&time<feedUntil,area===38&&cartReport?.locked,lines[1].bay,...lines.map(r=>[r.active,r.inside,!!r.waiting,r.load,r.stock,r.delivered,r.distance===r.length]),ledger,area,industry.cargo,industry.lifting,lines[1].irrigated,drainage.tank.water,drainage.tank.capacity,area===35||area===36?drainage.status:null,climate.state.mode,area===8?waterline.toFixed(2):null,area===8||area===32?Math.floor(climate.pool.ditch):null,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
  if(prev===key)return
+ board.refresh()
  prev=key
  $('stock').innerHTML=[['Pears',basket],['Fish',count],['Meals',meals],['Thanks',thanks]].map(([n,v])=>'<span>'+n+' <b>'+v+'</b></span>').join('')
  fruit.forEach((f,i)=>f.visible=i<ripe);lamps.forEach((l,i)=>l.visible=i<thanks)
@@ -2170,12 +2178,15 @@ function refresh(){
   if(ride.ranch){
    $('title').textContent='Pine trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt')
    const action=ranchAction(jobs,ride,lesson)
-   const task=jobs.mail?'Mail for Nell · Ride to South stable':lesson===1?'Take supplies to River beach':
+   const task=ride.mailRoute?'Collect letters at River beach':jobs.mail?'Mail for Nell · Ride to South stable':lesson===1?'Take supplies to River beach':
     ride.dir<0?'Return to South stable':ride.d===total?'Shore delivery complete':'Collect supplies at Pine ranch'
    tip=task+' · '+Math.round(ride.d)+' / '+Math.round(total)+' · '+skills(jobs)
    if(action){
-    const full=action==='Unload supplies'&&meals===12
-    if(full)tip='Pantry full. Serve a meal before unloading.'
+    const full=(action==='Load supplies'||action==='Unload supplies')&&meals===12
+    if(full){
+     tip='Pantry full. Return to the ring to choose mail or serve a meal in the village.'
+     button('Visit bakehouse',enterKitchen)
+    }
     button(action,()=>{
      lesson=handoff(jobs,ride,lesson,action,()=>deliverMeal('Pine ranch · Fern → River beach',0xffca67))
      prev=''
@@ -2196,6 +2207,7 @@ function refresh(){
  }
  case 27:
   tip=['The central trail links Willow Lake to the grass oval.','Follow the sandy bank around the lake.','A level track surrounds the striped infield.','Visit Fern in the practice ring.','Watch the saltwater rise among the rocks below the dune grass.','A cedar barn beside the trail to River beach.','The spring runs through wet sand to the sea.','Pines shelter the ridge above the ranch.'][stopIndex]
+  if([0,3,5,6].includes(stopIndex))button('Job board',board.open)
   if(stopIndex===3||stopIndex===5)button('Stable',enterStable)
   if([3,5,6].includes(stopIndex))button('Meet trainer',()=>{training=true;enterStable()})
   stops.forEach(([label],i)=>{if(i!==stopIndex)button(label,()=>visitCape(i))})
@@ -2211,11 +2223,16 @@ function refresh(){
   const {hint,actions}=options(horse)
   tip='Familiarity '+horse.bond+'/3 · '+hint
   if(['Ready','Mounted','Walking'].includes(horse.phase))tip+=' Rider '+(horse.build+1)+'.'
-  if(jobs.packing)tip+=' · 🏅 '+skills(jobs)
+  if(jobs.packing||jobs.homing)tip+=' · 🏅 '+skills(jobs)
   if(training){
    $('title').textContent='Trainer Nell · Fern'
-   tip=(horse.phase==='Mounted'?(lesson===0?'Take Pine trail. Fern will stop at the ranch for supplies.':lesson===1?'Ride Pine trail to the beach hut and unload.':jobs.mail?'Bring the letters home to me.':'Ride out for provisions or bring back mail. '+skills(jobs)):hint)+' · Bond '+horse.bond+'/3'
+   const guidance=jobs.mail?'Bring the letters home to me.':
+    lesson===1?'Ride Pine trail to the beach hut and unload.':
+    meals===12?'The pantry is full. Choose shore mail on the job board.':
+    lesson===0?'Choose a job or take Pine trail for supplies.':'Ride out for provisions or bring back mail. '+skills(jobs)
+   tip=(horse.phase==='Mounted'?guidance:hint)+' · Bond '+horse.bond+'/3'
   }
+  button('Job board',board.open)
   button(training?'Finish lesson':'Ask trainer',()=>{training=!training;prev=''})
   for(const [label] of actions)button(label,()=>horseAct(horse,label))
   if(horse.phase==='Mounted'){
@@ -2444,7 +2461,7 @@ hudToggle.onclick=()=>{
  hudToggle.title=label+' (H)'
 }
 window.onkeydown=e=>{
- if($('savePanel').open||$('mountainMap').open||$('walkMap').open||$('atlas').open||$('lanternStudy').open)return
+ if($('ranchBoard').open||$('savePanel').open||$('mountainMap').open||$('walkMap').open||$('atlas').open||$('lanternStudy').open)return
  if(e.ctrlKey||e.metaKey||e.altKey)return
  if(e.key.toLowerCase()==='h'&&!e.repeat)hudToggle.click()
  if(e.key==='F3'){e.preventDefault();document.body.classList.toggle('showStats')}
@@ -2580,7 +2597,7 @@ renderer.setAnimationLoop(()=>{
    const before=ride.d
    const trained=ride.ranch&&ride.supplies?level(jobs.mail?jobs.homing:jobs.packing):0
    advanceRide(ride,dt*(1+.04*trained))
-   if(ride.ranch&&!jobs.mail&&lesson!==1&&before<ranchStop&&ride.d>=ranchStop){
+   if(ride.ranch&&!ride.mailRoute&&!jobs.mail&&lesson!==1&&before<ranchStop&&ride.d>=ranchStop){
     ride.d=ranchStop;ride.speed=0;prev=''
    }
   }

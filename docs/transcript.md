@@ -677,3 +677,9 @@ See the [lab report](lab.md) for the results and design proposals.
 **Paul** — “push it. and continue with the next backlog item. lets get the mountain carts connected to actual foundry orders and return cargo.”
 
 **Assistant** (paraphrased) — Confirmed 60fb496 on GitHub. Used the existing electrum-for-tin exchange, reserved stock at dispatch and separated the arrival receipts. Verified that one paused browser order survived reload and supplied bronze. Restored three model shipments between arrivals and repaired all three sluices. Kept the manual trade and practice runs available.
+
+## 2026-12-29 · Nell’s ranch board
+
+**Paul** — “push it. and continue with the next backlog item. lets get Nell’s ranch job board working. show the available deliveries, rewards, Fern’s skills and how much room is left in the pantry.”
+
+**Assistant** (paraphrased) — Confirmed c1711b0 on GitHub. Added Nell’s board at South cape and the stable. Allowed mail before the first supply job and showed current capacity, XP, stars and bonuses. Verified the full-pantry fallback and narrow layout in Chrome. Kept the existing Pages notes separate. Account-related conversation omitted.

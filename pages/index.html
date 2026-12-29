@@ -1,5 +1,5 @@
 <!doctype html><html lang="en">
-<script type="module" crossorigin src="./assets/index-ZrjOvvEO.js"></script>
+<script type="module" crossorigin src="./assets/index-CfTCE9ax.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Runneth Over · Caldera Keep</title>
 <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;color:#163d38;background:#57bec7;font:13px system-ui}canvas{display:block;touch-action:none;cursor:grab}button{font:inherit;font-weight:600;color:inherit;background:#fff9e9;border:none;border-radius:22px;padding:10px 16px;cursor:pointer;box-shadow:0 3px 8px #12363220}button:hover{background:#ffe097}button:disabled{cursor:default;opacity:.58}button:focus-visible{outline:3px solid #fcaf45}header,nav,footer,aside,#perf{position:fixed;z-index:2}
@@ -118,6 +118,21 @@ html:has(.walking){overflow:clip}
 #savePanel form{display:flex;gap:6px;flex-wrap:wrap}
 #savePanel #savedIsland{border-block:1px solid #ffffff35;padding:12px 0;color:#ffda87}
 #checkpoint{background:#ffda87}
+#ranchBoard{width:min(440px,94vw);max-height:94dvh;padding:18px;border:1px solid #ffdf9240;box-shadow:0 16px 55px #06212055}
+#ranchBoard form,#ranchBoard .room,#ranchBoard .skill{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#ranchBoard form strong{font-size:21px}
+#ranchBoard .room{margin:16px 0 6px}
+#ranchBoard progress{width:100%;height:7px;accent-color:#ffda87;display:block}
+#ranchBoard article{background:#fff8e6;color:#17413b;border-radius:12px;padding:12px;margin-top:12px}
+#ranchBoard article b{font:600 16px Georgia}
+#ranchBoard article p{margin:4px 0;font-size:12px}
+#ranchBoard article button{background:#175951;color:#fff9e9;font-size:12px}
+#ranchBoard article button:hover:enabled{background:#23766b}
+#ranchBoard .skill{font-size:12px;border-top:1px solid #153d3622;margin-top:9px;padding-top:8px;flex-wrap:wrap}
+#ranchBoard .skill span{color:#985309;letter-spacing:1px}
+#ranchBoard .skill div{margin-right:auto}
+#nellAdvice{margin:12px 0 0;color:#ffe2a6}
+#ranchBoard>button{margin-top:10px;background:#ffda87}
 </style>
 <header aria-label="Runneth Over"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/><circle cx="12" cy="12" r="2" fill="#103734"/></svg><h1>Caldera Keep</h1></header>
 <aside id="stock"></aside><div id="perf">Starting…</div>
@@ -130,6 +145,18 @@ html:has(.walking){overflow:clip}
 <button id="hudToggle" aria-label="Hide interface" aria-pressed="false" title="Hide interface (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3.5"/><path class="slash" d="M3 3L21 21"/></svg></button>
 <section id="villagePanel" hidden aria-label="Village inspection"></section>
 <footer><strong id="title">Raising the island…</strong><p id="tip" aria-live="polite"></p><div id="actions"></div></footer>
+<dialog id="ranchBoard" aria-labelledby="boardHeading">
+<form method="dialog"><strong id="boardHeading">Nell’s ranch jobs</strong><button>Close</button></form>
+<div class="room"><b>Village pantry</b><span id="pantryRoom" role="status"></span></div>
+<progress id="pantryFill" max="12" aria-label="Meals stored"></progress>
+<article><div class="room" style="margin:0"><b>Shore supplies</b><button id="supplyJob"></button></div>
+<p>Pine ranch → River beach</p><p>+1 pantry meal · +1 Packing XP</p>
+<div class="skill"><div>Fern · Packing <span id="packingStars"></span></div><output id="packingProgress"></output></div></article>
+<article><div class="room" style="margin:0"><b>Shore mail</b><button id="mailJob"></button></div>
+<p>River beach → South stable</p><p>+1 Homing XP · No pantry space needed</p>
+<div class="skill"><div>Fern · Homing <span id="homingStars"></span></div><output id="homingProgress"></output></div></article>
+<p id="nellAdvice"></p><button id="prepareFern">Get Fern ready</button><button id="unpackFern">Set supplies aside</button>
+</dialog>
 <dialog id="savePanel" aria-labelledby="saveHeading">
 <strong id="saveHeading">Save island</strong>
 <p id="saveStatus" role="status"></p>

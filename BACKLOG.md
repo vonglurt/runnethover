@@ -1,13 +1,14 @@
 # Resume here
 
-**Next — Nell’s ranch board (P2, proposed).** Show supply and mail rewards, current XP and available pantry space before departure. Verify that a full pantry cannot strand a rider. Timer paused.
+**Next — Village inventory (P2, proposed).** Show remaining ore and outstanding mountain shipments in village totals. Check counts before dispatch, between arrivals and after delivery. Timer paused.
+
+- [x] Show Nell’s job choices, current skills, rewards and free pantry space. Completed mail with a full pantry after setting supplies aside (103).
 
 - [x] Dispatch an electrum shipment from the Rim and return tin from High pass. Verify separate receipts, mid-trip saves, bronze casting and all three sluice repairs (101).
 - [ ] P2 · Show remaining ore and outstanding shipments in the village totals panel.
 
 - [x] Dispatch loaded carts simultaneously in both directions with a shared refuge hold and a passing lane above the rice terraces (100).
 - [x] Give Fern repeatable supply and mail jobs, saved Packing and Homing XP and cargo-specific speed bonuses (100).
-- [ ] P2 · Let Nell post a choice of ranch tasks with projected rewards and remaining pantry space.
 - [x] Meet a downhill cart at the refuge, preserve individual resident skills and add the Pine ranch shore lesson on the expanded coast (99).
 - [ ] P2 · Connect the southern spring to seasonal runoff. Check dry-season flow at the mouth.
 

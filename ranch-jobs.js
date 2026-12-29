@@ -4,19 +4,19 @@ import {startRide,ranchLength,ranchStop} from './riding.js'
 // job resumes at its collection point, never at the delivery destination.
 export const ranchJobs=(lesson=0)=>({packing:lesson===2?1:0,homing:0,mail:false})
 export const validJobs=(j,lesson)=>[j.packing,j.homing].every(n=>Number.isSafeInteger(n)&&n>=0)&&
- typeof j.mail==='boolean'&&(!j.mail||lesson===2)&&
- (lesson===0?!j.packing&&!j.homing:lesson===1?true:lesson===2&&j.packing>0)
+ typeof j.mail==='boolean'&&(!j.mail||lesson!==1)&&
+ (lesson===0?!j.packing:lesson===1?true:lesson===2&&j.packing>0)
 export const level=n=>n>=6?3:n>=3?2:n?1:0
 export const skills=j=>'Packing '+j.packing+' XP '+ '★'.repeat(level(j.packing))+' · Homing '+j.homing+' XP '+'★'.repeat(level(j.homing))
-export function jobRide(j,lesson){
- return {...startRide(),ranch:true,d:j.mail?ranchLength:lesson===1?ranchStop:0,dir:j.mail?-1:1,supplies:j.mail||lesson===1}
+export function jobRide(j,lesson,mailRoute=false){
+ return {...startRide(),ranch:true,mailRoute:mailRoute&&!j.mail&&lesson!==1,d:j.mail?ranchLength:lesson===1?ranchStop:0,dir:j.mail?-1:1,supplies:j.mail||lesson===1}
 }
 export function ranchAction(j,ride,lesson){
  if(!ride.ranch||ride.speed)return
  if(j.mail)return ride.d===0?'Give mail to Nell':undefined
  if(lesson===1)return ride.d===ranchLength?'Unload supplies':undefined
- if(Math.abs(ride.d-ranchStop)<.01)return 'Load supplies'
- if(ride.d===ranchLength&&lesson===2)return 'Collect shore mail'
+ if(!ride.mailRoute&&Math.abs(ride.d-ranchStop)<.01)return 'Load supplies'
+ if(ride.d===ranchLength)return 'Collect shore mail'
 }
 export function handoff(j,ride,lesson,action,accept){
  if(!action||action!==ranchAction(j,ride,lesson))return lesson
@@ -32,6 +32,7 @@ export function handoff(j,ride,lesson,action,accept){
   return 2
  }
  if(action==='Collect shore mail'){
+  ride.mailRoute=false
   j.mail=ride.supplies=true
   ride.dir=-1
  }else{
