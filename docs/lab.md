@@ -6862,3 +6862,72 @@ Both simultaneous travel and repeatable progress passed the focused checks. The 
 [3] [Ranch handoff and checkpoint checks](../ranch-jobs.test.mjs)
 
 [4] [Chrome playthrough](../paired-jobs.browser.mjs)
+
+# 101 · Can a paired mountain trip settle a foundry order exactly once?
+
+Runneth Over · 2026-12-28 · Baseline 60fb496
+
+*Development record written by AI from source, simulation logs and Chrome. Paul requested live foundry orders and return cargo.*
+
+**Abstract—** Two loaded wagons exchange one electrum for one tin. Three model orders survived a restore between wagon arrivals and supplied all three sluice repairs. A browser order survived an early hold and reload, then supplied a bronze casting. The exchange supports one active order.
+
+**Index Terms—** foundry, mountain freight, inventory, save recovery
+
+## I. Objective
+
+Use the established electrum trade to fund real mountain shipments. Require one stock deduction at dispatch and one tin credit at the Rim. Repeated arrival reports, pauses and reloads must preserve inventory.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node v26.15.1, macOS arm64 | Route and inventory checks | 0.083 s steps, first paired bays |
+| Chrome with playwright-core | UI verification | Fresh 1280 × 800 profile |
+| Foundry | Stock control | Six copper, four iron and three electrum lots in the ground |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the repository root inspect `git show 60fb496:geology.js` and `git show 60fb496:two-way.js`. The manual trade exchanged one lot per shipment. The paired trial moved carts independently of inventory.
+
+### B. Change one condition
+
+2. Reserve electrum on dispatch. Track elapsed route time, each arrival and completed pairs [1]. Render silver tin and gold electrum as separate loads. Remove each load at its destination.
+3. Run `node foundry-orders.test.mjs` [2]. Start from an older save, attempt an empty order, mine electrum and dispatch. Attempt duplicate dispatch and manual trade. Replay each arrival twice. Save after the first arrival, restore and finish. Mine the matching copper and iron, cast, smelt and repair. Repeat until the vein is exhausted.
+
+### C. Verify
+
+4. Serve the root with `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Run `CAPTURE=1 node foundry-orders.browser.mjs`. Hold the first order, reload, resume and pause the passing carts. Finish the exchange and cast bronze. Reload again and check inventory and order count [3].
+5. Run `for f in shared-crossing island-save terrain walks; do node "$f.test.mjs" || exit 1; done` and `make pages`.
+
+## IV. Results
+
+**TABLE I. Inventory observations and simulated arrival times**
+
+| Condition | Observation | Evidence |
+|---|---|---|
+| Dispatch and hold | Electrum 0, tin 0. Reserved ore unavailable for another trade. | [2], [3] |
+| First and second arrivals | 26.892 s and 35.312 s. Restoring between them reproduced the same wagon positions. | [2] |
+| Three paired orders | Three repairs. No additional dispatch with empty stock. | [2] |
+| Browser after second reload | 1 order complete, 1 bronze, 0 tin and 0 electrum | [3] |
+
+![Silver tin and gold electrum on opposite wagons at the upper passing lane](101-freight.png)
+
+*Fig. 1. Order 1 paused on the passing lane. Both loads are still in transit.*
+
+## V. Discussion and limitations
+
+The High pass merchant supplies tin against the reserved electrum. The merchant has no separate inventory model. A shipment runs only while its view is active. Holding the shipment keeps its progress, and practice runs leave stock untouched. The browser checked one order, while the repeated repairs and restores between arrivals ran in the model.
+
+## VI. Conclusion and next experiment
+
+The paired route now feeds bronze casting without duplicate credits. The next proposed [backlog item](../BACKLOG.md) is to display Nell’s job rewards and remaining pantry capacity before a ride. Check the full-pantry case first.
+
+## References
+
+[1] [Order ledger](../foundry-orders.js)
+
+[2] [Inventory and route checks](../foundry-orders.test.mjs)
+
+[3] [Browser handoff scenario](../foundry-orders.browser.mjs)

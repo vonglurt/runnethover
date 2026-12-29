@@ -1,3 +1,4 @@
+import {orderBook,dispatch,receive} from './foundry-orders.js'
 import {pump,startLift,advanceLift,liftView,sump} from './water-lift.js'
 import {cascade,release,harvest,capacity} from './irrigation.js'
 import {foundry,sites,work} from './geology.js'
@@ -27,10 +28,10 @@ export function mines(land,fixed,{group,box,mesh}){
   box(g,0xd39955,0,2.26,1.2,3,.4,.5)
   for(const x of [-.52,.52])box(g,0x454148,x,.1,1.65,.12,.13,1.8)
  }
- let s,site,c,lift
+ let s,site,c,lift,orders
  function reset(){
   lift=pump();drawLift(lift)
-  s=foundry();site=-1;c=cascade()
+  s=foundry();orders=orderBook();site=-1;c=cascade()
   update()
  }
  function update(){
@@ -45,7 +46,23 @@ export function mines(land,fixed,{group,box,mesh}){
   if(advanceLift(lift,dt,c,s.sluices))update()
   drawLift(lift)
  }
- function panel(button,visit,title,meals,deliver,village,pool){
+ function panel(button,visit,title,meals,deliver,village,pool,send){
+  if(site===-4){
+   title.textContent='Mountain freight · '+orders.completed+' completed'
+   if(orders.active){
+    button('Resume shipment',send,s.carried!==null)
+   }else{
+    button('Dispatch for tin',()=>{if(dispatch(orders,s))send()},!s.ore[2]||s.carried!==null)
+   }
+   button('Quartz vein',()=>visit(2))
+   button('Foundry',()=>visit(-1))
+   const stock=' · Electrum '+s.ore[2]+' · Tin '+s.tin
+   if(s.carried!==null)return 'Unload your pack at the Rim first.'+stock
+   if(orders.active)return 'On hold · '+(orders.tinReceived?'Tin received at Rim':'Tin to Rim')+
+    ' · '+(orders.electrumReceived?'Electrum received at High pass':'Electrum to High pass')+stock
+   if(!s.ore[2])return (s.remaining[2]?'Mine electrum at Quartz vein to order tin.':'No electrum left to trade.')+stock
+   return 'Send 1 electrum to High pass for 1 tin at the Rim.'+stock
+  }
   if(site===-2||site===-3){
    title.textContent=(lift.load?'Lifting 4 units':'Rim spring')+' · '+s.sluices+' / 3 repaired'
    button('Release 4 units',()=>{release(c,s.sluices);update()})
@@ -71,6 +88,7 @@ export function mines(land,fixed,{group,box,mesh}){
   }
   button('Rice terraces',()=>visit(-2))
   sites.forEach((m,i)=>button(m.name,()=>visit(i)))
+  button('Mountain freight',()=>visit(-4))
   button('Trade electrum for tin',()=>work(s,'trade'),!au)
   button('Cast bronze',()=>work(s,'cast'),cu<2||!s.tin)
   button('Smelt iron',()=>work(s,'smelt'),!fe)
@@ -87,8 +105,9 @@ export function mines(land,fixed,{group,box,mesh}){
   }
  }
  function restore(data){
-  s=data.foundry;c=data.cascade;lift=data.lift
+  s=data.foundry;orders=data.orders;c=data.cascade;lift=data.lift
   drawLift(lift);update()
  }
- return {snapshot:()=>({foundry:s,cascade:c,lift}),restore,tick,get lifting(){return lift.load},reset,panel,trailPanel,get cargo(){return sites[s.carried]?.ore},select(i){site=i;return i===-3?sump:sites[i]}}
+ return {get orders(){return orders},receive:report=>receive(orders,s,report),
+  snapshot:()=>({foundry:s,cascade:c,lift,orders}),restore,tick,get lifting(){return lift.load},reset,panel,trailPanel,get cargo(){return sites[s.carried]?.ore},select(i){site=i;return i===-3?sump:sites[i]}}
 }

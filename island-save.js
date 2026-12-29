@@ -1,3 +1,4 @@
+import {orderBook} from './foundry-orders.js'
 import {ranchJobs} from './ranch-jobs.js'
 import {profiles} from './delivery-skills.js'
 // No scene objects, DOM nodes, generated paths or executable actions.
@@ -43,6 +44,7 @@ export function islandStore(storage,model,checkWorld){
    state.selected=-1
    state.lesson=0
   }
+  if(model.industry?.orders&&state?.industry&&!Object.hasOwn(state.industry,'orders'))state.industry.orders=orderBook()
   if(model.jobs&&state&&!Object.hasOwn(state,'jobs'))state.jobs=ranchJobs(state.lesson)
   if(format!==version||!number(date)||!matches(state,model)||
     !integer(state.ledger,0,0xfffff)||state.pearBasket.length!==(state.ledger>>4&15)||

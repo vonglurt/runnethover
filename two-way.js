@@ -25,14 +25,15 @@ function track(points){
  return {length,meet,pose,points}
 }
 
-export function twoWay(fit,walk){
+export function twoWay(fit,walk,elapsed=0){
  const up=track(fit.runs[0].points)
  const down=track(fit.runs[1].points.map(([x,y,z])=>[x,y,z+siding(x,z)]))
  // Synchronize arrival at the wide section. Both wagons keep moving
  // through it, then each has exclusive use of its remaining single lane.
  const meetTime=Math.max(up.meet,down.meet)/6
  const end=meetTime+Math.max(up.length-up.meet,down.length-down.meet)/6
- let time=0
+ const arrival=path=>meetTime+(path.length-path.meet)/6
+ let time=Math.min(elapsed,end)
  const service={up,down,downhill:true,paired:true,paused:false,meetTime,end,step}
  function step(w,dt){
   const waiting=w.paused&&w.d===walk.refuge
@@ -42,7 +43,7 @@ export function twoWay(fit,walk){
   const gap=Math.min(Math.hypot(p.x-a.x,p.z-a.z),Math.hypot(p.x-b.x,p.z-b.z))
   const status=time===end?'Both parked':!waiting?'Walk to the refuge':service.paused?'Carts paused':
    Math.abs(time-meetTime)<1?'Passing on the upper deck':time<meetTime?'Approaching the pass':'Clearing the road'
-  return {...a,other:b,locked:waiting&&time<end,status,time,gap,separation:Math.hypot(a.x-b.x,a.z-b.z)}
+  return {...a,other:b,upParked:time>=arrival(up),downParked:time>=arrival(down),locked:waiting&&time<end,status,time,gap,separation:Math.hypot(a.x-b.x,a.z-b.z)}
  }
  return service
 }

@@ -1,3 +1,4 @@
+import {validBook} from './foundry-orders.js'
 import {twoWay} from './two-way.js'
 import {ranchJobs,validJobs,jobRide,ranchAction,handoff,skills,level} from './ranch-jobs.js'
 import {ranchScene} from './ranch-view.js'
@@ -968,7 +969,31 @@ let freightFit
 let joinedRoad,joinedView,rimDetail,bypassFit,bypassView,showBypass
 let trialTrip,trialHiker,trialStride,trialWalk
 let fullHike,loopHike,islandTrial,islandHiker,islandPack,islandStride,islandWalking=false
-let detour,escort,mountainWagon,returnWagon,cartReport
+let detour,escort,mountainWagon,returnWagon,cartReport,loads
+function freightLoad(wagon,i,color){
+ const crate=wagon.children[carts[i].children.indexOf(crates[i])]
+ const metal=group(wagon,0,.9,0)
+ for(let j=0;j<3;j++)for(const side of [-1,1]){
+  box(metal,color,side*.31,.14+j*.27,0,.59,.25,1.16)
+ }
+ for(const z of [-.38,.38])box(metal,0x674126,0,.42,z,1.24,.84,.09)
+ return {crate,metal}
+}
+function sendFreight(){
+ enterIslandTrial()
+ startIslandWalk(1,fullHike)
+ // Freight orders put the guide on the protected platform immediately.
+ trialWalk.d=fullHike.refuge
+ trialWalk.paused=true
+ escort=twoWay(freightFit,fullHike,industry.orders.elapsed)
+ escort.order=true
+ cartReport=escort.step(trialWalk,0)
+ mountainWagon.visible=returnWagon.visible=true
+ for(const load of loads)load.crate.visible=false
+ goalAngle=angle=.18
+ goalZoom=zoom=1.05
+ saves.autosave()
+}
 function startDetour(dir){
  detour??=easternWalk(islandTrial,eastern,originalStairs,freightFit,trialTrip,bypassFit)
  startIslandWalk(dir,detour.route)
@@ -985,6 +1010,7 @@ function enterIslandTrial(){
   returnWagon=carts[1].clone()
   returnWagon.children[carts[1].children.indexOf(crates[1])].visible=true
   islandTrial.layer.add(mountainWagon,returnWagon)
+  loads=[freightLoad(mountainWagon,0,0xb8dcf2),freightLoad(returnWagon,1,0xffbe42)]
   fullHike=connectedHike(islandTrial.climb.route,trialTrip.route)
   loopHike=mountainLoop(fullHike,trialTrip.eastern)
   islandHiker=group(islandTrial.layer,0,0,0)
@@ -992,6 +1018,7 @@ function enterIslandTrial(){
   islandPack=addPack(islandHiker)
  }
  escort=null
+ for(const load of loads){load.crate.visible=true;load.metal.visible=false}
  returnWagon.visible=mountainWagon.visible=false
  islandWalking=false
  islandHiker.visible=false
@@ -1007,6 +1034,11 @@ function islandProgress(w){
   const next=edge?edge[1]+' in '+Math.abs(edge[0]-w.d).toFixed(1)+' · ':''
   const left=w.route?next+hike.left(w).toFixed(1)+' left · ':''
   const cargo=industry.cargo?'Carrying '+industry.cargo.toLowerCase()+' → Caldera rim':w.collect?'Stopping at Quartz':'Freight paused'
+  if(escort?.order){
+   if(!industry.orders.active)return 'Delivered · 1 tin at Rim · 1 electrum at High pass'
+   return cartReport.status+' · '+(cartReport.upParked?'Tin delivered':'Tin ↑ Rim')+
+    ' · '+(cartReport.downParked?'Electrum delivered':'Electrum ↓ High pass')
+  }
   if(escort?.paired)return cartReport.status+' · Wagons '+cartReport.separation.toFixed(1)+' apart · Walker gap '+cartReport.gap.toFixed(1)
   if(escort)return left+'Cart · '+cartReport.status+' · Gap '+cartReport.gap.toFixed(1)+(cartReport.locked?' · Wait here for clearance':'')
   return left+w.steps.toFixed(1)+' walked · '+cargo
@@ -1536,6 +1568,7 @@ function validIsland(s){
   (w.route===-1||(r&&[r.from,r.to].includes(w.at)&&w.d>=0&&w.d<=r.length))&&
   [1,-1].includes(w.dir)&&s.carts.every((cart,i)=>cart.distance>=0&&cart.distance<=2*lines[i].length)&&
   Number.isInteger(s.selected)&&s.selected>=-1&&s.selected<s.roster.length&&[0,1,2].includes(s.lesson)&&validJobs(s.jobs,s.lesson)&&
+  validBook(s.industry.orders,s.industry.foundry)&&
   s.roster.every(p=>[0,1,2].includes(p.favorite)&&[0,1,2].includes(p.job)&&p.xp.every(x=>Number.isSafeInteger(x)&&x>=0))&&
   ['Auto','Rain','Clear'].includes(s.climate.mode)&&validHorse(s.horse)
 }
@@ -1633,6 +1666,14 @@ function refresh(){
     const finished=completedLoop(w)
     $('title').textContent=w.route?'Mountain loop · '+(w.dir===1?'Rim first':'Stairs first'):finished?'Mountain loop complete':'Back at High pass'
    }
+   if(escort?.order){
+    const active=industry.orders.active
+    $('title').textContent=active?'Mountain freight · Order '+(industry.orders.completed+1):'Order complete · Rim foundry'
+    if(active)button(escort.paused?'Run carts':'Pause carts',()=>{escort.paused=!escort.paused;prev=''})
+    button(active?'Hold shipment':'Mountain freight',()=>{saves.autosave();visitMine(-4)})
+    button('Foundry',()=>{saves.autosave();visitMine(-1)})
+    break
+   }
    if(escort){
     $('title').textContent=w.paused&&w.d===w.track.refuge?'Resting at the refuge':w.route?'Shared crossing · To Quartz':'Reached Quartz'
     if(w.route){
@@ -1681,6 +1722,7 @@ function refresh(){
    button('Road overview',enterIslandTrial)
   }else{
    if(industry.cargo)tip='Carrying '+industry.cargo.toLowerCase()+' · Walk to Rim to unload'
+   button('Mountain freight',()=>visitMine(-4))
    for(const mode of ['Two-way carts','Meet downhill cart','Walk with cart'])button(mode,()=>{
     const down=mode==='Meet downhill cart'
     startIslandWalk(1,fullHike)
@@ -2056,7 +2098,7 @@ function refresh(){
  }
  case 32:
   tip=industry.panel((label,action,off)=>button(label,()=>{action();prev=''},off),visitMine,$('title'),meals,
-   level=>deliverMeal('Caldera · '+level+' terrace · Rice',0xffedbd),()=>focus(3),climate.pool)
+   level=>deliverMeal('Caldera · '+level+' terrace · Rice',0xffedbd),()=>focus(3),climate.pool,sendFreight)
   break
  case 31:{
   if(walk.route){
@@ -2491,6 +2533,11 @@ renderer.setAnimationLoop(()=>{
    if(!$('mountainMap').open)cartReport=escort.step(w,dt)
    if(locked!==cartReport.locked)prev=''
    const c=cartReport
+   if(escort.order){
+    loads[0].metal.visible=!c.upParked
+    loads[1].metal.visible=!c.downParked
+    if(industry.receive(c)){prev='';saves.autosave()}
+   }
    mountainWagon.position.set(c.x,c.y+.05,c.z)
    mountainWagon.rotation.set(c.pitch,c.yaw,0,'YXZ')
    if(c.other){

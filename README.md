@@ -34,6 +34,10 @@ Open **Divide** for the whole island, then select a pass to zoom in. On foot use
 
 Choose **Caldera → Mines & foundry**. For each of three sluices, collect two lots of copper ore, one of iron ore and one of electrum. Trade electrum for tin, cast bronze, smelt iron and repair the sluice. The lots represent shipments of different sizes. Open **Rice terraces** and release four units three times. Each full bed yields one meal when you choose **Harvest rice**. Try closing the middle gate before the first release. See the [geology notes](docs/geology.md).
 
+For a live shipment choose **Caldera → Mines & foundry → Quartz vein → Mine electrum → Foundry → Mountain freight → Dispatch for tin**. Start with an empty pack. Dispatch reserves one lot of electrum. The gold load travels downhill to High pass while the silver load brings one tin uphill. Tin becomes available for casting when it reaches the Rim. Both carts must arrive before you can dispatch again.
+
+**Pause carts** freezes both vehicles. **Hold shipment** saves the order and leaves the road. Choose **Mountain freight → Resume shipment** to finish it, including after reload. Only one order can travel at a time. The original instant trade is still available for unreserved ore. **Two-way carts** remains a practice run with no inventory changes.
+
 To walk to the rim, choose **Trails → Pear grove → High pass → Caldera rim**. Choose **Iron mine → Copper mine** on the western ledge or **Quartz vein** on the eastern rim. Pack one lot per trip. A repair takes two copper trips, one iron trip and one electrum trip. Return to **Caldera rim → Unload ore → Foundry** to use it. On-foot collection and the foundry menu draw from the same finite deposits.
 
 Choose **Trails** from the island screen to start on foot in Old town. Pick a destination at each signpost. Open **Trail map** to pause and check your position. For Willow Lake, take Spring bridge → Mill gap → Farm lane → Sail club → South pier. **Island** leaves your walk in place until you return or reset.

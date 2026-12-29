@@ -1,6 +1,9 @@
 # Resume here
 
-**Next — Mountain freight orders (P1, proposed).** Link a paired trip to one real foundry order and a return load. Verify both handoffs happen once, including after a pause or early exit. Timer paused.
+**Next — Nell’s ranch board (P2, proposed).** Show supply and mail rewards, current XP and available pantry space before departure. Verify that a full pantry cannot strand a rider. Timer paused.
+
+- [x] Dispatch an electrum shipment from the Rim and return tin from High pass. Verify separate receipts, mid-trip saves, bronze casting and all three sluice repairs (101).
+- [ ] P2 · Show remaining ore and outstanding shipments in the village totals panel.
 
 - [x] Dispatch loaded carts simultaneously in both directions with a shared refuge hold and a passing lane above the rice terraces (100).
 - [x] Give Fern repeatable supply and mail jobs, saved Packing and Homing XP and cargo-specific speed bonuses (100).

@@ -671,3 +671,9 @@ See the [lab report](lab.md) for the results and design proposals.
 **Paul** — “push it. and continue with the next backlog item. lets get the mountain carts working in both directions at the same time. and give Fern some repeatable ranch jobs so she can build up her skills too.”
 
 **Assistant** (paraphrased) — Confirmed c7f4358 on GitHub. Widened the upper deck for a simultaneous pass above the rice fields. Measured 3.50 units between wagon centers at closest approach and about 27 seconds of concurrent travel. Added repeatable supply and mail work for Fern, with saved Packing and Homing ranks. Fixed second-load save validation and a missed menu step in the browser test. Eight focused checks passed. Chrome restored both stars and verified a second delivery. Recorded real foundry orders as the next proposed experiment.
+
+## 2026-12-28 · Foundry orders
+
+**Paul** — “push it. and continue with the next backlog item. lets get the mountain carts connected to actual foundry orders and return cargo.”
+
+**Assistant** (paraphrased) — Confirmed 60fb496 on GitHub. Used the existing electrum-for-tin exchange, reserved stock at dispatch and separated the arrival receipts. Verified that one paused browser order survived reload and supplied bronze. Restored three model shipments between arrivals and repaired all three sluices. Kept the manual trade and practice runs available.
