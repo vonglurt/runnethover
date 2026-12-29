@@ -1,3 +1,4 @@
+import {northRows} from './grid.js'
 import {refuge} from './mountain-dispatch.js'
 import {idx,stairCells,W,H} from './terrain.js'
 import {protectedSite} from './mountain-works.js'
@@ -18,7 +19,7 @@ export function refugeFooting({treads:path},fit){
  let cut=0,fill=0,shared=0
  for(const [k,y] of floor){
   if(protectedSite(k)||stairCells.has(k)){blocked.add(k);continue}
-  const old=fit.ground(k%W-W/2,Math.floor(k/W)-H/2)
+  const old=fit.ground(k%W-W/2,Math.floor(k/W)-northRows)
   let target=Math.floor((y-.25)*4)/4
   if(fit.floor.has(k)){
    shared++

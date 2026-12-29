@@ -1,3 +1,4 @@
+import {northRows} from './grid.js'
 import {routes,sample} from './walks.js'
 import {surveyWidth} from './stair-width.js'
 import {inspectSpace} from './stair-foundation.js'
@@ -32,7 +33,7 @@ export function quartzBypass(model,fit){
  surveyWidth(path,model.ground,(k,y)=>floor.set(k,Math.min(y,floor.get(k)??Infinity)))
  const cuts=new Map()
  for(const [k,y] of floor){
-  const x=k%W-W/2,z=Math.floor(k/W)-H/2
+  const x=k%W-W/2,z=Math.floor(k/W)-northRows
   if(model.ground(x,z)<=y-.08||fit.floor.has(k))continue
   if(protectedSite(k))blocked.add(k)
   else cuts.set(k,Math.floor((y-.1)*4)/4)

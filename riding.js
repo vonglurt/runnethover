@@ -1,3 +1,4 @@
+import {bridle} from './south.js'
 import {lakePoint} from './lake.js'
 import {ovalPoint} from './oval.js'
 import {CatmullRomCurve3,Vector3} from 'three/webgpu'
@@ -22,12 +23,21 @@ for(let i=0;i<180;i++){
  if(Math.abs(Math.hypot((x+34)*.87,z-89)-24)<5)continue
  trees.push({x,z,i})
 }
+const ranchPath=new CatmullRomCurve3(Array.from({length:90},(_,j)=>new Vector3(bridle(69+j),0,69+j)))
+ranchPath.arcLengthDivisions=1000
+export const ranchLength=ranchPath.getLength()
+export const ranchStop=ranchPath.getLengths(890)[700]
 export const startRide=()=>({d:0,dir:1,speed:0})
 export function advanceRide(r,dt){
- r.d=Math.min(length,Math.max(0,r.d+r.speed*dt*r.dir))
- if(r.d===length&&r.dir===1||r.d===0&&r.dir===-1)r.speed=0
+ const end=r.ranch?ranchLength:length
+ r.d=Math.min(end,Math.max(0,r.d+r.speed*dt*r.dir))
+ if(r.d===end&&r.dir===1||r.d===0&&r.dir===-1)r.speed=0
 }
 export function position(r,d=r.d){
+ if(r.ranch){
+  const t=Math.max(0,Math.min(1,d/ranchLength)),p=ranchPath.getPointAt(t),v=ranchPath.getTangentAt(t)
+  return {x:p.x,z:p.z,yaw:Math.atan2(v.x,v.z)+(r.dir<0?Math.PI:0)}
+ }
  if(r.lake)return lakePoint(d,r.reverse)
  if(r.race)return ovalPoint(d)
  const p=point(d)

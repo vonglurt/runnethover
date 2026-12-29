@@ -1,3 +1,4 @@
+import {northRows} from './grid.js'
 import assert from 'node:assert/strict'
 import {stops,routes,choices,other,journey,depart,advanceWalk,walker,left} from './walks.js'
 import {installStairs} from './stair-install.js'
@@ -163,7 +164,7 @@ let dikes=0
 for(let i=0;i<reserve.length;i++){
  if(reserve[i]!==dike)continue
  dikes++
- const x=i%W-W/2+.5,z=Math.floor(i/W)-H/2+.5
+ const x=i%W-W/2+.5,z=Math.floor(i/W)-northRows+.5
  for(const [a,,b] of trail)assert.ok(Math.hypot(x-a,z-b)>=shelfClearance)
  for(const j of [i-1,i+1,i-W,i+W])if(paddy.has(reserve[j]))assert.ok(heights[i]>heights[j])
 }

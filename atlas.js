@@ -1,3 +1,4 @@
+import {northRows} from './grid.js'
 import {sites} from './geology.js'
 import {stops} from './cape.js'
 import * as T from 'three/webgpu'
@@ -10,7 +11,7 @@ export function columns(left=0,top=0,size=W,ground=height){
  }
  for(let row=top;row<Math.min(H,top+size);row++)for(let col=left;col<Math.min(W,left+size);col++){
   const i=row*W+col
-  const x=i%W-W/2,z=Math.floor(i/W)-H/2,y=ground(x+.5,z+.5)
+  const x=i%W-W/2,z=Math.floor(i/W)-northRows,y=ground(x+.5,z+.5)
   if(y<=sea)continue
   c.setHex(caldera.has(i)?0x94816b:tint(i))
   face([x,y,z],[x,y,z+1],[x+1,y,z+1],[x+1,y,z],1)
@@ -41,7 +42,7 @@ export function atlas(places,paths,travel){
    ctx.fillStyle='#12393290';ctx.fillRect(x,z,1,1)
   }
  }
- ctx.translate(W/2,H/2)
+ ctx.translate(W/2,northRows)
  ctx.strokeStyle='#f6dc9e';ctx.lineWidth=.65;ctx.beginPath()
  for(const [x,z,X,Z] of paths){ctx.moveTo(x,z);ctx.lineTo(X,Z)}
  ctx.stroke()
@@ -58,7 +59,7 @@ export function atlas(places,paths,travel){
   ctx.strokeText(name,x,z);ctx.fillText(name,x,z)
  }
  function read(e){
-  const r=map.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)*W/r.width-W/2),z=Math.floor((e.clientY-r.top)*H/r.height-H/2),y=height(x,z)
+  const r=map.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)*W/r.width-W/2),z=Math.floor((e.clientY-r.top)*H/r.height-northRows),y=height(x,z)
   el('coords').textContent='X '+x+'   Z '+z+'   ·   '+(caldera.has(idx(x,z))?y>=waterline?'Exposed shore':'Lake · depth '+(waterline-y).toFixed(2):y<=sea?'Ocean':y.toFixed(2)+' units relative to town')
   return [x,y,z]
  }

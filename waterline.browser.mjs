@@ -13,7 +13,7 @@ try{
  const centerDepth=async()=>{
   await p.locator('#atlasBtn').click()
   const box=await p.locator('#map').boundingBox()
-  await p.mouse.move(box.x+box.width*126.5/352,box.y+box.height*79.5/272)
+  await p.mouse.move(box.x+box.width*126.5/352,box.y+box.height*79.5/300)
   const depth=await p.locator('#coords').innerText()
   await p.locator('#closeMap').click()
   assert.match(depth,/Lake · depth/)

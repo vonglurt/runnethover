@@ -1,3 +1,4 @@
+import {northRows} from './grid.js'
 import {beaches} from './beaches.js'
 import {channel,rivers} from './highlands.js'
 import {ascent} from './geology.js'
@@ -35,7 +36,7 @@ export function shapeLand({heights:h,reserve,idx,W,H,sea}){
  const color=new Uint32Array(h.length),rice=[],flows=[]
  const eligible=new Uint8Array(h.length)
  for(let i=0;i<h.length;i++){
-  const x=i%W-W/2+.5,z=Math.floor(i/W)-H/2+.5
+  const x=i%W-W/2+.5,z=Math.floor(i/W)-northRows+.5
   if(reserve[i])continue
   // A hooked spit broadens the cape beyond the two protected loops.
   if(z>106&&x> -86&&x<76){
@@ -98,7 +99,7 @@ export function shapeLand({heights:h,reserve,idx,W,H,sea}){
   if(rim){h[i]++;reserve[i]=0x999346}
   else{
    reserve[i]=level%2?0x63b7a0:0x72c6ad
-   rice.push([i%W-W/2+.5,h[i]/4,Math.floor(i/W)-H/2+.5])
+   rice.push([i%W-W/2+.5,h[i]/4,Math.floor(i/W)-northRows+.5])
   }
  })
  const nearest=new Map()
@@ -129,7 +130,7 @@ export function shapeLand({heights:h,reserve,idx,W,H,sea}){
    const bank=max(0,y+.25)
    const level=round(h[i]+(bank*4-h[i])*ease(1-d/apron))
    // A raised bank would bury the house lots at the edge of the seat.
-   if(level>h[i]&&seatDistance(i%W-W/2+.5,Math.floor(i/W)-H/2+.5)<0)continue
+   if(level>h[i]&&seatDistance(i%W-W/2+.5,Math.floor(i/W)-northRows+.5)<0)continue
    h[i]=level
    color[i]=y<=-1?0xe7cb90:0x739956
   }

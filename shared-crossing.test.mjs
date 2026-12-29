@@ -30,3 +30,21 @@ for(const fast of [false,true])for(const dt of [1/60,.083]){
  console.log({fast,dt,min,held,parked,at:w.at})
  assert.ok(min>2.6&&parked&&held===30&&w.at==='quartz')
 }
+for(const fast of [false,true])for(const dt of [1/60,.083]){
+ const w=startLeg(route,1),cart=convoy(fit.runs[1].points,route,true)
+ w.fast=fast
+ let min=Infinity,passed=false
+ for(let n=0;n<12000&&w.route;n++){
+  advanceSwitchback(w,dt)
+  const p=cart.step(w,dt)
+  min=Math.min(min,p.gap)
+  if(w.d<route.refuge)assert.equal(p.status,'Holding at Rim')
+  if(p.locked)assert.equal(w.d,route.refuge)
+  if(w.paused&&!p.locked){
+   assert.equal(p.status,'Parked at High pass')
+   w.paused=false;passed=true
+  }
+ }
+ console.log('Opposing',{fast,dt,min,passed,at:w.at})
+ assert.ok(min>2.6&&passed&&w.at==='quartz')
+}

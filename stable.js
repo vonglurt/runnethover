@@ -73,6 +73,16 @@ export function stable(parts,sun){
   }
   for(let j=0;j<3;j++)ball(spoke,j?0xf9d65a:cream,.17*j,.12,5.3+.17*j,.1,.17,.1)
  }
+ const coach=group(scene,5.26,0,1.27)
+ coach.rotation.y=-2.35
+ const teach=resident(coach,1,parts)
+ // Open stall beside the ring, with a hay rack and shaded water.
+ for(const x of [6.4,9.6])for(const z of [-3,3])box(scene,leather,x,1.8,z,.19,3.6,.19)
+ box(scene,0xa94b32,9.55,1.7,0,.17,3.4,6)
+ box(scene,0x305455,8,3.68,0,4.5,.21,6.9).rotation.z=-.09
+ box(scene,leather,7,.42,-1,1,.84,2.2)
+ box(scene,0x69cdcf,7,.86,-1,.88,.06,2)
+ box(scene,gold,7.7,.56,1.72,1.4,1.12,1.42)
  const root=group(scene,0,0,0),body=group(root,0,0,0)
  disk(root,0xb28854,0,.012,0,.93,.012,2.15)
  ball(body,chestnut,0,1.18,0,.61,.77,1.93)
@@ -99,6 +109,11 @@ export function stable(parts,sun){
  disk(bridle,leather,0,-.02,.411,.39,.062,.383).rotation.x=Math.PI/2
  const tail=group(body,0,1.42,-.93)
  ball(tail,mane,0,-.44,-.18,.235,1.19,.29).rotation.x=.32
+ const bags=group(body,0,0,0)
+ for(const side of [-1,1]){
+  box(bags,leather,side*.39,1.34,-.57,.29,.56,.57)
+  box(bags,gold,side*.39,1.52,-.57,.32,.09,.58)
+ }
  const tack=group(body,0,0,0)
  ball(tack,0x137372,0,1.46,0,.73,.29,1.04)
  ball(tack,leather,0,1.575,0,.59,.23,.89)
@@ -163,11 +178,18 @@ export function stable(parts,sun){
  const brush=group(body,.35,1.4,0)
  box(brush,cream,0,0,0,.081,.137,.24);box(brush,leather,.055,0,0,.046,.16,.253)
  const hand=ball(body,0xe6a273,.23,2.08,1.1,.14,.16,.24)
- return (renderer,s,time,ride,world,view)=>{
+ return (renderer,s,time,ride,world,view,stall=false,feedUntil=0)=>{
   const {phase,age}=s
+  coach.visible=!stall
+  bags.visible=!!ride?.supplies
+  teach('Stand',0,.03*Math.sin(time*1.7))
   const away=phase==='Space'?Math.min(1,age/1.5):phase==='Return'?1-age/1.5:0
   const d=ride?ride.d:s.distance-away*1.72,a=d/3.8
   root.position.set(3.8*Math.cos(a),0,3.8*Math.sin(a));root.rotation.y=-a
+  if(stall){
+   root.position.set(8.35,0,-.48)
+   root.rotation.y=-.28
+  }
   if(ride){
    const p=position(ride)
    root.position.set(p.x,0,p.z);root.rotation.y=p.yaw
@@ -178,11 +200,12 @@ export function stable(parts,sun){
   legs.forEach(update=>update(d,Number(moving),bob,ride))
   tail.rotation.z=.19*Math.sin(time*2)
   neck.rotation.x=.04*Math.sin(time*2)+(phase==='Petting'?.16:0)+bob
+  if(stall)neck.rotation.x+=Math.max(0,Math.min(1,(feedUntil-time)*2,(time+4-feedUntil)*2))*.86
   brush.visible=phase==='Grooming';brush.position.z=.43*Math.cos(age*9)
   hand.visible=phase==='Petting';hand.position.y=2.03+.076*Math.sin(age*10)
   const mounted=phase==='Mounted'||phase==='Walking'
   const boarding=phase==='Mounting'||phase==='Dismounting'
-  block.visible=boarding||phase==='Ready'
+  block.visible=!stall&&(boarding||phase==='Ready')
   tack.visible=mounted||block.visible;bridle.visible=tack.visible||phase==='Bridled'
   neck.updateMatrix();head.updateMatrix()
   reins.forEach(update=>update(mounted))
@@ -203,6 +226,7 @@ export function stable(parts,sun){
   Object.assign(camera,{left:-aspect*h,right:aspect*h,top:h,bottom:-h})
   const v=s.angle-s.distance/3.8
   camera.position.set(3.8*Math.cos(s.distance/3.8)+7*Math.sin(v),3.38,3.8*Math.sin(s.distance/3.8)+7*Math.cos(v))
+  if(stall)camera.position.set(1.2,2.45,.26)
   camera.lookAt(root.position.x,1.27,root.position.z);camera.updateProjectionMatrix()
   renderer.render(scene,camera)
  }

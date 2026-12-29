@@ -1,3 +1,4 @@
+import {northRows} from './grid.js'
 import {crater,refill} from './crater.js'
 import * as T from 'three/webgpu'
 import {channel,humidity,watershed,weatherStep} from './highlands.js'
@@ -31,7 +32,7 @@ export function mountainWeather(land){
  cell.rotation.x=-Math.PI/2
  let n=0
  for(const i of caldera){
-  cell.position.set(i%W-W/2+.5,0,Math.floor(i/W)-H/2+.5)
+  cell.position.set(i%W-W/2+.5,0,Math.floor(i/W)-northRows+.5)
   cell.updateMatrix()
   sheet.setMatrixAt(n,cell.matrix)
   sheet.setColorAt(n++,new T.Color(tint(i)))

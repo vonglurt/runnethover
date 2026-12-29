@@ -6675,3 +6675,112 @@ The guided uphill trip and town milestones passed focused checks. The next P1 [e
 [3] [Crew checks](../delivery-skills.test.mjs)
 
 [4] [Browser scenario](../shared-crossing.browser.mjs)
+
+# 99 · Can the island support an opposing wagon, individual skills and a mounted supply run to a longer coast?
+
+Runneth Over · 2026-12-28 · Baseline 6c58f0f
+
+*Development record written by AI from model checks and Chrome captures. Paul requested two-way mountain travel, individual specialties, a trainer and a wooded southern ranch.*
+
+**Abstract—** A downhill cart passed an uphill walker at a minimum sampled center gap of 3.50 units. Individual records for 160 residents preserved earlier XP through reassignment. An additional 28 rows carry a stream, pine ridge and ranch. Fern stopped for saddlebags and completed a 95.51-unit guided ride to a beach hut. Freight remains a single-wagon trial and the spring has a fixed water profile.
+
+**Index Terms—** mountain dispatch, crop skills, stable training, coastal terrain, riding
+
+## I. Objective
+
+Keep the walker safe during an opposing pass. Preserve residents’ earlier work when a favorite changes. Extend the island about ten percent south without shifting existing routes, then ride from South stable to the new shore and complete a useful task.
+
+## II. Equipment and materials
+
+| Item | Role | Configuration |
+|---|---|---|
+| Node v26.15.1, macOS arm64 | Geometry and state | Fixed north origin, original 352 × 272 survey |
+| Playwright Core, Chrome | Playable UI | 1280 × 800 fresh browser profile |
+| Mountain and ranch routes | Controls | Both walking speeds, two frame intervals, walk and canter in both riding directions |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. From the repository root inspect `git show 6c58f0f:shared-crossing.js` and `git show 6c58f0f:delivery-skills.js`. The prior guided wagon followed the walker. Hats depended on crew totals. The map ended at z = 135.
+
+### B. Change one condition at a time
+
+2. Hold the downhill wagon until the walker reaches the turnout. Disable Resume until the wagon parks at High pass. Run `node shared-crossing.test.mjs` to compare the existing uphill route with the new opposing run [1].
+3. Give each resident an assignment, favorite and three XP totals. Carry prior crew ranks into older saves. Test a handoff, reassignment and favorite change on the same helper [2].
+4. Keep 136 rows north of the origin. Add 28 rows to the south and generate a bridle trail, wooded ridge, spring, sand and wet shoreline [3]. The first ridge rose 8.75 units between z = 133 and 134 at x = 25. Taper the ridge over seven rows and compare the seam again.
+5. Add Nell, a stall and a supply lesson. Follow the new path, stop at the ranch, load the bags and unload at the beach hut. An accepted handoff adds one pantry meal. Save the lesson stage separately from the active ride.
+
+### C. Verify
+
+6. Run `for f in south shared-crossing terrain beaches walks riding stable lake island-save delivery-skills crossing; do node "$f.test.mjs" || exit 1; done`. The southern test samples planted hooves, checks downhill water heights, migrates an older record and round-trips a new checkpoint [2].
+7. Run `make pages` and serve with `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Run `GAME_URL=http://127.0.0.1:4173/pages/ CAPTURE=1 node south.browser.mjs` in a separate shell [4]. Check the trainer, stall, delivery, reassignment, reload and refuge controls. Afterward inspect **Watershed** at 1280 × 800. The initial framing cropped the northern peaks, prompting a wider overview.
+
+## IV. Results
+
+**TABLE I. Measurements and observations**
+
+| Condition | Result | Evidence |
+|---|---|---|
+| Four opposing runs | 3.500–3.501 minimum center gap. Cart parked and walker reached Quartz in all four. | [1] |
+| Four following controls | Minimum gap 3.275 or more, rounded to three decimals | [1] |
+| Personal progress | 160 distinct names. Ada kept 2 wheat XP after selecting beans and reloading. | [2], [4] |
+| Map | 352 × 300 cells, 10.29% longer. Largest rise across the join for x = −48 to 47 was 0.75. | [2], [3] |
+| Riding | 95.51 units. All sampled planted hoof positions on level ground. All 11 existing tide pools retained. | [2], [5] |
+| Release playthrough | Hay offered, ranch stop reached, supplies delivered, new preference saved, opposing cart passed. No page errors. | [4] |
+
+![Loaded cart passing the walker in the pink mountain refuge](99-pass.png)
+
+*Fig. 1. The downhill wagon has the road while the guide waits.*
+
+![Ada Brook’s skill record after changing from wheat to beans](99-skills.png)
+
+*Fig. 2. Changing favorites preserves earlier crop XP.*
+
+![Trainer Nell beside Fern in the ring](99-trainer.png)
+
+*Fig. 3. Nell introduces the horse before the first handling action.*
+
+![Fern resting with hay and water under the stable roof](99-stall.png)
+
+*Fig. 4. The stall provides a separate hay interaction.*
+
+![Pine ranch and its fenced paddock between pine stands](99-ranch.png)
+
+*Fig. 5. The trail runs beside the barn and paddock.*
+
+![Ridge stream widening across the beach](99-beach.png)
+
+*Fig. 6. The spring mouth opens onto layered sand and shallow water.*
+
+![Mounted rider at the beach hut after unloading](99-delivery.png)
+
+*Fig. 7. Completed supply lesson at the end of Pine trail.*
+
+![Watershed view from the northern peaks to the new southern beach](99-overview.png)
+
+*Fig. 8. The revised overview includes the full ridge and southern beach at 1280 × 800.*
+
+## V. Discussion and limitations
+
+The passing rule protects one wagon and a designated walker. It does not dispatch simultaneous opposing wagons. Crossing checks use center distances at sampled intervals. The browser shortcut approaches the refuge directly. The route simulations cover the full hike.
+
+One helper per participating district receives XP for an accepted farm handoff. Assignments change who receives credit, not the physical destination of depot carts. Earlier saves can reconstruct crew ranks but lack personal delivery histories. The shore lesson is a one-time task. The spring descends to the sea independently of the rain budget.
+
+## VI. Conclusion and next experiment
+
+The opposing pass, personal skills and mounted delivery passed their focused checks. Next, queue an uphill wagon at High pass during a downhill run. Require clear bays, no simultaneous entry and both arrivals before expanding dispatch [6].
+
+## References
+
+[1] [Mountain traffic checks](../shared-crossing.test.mjs)
+
+[2] [Southern ride, helper and migration checks](../south.test.mjs)
+
+[3] [Terrain generator](../south.js)
+
+[4] [Browser scenario](../south.browser.mjs)
+
+[5] [Beach checks](../beaches.test.mjs)
+
+[6] [Priorities](../BACKLOG.md)

@@ -1,5 +1,5 @@
 // Offshore sand accumulates along the two flanks. The southern grid
-// ends at z=136, so the long dune belt grows inland from that edge.
+// originally ended at z=136. The pine ridge joins this dune belt at z=134.
 const {hypot,abs,max,min,sin,cos,round}=Math
 const pools=[[-64,121,4,2.5],[-53,126,6,2.7],[-40,129,3.5,2],
  [-30,126,5,2.3],[-17,127,2.8,1.6],[12,127,6,2.5],[29,128,4,2],

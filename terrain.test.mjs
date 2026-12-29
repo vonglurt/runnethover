@@ -1,3 +1,4 @@
+import {northRows} from './grid.js'
 import {freightDeck,depotX,fields,routes,position} from './freight.js'
 import {cityShift,crest,saddle} from './divide.js'
 import {height,heights,pads,surface,caldera,setLakeStorage,lakeLevel,trail,road,idx,W,H} from './terrain.js'
@@ -43,14 +44,14 @@ console.log('Brush sizes and smoothing passed',small,large,count)
 import {readFileSync} from 'node:fs'
 import {reserve,sea,shaped} from './terrain.js'
 const baseline=readFileSync(new URL('./docs/caldera-keep-heights.csv',import.meta.url),'utf8').trim().split(/[,\n]/).map(Number)
-assert.equal(baseline.length,W*H)
+assert.equal(baseline.length,W*272) // archived survey ends at z=135
 // The watershed reshaped much of the surveyed window on purpose. Attribute
 // every difference: a cell matches the 8f84d90 survey, was changed by
 // shapeLand, or lost one of the seven oval paddy mounds retired in ea6a3b7.
 const retired=(x,z)=>[0,1,2,3,4,5,6].some(j=>Math.hypot((x+59.5-j*1.5)/(12.5-j*.5),(z+10.5-j*4.25)/3)<1)
 let unchanged=0,reshaped=0,cleared=0,gain=0,loss=0,water=0
 for(let i=0;i<W*H;i++){
- const z=Math.floor(i/W)-H/2
+ const z=Math.floor(i/W)-northRows
  const x=i%W-W/2
  if(z>=-27&&z<55&&x<10&&!(x< -90&&z<0)&&!(x>=-30&&z>=12)&&!(x< -54&&z>=20)&&(Math.hypot(x+.5+50,z+.5+57)>49||z> -9)){
   if(heights[i]===baseline[i]*4)unchanged++
@@ -115,7 +116,7 @@ for(const stored of [0,1,2,3,4,2,0]){
  const level=lakeLevel-1+stored/4
  assert.equal(surface(-50,-57),level)
  for(const i of caldera){
-  const y=surface(i%W-W/2,Math.floor(i/W)-H/2)
+  const y=surface(i%W-W/2,Math.floor(i/W)-northRows)
   assert.equal(y,Math.max(level,heights[i]/4))
   assert.ok(y<=lakeLevel)
  }
@@ -125,7 +126,7 @@ for(const i of caldera){
  assert.ok(!road[i]&&!reserve[i]&&heights[i]<4*lakeLevel)
  for(const j of [i-1,i+1,i-W,i+W])assert.ok(caldera.has(j)||heights[j]>=4*lakeLevel)
 }
-const footprint=heights.slice(0,(H/2-26)*W).filter(h=>h>=60).length
+const footprint=heights.slice(0,(northRows-26)*W).filter(h=>h>=60).length
 // Measured with the same threshold and bounds on ff7ece0.
 assert.ok(Math.abs(footprint/5211-4)<.1)
 for(const r of rivers){

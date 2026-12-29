@@ -1,0 +1,48 @@
+import {chromium} from 'playwright-core'
+import assert from 'node:assert/strict'
+const browser=await chromium.launch({channel:'chrome'})
+try{
+ const page=await browser.newPage({viewport:{width:1280,height:800}})
+ const errors=[]
+ page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+ page.setDefaultTimeout(120000)
+ const click=async(...names)=>{for(const name of names)await page.locator('#actions').getByRole('button',{name,exact:true}).click()}
+ const shot=async title=>{
+  await page.waitForTimeout(3200)
+  console.log(title,await page.locator('#tip').innerText())
+  if(process.env.CAPTURE)await page.screenshot({path:'docs/99-'+title+'.png'})
+ }
+ await page.goto(process.env.GAME_URL||'http://127.0.0.1:4173/')
+ await click('South cape','Pine ranch')
+ await shot('ranch')
+ await click('River beach')
+ await shot('beach')
+ await click('Meet trainer')
+ await shot('trainer')
+ await click('Visit stall','Offer hay')
+ await shot('stall')
+ await click('Return to ring','Pet','Groom','Fit bridle','Fit saddle','Mount','Pine trail','Canter')
+ await click('Load supplies','Canter','Unload supplies')
+ await shot('delivery')
+ await page.locator('#home').click()
+ await click('Farm belt','Wheat','Assign Ira','Delivery crew')
+ await page.locator('#tip').filter({hasText:/2 XP/}).waitFor()
+ await click('Help Beans','Prefer Beans')
+ await shot('skills')
+ assert.match(await page.locator('#tip').innerText(),/Favorite Beans.*2 XP/)
+ await page.locator('#saveMenu').click()
+ await page.locator('#checkpoint').click()
+ assert.match(await page.locator('#saveStatus').innerText(),/Checkpoint saved/)
+ await page.locator('#savePanel').getByText('Close',{exact:true}).click()
+ await page.reload()
+ await click('Farm belt','Wheat','Delivery crew')
+ assert.match(await page.locator('#tip').innerText(),/Favorite Beans.*2 XP/)
+ await page.locator('#home').click()
+ await click('Caldera','Island road trial','Meet downhill cart','Refuge approach')
+ await page.locator('#tip').filter({hasText:/Passing below refuge/}).waitFor()
+ await page.locator('#tip').filter({hasText:/Gap [34]\./}).waitFor()
+ await page.screenshot({path:process.env.CAPTURE?'docs/99-pass.png':undefined})
+ await click('Resume','Road overview','Restore hillside')
+ assert.deepEqual(errors,[])
+ console.log('South, trainer, handoff, assignment and opposing traffic passed')
+}finally{await browser.close()}

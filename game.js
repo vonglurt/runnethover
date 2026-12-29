@@ -1,5 +1,7 @@
+import {ranchScene} from './ranch-view.js'
+import {northRows} from './grid.js'
 import {convoy} from './shared-crossing.js'
-import {crews,rank,skill,crewFor} from './delivery-skills.js'
+import {crews,rank,skill,profiles,practiceDelivery,residentName} from './delivery-skills.js'
 import {flume} from './rice-flume.js'
 import {saveControls} from './island-save.js'
 import {tide} from './beaches.js'
@@ -49,12 +51,12 @@ import {inspectVillage} from './inspection.js'
 import {careLog,exportCare} from './care.js'
 import {lakeScenery,lakePoint,lakeLength,landmarks} from './lake.js'
 import {physicalGate,newLap,ovalPoint,lapLength} from './oval.js'
-import {setPace,length as rideLength,startRide,advanceRide,position as ridePosition,trees,lookout} from './riding.js'
+import {ranchLength,ranchStop,setPace,length as rideLength,startRide,advanceRide,position as ridePosition,trees,lookout} from './riding.js'
 import {stops,cape} from './cape.js'
 import {validHorse,stable,stableState,act as horseAct,tick as horseTick,options} from './stable.js'
 import {resident,practice,stride} from './residents.js'
 import {bakehouse} from './bakehouse.js'
-import {terrainStrokes,doorPaths,pads,landscape,surface,waterline,height,trail,coastScale,sculpt,undo,changes,W,H} from './terrain.js'
+import {southern,terrainStrokes,doorPaths,pads,landscape,surface,waterline,height,trail,coastScale,sculpt,undo,changes,W,H} from './terrain.js'
 import {columns,atlas,updateDepth} from './atlas.js'
 import {civic,lots} from './districts.js'
 import {freightBridges,deckTop,fields,bayDistance,depotX,depotBuildingX,barnOffset,routes,position,fleetStep} from './freight.js'
@@ -625,21 +627,32 @@ function uniform(i){
   if(cheer)badge.position.set(x,y+1.12+.12*sin(time*5),z)
  }
 }
-const uniforms=people.map((_,i)=>{
- const crew=crewFor(i)
- return crew&&{...crew,wear:uniform(crew.crop)}
-})
+let roster=profiles(),selected=-1,profileOpen=false,training=false,lesson=0,inStall=false,feedUntil=0
+const uniforms=[],wardrobes=people.map(()=>[]),celebrate=new Float64Array(walkers)
+function visitHelper(i){
+ focus(14+Math.floor(i/32))
+ selected=i;profileOpen=true
+ const p=streetPose(people[i],time*(.52+i%5*.04)+i*1.3)
+ dest.set(p.x,p.hem+1,p.z);goalZoom=.19;prev=''
+ if(roster[i].xp[roster[i].job])celebrate[i]=time+4
+}
 const drivers=crews.map((_,i)=>uniform(i))
 const cheers=[0,0,0]
 function animateTown(t){
+ updateSurf(t)
  saltwater.position.y=tide(t)
  spray.forEach((m,i)=>{const q=(t*1.05+i/22)%1;m.position.y=8.14-7.93*q*q;m.position.z=1.98+q*3.15})
  for(let i=0;i<walkers;i++){
   const p=streetPose(people[i],t*(.52+i%5*.04)+i*1.3)
-  const crew=uniforms[i]
-  if(crew){
-   const tier=rank(lines[crew.crop].delivered)
-   crew.wear(p.x,p.hem+1.34,p.z,tier>=crew.level?tier:0,crew.level===1&&cheers[crew.crop]>t)
+  const profile=roster[i],crop=profile.job,tier=rank(profile.xp[crop])
+  if(tier||uniforms[i]){
+   let crew=uniforms[i]
+   if(!crew||crew.crop!==crop){
+    crew?.wear(0,0,0,0,false)
+    crew=wardrobes[i][crop]??={crop,wear:uniform(crop)}
+    uniforms[i]=crew
+   }
+   crew.wear(p.x,p.hem+1.34,p.z,tier,tier>0&&celebrate[i]>t)
   }
   placeFoot(i*2,p.left,p)
   placeFoot(i*2+1,p.right,p)
@@ -674,6 +687,7 @@ for(let i=0;i<42;i++){
  const x=-34+16*sin(i*8.5),z=89+11*cos(i*4.3)
  if(cape(x,z)?.[0]<0)box(fixed,0x8edadd,x,-.47,z,1.7,.018,.12)
 }
+const updateSurf=ranchScene(fixed,parts,southern)
 const yard=group(fixed,6,0,69)
 box(yard,0xa84631,0,1.42,0,5.7,2.84,4)
 for(const s of [-1,1]){
@@ -792,7 +806,7 @@ const drawRoom=bakehouse({box,mesh,ball,sun})
 const queue=[],pearBasket=[]
 let harvestId=0
 let stage=0
-function enterStable(){cancel();area=26;notice='';drawStable??=stable(parts,sun)}
+function enterStable(){inStall=false;feedUntil=0;cancel();area=26;notice='';drawStable??=stable(parts,sun)}
 function enterKitchen(){area=24;notice='';cancel()}
 let ride=startRide()
 function enterRide(route){
@@ -813,11 +827,13 @@ function visit(){
  goalZoom=.172;notice='';prev=''
 }
 function focus(i){
+ profileOpen=false
  villageOpen=false;inspection=false;transfer=false
  follow=-1
  stop=-1
  area=i;const [,x,z]=places[i];dest.set(x,i===8?17:i===20?7:i===7||i>=14&&i<=19?height(x,z)+1:i?1:0,z)
- goalZoom=i>=14?(i===20?.93:i===21?.91:.49):i===0?4.62:i>=6?[1,1.63,1.85,1.82,.64,.62,.62,.62][i-6]:i===3?.352:i===4?.265:i?.22:1;goalAngle=i===3?-.11:i===8?.44:i===7?.46:.18;notice='';prev='';hand.visible=false
+ if(i===0)dest.z=23
+ goalZoom=i>=14?(i===20?.93:i===21?.91:.49):i===0?5.4:i>=6?[1,1.63,1.85,1.82,.64,.62,.62,.62][i-6]:i===3?.352:i===4?.265:i?.22:1;goalAngle=i===3?-.11:i===8?.44:i===7?.46:.18;notice='';prev='';hand.visible=false
 }
 let trailIndex=0,radius=3,brush=1,editMsg=''
 const cursor=ring.clone();cursor.visible=false;cursor.scale.setScalar(radius/.94);land.add(cursor)
@@ -860,7 +876,7 @@ function previewWorks(){
  tile.scale.set(.95,.08,.95)
  let n=0
  for(const [k,base] of result.floor){
-  const x=k%W-W/2+.5,z=Math.floor(k/W)-H/2+.5
+  const x=k%W-W/2+.5,z=Math.floor(k/W)-northRows+.5
   tile.position.set(x,base/4,z)
   tile.updateMatrix()
   worksLayer.setMatrixAt(n,tile.matrix)
@@ -987,7 +1003,7 @@ function islandProgress(w){
   const next=edge?edge[1]+' in '+Math.abs(edge[0]-w.d).toFixed(1)+' · ':''
   const left=w.route?next+hike.left(w).toFixed(1)+' left · ':''
   const cargo=industry.cargo?'Carrying '+industry.cargo.toLowerCase()+' → Caldera rim':w.collect?'Stopping at Quartz':'Freight paused'
-  if(escort)return left+'Cart · '+cartReport.status+' · Gap '+cartReport.gap.toFixed(1)
+  if(escort)return left+'Cart · '+cartReport.status+' · Gap '+cartReport.gap.toFixed(1)+(cartReport.locked?' · Wait here for clearance':'')
   return left+w.steps.toFixed(1)+' walked · '+cargo
  }
 function startIslandWalk(dir,route=trialTrip.route,previous){
@@ -1480,7 +1496,7 @@ function visitMine(i){
  goalAngle=angle=i===-3?.95:site?0:.27
 }
 function reset(){
- cheers.fill(0)
+ cheers.fill(0);celebrate.fill(0);roster=profiles();selected=-1;lesson=0;training=false
  drainage.reset()
  climate.reset()
  industry.reset()
@@ -1499,7 +1515,7 @@ reset()
 function captureIsland(){
  const {at,route,seen,paused,fast,steps,d,dir}=walk
  return {
-  ledger,queue,pearBasket,harvestId,stage,growth,feeding,time,swimmers,
+  ledger,queue,pearBasket,harvestId,stage,growth,feeding,time,swimmers,roster,selected,lesson,
   goatTick,personTick,goatClear,personClear,thirsty,demo,transfer,care:log.snapshot(),
   rock:drag?.obj===rock?[0,.59,0]:rock.position.toArray(),rotation:rock.rotation.x,
   block:drag?.obj===block?[7,.59,-3]:block.position.toArray(),
@@ -1514,13 +1530,15 @@ function validIsland(s){
  return Object.hasOwn(hike.stops,w.at)&&w.seen.includes(w.at)&&w.seen.every(id=>Object.hasOwn(hike.stops,id))&&
   (w.route===-1||(r&&[r.from,r.to].includes(w.at)&&w.d>=0&&w.d<=r.length))&&
   [1,-1].includes(w.dir)&&s.carts.every((cart,i)=>cart.distance>=0&&cart.distance<=2*lines[i].length)&&
+  Number.isInteger(s.selected)&&s.selected>=-1&&s.selected<s.roster.length&&[0,1,2].includes(s.lesson)&&
+  s.roster.every(p=>[0,1,2].includes(p.favorite)&&[0,1,2].includes(p.job)&&p.xp.every(x=>Number.isSafeInteger(x)&&x>=0))&&
   ['Auto','Rain','Clear'].includes(s.climate.mode)&&validHorse(s.horse)
 }
 function restoreIsland(s){
  reset()
  for(const stroke of s.strokes)sculpt(...stroke)
  if(s.strokes.length){rebuild(tiles);atlas(places,paths,survey)}
- ;({ledger,harvestId,stage,growth,feeding,time,goatTick,personTick,goatClear,personClear,
+ ;({ledger,roster,selected,lesson,harvestId,stage,growth,feeding,time,goatTick,personTick,goatClear,personClear,
     thirsty,demo,transfer,horse,plot,flowClock,pasture:pastureTrial}=s)
  queue.push(...s.queue);pearBasket.push(...s.pearBasket)
  swimmers.splice(0,swimmers.length,...s.swimmers)
@@ -1565,7 +1583,7 @@ function refresh(){
  const ripe=ledger&15,basket=ledger>>4&15,meals=ledger>>8&15,count=ledger>>12&15,thanks=ledger>>16&15
  const status=t=>t===240?'Thirst relieved':t>=150?'Drinking':t?'Walking to water':''
  const msg=notice&&time<until?notice:''
- const key=[lines[1].bay,...lines.map(r=>[r.active,r.inside,!!r.waiting,r.load,r.stock,r.delivered,r.distance===r.length]),ledger,area,industry.cargo,industry.lifting,lines[1].irrigated,drainage.tank.water,drainage.tank.capacity,area===35||area===36?drainage.status:null,climate.state.mode,area===8?waterline.toFixed(2):null,area===8||area===32?Math.floor(climate.pool.ditch):null,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
+ const key=[inStall&&time<feedUntil,area===38&&cartReport?.locked,lines[1].bay,...lines.map(r=>[r.active,r.inside,!!r.waiting,r.load,r.stock,r.delivered,r.distance===r.length]),ledger,area,industry.cargo,industry.lifting,lines[1].irrigated,drainage.tank.water,drainage.tank.capacity,area===35||area===36?drainage.status:null,climate.state.mode,area===8?waterline.toFixed(2):null,area===8||area===32?Math.floor(climate.pool.ditch):null,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
  if(prev===key)return
  prev=key
  $('stock').innerHTML=[['Pears',basket],['Fish',count],['Meals',meals],['Thanks',thanks]].map(([n,v])=>'<span>'+n+' <b>'+v+'</b></span>').join('')
@@ -1613,7 +1631,8 @@ function refresh(){
    if(escort){
     $('title').textContent=w.paused&&w.d===w.track.refuge?'Resting at the refuge':w.route?'Shared crossing · To Quartz':'Reached Quartz'
     if(w.route){
-     button(w.paused?'Resume':'Pause',()=>{w.paused=!w.paused;prev=''})
+     if(escort.downhill&&w.d<w.track.refuge-2)button('Refuge approach',()=>{w.d=w.track.refuge-2;w.paused=false;prev=''})
+     button(cartReport.locked?'Wait for cart':w.paused?'Resume':'Pause',()=>{w.paused=!w.paused;prev=''},cartReport.locked)
      button(w.fast?'Walk':'Hurry',()=>{w.fast=!w.fast;prev=''})
     }
     button('Road overview',enterIslandTrial)
@@ -1653,9 +1672,9 @@ function refresh(){
    button('Road overview',enterIslandTrial)
   }else{
    if(industry.cargo)tip='Carrying '+industry.cargo.toLowerCase()+' · Walk to Rim to unload'
-   button('Walk with cart',()=>{
+   for(const down of [false,true])button(down?'Meet downhill cart':'Walk with cart',()=>{
     startIslandWalk(1,fullHike)
-    escort=convoy(freightFit.runs[0].points,fullHike)
+    escort=convoy(freightFit.runs[down?1:0].points,fullHike,down)
     cartReport=escort.step(trialWalk,0)
     mountainWagon.visible=true
     goalZoom=zoom=.32
@@ -2092,8 +2111,20 @@ function refresh(){
    button('Turn view',()=>goalAngle+=pi/4)
    break
   }
-  const end=ride.dir===1?ride.d===rideLength:ride.d===0
+  const total=ride.ranch?ranchLength:rideLength
+  const end=ride.dir===1?ride.d===total:ride.d===0
   tip=(end?(ride.dir===1?'Shore reached':'Stable reached'):ride.dir===1?'To the shore via the lookout':'Back to South stable')+' · '+Math.round(ride.d)+' / '+Math.round(rideLength)+' units from stable.'
+  if(ride.ranch){
+   $('title').textContent='Pine trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt')
+   tip=(ride.dir<0?'Return to South stable':lesson===0?'Stop at Pine ranch to collect provisions':lesson===1?'Take the saddlebags to River beach':'Shore delivery complete')+' · '+Math.round(ride.d)+' / '+Math.round(total)
+   if(!ride.speed&&Math.abs(ride.d-ranchStop)<1&&lesson===0)button('Load supplies',()=>{lesson=1;ride.supplies=true;prev=''})
+   if(ride.d===total&&lesson===1){
+    tip=meals===12?'Pantry full. Serve a meal before unloading.':'The beach hut is ready for supplies.'
+    button('Unload supplies',()=>{
+     if(deliverMeal('Pine ranch · Fern → River beach',0xffca67)){ride.supplies=false;lesson=2;prev=''}
+    },meals===12)
+   }
+  }
   if(!end){
    button('Walk',()=>setPace(ride,1.65),ride.speed===1.65)
    button('Canter',()=>setPace(ride,4.6),ride.speed===4.6)
@@ -2107,20 +2138,36 @@ function refresh(){
   break
  }
  case 27:
-  tip=['The central trail links Willow Lake to the grass oval.','Follow the sandy bank around the lake.','A level track surrounds the striped infield.','Visit Fern in the practice ring.','Watch the saltwater rise among the rocks below the dune grass.'][stopIndex]
-  if(stopIndex===3)button('Stable',enterStable)
+  tip=['The central trail links Willow Lake to the grass oval.','Follow the sandy bank around the lake.','A level track surrounds the striped infield.','Visit Fern in the practice ring.','Watch the saltwater rise among the rocks below the dune grass.','A cedar barn beside the trail to River beach.','The spring runs through wet sand to the sea.','Pines shelter the ridge above the ranch.'][stopIndex]
+  if(stopIndex===3||stopIndex===5)button('Stable',enterStable)
+  if([3,5,6].includes(stopIndex))button('Meet trainer',()=>{training=true;enterStable()})
   stops.forEach(([label],i)=>{if(i!==stopIndex)button(label,()=>visitCape(i))})
   go(0);break
  case 26:{
+  if(inStall){
+   $('title').textContent='Fern’s stall'
+   tip=time<feedUntil?'Fern nuzzles the hay.':'Nell · Leave fresh hay and let Fern rest after the trail.'
+   button('Offer hay',()=>{feedUntil=time+4;prev=''},time<feedUntil)
+   button('Return to ring',enterStable)
+   go(3);break
+  }
   const {hint,actions}=options(horse)
   tip='Familiarity '+horse.bond+'/3 · '+hint
   if(['Ready','Mounted','Walking'].includes(horse.phase))tip+=' Rider '+(horse.build+1)+'.'
+  if(lesson===2)tip+=' · 🏅 Shore delivery'
+  if(training){
+   $('title').textContent='Trainer Nell · Fern'
+   tip=(horse.phase==='Mounted'?(lesson===0?'Take Pine trail. Fern will stop at the ranch for supplies.':lesson===1?'Ride Pine trail to the beach hut and unload.':'You and Fern earned the shore delivery badge.'):hint)+' · Bond '+horse.bond+'/3'
+  }
+  button(training?'Finish lesson':'Ask trainer',()=>{training=!training;prev=''})
   for(const [label] of actions)button(label,()=>horseAct(horse,label))
   if(horse.phase==='Mounted'){
+   button('Pine trail',()=>enterRide({...startRide(),ranch:true,supplies:lesson===1}))
    button('Willow trail',()=>enterRide(startRide()))
    button('Lake race',()=>enterRide(newLap(true)))
    button('Time trial',()=>enterRide(newLap()))
   }
+  if(['Meet','Brush','Familiar','Bridled','Ready'].includes(horse.phase))button('Visit stall',()=>{inStall=true;prev=''})
   button('Turn view',()=>horse.angle+=Math.PI/4)
   go(3);break
  }
@@ -2141,7 +2188,7 @@ function refresh(){
  case 0:
  $('title').textContent='A harvest to share'
  tip=innerWidth<720?'Choose a destination or drag to explore.':'Scroll to zoom · Drag to pan · Right-drag to orbit · H to hide'
- button('Watershed',()=>{dest.set(-12,4,25);goalAngle=0;goalZoom=Math.max(4.62,171/Math.max(24*innerWidth/innerHeight,35))})
+ button('Watershed',()=>{dest.set(-5,4,12);goalAngle=0;goalZoom=Math.max(6.35,171/Math.max(24*innerWidth/innerHeight,35))})
  go(6);go(7);go(9);go(3);button('South cape',()=>visitCape(0));button('Trails',()=>{focus(0);area=31;zoom=goalZoom=.26});button('Caldera',()=>focus(8));button('Mountains',()=>visitRange(-1));button('Divide',divideView);break
  case 1:
  tip=ripe+' of 6 trees ripe. Pick pears for Billy’s neighbors or feed the fish. One tree ripens every 12 seconds.'
@@ -2226,6 +2273,18 @@ function refresh(){
  go(11);go(12);go(13);button('Depot traffic',()=>{focus(10);dest.set(-32,1,25);goalZoom=.68});go(3);break
  default:{
  if(area>=14){
+ if(profileOpen){
+  const p=roster[selected]
+  $('title').textContent=residentName(selected)+' · '+civic[area-14][0]
+  tip='Favorite '+lines[p.favorite].crop+' ×2 · Helping with '+lines[p.job].crop+' · '+p.xp.map((v,j)=>crews[j].icon+' '+v+' XP '+ '★'.repeat(rank(v))).join('  ')
+  lines.forEach((r,j)=>button('Help '+r.crop,()=>{p.job=j;prev=''},j===p.job))
+  button('Prefer '+lines[p.job].crop,()=>{p.favorite=p.job;prev=''},p.favorite===p.job)
+  button('Next resident',()=>visitHelper((selected+1)%walkers))
+  button('Next district',()=>visitHelper((selected+32)%walkers))
+  button('Auto assign',()=>{selected=-1;profileOpen=false;prev=''})
+  go(9);break
+ }
+ if(area<=18)button('Meet residents',()=>visitHelper((area-14)*32))
  tip=civic[area-14][4]
  button('Next landmark',()=>focus(area===21?14:area+1));go(7);go(9);break
  }
@@ -2233,13 +2292,7 @@ function refresh(){
  const phase=!r.active?'Off duty':r.waiting?'Waiting for lane':r.load&&r.distance===r.length?'Depot full':r.load?'Taking cargo to town':r.distance?'Returning':'At farm'
  tip=skill(r,area-11,phase)+' · '+r.stock+' crates ready · '+r.delivered+' delivered. '+(r.irrigated?'Cistern '+drainage.tank.water+'/'+drainage.tank.capacity+' · Needs 2 per crate.':'Fields refill every 10 seconds.')
  button(r.active?'Pause '+r.worker:'Assign '+r.worker,()=>r.active=!r.active)
- button('Delivery crew',()=>{
-  const i=area-11
-  focus(14)
-  const p=streetPose(people[i],time*(.52+i*.04)+i*1.3)
-  dest.set(p.x,p.hem+1,p.z);goalZoom=.19
-  if(lines[i].delivered)cheers[i]=time+4
- })
+ button('Delivery crew',()=>visitHelper(area-11))
  button('Follow cart',()=>{follow=area-11;goalZoom=.32})
  if(area===12)button('Cistern',cisternView)
  go(9);go(10);go(3)
@@ -2249,7 +2302,7 @@ function refresh(){
  $('tip').textContent=msg||tip
 }
 $('transport').onclick=()=>focus(9);$('home').onclick=()=>focus(0);$('reset').onclick=resetIsland
-function scale(s){goalZoom=clamp(goalZoom*s,.115,5.6)}
+function scale(s){goalZoom=clamp(goalZoom*s,.115,6.6)}
 $('plus').onclick=()=>scale(.72);$('minus').onclick=()=>scale(1.38)
 $('spin').onclick=()=>goalAngle+=pi/4
 canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(clamp(e.deltaY*.002,-.45,.45)))}
@@ -2290,7 +2343,7 @@ function pointer(e){
  hand.position.y=1.8
  }else if(drag.orbit)goalAngle=drag.start-dx*.009
  else{
- dest.copy(center).add(drag.anchor).sub(point);dest.y=center.y;dest.x=clamp(dest.x,-170,170);dest.z=clamp(dest.z,-133,130)
+ dest.copy(center).add(drag.anchor).sub(point);dest.y=center.y;dest.x=clamp(dest.x,-170,170);dest.z=clamp(dest.z,-133,H-northRows-1)
  }
 }
 canvas.onpointermove=pointer
@@ -2318,6 +2371,7 @@ canvas.onpointerup=e=>{
  places.forEach(([,x,z],i)=>{const r=Math.hypot(point.x-x,point.z-z);if(i&&r<d){best=i;d=r}})
  if(surface(point.x,point.z)>6&&!(best>=14&&best<=20&&d<7.6))survey(point.x,surface(point.x,point.z),point.z)
  else if(d<7.6)focus(best)
+ else if(point.z>=134&&Math.abs(point.x)<60)visitCape(point.z>=149?6:point.x>9?7:5)
  else if(point.z>=119&&Math.abs(point.x)<76)visitCape(4)
  else if(cape(point.x,point.z))visitCape(point.x< -5?1:point.x>10?2:3)
  else if(Math.hypot(point.x/140,point.z/104)<1){area=0;dest.set(point.x,height(point.x,point.z),point.z);goalZoom=.37}
@@ -2359,7 +2413,11 @@ renderer.setAnimationLoop(()=>{
  drainage.advance()
  fleetStep(lines,1/60,r=>{
    const accepted=deliverMeal(r.crop+' field · '+r.worker+' → Depot',0xf4b24d)
-   if(accepted)cheers[lines.indexOf(r)]=time+4
+   if(accepted){
+    const crop=lines.indexOf(r)
+    cheers[crop]=time+4
+    for(const id of practiceDelivery(roster,crop,r.delivered,selected))celebrate[id]=time+4
+   }
    return accepted
   },drainage.tank)
   swim(swimmers,ledger>>12&15,time,1/60,time-feeding<2.6)
@@ -2414,7 +2472,9 @@ renderer.setAnimationLoop(()=>{
    if(!w.route||w.paused||beforeQuartz!==quartzAhead(w))prev=''
   }
   if(area===38&&escort){
+   const locked=cartReport.locked
    if(!$('mountainMap').open)cartReport=escort.step(w,dt)
+   if(locked!==cartReport.locked)prev=''
    const c=cartReport
    mountainWagon.position.set(c.x,c.y+.05,c.z)
    mountainWagon.rotation.set(c.pitch,c.yaw,0,'YXZ')
@@ -2443,7 +2503,13 @@ renderer.setAnimationLoop(()=>{
  }
  if(area===28){
   if(ride.race)advanceRace(ride,dt)
-  else advanceRide(ride,dt)
+  else{
+   const before=ride.d
+   advanceRide(ride,dt)
+   if(ride.ranch&&lesson===0&&before<ranchStop&&ride.d>=ranchStop){
+    ride.d=ranchStop;ride.speed=0;prev=''
+   }
+  }
   const {x,z}=ridePosition(ride)
   dest.set(x,1.1,z);center.copy(dest)
  }
@@ -2486,7 +2552,7 @@ renderer.setAnimationLoop(()=>{
   }
   drawStable(renderer,horse,time,ride,scene,camera)
  }
- else if(area===26)drawStable(renderer,horse,time)
+ else if(area===26)drawStable(renderer,horse,time,null,null,null,inStall,feedUntil)
  else if(area===25){
   if(!paused)elapsed+=dt
   drawPractice(renderer,exercise,elapsed,view)

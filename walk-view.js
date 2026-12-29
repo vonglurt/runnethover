@@ -1,3 +1,4 @@
+import {northRows} from './grid.js'
 import {routes,stops,signPosition,sample,walker,journey} from './walks.js'
 import {W,H,tint,height} from './terrain.js'
 
@@ -29,7 +30,7 @@ export function showTrails(w){
  const c=dialog.querySelector('canvas').getContext('2d')
  c.setTransform(4,0,0,4,480,320)
  for(let z=-80;z<128;z++)for(let x=-120;x<80;x++){
-  c.fillStyle='#'+tint((z+H/2)*W+x+W/2).toString(16).padStart(6,'0')
+  c.fillStyle='#'+tint((z+northRows)*W+x+W/2).toString(16).padStart(6,'0')
   c.fillRect(x,z,1,1)
  }
  for(const r of routes){

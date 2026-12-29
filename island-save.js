@@ -1,3 +1,4 @@
+import {profiles} from './delivery-skills.js'
 // No scene objects, DOM nodes, generated paths or executable actions.
 const version=1
 export const slots={resume:'runnethover.island.resume',checkpoint:'runnethover.island.checkpoint'}
@@ -35,6 +36,12 @@ export function islandStore(storage,model,checkWorld){
  function decode(raw){
   if(raw===null)return null
   const {format,date,state}=JSON.parse(raw)
+  // Older v1 islands recorded only shared delivery totals.
+  if(model.roster&&state&& !Object.hasOwn(state,'roster')&&Array.isArray(state.carts)){
+   state.roster=profiles(state.carts.map(c=>c.delivered))
+   state.selected=-1
+   state.lesson=0
+  }
   if(format!==version||!number(date)||!matches(state,model)||
     !integer(state.ledger,0,0xfffff)||state.pearBasket.length!==(state.ledger>>4&15)||
     state.queue.length!==(state.ledger>>8&15)||(state.ledger>>12&15)>8||

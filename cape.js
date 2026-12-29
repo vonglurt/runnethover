@@ -4,7 +4,10 @@ export const stops=[
  ['Willow Lake',-34,89,1.06],
  ['Grass oval',34,89,.99],
  ['South stable',0,69,.43],
- ['Tide pools',-45,124,.65]
+ ['Tide pools',-45,124,.65],
+ ['Pine ranch',-7,141,.62],
+ ['River beach',-2,153,.66],
+ ['Forest ridge',24,140,.85]
 ]
 export function cape(x,z){
  if(z<55)return

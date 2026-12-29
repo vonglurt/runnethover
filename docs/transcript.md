@@ -659,3 +659,9 @@ See the [lab report](lab.md) for the results and design proposals.
 **Paul** — “push it. and continue with the next backlog item. lets get the carts and pedestrians working together at the shared mountain crossings. yes.  make the town look lively. like emojis and skills get built up. and they develop hats on their preferred delivery.”
 
 **Assistant** (paraphrased) — Pushed 9f87262 and confirmed GitHub main. Added a guided uphill cart and crew rewards from saved crop totals. Found a refuge conflict at hurry speed and reserved future walking space. Four runs passed above 3.27 units. Verified a wheat hat and emoji, blocked-depot behavior and a paused cart in Chrome. Adjusted camera framing. Recorded two-way traffic and individual preferences as follow-ups.
+
+## 2026-12-28 · Opposing traffic, individual residents and the southern ranch
+
+**Paul** — “push it. and continue with the next backlog item. lets get the two way mountain traffic working. and give the residents their own individual preferences and skills.. i want more of a horse trainer. helpfull horse. living in stable. the map needs to extend more south, perhaps along the river, add about 10% more north to south on the map. in the new region, make it  the ridge going into forest with horse ranch near horse area.  we need more beach access with sand and water interface.”
+
+**Assistant** (paraphrased) — Pushed 6c58f0f. Added a downhill encounter with a protected refuge stop, individual work assignments and saved crop skills. Extended the southern grid by 28 rows. Added trainer Nell, a stall and a guided supply run to the beach. Reported a 3.50 minimum opposing gap, softened the ridge join, verified planted hooves and earlier XP after reload. Eleven focused checks passed. Widened the overview to include the northern peaks and southern shore. Documented single-wagon dispatch and the one-time lesson.

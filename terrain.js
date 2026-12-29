@@ -1,3 +1,5 @@
+import {southLand} from './south.js'
+import {northRows} from './grid.js'
 import {streetGrade} from './street-grade.js'
 import {approaches} from './approaches.js'
 import {homes} from './village.js'
@@ -9,10 +11,10 @@ import {relief,ascent,bench,host,sites} from './geology.js'
 import {cape} from './cape.js'
 // A column contains solid voxels from the floor through the stored top.
 // Each cell spans 1 x 1 horizontally and the vertical increment is 0.25.
-export const W=352,H=272,sea=-1.25
+export const W=352,H=300,sea=-1.25
 export const heights=new Int16Array(W*H),road=new Uint8Array(W*H)
-export const idx=(x,z)=>Math.floor(z+H/2)*W+Math.floor(x+W/2)
-export const height=(x,z)=>Math.abs(x)>=W/2||Math.abs(z)>=H/2?sea:heights[idx(x,z)]/4
+export const idx=(x,z)=>Math.floor(z+northRows)*W+Math.floor(x+W/2)
+export const height=(x,z)=>Math.abs(x)>=W/2||z< -northRows||z>=H-northRows?sea:heights[idx(x,z)]/4
 const {sin,cos,hypot,PI,max,min,abs}=Math
 const sat=x=>min(1,max(0,x))
 export function coastScale(a){return 1+.065*sin(5*a)+.044*cos(8*a)+.022*sin(17*a)}
@@ -48,7 +50,7 @@ function earth(x,z){
 export const beds=new Uint8Array(W*H)
 export const reserve=new Uint32Array(W*H)
 for(let i=0;i<heights.length;i++){
- const x=i%W-W/2+.5,z=Math.floor(i/W)-H/2+.5
+ const x=i%W-W/2+.5,z=Math.floor(i/W)-northRows+.5
  let y=earth(x,z)
  if(z< -27){
   const [level,water]=cutRiver(x,z,uplift(x,z,y))
@@ -72,6 +74,7 @@ for(let i=0;i<heights.length;i++){
 }
 const unshaped=heights.slice()
 export const landscape=shapeLand({heights,reserve,idx,W,H,sea})
+export const southern=southLand({heights,idx,reserve,landscape})
 // Record the watershed footprint so later checks can attribute each change.
 export const shaped=heights.map((h,i)=>+(h!==unshaped[i]))
 // Cut level foundations into the slope. The street can still follow the grade.
