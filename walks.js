@@ -13,7 +13,7 @@ export const stops={
  iron:['Iron mine',...minePaths[0].at(-1),'A limestone contact marks the iron workings.'],
  copper:['Copper mine',...minePaths[1].at(-1),'Follow the west ledge back to the iron workings.'],
  quartz:['Quartz vein',...minePaths[2].at(-1),'Trade electrum for tin at the rim foundry.'],
- rice:['Rice terraces',-37,9,'Seven flooded steps descend the western slope.'],
+ rice:['Rice trail',-37,9,'Follow the Beacon Falls trail west past the seven rice terraces.'],
  falls:['Beacon falls',-94,8,'The lighthouse stands above the cascade to the west.'],
  koi:['Pond bend',6,6,'Watch the koi below the village green.'],
  divide:['Wind pass',37,saddle(37),'Old Town lies west. The hillside city opens to the east.'],

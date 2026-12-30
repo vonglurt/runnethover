@@ -8,7 +8,7 @@ export const civic=[
  ['Police station',87,-1,0x254973,'The blue clock tower marks the eastern approach.'],
  ['Hilltop estate',47,-1,0x385370,'The emperor’s hall looks across the five neighborhoods.'],
  ['Beacon falls',-110,-4,0xb73d32,'The western beacon rises above a cascading spring.'],
- ['Rice terraces',-55,4,0x649452,'Flooded paddies follow the foot of the bluff.']
+ ['Rice terraces',-83,-6,0x649452,'A stream above Beacon Falls feeds seven terraces by gravity.']
 ]
 for(const place of civic.slice(0,6))place[1]+=cityShift
 export function street(i,a,offset=0){
@@ -31,5 +31,13 @@ export function hillside(x,z){
  const taper=t=>Math.max(0,Math.min(1,t))
  x-=cityShift
  const edge=taper((x-20)/13)*taper((109-x)/12)
- return Math.min(13,Math.max(0,(25-z)*.25))*edge*taper((z+43)/16)
+ // Lift the settled bench as a unit so each doorstep keeps its street
+ // grade. Beyond the houses the contours bend around the coastal spurs.
+ const ease=t=>taper(t)**2*(3-2*taper(t))
+ const bench=3.5*ease((x-10)/12)*ease((111-x+2*sin(z*.21))/20)*
+  ease((46-z+3*sin(x*.12))/20)*ease((z+43)/16)
+ // The divide runoff cuts a shallow swale below the last city street.
+ const valley=ease((x-13)/3)*ease((z-21)/5)*ease((37-z)/10)*ease((52-x)/12)
+ const bed=Math.max(0,1.25-.04*(x-16))
+ return Math.min(13,Math.max(0,(25-z)*.25))*edge*taper((z+43)/16)+bench-valley*Math.max(0,bench-bed)
 }

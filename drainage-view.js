@@ -1,9 +1,9 @@
-import {stormDepth,dryPaddies,fillPaddies,tickPaddies} from './paddies.js'
+import {beaconFlow,stormDepth,dryPaddies,fillPaddies,tickPaddies} from './paddies.js'
 import {rates} from './spring.js'
 import {catchments,pulse,tankCapacity,toggleTank,season,advanceSeason,rainStatus,raining} from './drainage.js'
 
 export function drainageView(land,{group,box,mesh},fields){
- let paddies=dryPaddies()
+ let paddies=dryPaddies(),lastOut=0,discharge=0
  const root=group(land,0,0,0)
  root.visible=false
  let basins=catchments(),weather=season()
@@ -61,7 +61,7 @@ export function drainageView(land,{group,box,mesh},fields){
    bead.position.set(a.x+.5+(b.x-a.x)*(d-j),a.y+1+(b.y-a.y)*(d-j),a.z+.5+(b.z-a.z)*(d-j))
   })
  }
- function reset(){basins=catchments();weather=season();paddies=dryPaddies()}
+ function reset(){basins=catchments();weather=season();paddies=dryPaddies();lastOut=discharge=0}
  function advance(){
   advanceSeason(weather,basins)
   tickPaddies(paddies,fields,weather,raining(weather))
@@ -99,11 +99,18 @@ export function drainageView(land,{group,box,mesh},fields){
  }
  function restore(data){
   weather=data.weather
-  paddies=data.paddies
+  paddies=data.paddies;lastOut=paddies.river;discharge=0
   basins.forEach((b,i)=>Object.assign(b,data.basins[i]))
  }
  return {snapshot,restore,tick,reset,panel,toggle,storage,advance,
   get paddies(){return paddies},get showers(){return raining(weather)},
-  irrigatePaddies:amount=>fillPaddies(paddies,fields,0,amount),
+  divert(rate,dt){
+   const split=beaconFlow(paddies,weather,rate,dt,fields)
+   discharge=dt?Math.max(0,paddies.river-lastOut)/dt:0
+   lastOut=paddies.river
+   return split
+  },
+  get discharge(){return discharge},
+  get intakeOpen(){return paddies.intake==='open'||(paddies.intake==='auto'&&weather.running)},
   get flow(){return {...rates(basins[0].tank.spring),paused:!weather.running&&weather.ticks>0}},get status(){return rainStatus(weather)},get tank(){return basins[0].tank}}
 }

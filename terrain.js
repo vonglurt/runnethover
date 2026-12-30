@@ -59,7 +59,7 @@ for(let i=0;i<heights.length;i++){
  }
  if(!reserve[i])y=divide(x,z,y)
  const rise=hillside(x,z)
- if(rise&&z>=-27)y=rise+3.25*sat((7.6-hypot(x-47-cityShift,z+1))/3)
+ if(rise&&z>=-27)y=max(y,rise+3.25*sat((7.6-hypot(x-47-cityShift,z+1))/3))
  else if(rise&&!reserve[i])y=max(y,rise)
  if(z>=55){
   const edge=hypot(max(0,abs(x)-42),z-88)

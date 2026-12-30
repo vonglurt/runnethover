@@ -1,6 +1,6 @@
 # Resume here
 
-**Next — Divide elevations (P1).** Compare east and west terrain profiles across the north–south ridge. Preserve settlement access, mine approaches and both lake races. Timer paused.
+**Next — Supported mountain road (P1).** Check the shared crossings and approaches with opposing carts before integrating road supports. Keep the rim trail, flume and Juniper intake clear. Timer paused.
 
 - [x] Show Nell’s job choices, current skills, rewards and free pantry space. Completed mail with a full pantry after setting supplies aside (103).
 
@@ -41,12 +41,13 @@
 
 - [x] Watershed crossings. Four shared footbridges carry all 936 wet walk samples, the top paddy dikes are whole and the full suite passes again (89).
 - [x] Grounded the Mill gap sign east of the landing and verified all six approaches and departures with 1.665 units minimum clearance (109).
-- [ ] P2 · Proposed by Paul on 2026-12-27: add a lava side shaft to the caldera. Decide first whether it is scenery, a heat source for the Rim foundry or a hazard. Keep Crater Lake, the spill to the rice terraces and the rim trail intact.
+- [ ] P2 · Proposed by Paul on 2026-12-27: add a lava side shaft to the caldera. Decide first whether it is scenery, a heat source for the Rim foundry or a hazard. Keep Crater Lake, the spill to the rim beds and the rim trail intact.
 - [x] Check freight crossings over both delta branches. Shared bridge geometry and sampled all three freight routes including shoulders (88).
 - [x] Render the western feeder, contour paddies, farm delta and extended southern sandbar in the Watershed view (87, visual only).
 - [x] Give all seven paddies independent storage and flooded area. Verified rainfall, irrigation-only flow, dry recession, paused save recovery and downstream discharge (111).
 
-- [ ] P1 · Test different base elevations on opposite sides of the north–south divide. Compare cross sections, preserved relief and the southern sand apron. Keep settlements, mine access and both lake race directions usable.
+- [x] Raise East City above the western floodplain. Move seven terraces west and split Juniper above Beacon Falls. Checked 86 entrances, mountain access, both race directions and gate restore (112).
+- [ ] P2 · Walk the new western ditch and eastern swale at resident height to check bank clearance (112).
 - [x] Traced the northern river to both sea outlets, checked pedestrian and cart decks, and connected seven terrace spillways to the farm branch (110).
 
 - [x] Playable eastern detour from High pass to the Rim via both Quartz holds. Checked camera, loaded round trip, turnaround, delivery and restoration. Freight and automatic pedestrian dispatch stay off.

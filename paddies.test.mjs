@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {landscape} from './terrain.js'
 import {season,raining,advanceSeason,catchments} from './drainage.js'
-import {paddyLayout,dryPaddies,fillPaddies,tickPaddies,surface,validPaddies,unit,rim} from './paddies.js'
+import {beaconFlow,paddyLayout,dryPaddies,fillPaddies,tickPaddies,surface,validPaddies,unit,rim} from './paddies.js'
 import {islandStore} from './island-save.js'
 const fields=paddyLayout(landscape.rice)
 assert.deepEqual(fields.map(f=>f.cells.length),[27,65,74,84,96,77,57])
@@ -50,3 +50,16 @@ assert.deepEqual(read(),plots)
 plots.water[0]=fields[0].capacity+1
 assert.throws(()=>store.write('resume',model))
 console.log('Shelf volumes, cascade, seasonal balance, old and new saves passed')
+const intake=dryPaddies(),climate=season()
+const split=rate=>beaconFlow(intake,climate,rate,1,fields)
+assert.equal(split(1).branch,0)
+intake.intake='open'
+assert.deepEqual(split(.2),{branch:.05,falls:.2-.05})
+assert.equal(split(1).branch,.085)
+assert.equal(split(0).branch,0)
+climate.ticks=1
+assert.equal(split(1).branch,0)
+climate.running=true
+intake.intake='closed'
+assert.equal(split(1).branch,0)
+assert.ok(validPaddies(intake,fields))

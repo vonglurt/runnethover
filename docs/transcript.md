@@ -731,3 +731,13 @@ Assistant (public updates, paraphrased in order) — I’ll push Mill Gap and tr
 Paul (text) — “push it. and continue with the next backlog item. lets get seasonal rainfall changing the flooded areas and give each rice paddy its own water level and storage.”
 
 Assistant (public updates, paraphrased in order) — I’ll push the river work and check how seven paddies fill, spill and dry. GitHub confirmed 14d2734. Fields range from 27 to 96 cells. Only final overflow should count as discharge. Each field has a separate budget and gauge. The full cycle peaked at 480 flooded cells and receded to 149. Chrome restored paused readings. Irrigation alone covered all 27 upper cells and left the lowest field dry without discharge. The clean build passed.
+
+## 2026-12-30 · Experiment 112
+
+**Paul (verbatim)**
+
+> push it. and continue with the next backlog item. lets give the eastern and western sides of the mountain divide more distinct elevations and make the highlands, midlands and lowlands feel more natural.. can you move the rice patties more west, . it could come as a stream from the one from the waterfall. is there a reason to have rice patty water come from the mine?
+
+**Assistant (public replies, condensed in order)**
+
+The seasonal fields were pushed. Crater Lake supplied the previous lift, with mine metal used for repairs. I selected a site 24 west and 9 north for a gravity branch. A first grade broke Firehouse access and trapped runoff. A shared rise and a swale restored both. The intake alone wetted 26 cells. Reload retained the gate and 475 wet cells. I moved trees clear of the upper terrace and refreshed the views.

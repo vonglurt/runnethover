@@ -192,6 +192,7 @@ function path(x,z,X,Z,width=1.4){
 }
 for(const a of [[-10,0,-11,-6],[-10,0,-5,3],[-5,3,1,2],[1,2,4,-3],[1,2,8,7],[8,7,12,8],[-11,-6,-3,-4],[-3,-4,1,2],[10,-3,10,4],[10,4,8,7]])path(...a)
 function pine(x,z,h){
+ if(x> -101&&x< -66&&z>=-24&&z<9)return
  if(eastern.path.some(p=>(x-p.x)**2+(z-p.z)**2<(h*.28+.65)**2))return
  if(x> -71&&x< -30&&z< -11||x<15&&x> -100&&z>24&&z<50||x>52&&x<134&&z<25&&z> -26&&h>4)return
  const y=height(x,z);if(y<0||y>13||z< -26||z>50)return
@@ -520,7 +521,7 @@ for(let i=0;i<5;i++){
  box(bluff,0xc1eeeb,4,8.16-i*1.65,5.36+i*.87,3.86,.08,.34)
 }
 // Clumps on the outer bends leave gaps for the freight roads.
-for(const [x,z] of [[-96,-20],[-94,-18],[-112,-14],[-116,-12],[-99,6],[-119,6],
+for(const [x,z] of [[-100,-31],[-96,-30],[-112,-14],[-116,-12],[-99,6],[-119,6],
  [6,-24],[7,-20],[17,-13],[20,-12],[24,10],[-69,39],[-68,41],[-58,37],
  [-75,53],[-78,52],[-98,55],[-96,54],[-94,67],[-96,68],[-104,60]]){
  const y=height(x,z)
@@ -768,7 +769,7 @@ function addPack(parent){
  return pack
 }
 const pack=addPack(hiker)
-const industry=mines(land,fixed,parts,drainage.irrigatePaddies)
+const industry=mines(land,fixed,parts)
 // Batch repeated scenery by material and geometry.
 fixed.updateMatrixWorld(true)
 const sets=new Map()
@@ -821,10 +822,14 @@ function frame(dt){
  const v=pos.clone().project(camera)
  el.hidden=area===38||area===37||area===36||area===35||area===34||area===33||area===8||area===32||area===31||area===30||area===29||area===28||area===27||area===26||area===25||area===24||area===23||area===22?true:id>=14?(id<20?(area!==7||zoom<.83):zoom<1.5):zoom>2.1?!(id>=6&&id<=9):zoom<.53||id===6||(id>9&&zoom<.85&&area!==9)||(id<6&&zoom>1.47)
  if(el.hidden)continue
- const x=(1+v.x)*innerWidth/2,y=(1-v.y)*innerHeight/2
+ const x=(1+v.x)*innerWidth/2;let y=(1-v.y)*innerHeight/2
  // Keep the main destinations first. Avoid overlapping touch targets
  // without forcing a layout read for each label on every frame.
  const half=el.textContent.length*3.4+10
+ if(innerWidth>=720&&id>=20){
+  if(labelBounds.some(b=>Math.abs(b.y-y)<30&&Math.abs(b.x-x)<b.half+half))y-=34
+  labelBounds.push({x,y,half})
+ }
  if(innerWidth<720){
   if(labelBounds.some(b=>Math.abs(b.y-y)<29&&Math.abs(b.x-x)<b.half+half)){
    el.hidden=true
@@ -2155,10 +2160,14 @@ function refresh(){
    if(riverStop)button('Previous stop',()=>traceRiver(riverStop-1))
    if(riverStop<riverStops.length-1)button('Next stop',()=>traceRiver(riverStop+1))
    if(riverStop===3){
-    tip=(drainage.showers?'Raining':drainage.status)+' · Rain reaches every field. The flume fills tier 1 first.'
+    tip=(drainage.showers?'Raining':drainage.status)+' · Juniper stream branches above Beacon Falls. '+(drainage.paddies.intake==='auto'?'The intake opens with the season.':'Gravity feeds tier 1 when the gate is open.')
+    button(drainage.intakeOpen?'Close intake':'Open intake',()=>{
+     drainage.paddies.intake=drainage.intakeOpen?'closed':'open';prev=''
+    })
+    button('Beacon stream',()=>{dest.set(-94,5,-11);goalZoom=1.42})
     drainage.toggle(button)
     button(showGauge?'Hide levels':'Show levels',()=>{showGauge=!showGauge;prev=''})
-    button('Rice controls',()=>visitMine(-2))
+    button('Rim beds',()=>visitMine(-2))
    }
    if(riverStop>=5)button('Both outlets',()=>{dest.set(-98,0,70);goalZoom=1.38})
    button('Divide',divideView)
@@ -2444,6 +2453,7 @@ function refresh(){
   button('Auto assign',()=>{selected=-1;profileOpen=false;prev=''})
   go(9);break
  }
+ if(area===21||area===20)button('Rice paddies',()=>traceRiver(3))
  if(area<=18)button('Meet residents',()=>visitHelper((area-14)*32))
  tip=civic[area-14][4]
  button('Next landmark',()=>focus(area===21?14:area+1));go(7);go(9);break
@@ -2699,7 +2709,7 @@ renderer.setAnimationLoop(()=>{
  drainage.tick(area===35,time)
  const flow=drainage.flow
  springView(dt,flow)
- climate.tick(dt,flow)
+ climate.tick(dt,flow,drainage)
  industry.tick(dt)
  drawPaddies(drainage.paddies,drainage.showers,time,area===34&&riverStop===3&&showGauge)
  if($('atlas').open)updateDepth()

@@ -79,8 +79,9 @@ assert.equal(sculpt(-34,89,1,6).length,0)
 assert.equal(sculpt(0,78,-1,6).length,0)
 // Measured in experiment 89 as 3397, 2500 and 11. Experiment 90 held the
 // foothill off the Old town seat, which returned 380 cells to the survey.
+// Moving the terraces west exposes another 313 retired mound cells.
 // House lots stay off the reshaped ground.
-assert.deepEqual([unchanged,reshaped,cleared],[3777,2120,11])
+assert.deepEqual([unchanged,reshaped,cleared],[3714,1870,324])
 for(const {x,z} of lots)assert.equal(shaped[idx(x,z)],0)
 console.log({gain,loss,water,unchanged,reshaped,cleared})
 

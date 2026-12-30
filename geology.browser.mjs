@@ -35,7 +35,7 @@ try{
    await p.waitForTimeout(1470)
    await p.screenshot({path:process.env.LIFT_CAPTURE})
   }
-  await p.getByText(/Rim spring/).waitFor()
+  await p.getByText(/Rim beds/).waitFor()
  }
  await click('All terraces')
  assert.match(await p.locator('#tip').innerText(),/3 → 3 → 3.*Lake used 12.*In 24 · Spill 6/)

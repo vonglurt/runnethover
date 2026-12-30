@@ -4,7 +4,7 @@ import {cascade,release,harvest,capacity} from './irrigation.js'
 import {foundry,sites,work} from './geology.js'
 import {height,beds,idx} from './terrain.js'
 
-export function mines(land,fixed,{group,box,mesh},irrigatePaddies){
+export function mines(land,fixed,{group,box,mesh}){
  const drawLift=liftView(land,fixed,{group,box,mesh})
  const pools=[0,1,2].map(()=>group(land,0,0,0))
  const crops=[0,1,2].map(()=>group(land,0,0,0))
@@ -41,14 +41,9 @@ export function mines(land,fixed,{group,box,mesh},irrigatePaddies){
    pools[i].position.y=.06*(c.water[i]-1)
   })
  }
- function deliverOverflow(before){
-  if(c.returned>before)irrigatePaddies(c.returned-before)
-  update()
- }
  function tick(dt){
   if(!lift.load)return
-  const before=c.returned
-  if(advanceLift(lift,dt,c,s.sluices))deliverOverflow(before)
+  if(advanceLift(lift,dt,c,s.sluices))update()
   drawLift(lift)
  }
  function panel(button,visit,title,meals,deliver,village,pool,send){
@@ -69,8 +64,8 @@ export function mines(land,fixed,{group,box,mesh},irrigatePaddies){
    return 'Send 1 electrum to High pass for 1 tin at the Rim.'+stock
   }
   if(site===-2||site===-3){
-   title.textContent=(lift.load?'Lifting 4 units':'Rim spring')+' · '+s.sluices+' / 3 repaired'
-   button('Release 4 units',()=>{const before=c.returned;release(c,s.sluices);deliverOverflow(before)})
+   title.textContent=(lift.load?'Lifting 4 units':'Rim beds')+' · '+s.sluices+' / 3 repaired'
+   button('Release 4 units',()=>{release(c,s.sluices);update()})
    button('Divert lake spill',()=>{
     startLift(lift,pool,s.sluices)
    },!!lift.load||!s.sluices||pool.ditch<4)
@@ -80,7 +75,7 @@ export function mines(land,fixed,{group,box,mesh},irrigatePaddies){
    button('Foundry',()=>visit(-1))
    button('Village',village)
    return (site===-3?'Under the trail · 15.70 → 17.80 lift. ':'')+'Upper → Middle → Lower · '+c.water.join(' → ')+'　Each needs 3. Rice channel '+Math.floor(pool.ditch)+'/12 · Lake used '+pool.used+' · '+
-    'In '+c.inflow+' · Spill '+c.spill+' ('+c.returned+' to paddies) · Used '+c.used+' · Pantry '+meals+'/12'+
+    'In '+c.inflow+' · Spill '+c.spill+' ('+c.returned+' to flume) · Used '+c.used+' · Pantry '+meals+'/12'+
     (s.sluices<3?' · Repair gates from the top down.':c.closed?' · Middle gate closed.':'')
   }
   const [cu,fe,au]=s.ore

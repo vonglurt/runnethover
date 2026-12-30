@@ -50,6 +50,8 @@ export function islandStore(storage,model,checkWorld){
   // Previous releases already sent flume overflow to the river.
   if(model.drainage?.paddies&&state?.drainage&&!Object.hasOwn(state.drainage,'paddies'))
    state.drainage.paddies=dryPaddies()
+  const fields=state?.drainage?.paddies
+  if(model.drainage?.paddies&&fields&&!Object.hasOwn(fields,'intake'))fields.intake='auto'
   const tank=state?.drainage?.basins?.[0]?.tank
   // Historical overflow has already left the island.
   if(model.drainage?.basins?.[0]?.tank?.spring&&tank&&!Object.hasOwn(tank,'spring'))

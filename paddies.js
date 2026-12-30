@@ -1,4 +1,4 @@
-import {drainX} from './rice-flume.js'
+import {drainX,west,north} from './rice-flume.js'
 
 // One game water unit covers ten cells to depth one. The dikes rise .25.
 export const rim=.22,unit=.1,stormDepth=.117
@@ -8,7 +8,7 @@ export function paddyLayout(rice){
   // Low furrows follow the central spillway. Shallow shelves at the
   // outer edges emerge first as water is lost to seepage and evaporation.
   const offset=Math.abs(x-drainX)
-  const floor=Math.min(.18,.011*offset*(.85+.15*Math.cos(z*.7+x*.31)))
+  const floor=Math.min(.18,.011*offset*(.85+.15*Math.cos((z+north)*.7+(x+west)*.31)))
   fields[7-y*2].cells.push({x,z,floor})
  }
  for(const field of fields){
@@ -23,10 +23,10 @@ export function paddyLayout(rice){
  return fields
 }
 export function dryPaddies(){
- return {water:Array(7).fill(0),rain:0,irrigation:0,loss:0,river:0}
+ return {intake:'auto',water:Array(7).fill(0),rain:0,irrigation:0,loss:0,river:0}
 }
 export function validPaddies(s,fields){
- return s.water.length===fields.length&&s.water.every((v,i)=>v>=0&&v<=fields[i].capacity)&&
+ return ['auto','open','closed'].includes(s.intake)&&s.water.length===fields.length&&s.water.every((v,i)=>v>=0&&v<=fields[i].capacity)&&
   [s.rain,s.irrigation,s.loss,s.river].every(v=>v>=0)&&
   Math.abs(s.rain+s.irrigation-s.loss-s.river-s.water.reduce((a,b)=>a+b,0))<1e-6*(1+s.rain+s.irrigation)
 }
@@ -68,4 +68,14 @@ export function tickPaddies(s,fields,weather,showers){
   s.water[i]-=lost
   s.loss+=lost
  }
+}
+
+// Juniper lake outflow splits above Beacon Falls. Keep at least three
+// quarters in the falls and limit the ditch to its conveyance capacity.
+export function beaconFlow(s,weather,rate,dt,fields){
+ const open=s.intake==='open'||(s.intake==='auto'&&weather.running)
+ const paused=weather.ticks>0&&!weather.running
+ const branch=open&&!paused?Math.min(.085,rate*.25):0
+ if(branch>0)fillPaddies(s,fields,0,branch*dt)
+ return {branch,falls:rate-branch}
 }

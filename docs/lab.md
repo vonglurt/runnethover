@@ -7566,3 +7566,77 @@ Field area now changes with measured storage, and only the last field discharges
 [3] [Numerical checks](../paddies.test.mjs)
 
 [4] [Seasonal browser check](../paddies.browser.mjs) and [irrigation check](../river-tour.browser.mjs)
+
+# 112 · Can Beacon Falls supply western terraces below a higher eastern city?
+
+Runneth Over · 2026-12-30 · Baseline 5120145
+*Development record written by AI from terrain samples, tests and game captures. Paul proposed the western diversion and distinct elevations.*
+
+**Abstract—** A raised eastern slope and a branch of Juniper stream separate urban uplands from irrigated western fields. Stream flow alone wetted 26 cells in an early sample. All 86 door joins passed. The diversion uses a fixed capacity.
+
+**Index Terms—** watershed, terrain grade, rice terraces, gravity irrigation
+
+## I. Objective
+
+Keep the falls running while filling seven relocated fields without mine repairs. Preserve access across the divide and keep existing water storage valid.
+
+## II. Equipment
+
+| Component | Configuration |
+|---|---|
+| Island | Generated voxel heights and four-neighbor drainage [1] |
+| Client | Chrome, 1350 × 800, local Pages build |
+| Measurements | Node tests and saved gauge [2]–[4] |
+
+## III. Procedure
+
+**A. Baseline.** Sample the east slope at x = 96 and export the capacity of each field. Trace the old upper-bed spill across the road.
+
+**B. Change.** Lift the settled bench together, ease its coastal edge and carve a swale below the streets. Translate field contours 24 west and 9 north. Divert up to one quarter of Juniper flow above the falls, capped at 0.085 units/s. Retain the flume as a separate rim-bed drain.
+
+**C. Verification.** Run `make pages`, then `node river.test.mjs`, `node streets.test.mjs`, `node mountain-access.test.mjs`, `node lake.test.mjs` and `node paddies.test.mjs`. Serve the project on port 4173. Run `node beacon.browser.mjs` with a fresh profile and `node river-tour.browser.mjs` with repaired sluices.
+
+## IV. Results
+
+**TABLE I. Terrain and water checks**
+
+| Measure | Baseline | Revised |
+|---|---:|---:|
+| East at z = −14 | 10 | 13.5 |
+| East at z = 0 | 6.25 | 9.75 |
+| East at z = 11 | 3.75 | 7.25 |
+| Western plain at (−35, 0) | 0 | 0 |
+| Cells across seven fields | 480 | 480 |
+| Wet cells before and after checkpoint reload | 475 | 475 |
+
+![Island overview](112-divide.png)
+
+*Fig. 1.* Western fields below the highlands and the raised eastern city.
+
+![Stream only](112-stream.png)
+
+*Fig. 2.* Before rainfall, 0.20 units wetted 26 cells with the intake open.
+
+![Rainfall on seven terraces](112-beacon.png)
+
+*Fig. 3.* The intake branches above the falls. Rain fills lower fields directly.
+
+Every capacity matched the baseline. All 375 sampled points on the Juniper reaches were reachable downhill or level. Three repaired rim releases left the closed fields dry. Both lake race directions passed.
+
+## V. Discussion and limitations
+
+The first grade raised a Firehouse step above 0.25 and trapped east runoff. Lifting the streets together restored access and the swale restored drainage. The stream split models a gate with limited capacity. Water in the rendered ditch remains visible when closed. Wet counts vary with capture time.
+
+## VI. Conclusion and next experiment
+
+The western fields operate independently of mining. Check the supported road at shared crossings with opposing carts, then inspect the new banks at pedestrian height.
+
+## References
+
+[1] [Watershed geometry](../watershed-land.js) and [city grade](../districts.js)
+
+[2] [Diversion and storage](../paddies.js)
+
+[3] [Downhill connectivity](../river.test.mjs)
+
+[4] [Gate and checkpoint trial](../beacon.browser.mjs)

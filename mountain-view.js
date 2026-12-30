@@ -59,15 +59,21 @@ export function mountainWeather(land){
   const water=markers(Math.abs(r.head-r.end),0x46cadd,.76)
   return {mist,banks,rain,flow,water,phase:0}
  })
- function tick(dt,spring){
+ function tick(dt,spring,drainage){
   weatherStep(state,dt)
   refill(pool,humidity(state),dt)
   syncLake()
   const t=state.time
+  const upstream=state.basins[0].out
+  const {branch,falls}=drainage.divert(upstream,dt)
+  const discharge=drainage.discharge
+  const village=state.basins[1].out*.6
+  const farm=(village+spring.source)/2
+  const delta=(village+spring.mouth+discharge)/2
+  // In reach order, with the paddy return joining one farm branch.
+  const rates=[upstream,falls,village,farm,farm+discharge,delta,delta,branch,discharge,discharge]
   landscape.flows.forEach((points,k)=>{
-   // Beacon Falls, village, paired farm branches, then the two sea outlets.
-   const upstream=state.basins[0].out
-   const rate=k<2?upstream:k===2?upstream*.6:(upstream*.6+(k<5?spring.source:spring.mouth))*.5
+   const rate=rates[k]
    const strength=Math.min(1,Math.sqrt(rate/.42))
    drift[k]=(drift[k]+dt*.055*strength)%1
    for(let n=0;n<28;n++){

@@ -16,7 +16,7 @@ try{
  await click('Spring bridge','Skip to stop')
  await p.getByText(/2 \/ 17 visited/).waitFor()
  if(process.env.CAPTURE)await p.screenshot({path:process.env.CAPTURE})
- await click('Rice terraces','Trail map')
+ await click('Rice trail','Trail map')
  const title=await p.locator('#title').innerText()
  await p.waitForTimeout(400)
  assert.equal(await p.locator('#title').innerText(),title)

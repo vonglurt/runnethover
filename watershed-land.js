@@ -1,4 +1,4 @@
-import {drainX,drainStart,drainEnd} from './rice-flume.js'
+import {drainX,drainStart,drainEnd,west,north,flumeX,flumeEnd} from './rice-flume.js'
 import {windGrade,saddle} from './divide.js'
 import {northRows} from './grid.js'
 import {beaches} from './beaches.js'
@@ -32,7 +32,12 @@ export const reaches=[
  [fork,[-25,27,-.5,1.6],[-23,38,-.75,2],[-25,49,-.75,2],[-38,54,-.75,1.8],[-51,51,-.75,1.7],[-63,53,-1,2],mouth],
  [fork,[-36,15,-.5,1.5],[-49,18,-.5,1.5],[-62,20,-.5,2],[-64,33,-.75,2],[-61,45,-.75,1.8],[-66,53,-1,2],mouth],
  [mouth,[-98,60,-1,2],[-101,68,-1,2.3],[-112,78,-1,4]],
- [mouth,[-91,64,-1,2],[-87,71,-1,2],[-96,87,-1,3]]
+ [mouth,[-91,64,-1,2],[-87,71,-1,2],[-96,87,-1,3]],
+ // A distributary leaves the Juniper stream before Beacon Falls.
+ [[-105,-27,11,.95],[-98,-26,8.5,.95],[-92,-23,6,.95],[-84,-22,4.5,1],[drainX,drainStart-1,3.75,.82]],
+ // Lower terrace tailwater and the old rim flume meet on the plain.
+ [[drainX,drainEnd,.25,.82],[-75,8.5,0,.87],[-68,7.5,0,.95],[-62,10,-.25,.95],[flumeX,11,-.25,1]],
+ [[flumeX,flumeEnd,3.5,1],[-55,-5,2.5,1.3],[-57,0,1,1],[-55,6,0,1],[flumeX,11,-.25,1],[flumeX,17.5,-.5,1]]
 ]
 export function shapeLand({heights:h,reserve,idx,W,H,sea}){
  const color=new Uint32Array(h.length),rice=[],flows=[]
@@ -86,7 +91,7 @@ export function shapeLand({heights:h,reserve,idx,W,H,sea}){
  const shelf=ascent.filter(([x,,z])=>z> -13-shelfClearance&&x< -41+shelfClearance)
  const tier=new Uint8Array(h.length)
  for(let z=-13;z<17;z++)for(let x=-80;x< -41;x++){
-  const i=idx(x,z),u=x+59-.26*z-2*sin(z*.21)
+  const i=idx(x-west,z-north),u=x+59-.26*z-2*sin(z*.21)
   const grade=z+u*u*.018+1.4*sin(x*.24)
   const width=15+2*cos(z*.33)-.018*z*z
   const band=Math.ceil((16-grade)/4)
@@ -113,6 +118,19 @@ export function shapeLand({heights:h,reserve,idx,W,H,sea}){
   reserve[i]=0x46beba
   spillways.push({x:drainX,z,y:h[i]/4})
  }
+ // Blend the displaced fields into the western foothills. Keep the
+ // southern floodplain low and leave the mine shelf outside this skirt.
+ const ledge=new Map()
+ tier.forEach((band,i)=>{
+  if(!band)return
+  const x=i%W-W/2,z=Math.floor(i/W)-northRows
+  for(let u=x-6;u<=x+6;u++)for(let v=z-6;v<=z+6;v++){
+   const j=idx(u,v),d=hypot(u-x,v-z)
+   if(tier[j]||reserve[j]||d>=6||d>=ledge.get(j)?.d||v>=7||u>=-69)continue
+   ledge.set(j,{band,d})
+  }
+ })
+ for(const [i,{band,d}] of ledge)h[i]=round(h[i]+(band*2-h[i])*ease(1-d/6))
  const nearest=new Map()
  for(const line of reaches){
   const samples=[]
@@ -124,7 +142,7 @@ export function shapeLand({heights:h,reserve,idx,W,H,sea}){
    const curve=j=>a[j]*s+b[j]*t+.5*s*t*(s*(2*a[j]-p[j]-b[j])+t*(2*b[j]-a[j]-q[j]))
    const x=curve(0),z=curve(1),y=a[2]*s+b[2]*t,r=a[3]*s+b[3]*t
    if(n%4===0)samples.push([x,z])
-   const apron=z< -10?6:2
+   const apron=flows.length>7?2:z< -10?6:2
    for(let u=Math.floor(x-r-apron);u<=x+r+apron;u++)for(let v=Math.floor(z-r-apron);v<=z+r+apron;v++){
     const i=idx(u,v),d=hypot(u+.5-x,v+.5-z)-r
     if(d>apron||reserve[i]||h[i]<=sea*4||d>=nearest.get(i)?.d)continue
@@ -138,7 +156,7 @@ export function shapeLand({heights:h,reserve,idx,W,H,sea}){
    h[i]=round(y*4)
    reserve[i]=channelColors[d< -1?0:1]
   }else{
-   const bank=max(0,y+.25)
+   const bank=y<=.25&&i%W-W/2< -68&&Math.floor(i/W)-northRows>=9?0:max(0,y+.25)
    const level=round(h[i]+(bank*4-h[i])*ease(1-d/apron))
    // A raised bank would bury the house lots at the edge of the seat.
    if(level>h[i]&&seatDistance(i%W-W/2+.5,Math.floor(i/W)-northRows+.5)<0)continue
@@ -146,6 +164,9 @@ export function shapeLand({heights:h,reserve,idx,W,H,sea}){
    color[i]=y<=-1?0xe7cb90:0x739956
   }
  }
+ // Cut the headgate through the northern dike at the highest tier.
+ const gate=idx(drainX,drainStart-1)
+ h[gate]=15;reserve[gate]=channelColors[1]
  // Spread the east bank into the hillside, preserving the channel and
  // the crest. Follow the curving saddle more closely across the trail bed.
  const windBed=new Set()
