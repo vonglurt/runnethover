@@ -7493,3 +7493,76 @@ The river and lower terrace return connect without moving buildings. Next compar
 [3] [Lift and diversion checks](../crater.test.mjs)
 
 [4] [Browser tour](../river-tour.browser.mjs)
+
+# 111 · How much of each paddy floods during a season?
+
+Runneth Over · 2026-12-30 · Baseline 14d2734
+
+*AI development record from simulation traces and Chrome. Paul requested seasonal flooding and separate water levels and storage in each field.*
+
+**Abstract—** Seven independent reservoirs now determine which parts of the hillside flood. Two storms covered all 480 field cells. By the end of the first minute, 149 remained wet. A separate irrigation trial filled the highest field while leaving the lowest dry.
+
+**Index Terms—** rice terraces, seasonal rainfall, water balance, flood extent
+
+## I. Objective
+
+Conserve rainfall and irrigation across storage, losses and river discharge. Keep a partially flooded island recoverable after reload.
+
+## II. Equipment and materials
+
+| Equipment | Method | Settings |
+|---|---|---|
+| Node | Fixed simulation | 60 ticks/s, 3,600 ticks, initially dry |
+| Chrome via playwright-core | Seasonal and irrigation runs | Separate profiles, 1280 × 800 and 375 × 680 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Inspect game.js at 14d2734. Flume returns animated a pulse over fixed flooded ground. The upper beds recorded spill but the seven lower fields held no water.
+
+### B. Change one condition
+
+2. Derive capacities from the field footprints and low furrows. Use a 0.22-unit lip below the 0.25-unit dikes. Add direct rain to all fields and route irrigation to tier 1. Pass excess downhill once. Subtract seepage and evaporation [1].
+3. Cover dry shelves with a rising plane at the calculated depth. Use the same volume curve for wet-cell counts [2]. Start older saves dry to avoid replaying historical spill.
+
+### C. Verify
+
+4. Run `for f in paddies season drainage spring irrigation crater river island-save; do node "$f.test.mjs" || exit 1; done`. Verify the volume curve, balance at every tick, overflow, previous saves and excess storage rejection [3].
+5. Run `make pages`, serve via `node_modules/.bin/vite --host 127.0.0.1 --port 4173`, then run `node river-tour.browser.mjs` and `CAPTURE=1 node paddies.browser.mjs`. Compare a three-repair release without rain to a new island with storms at seconds 0 and 15. Pause, checkpoint, reload and resume [4]. Run `make check-pages` with new inputs tracked.
+
+## IV. Results
+
+**TABLE I. First rain-only cycle, cumulative discharge**
+
+| Game seconds | Flooded cells | Stored units | To river |
+|---:|---:|---:|---:|
+| 1 | 355 | 1.748 | 0 |
+| 3 | 476 | 5.125 | 0 |
+| 15 | 429 | 2.843 | 0 |
+| 18 | 480 | 7.441 | 0.436 |
+| 60 | 149 | 0.272 | 0.436 |
+
+Chrome restored identical paused readings and showed recession after the second storm. The narrow gauge fit. Irrigation alone covered 27 of 27 cells in tier 1 and 0 of 57 in tier 7, with zero river discharge. The release matched a clean build.
+
+![Seven rice fields with partly flooded furrows and individual storage readings](111-paddies.png)
+
+*Fig. 1.* Early in the first storm, 263 of 480 cells are wet. The higher brown shelves remain exposed.
+
+## V. Discussion and limitations
+
+Rainfall depth and soil losses are gameplay parameters. Direct rain on the paddies is separate from the bean cistern catchment. The system simulates flood extent within the seven field boundaries. It does not simulate riverbank overtopping or change harvest yields.
+
+## VI. Conclusion and next experiment
+
+Field area now changes with measured storage, and only the last field discharges into the river. Next compare terrain profiles across the north–south divide while checking access to settlements, mines and both Willow Lake race directions.
+
+## References
+
+[1] [Water balance](../paddies.js)
+
+[2] [Surface and gauge](../paddy-view.js)
+
+[3] [Numerical checks](../paddies.test.mjs)
+
+[4] [Seasonal browser check](../paddies.browser.mjs) and [irrigation check](../river-tour.browser.mjs)

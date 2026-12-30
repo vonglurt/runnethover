@@ -2,7 +2,9 @@
 
 ## Play Caldera Keep
 
-Choose **Divide → Trace river**. Use **Next stop** to follow the village river through both farm channels to the delta. At **Rice return**, choose **Rice controls** to inspect the gates. With three repaired sluices and the middle gate open, excess water from the full beds crosses the flume and drains through seven terraces. The river return is part of the spill total. Choose **Rice return** to watch it descend.
+Choose **Divide → Trace river**. Use **Next stop** to follow the village river through both farm channels to the delta. At **Rice return**, choose **Rice controls** to inspect the gates. With three repaired sluices and the middle gate open, excess water from the full beds crosses the flume and drains through seven terraces. Only overflow from the seventh field reaches the river. Choose **Rice return** to inspect the fields.
+
+Choose **Divide → Rice paddies → Start season** to watch two storms 15 seconds apart. Tier 1 is the uppermost field. Each row shows stored water against capacity, depth above the field’s lowest point and the number of flooded cells. Rain falls on all seven fields. Irrigation enters tier 1 and spills downhill only when each field fills. The river total counts the outflow from tier 7. **Pause season** freezes seasonal changes. **Hide levels** clears the table for a closer look.
 
 The island autosaves every 30 seconds and requests a save when you leave. A sudden shutdown can interrupt a pending write. Reopen the same address in the same browser profile to resume from the overview. Time stands still while the game is closed. Active rides, races and trials end on restore.
 

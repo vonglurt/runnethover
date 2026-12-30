@@ -150,6 +150,15 @@ html:has(.walking){overflow:clip}
 #inventory p{margin:6px 0 0;color:#40655c;white-space:pre-wrap}
 #inventory .links{display:flex;gap:6px;padding:10px 14px;flex-wrap:wrap}
 @media(max-height:560px){#inventory{top:8px;max-height:calc(100dvh - 16px)}}
+#paddyGauge{margin:6px 0 10px;font:12px system-ui;color:#fffbea;font-variant-numeric:tabular-nums}
+#paddyGauge table{width:100%;border-collapse:collapse;text-align:right}
+#paddyGauge th{font-weight:600;color:#ffda87}
+#paddyGauge td,#paddyGauge th{padding:2px}
+#paddyGauge tr:nth-child(even){background:#ffffff0c}
+#paddyGauge meter{width:clamp(25px,5vw,68px);height:11px;accent-color:#61d7cd}
+#paddyGauge meter::-webkit-meter-optimum-value{background:#52c8c0}
+#paddyGauge small{font-size:11px;letter-spacing:normal;display:block;margin-top:6px;color:#bbedde}
+@media(max-width:550px){#paddyGauge{font-size:10px}#paddyGauge tr>:nth-child(2){display:none}}
 </style>
 <header aria-label="Runneth Over"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/><circle cx="12" cy="12" r="2" fill="#103734"/></svg><h1>Caldera Keep</h1></header>
 <aside id="stock"></aside><div id="perf">Starting…</div>
@@ -173,7 +182,7 @@ html:has(.walking){overflow:clip}
 <table aria-label="Farm deliveries"><thead><tr><th>Driver &amp; crop</th><th>At farm</th><th>On cart</th><th>Status</th></tr></thead><tbody class="farmRows"></tbody></table></article>
 <div class="links"><button id="inventoryPause" hidden>Pause carts</button><button id="inventoryHomes">Village totals</button><button id="inventoryOrders">Freight orders</button><button id="inventoryFarm">Farm belt</button></div>
 </section>
-<footer><strong id="title">Raising the island…</strong><p id="tip" aria-live="polite"></p><div id="actions"></div></footer>
+<footer><strong id="title">Raising the island…</strong><p id="tip" aria-live="polite"></p><section id="paddyGauge" hidden><table aria-label="Rice paddies from top to bottom"><thead><tr><th>Tier</th><th></th><th>Storage</th><th>Depth</th><th>Wet cells</th></tr></thead><tbody></tbody></table><small></small></section><div id="actions"></div></footer>
 <dialog id="ranchBoard" aria-labelledby="boardHeading">
 <form method="dialog"><strong id="boardHeading">Nell’s ranch jobs</strong><button>Close</button></form>
 <div class="room"><b>Village pantry</b><span id="pantryRoom" role="status"></span></div>

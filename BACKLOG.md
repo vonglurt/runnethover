@@ -1,6 +1,6 @@
 # Resume here
 
-**Next — Seasonal flood extent (P2).** Measure paddy storage and flooded area against inflow through wet and dry periods. Timer paused.
+**Next — Divide elevations (P1).** Compare east and west terrain profiles across the north–south ridge. Preserve settlement access, mine approaches and both lake races. Timer paused.
 
 - [x] Show Nell’s job choices, current skills, rewards and free pantry space. Completed mail with a full pantry after setting supplies aside (103).
 
@@ -44,7 +44,7 @@
 - [ ] P2 · Proposed by Paul on 2026-12-27: add a lava side shaft to the caldera. Decide first whether it is scenery, a heat source for the Rim foundry or a hazard. Keep Crater Lake, the spill to the rice terraces and the rim trail intact.
 - [x] Check freight crossings over both delta branches. Shared bridge geometry and sampled all three freight routes including shoulders (88).
 - [x] Render the western feeder, contour paddies, farm delta and extended southern sandbar in the Watershed view (87, visual only).
-- [ ] P2 · Connect seasonal flood extent and paddy storage to measured inflow. Keep the current surface animation distinct from water accounting.
+- [x] Give all seven paddies independent storage and flooded area. Verified rainfall, irrigation-only flow, dry recession, paused save recovery and downstream discharge (111).
 
 - [ ] P1 · Test different base elevations on opposite sides of the north–south divide. Compare cross sections, preserved relief and the southern sand apron. Keep settlements, mine access and both lake race directions usable.
 - [x] Traced the northern river to both sea outlets, checked pedestrian and cart decks, and connected seven terrace spillways to the farm branch (110).

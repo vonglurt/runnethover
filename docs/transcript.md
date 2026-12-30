@@ -725,3 +725,9 @@ Assistant (public updates, paraphrased in order) — I’ll push Wind Pass and m
 Paul (text) — “push it. and continue with the next backlog item. lets trace the northern river through the village to both southern outlets and make sure the downhill flow, crossings and rice irrigation connections are working.”
 
 Assistant (public updates, paraphrased in order) — I’ll push Mill Gap and trace the final terrain. Both outlets were reachable but the flume missed the top tier and the dikes interrupted drainage. I’ll keep the lake supply. The revised span cleared 18 cart runs and two walks. The river passed 850 samples and open versus closed gates returned three versus zero units. Mill Gap deployed. The browser tour and clean build passed. I found an earlier README overwrite and restored the play guide alongside the release instructions.
+
+## 2026-12-30 · Seasonal paddies (111)
+
+Paul (text) — “push it. and continue with the next backlog item. lets get seasonal rainfall changing the flooded areas and give each rice paddy its own water level and storage.”
+
+Assistant (public updates, paraphrased in order) — I’ll push the river work and check how seven paddies fill, spill and dry. GitHub confirmed 14d2734. Fields range from 27 to 96 cells. Only final overflow should count as discharge. Each field has a separate budget and gauge. The full cycle peaked at 480 flooded cells and receded to 149. Chrome restored paused readings. Irrigation alone covered all 27 upper cells and left the lowest field dry without discharge. The clean build passed.

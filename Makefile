@@ -44,6 +44,7 @@ test:
 	node terrain.test.mjs
 	node crater.test.mjs
 	node river.test.mjs
+	node paddies.test.mjs
 	node irrigation.test.mjs
 	node drainage.test.mjs
 	node spring.test.mjs

@@ -1,7 +1,9 @@
+import {stormDepth,dryPaddies,fillPaddies,tickPaddies} from './paddies.js'
 import {rates} from './spring.js'
 import {catchments,pulse,tankCapacity,toggleTank,season,advanceSeason,rainStatus,raining} from './drainage.js'
 
-export function drainageView(land,{group,box,mesh}){
+export function drainageView(land,{group,box,mesh},fields){
+ let paddies=dryPaddies()
  const root=group(land,0,0,0)
  root.visible=false
  let basins=catchments(),weather=season()
@@ -59,14 +61,22 @@ export function drainageView(land,{group,box,mesh}){
    bead.position.set(a.x+.5+(b.x-a.x)*(d-j),a.y+1+(b.y-a.y)*(d-j),a.z+.5+(b.z-a.z)*(d-j))
   })
  }
- function reset(){basins=catchments();weather=season()}
+ function reset(){basins=catchments();weather=season();paddies=dryPaddies()}
+ function advance(){
+  advanceSeason(weather,basins)
+  tickPaddies(paddies,fields,weather,raining(weather))
+ }
+ function rain(wind){
+  pulse(basins,wind)
+  fillPaddies(paddies,fields,stormDepth*basins[0].last/12)
+ }
  function toggle(button){
   button(weather.running?'Pause season':weather.ticks?'Resume season':'Start season',()=>{weather.running=!weather.running})
  }
  function panel(button,back,visit){
-  button('Equal rain',()=>pulse(basins))
-  button('From west',()=>pulse(basins,-1))
-  button('From east',()=>pulse(basins,1))
+  button('Equal rain',()=>rain(0))
+  button('From west',()=>rain(-1))
+  button('From east',()=>rain(1))
   toggle(button)
   button('Dry reset',()=>{
    const capacity=basins[0].tank.capacity
@@ -85,11 +95,15 @@ export function drainageView(land,{group,box,mesh}){
   button(name,()=>toggleTank(tank),locked)
  }
  function snapshot(){
-  return {weather,basins:basins.map(({path,...state})=>state)}
+  return {weather,paddies,basins:basins.map(({path,...state})=>state)}
  }
  function restore(data){
   weather=data.weather
+  paddies=data.paddies
   basins.forEach((b,i)=>Object.assign(b,data.basins[i]))
  }
- return {snapshot,restore,tick,reset,panel,toggle,storage,advance:()=>advanceSeason(weather,basins),get flow(){return {...rates(basins[0].tank.spring),paused:!weather.running&&weather.ticks>0}},get status(){return rainStatus(weather)},get tank(){return basins[0].tank}}
+ return {snapshot,restore,tick,reset,panel,toggle,storage,advance,
+  get paddies(){return paddies},get showers(){return raining(weather)},
+  irrigatePaddies:amount=>fillPaddies(paddies,fields,0,amount),
+  get flow(){return {...rates(basins[0].tank.spring),paused:!weather.running&&weather.ticks>0}},get status(){return rainStatus(weather)},get tank(){return basins[0].tank}}
 }

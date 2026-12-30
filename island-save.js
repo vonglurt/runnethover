@@ -1,3 +1,4 @@
+import {dryPaddies} from './paddies.js'
 import {spring} from './spring.js'
 import {orderBook} from './foundry-orders.js'
 import {ranchJobs} from './ranch-jobs.js'
@@ -46,6 +47,9 @@ export function islandStore(storage,model,checkWorld){
    state.lesson=0
   }
   if(model.industry?.orders&&state?.industry&&!Object.hasOwn(state.industry,'orders'))state.industry.orders=orderBook()
+  // Previous releases already sent flume overflow to the river.
+  if(model.drainage?.paddies&&state?.drainage&&!Object.hasOwn(state.drainage,'paddies'))
+   state.drainage.paddies=dryPaddies()
   const tank=state?.drainage?.basins?.[0]?.tank
   // Historical overflow has already left the island.
   if(model.drainage?.basins?.[0]?.tank?.spring&&tank&&!Object.hasOwn(tank,'spring'))
