@@ -707,3 +707,9 @@ Assistant (public updates, paraphrased in order) — I’ll push the rivers and 
 Paul (text) — “push it. and continue with the next backlog item. lets verify that the published game assets match a fresh build before deployment.”
 
 Assistant (public updates, paraphrased in order) — I’ll push save protection and verify the release. GitHub confirmed f598713. The previous bundle was live during deployment. I’ll build in isolation. All four live files and the isolated build matched. A damaged copy failed for all three discrepancies. Chrome loaded the new bundle. The existing triggers will stay in place with verification required first.
+
+## 2026-12-30 · Pond bend to Wind pass (108)
+
+Paul (text) — “push it. and continue with the next backlog item. lets smooth the eastern riverbank approaching Wind Pass and make the terrain more natural for pedestrians.”
+
+Assistant (public updates, paraphrased in order) — I’ll push the safeguard and measure the bank. Hosted verification passed. The route rises by 0.75 at a step and its edge intersects terrain by as much as 0.48. I’ll preserve the bridge and summit. The new path climbs at most 0.34 per horizontal unit and river cells are unchanged. Chrome completed the round trip. I corrected the summit rounding error and checked the release build.

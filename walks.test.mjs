@@ -170,3 +170,27 @@ for(let i=0;i<reserve.length;i++){
 }
 assert.equal(landscape.rice.length,480)
 console.log('Falls trail to squash carts',nearest.toFixed(2),'dikes',dikes,'rice plants',landscape.rice.length)
+
+// Wind pass. Check the full gravel width over the voxel ledges, including
+// the transition back to the summit. Walking in reverse uses the same strip.
+const wind=routes.find(r=>r.from==='koi'&&r.to==='divide')
+let steepest=0,stepUp=0,burial=0,previousWind
+for(let i=0;i<=Math.ceil(wind.length*100);i++){
+ const d=Math.min(i/100,wind.length),p=sample(wind,d)
+ if(p.x<21)continue
+ const ground=footDeck(p.x,p.z)?deckTop:height(p.x,p.z)
+ if(previousWind){
+  const rise=p.y-previousWind.y
+  assert.ok(rise>=-1e-8)
+  steepest=Math.max(steepest,rise/(d-previousWind.d))
+  stepUp=Math.max(stepUp,Math.abs(ground-previousWind.ground))
+ }
+ for(const k of [-.6,-.3,0,.3,.6]){
+  const x=p.x+k*Math.cos(p.yaw),z=p.z-k*Math.sin(p.yaw)
+  burial=Math.max(burial,height(x,z)-p.y)
+ }
+ previousWind={d,y:p.y,ground}
+}
+assert.equal(previousWind.y,4.5)
+assert.ok(steepest<.35&&stepUp<=.5&&burial<=.025)
+console.log('Wind pass',{steepest,stepUp,burial})

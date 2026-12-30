@@ -1,6 +1,6 @@
 # Resume here
 
-**Next — Wind pass (P2).** Ease the east bank beside the village river and measure the approach height changes. Timer paused.
+**Next — Mill gap (P2).** Move the sign off the southern footbridge landing and check pedestrian clearance in both directions. Timer paused.
 
 - [x] Show Nell’s job choices, current skills, rewards and free pantry space. Completed mail with a full pantry after setting supplies aside (103).
 
@@ -33,11 +33,11 @@
 - [x] Graded 80 house approaches and six civic entrances. Maximum sampled center step 0.25 units (92).
 - [x] Integrated 51 film sources, corrected shared building foundations and lowered both ridges by Beans (91).
 - [x] Compared live Pages with a clean build and tested rejection of stale, missing and extra assets locally (107).
-- [ ] P1 · Confirm the first hosted verify job passes before deployment after pushing the new workflow (107).
+- [x] Hosted Pages verification passed before deployment in run 52806468604 (107–108).
 - [x] Old town seating. A level seat holds the foothill and river banks off the village, the river runs east of the houses and the fish pond, and new checks guard every base, path and rim (90).
 - [x] Island renamed Caldera Keep on screen on 2026-12-27 because Pearlight was taken. The survey file is now `docs/caldera-keep-heights.csv`.
 - [x] GitHub Actions serves the game on Pages. Verified the live island and four published assets (107).
-- [ ] P2 · Ease the one-step east bank between the village river and the Wind pass, and add a favicon.
+- [x] Graded the east bank from Pond bend to Wind pass and added the caldera favicon. Checked both walking directions (108).
 
 - [x] Watershed crossings. Four shared footbridges carry all 936 wet walk samples, the top paddy dikes are whole and the full suite passes again (89).
 - [ ] P2 · Move the Mill gap sign off the south end of the footbridge deck.

@@ -1,3 +1,4 @@
+import {windGrade,saddle} from './divide.js'
 import {northRows} from './grid.js'
 import {beaches} from './beaches.js'
 import {channel,rivers} from './highlands.js'
@@ -135,6 +136,24 @@ export function shapeLand({heights:h,reserve,idx,W,H,sea}){
    color[i]=y<=-1?0xe7cb90:0x739956
   }
  }
+ // Spread the east bank into the hillside, preserving the channel and
+ // the crest. Follow the curving saddle more closely across the trail bed.
+ const windBed=new Set()
+ for(let x=22;x<37;x++)for(let z=-11;z<17;z++){
+  const i=idx(x,z)
+  if(reserve[i])continue
+  const across=abs(z+.5-saddle(x+.5))
+  const bank=ease((34-x)/8)*ease((10-abs(z-4))/6)
+  const trail=ease((5.5-across)/4)
+  if(!bank&&!trail)continue
+  const grade=windGrade(x+.5)
+  const shoulder=min(h[i]/4,grade+.09*across**2)
+  const natural=h[i]/4+(shoulder-h[i]/4)*bank
+  // Keep the whole tread above the highest corner of each quarter-step.
+  const bed=Math.floor(windGrade(x-.25)*4)/4
+  h[i]=round(4*(natural+(bed-natural)*trail))
+  if(across<=1.5)windBed.add(i)
+ }
  const beach=beaches({heights:h,reserve,idx,color,sea})
- return {rice,color,flows,beach}
+ return {rice,color,flows,beach,windBed}
 }

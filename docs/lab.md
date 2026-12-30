@@ -7276,3 +7276,77 @@ The published release matched the local build. After the workflow is pushed, con
 [2] [Release checker](../tools/check-pages.mjs)
 
 [3] [Pages workflow](../.github/workflows/pages.yml)
+
+# 108 · Can pedestrians leave Pond bend without a steep step?
+
+Runneth Over · 2026-12-30 · Baseline eef9dd5
+
+*AI development record from route sampling and Chrome. Paul requested a gentler eastern riverbank approaching Wind pass.*
+
+**Abstract—** A curved gravel slope replaces the abrupt climb off the bridge. Peak rise per unit of horizontal travel fell from 1.00 to 0.342. The river mask stayed unchanged and the summit remained at 4.5. Chrome completed both directions.
+
+**Index Terms—** voxel terrain, footpath, grade, pedestrian clearance
+
+## I. Objective
+
+Remove the abrupt rise at the east landing without burying the footpath edges or shifting the channel, bridge or summit.
+
+## II. Equipment and materials
+
+| Equipment | Method | Setting |
+|---|---|---|
+| Node | Route survey | 0.01 horizontal spacing from x=21 |
+| Chrome via playwright-core | Trail walk | 1200 × 750, local Pages build |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. At eef9dd5, sample the koi-to-divide route using the survey at the end of [1]. Compare the center with deck or terrain height. Probe terrain at lateral offsets ±0.58. Save copies of the heights and reserve arrays. Confirm hosted verification succeeded before deployment [2].
+
+### B. Change one condition
+
+2. Grade the hillside around the saddle [3]. Ease the first and last unit of the climb, blend the shoulder and protect the bed from sculpting. Pitch the gravel strips along the walking surface with fill below [4].
+3. The first interpolated endpoint was 4.499948. Evaluate the grade directly on the approach so the endpoint meets the 4.5 landing exactly.
+
+### C. Verify
+
+4. Run `for f in walks terrain drainage village; do node "$f.test.mjs" || exit 1; done`. Compare the terrain arrays to baseline. Extend the edge checks to ±0.60 and include quarter-width samples.
+5. Run `make pages`, serve via `node_modules/.bin/vite --host 127.0.0.1 --port 4173` and run `GAME_URL=http://127.0.0.1:4173/pages/ CAPTURE=1 node wind-pass.browser.mjs` [5]. Check the icon, pause on the approach and return from Wind pass. Run `make check-pages` with the icon tracked.
+
+## IV. Results
+
+**TABLE I. East approach measurements**
+
+| Measure | Before | After |
+|---|---:|---:|
+| Maximum rise per horizontal unit | 1.000 | 0.342 |
+| Largest ground step beneath path | 0.75 | 0.50 |
+| Highest sampled terrain above walking line at path edges | 0.480 | <0.007 |
+| Summit elevation | 4.50 | 4.50 |
+
+The terrain changed in 190 cells. The reserve array was byte-identical. All 38 directed walks passed. Chrome completed the uphill and downhill legs and loaded the new icon. The release matched the clean rebuild.
+
+![Walker above the eastern bridge landing](108-wind-pass.png)
+
+*Fig. 1.* The gravel climb begins beside the timber span. The walker is paused with 11 units remaining.
+
+## V. Discussion and limitations
+
+The before and after edge probes used slightly different widths. The final model test samples the full 1.2-unit tread. The screenshot and browser round trip preceded the endpoint precision fix. The final route and release checks include that fix. This trial covers the marked trail, leaving exposed voxel steps off the path.
+
+## VI. Conclusion and next experiment
+
+The approach now gains height continuously from the level landing. Next move the Mill gap sign and verify that both directions clear the bridge deck.
+
+## References
+
+[1] [Route survey](../walks.test.mjs)
+
+[2] [Hosted verification and release](https://github.com/vonglurt/runnethover/actions/runs/52806468604)
+
+[3] [Bank shaping](../watershed-land.js)
+
+[4] [Gravel surface](../walk-view.js)
+
+[5] [Round trip](../wind-pass.browser.mjs)

@@ -1,3 +1,4 @@
+import {deckTop} from './freight.js'
 // Axial uplift branches from the northern watershed. The southern end
 // follows the cape's older coastline. Low saddles carry the foot roads.
 const {sin,cos,abs,max,min}=Math
@@ -5,6 +6,13 @@ const ease=t=>{const u=min(1,max(0,t));return u*u*(3-2*u)}
 export const cityShift=34
 export const crest=z=>36+3*sin(z*.13)+58*ease((z-23)/49)
 export const saddle=x=>4+2.1*sin((x-20)*.18)
+// Pond bend ends at x=22.82. Ease the first and last metre so the
+// walker leaves the timber level and reaches the saddle on level ground.
+export function windGrade(x){
+ const d=min(14,max(0,x-23))
+ const run=d<1?d*d/2:d>13?13-(14-d)**2/2:d-.5
+ return deckTop+(4.5-deckTop)*run/13
+}
 export const farmGap=-20
 export function divide(x,z,old){
  if(z< -66||z>103)return old

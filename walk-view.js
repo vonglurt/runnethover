@@ -18,6 +18,18 @@ export function trailSigns(parent,{box,group}){
    const spring=z===4&&x<=-15.1&&x>=-23.6
    if(spring&&x>=-21.85&&x<=-16.15)continue
    const bridge=spring||r.kind==='boardwalk'&&z>=46&&z<=61
+   if(r.to==='divide'&&x>=22.8){
+    // Tilt each strip about its local cross axis. Extend the gravel
+    // footing down through the voxel ledges along both edges.
+    const rise=sample(r,d+.15).y-sample(r,d-.15).y
+    const pitch=-Math.atan2(rise,.3),depth=Math.hypot(.3,rise)+.055
+    const fill=box(parent,0xb28d59,x,y-.43,z,1.16,.78,.36)
+    fill.rotation.y=yaw
+    const tread=box(parent,0xe4be80,x,y+.01,z,1.2,.065,depth)
+    tread.rotation.y=yaw
+    tread.rotateX(pitch)
+    continue
+   }
    const plank=box(parent,bridge?0xb67d4c:0xe4be80,x,y+(bridge?-.07:.028),z,bridge?1.9:1.18,bridge?.18:.025,bridge?.29:.36)
    plank.rotation.y=yaw
    if(bridge)plank.rotateX(-Math.atan2(sample(r,d+.15).y-sample(r,d-.15).y,.3))

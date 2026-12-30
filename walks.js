@@ -1,4 +1,4 @@
-import {cityShift,saddle,farmGap} from './divide.js'
+import {cityShift,saddle,farmGap,windGrade} from './divide.js'
 import {height,trail,minePaths} from './terrain.js'
 import {lakePoint,lakeLength} from './lake.js'
 import {deckTop} from './freight.js'
@@ -152,6 +152,7 @@ for(const route of routes){
 export function sample(r,d){
  if(r.sampleAt)return r.sampleAt(d)
  const {x,z,yaw,a,t}=horizontal(r,d)
+ if(r.to==='divide'&&x>=22)return {x,z,yaw,y:windGrade(x)}
  if(r.levels){
   const end=r.levels.length-1
   if(a>=end)return sample(r.quartz,r.start+(d-r.distances[end]))
