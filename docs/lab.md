@@ -7001,3 +7001,71 @@ Mail provides a full-pantry alternative. The next proposed [backlog item](../BAC
 [2] [Chrome scenario](../ranch-board.browser.mjs)
 
 [3] [Model checks](../ranch-board.test.mjs)
+
+# 104 · Where is each lot of ore while the carts travel?
+
+Runneth Over · 2026-12-30 · Baseline 76ed9e5
+
+*AI development record from local checks. Paul requested village stock and shipment tracking.*
+
+**Abstract—** Village totals now distinguishes reserves, stored ore, pack contents and cargo. After a reload, the first wagon delivered tin while the second still carried electrum. Both ended empty.
+
+**Index Terms—** inventory, cart loads, delivery receipts
+
+## I. Objective
+
+Can a player account for the mined lot before dispatch, between arrivals and after delivery?
+
+## II. Equipment and materials
+
+| Equipment | Purpose | Setting |
+|---|---|---|
+| Node and Vite | Models and release | Local Pages build |
+| Chrome via playwright-core | Save and resume | 1280 × 800 and 360 × 640 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Inspect the village summary at 76ed9e5. Household rows omitted the mine ledger and individual wagon receipts.
+
+### B. Change one condition
+
+2. Read existing stocks, loads and receipts in one panel [1]. Use each cart’s route distance for progress. Keep the underlying trade rules.
+
+### C. Verify
+
+3. Run `for f in inventory inspection freight foundry-orders shared-crossing; do node "$f.test.mjs" || exit 1; done` [2].
+4. Run `make pages` and serve with `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Run `GAME_URL=http://127.0.0.1:4173/pages/ CAPTURE=1 node inventory.browser.mjs` [3]. Scope clicks to controls to distinguish Old town from its map marker. Hold, reload, resume and pause between receipts.
+
+## IV. Results
+
+**TABLE I. Observed inventory**
+
+| Check | Observation |
+|---|---|
+| Before and after mining | 13 then 12 underground lots |
+| First arrival | Tin 1 at Rim, electrum 1 on cart |
+| Second arrival | Both empty, tin still 1 |
+| Farm model | Paused and blocked carts retained the crate until acceptance |
+| Narrow viewport | No horizontal panel overflow |
+
+![Inventory after the first delivery](104-inventory.png)
+
+*Fig. 1.* Tin has reached the Rim. The other wagon is 70% of the way to High pass.
+
+## V. Discussion and limitations
+
+Independent receipts prevent the display from clearing both loads at the first arrival. Progress is visible during active freight. Leaving the route holds the order. Farm backpressure was checked in the model only.
+
+## VI. Conclusion and next experiment
+
+The player can trace a trade through reload and both arrivals. Next, measure southern spring runoff at the river mouth in dry weather.
+
+## References
+
+[1] [Inventory view](../inventory.js)
+
+[2] [Model checks](../inventory.test.mjs)
+
+[3] [Browser scenario](../inventory.browser.mjs)

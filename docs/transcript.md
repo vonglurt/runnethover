@@ -683,3 +683,9 @@ See the [lab report](lab.md) for the results and design proposals.
 **Paul** — “push it. and continue with the next backlog item. lets get Nell’s ranch job board working. show the available deliveries, rewards, Fern’s skills and how much room is left in the pantry.”
 
 **Assistant** (paraphrased) — Confirmed c1711b0 on GitHub. Added Nell’s board at South cape and the stable. Allowed mail before the first supply job and showed current capacity, XP, stars and bonuses. Verified the full-pantry fallback and narrow layout in Chrome. Kept the existing Pages notes separate. Account-related conversation omitted.
+
+## 2026-12-30 · Village inventory (104)
+
+Paul (text) — “push it. and continue with the next backlog item. lets get the village inventory and shipment tracking working. show how much ore is left and what the carts are carrying.. continue. love it.”
+
+Assistant (public updates, paraphrased in order) — I’ll push Nell’s board and distinguish underground ore from loads. GitHub confirmed 76ed9e5. I’ll make Inventory & carts available during freight and keep prior Pages notes separate. The panel reads the existing records. I’ll check between arrivals. Model checks passed and Chrome is testing reload. Chrome showed tin delivered while electrum was still traveling, then both wagons emptied.

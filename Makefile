@@ -24,6 +24,7 @@ test:
 	node mount.test.mjs
 	node care.test.mjs
 	node inspection.test.mjs
+	node inventory.test.mjs
 	node grazing.test.mjs
 	node runoff.test.mjs
 	node freight.test.mjs

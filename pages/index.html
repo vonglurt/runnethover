@@ -1,5 +1,5 @@
 <!doctype html><html lang="en">
-<script type="module" crossorigin src="./assets/index-CfTCE9ax.js"></script>
+<script type="module" crossorigin src="./assets/index-R8TwNBxt.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Runneth Over · Caldera Keep</title>
 <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;color:#163d38;background:#57bec7;font:13px system-ui}canvas{display:block;touch-action:none;cursor:grab}button{font:inherit;font-weight:600;color:inherit;background:#fff9e9;border:none;border-radius:22px;padding:10px 16px;cursor:pointer;box-shadow:0 3px 8px #12363220}button:hover{background:#ffe097}button:disabled{cursor:default;opacity:.58}button:focus-visible{outline:3px solid #fcaf45}header,nav,footer,aside,#perf{position:fixed;z-index:2}
@@ -47,7 +47,7 @@ p{margin:5px 0;line-height:1.4}
 @media(max-width:365px){header h1{display:none}}
 @media(pointer:coarse){nav button,#actions button{min-height:34px}}
 @media(max-height:520px){nav{grid-template-columns:repeat(2,1fr);max-height:calc(100dvh - 110px)}footer{max-width:calc(100vw - 172px);max-height:55dvh}}
-dialog{background:#123b3b;color:ivory;border:none;padding:16px;border-radius:18px}dialog::backdrop{background:#0a2225aa}#map{width:min(85vw,93vh);height:auto;cursor:crosshair;margin:12px 0}#coords{float:right}dialog button{color:#143935;padding:7px 15px}.inside>canvas{pointer-events:none}.inside nav button:not(#reset):not(#home):not(#saveMenu){display:none}#villagePanel:not([hidden])+footer{display:none}
+dialog{background:#123b3b;color:ivory;border:none;padding:16px;border-radius:18px}dialog::backdrop{background:#0a2225aa}#map{width:min(85vw,93vh);height:auto;cursor:crosshair;margin:12px 0}#coords{float:right}dialog button{color:#143935;padding:7px 15px}.inside>canvas{pointer-events:none}.inside nav button:not(#reset):not(#home):not(#saveMenu){display:none}#villagePanel:not([hidden])~footer{display:none}
 #villagePanel{position:fixed;top:126px;left:22px;z-index:3;background:#fff9e9f7;border-radius:18px;width:min(350px,88vw);max-height:calc(100vh - 155px);overflow:auto;padding:18px 21px;box-shadow:0 6px 22px #163d3833}
 #villagePanel h2{font:normal 21px Georgia;margin:0 0 7px}
 #villagePanel div{padding:9px 0;border-top:1px solid #dcdac5;line-height:1.4}
@@ -133,6 +133,24 @@ html:has(.walking){overflow:clip}
 #ranchBoard .skill div{margin-right:auto}
 #nellAdvice{margin:12px 0 0;color:#ffe2a6}
 #ranchBoard>button{margin-top:10px;background:#ffda87}
+#inventory{position:fixed;z-index:4;left:12px;top:60px;width:min(366px,calc(100vw - 24px));max-height:calc(100dvh - 74px);overflow:auto;background:#fff9ecfa;color:#173e38;border-radius:16px;box-shadow:0 6px 26px #09252245;font-size:12px;font-variant-numeric:tabular-nums}
+#inventory:not([hidden])+footer,.cleanView #inventory{display:none}
+#inventory .bar,#inventory h3{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:0}
+#inventory .bar{background:#103b37;color:#ffdf97;position:sticky;top:0;padding:10px 14px;font:18px Georgia}
+#inventory button{font:600 12px system-ui;padding:7px 11px;background:#165650;color:white;box-shadow:none}
+#inventory .bar button{color:#163d38;background:#fff8e7}
+#inventory button:hover{color:#163d38;background:#ffda87}
+#inventory article{padding:11px 14px;border-bottom:1px solid #dfd8bf}
+#inventory h3{font-size:14px}
+#inventory h3 span{color:#8d5119;font:600 12px system-ui}
+#inventory table{border-collapse:collapse;width:100%;margin-top:6px}
+#inventory td,#inventory th{padding:4px 2px;text-align:right}
+#inventory th{font-size:11px;color:#486861;border-bottom:1px solid #dbd5bf;font-weight:500}
+#inventory :is(td,th):first-child{text-align:left;font-weight:600}
+#inventory tr:nth-child(even){background:#eadfbe4d}
+#inventory p{margin:6px 0 0;color:#40655c;white-space:pre-wrap}
+#inventory .links{display:flex;gap:6px;padding:10px 14px;flex-wrap:wrap}
+@media(max-height:560px){#inventory{top:8px;max-height:calc(100dvh - 16px)}}
 </style>
 <header aria-label="Runneth Over"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/><circle cx="12" cy="12" r="2" fill="#103734"/></svg><h1>Caldera Keep</h1></header>
 <aside id="stock"></aside><div id="perf">Starting…</div>
@@ -144,6 +162,18 @@ html:has(.walking){overflow:clip}
 <nav><button id="shape">Sculpt</button><button id="atlasBtn">Map</button><button id="transport">Routes</button><button id="home">Island</button><button id="plus" aria-label="Zoom in">＋</button><button id="minus" aria-label="Zoom out">−</button><button id="spin">Orbit ↻</button><button id="saveMenu" title="Save or restore this island">Save</button><button id="reset">Reset</button></nav>
 <button id="hudToggle" aria-label="Hide interface" aria-pressed="false" title="Hide interface (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3.5"/><path class="slash" d="M3 3L21 21"/></svg></button>
 <section id="villagePanel" hidden aria-label="Village inspection"></section>
+<section id="inventory" hidden aria-label="Inventory and carts">
+<div class="bar">Inventory &amp; carts<button id="closeInventory">Close</button></div>
+<article><h3>Ore <span class="oreTotal"></span></h3>
+<table aria-label="Ore lots"><thead><tr><th>Material</th><th>In ground</th><th>Foundry</th><th>Pack</th></tr></thead><tbody class="oreRows"></tbody></table>
+<p class="metals"></p></article>
+<article><h3>Mountain freight <span class="orderState"></span></h3>
+<table aria-label="Mountain wagons"><thead><tr><th>Cargo &amp; destination</th><th>On cart</th><th>Status</th></tr></thead><tbody class="wagonRows"></tbody></table>
+<p class="history"></p></article>
+<article><h3>Farm carts <span class="pantry"></span></h3>
+<table aria-label="Farm deliveries"><thead><tr><th>Driver &amp; crop</th><th>At farm</th><th>On cart</th><th>Status</th></tr></thead><tbody class="farmRows"></tbody></table></article>
+<div class="links"><button id="inventoryPause" hidden>Pause carts</button><button id="inventoryHomes">Village totals</button><button id="inventoryOrders">Freight orders</button><button id="inventoryFarm">Farm belt</button></div>
+</section>
 <footer><strong id="title">Raising the island…</strong><p id="tip" aria-live="polite"></p><div id="actions"></div></footer>
 <dialog id="ranchBoard" aria-labelledby="boardHeading">
 <form method="dialog"><strong id="boardHeading">Nell’s ranch jobs</strong><button>Close</button></form>

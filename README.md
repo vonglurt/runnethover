@@ -103,6 +103,8 @@ For the **Lake race**, mount Fern and choose the course in the stable. Start at 
 
 At **Old town → Billy’s pasture**, choose **Watch shepherd**. After Billy drinks, **Visit potter** opens a trial without written hints. End the visit to resume normal village controls. Use **Inspect Billy** or **Inspect potter** for need, supply and access. **Save events** downloads local JSON Lines. Reset clears the session.
 
+Choose **Old town → Village → Village totals → Inventory & carts** for mine reserves, foundry stock, pack contents and farm loads. Open **Freight orders** to dispatch or resume. During a shipment, reopen **Inventory & carts** to watch each wagon and pause or resume both. Held orders keep their cargo until you resume.
+
 In **Village → Village totals**, compare household resources and work. Choose **Trace water** to follow the potter’s shortage to the well. The water count covers one tracked resident. Shared meals are counted once, including meals in preparation.
 
 **Sprint** uses 20 energy per simulation second on straights and gentle arcs, or 40 on tight turns. Fern returns to a canter when empty. Cantering restores 4 points per second, walking 10. Sprint again at 40%. The upper display compares gate times with your fastest completed lap for this direction. Reset clears lap records.

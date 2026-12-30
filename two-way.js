@@ -38,12 +38,14 @@ export function twoWay(fit,walk,elapsed=0){
  function step(w,dt){
   const waiting=w.paused&&w.d===walk.refuge
   if(waiting&&!service.paused)time=Math.min(end,time+dt)
-  const at=path=>path.pose(time<meetTime?path.meet*(time/meetTime):Math.min(path.length,path.meet+6*(time-meetTime)))
+  const distance=path=>time<meetTime?path.meet*(time/meetTime):Math.min(path.length,path.meet+6*(time-meetTime))
+  const percent=path=>Math.min(99,Math.floor(distance(path)*100/path.length))
+  const at=path=>path.pose(distance(path))
   const a=at(up),b=at(down),p=sample(w.track,w.d)
   const gap=Math.min(Math.hypot(p.x-a.x,p.z-a.z),Math.hypot(p.x-b.x,p.z-b.z))
   const status=time===end?'Both parked':!waiting?'Walk to the refuge':service.paused?'Carts paused':
    Math.abs(time-meetTime)<1?'Passing on the upper deck':time<meetTime?'Approaching the pass':'Clearing the road'
-  return {...a,other:b,upParked:time>=arrival(up),downParked:time>=arrival(down),locked:waiting&&time<end,status,time,gap,separation:Math.hypot(a.x-b.x,a.z-b.z)}
+  return {...a,other:b,upPercent:percent(up),downPercent:percent(down),upParked:time>=arrival(up),downParked:time>=arrival(down),locked:waiting&&time<end,status,time,gap,separation:Math.hypot(a.x-b.x,a.z-b.z)}
  }
  return service
 }
