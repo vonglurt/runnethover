@@ -38,7 +38,7 @@ export function trailSigns(parent,{box,group}){
  }
 }
 
-export function showTrails(w){
+export function showTrails(w,network=routes){
  const dialog=document.getElementById('walkMap')
  const c=dialog.querySelector('canvas').getContext('2d')
  c.setTransform(4,0,0,4,480,320)
@@ -46,7 +46,7 @@ export function showTrails(w){
   c.fillStyle='#'+tint((z+northRows)*W+x+W/2).toString(16).padStart(6,'0')
   c.fillRect(x,z,1,1)
  }
- for(const r of routes){
+ for(const r of network){
   c.beginPath()
   for(const p of r.points)c.lineTo(...p)
   c.strokeStyle='#153e37';c.lineWidth=2.3;c.stroke()

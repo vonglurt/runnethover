@@ -12,7 +12,7 @@ try{
  const map=p.locator('#mountainMap')
  const status=()=>map.locator('output').innerText()
  const close=()=>map.getByRole('button',{name:'Close'}).click()
- await click('Caldera','Island road trial','Trail map')
+ await click('Caldera','Mountain road','Trail map')
  assert.match(await status(),/High pass → Refuge → Caldera rim → Quartz vein/)
  await close()
  for(const [width,height,label,next] of [[1280,800,'Loop via Rim','Refuge'],[390,844,'Loop via stairs','Quartz vein'],[844,390,'Loop via Rim','Refuge']]){
@@ -39,7 +39,7 @@ try{
   await close()
   await click('Resume','Road overview')
  }
- await click('Restore hillside')
+ await click('Back to caldera')
  assert.match(await p.locator('#tip').innerText(),/Rice channel/)
  assert.deepEqual(errors,[])
  console.log('Mountain maps, directions, pause and restoration passed')

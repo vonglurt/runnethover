@@ -11,18 +11,18 @@ try{
  const wait=re=>tip.filter({hasText:re}).waitFor()
  const capture=async name=>{
   console.log(name,await tip.innerText())
-  if(process.env.CAPTURE)await page.screenshot({path:'docs/100-'+name+'.png'})
+  if(process.env.CAPTURE)await page.screenshot({path:process.env.CAPTURE+name+'.png'})
  }
  await page.goto(process.env.GAME_URL||'http://127.0.0.1:4173/')
  if(!process.env.JOBS_ONLY){
-  await click('Caldera','Island road trial','Two-way carts','Refuge approach')
+  await click('Caldera','Mountain road','Two-way carts','Refuge approach')
   await wait(/Passing on the upper deck/)
   await click('Pause carts')
   await page.waitForTimeout(2300)
   await capture('pass')
   await click('Run carts')
   await wait(/Both parked/)
-  await click('Resume','Road overview','Restore hillside')
+  await click('Resume','Road overview','Back to caldera')
   await page.locator('#home').click()
  }
  if(!process.env.CARTS_ONLY){

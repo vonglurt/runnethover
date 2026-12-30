@@ -741,3 +741,13 @@ Assistant (public updates, paraphrased in order) — I’ll push the river work 
 **Assistant (public replies, condensed in order)**
 
 The seasonal fields were pushed. Crater Lake supplied the previous lift, with mine metal used for repairs. I selected a site 24 west and 9 north for a gravity branch. A first grade broke Firehouse access and trapped runoff. A shared rise and a swale restored both. The intake alone wetted 26 cells. Reload retained the gate and 475 wet cells. I moved trees clear of the upper terrace and refreshed the views.
+
+## 2026-12-30 · Experiment 113
+
+**Paul (verbatim)**
+
+> push it. and continue with the next backlog item. lets get the mountain road supports and shared crossings working with carts going in both directions.
+
+**Assistant (public replies, condensed in order)**
+
+I checked the backlog and pushed the terrain work. The trial road disappeared on exit and eight posts conflicted with the old hike. I connected regular Trails to the deck and boardwalk. Both carts passed and parked, with about 27 seconds of simultaneous motion in simulation. I corrected a small pier gap, checked all 291 supports, restored a hike in Chrome and compared Pages with a clean build.

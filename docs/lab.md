@@ -7640,3 +7640,73 @@ The western fields operate independently of mining. Check the supported road at 
 [3] [Downhill connectivity](../river.test.mjs)
 
 [4] [Gate and checkpoint trial](../beacon.browser.mjs)
+
+# 113 · Can a permanent mountain road carry opposing carts and a shared hiking route?
+
+Runneth Over · 2026-12-30 · Baseline 6b8c019
+
+*Development record written by AI from source, test logs and Chrome captures. Paul requested the supported road and opposing traffic.*
+
+**Abstract—** The road now stays installed when the player leaves the crossing. Regular hikers follow the deck and Quartz boardwalk. Two loaded carts passed with at least 3.50 units between centers in two simulations. Freight still pauses outside the mountain activity.
+
+**Index Terms—** shared crossing, mountain freight, pier clearance, trail navigation
+
+## I. Objective
+
+Install the trial deck on the everyday island. Keep pedestrians clear of posts and require both wagons to park before the guide steps off the refuge.
+
+## II. Equipment
+
+| Component | Configuration |
+|---|---|
+| Simulation | Node 26.15.1, steps of 1/60 and 0.083 seconds |
+| Game | Local Pages build, Chrome at 1280 × 800 |
+| Geometry | 18 loaded runs, 527 road and bypass cells [1] |
+
+## III. Procedure
+
+**A. Baseline.** The trial hid its road on exit. The original climb crossed eight posts in experiment 97. After adding the outer supports, replaying that same path intersected nine [2].
+
+**B. Change.** Keep the road layer in place, protect its foundations from sculpting and hide the activity actors separately. Add eleven passing-lane posts and timber edging. A pier initially fell 0.0197 units short at an overlapping approach. Sample the finished deck at each pier to set its rise. Preserve old save indices and convert progress by route length [1], [2].
+
+**C. Verify.** Run `node crossing.test.mjs`, `node shared-crossing.test.mjs`, `node mountain-staging.test.mjs` and `node foundry-orders.test.mjs`. Run `make pages` and `make check-pages`. Serve the repository on port 4173. In fresh Chrome profiles run `GAME_URL=http://127.0.0.1:4173/pages/ node mountain-network.browser.mjs` and `GAME_URL=http://127.0.0.1:4173/pages/ CARTS_ONLY=1 node paired-jobs.browser.mjs` [3], [4].
+
+## IV. Results
+
+**TABLE I. Crossing checks**
+
+| Measure | Observed |
+|---|---:|
+| Piers seated within 0.01 units | 291 / 291 |
+| Post conflicts on installed climb | 0 |
+| Loaded routes clearing the flume | 18 / 18 |
+| Minimum cart center spacing | 3.50 units |
+| Minimum cart to guide center spacing | 2.836 units |
+| Simultaneous motion | 26.83–26.89 s |
+| Wheel samples off passing deck | 0 |
+
+![Installed switchbacks, flume and boardwalk](113-overview.png)
+
+*Fig. 1.* The road controls opened from Trails after a paused climb was saved and restored.
+
+![Opposing wagons entering the wide section](113-pass.png)
+
+*Fig. 2.* Both carts paused during the pass. The display shows instantaneous distances. Table I reports minima over the complete run.
+
+## V. Discussion and limitations
+
+The close-up confirms lane use. The numerical sweeps check wheel contact and post clearance. The guide waits on the refuge until both carts park. Regular hiking and active freight currently run in separate views. Earlier saves restore relative route progress, which may change the exact world position.
+
+## VI. Conclusion and next experiment
+
+The permanent route clears the supports in both directions. Next leave an active foundry exchange for town and check whether both deliveries can finish exactly once across a reload while protecting regular hikers.
+
+## References
+
+[1] [Road installation](../island-road.js) and [hiking network](../mountain-network.js)
+
+[2] [Pier and flume checks](../crossing.test.mjs)
+
+[3] [Opposing traffic simulation](../shared-crossing.test.mjs)
+
+[4] [Hike restore](../mountain-network.browser.mjs) and [passing trial](../paired-jobs.browser.mjs)

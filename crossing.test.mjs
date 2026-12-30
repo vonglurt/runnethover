@@ -23,6 +23,27 @@ function survey(r){
  }
  return {min,where,posts:[...hit]}
 }
+import {mountainNetwork} from './mountain-network.js'
+import {idx,reserve} from './terrain.js'
+const network=mountainNetwork(climb,trip,road)
+for(const [index,r] of routes.entries()){
+ const path=network.paths[index]
+ for(const t of [0,.37,1]){
+  const saved={route:index,d:r.length*t}
+  const w=network.resume(saved)
+  assert.equal(w.route,path)
+  assert.ok(Math.abs(w.d-path.length*t)<1e-8)
+  assert.ok(Math.abs(network.save(w.route,w.d).d-saved.d)<1e-8)
+ }
+}
+assert.equal(network.paths.find(r=>r.kind==='mountain'),climb.route)
+assert.equal(network.paths.find(r=>r.from==='peak'&&r.to==='quartz'),trip.route)
+assert.equal(network.paths.find(r=>r.kind==='stairs'),trip.eastern)
+for(const p of posts){
+ assert.equal(p.base,bypass.ground(p.x,p.z))
+ assert.ok(!reserve[idx(p.x,p.z)])
+ assert.ok(Math.abs(road.surface(p.x,p.z)-p.base-p.rise)<.01)
+}
 import {flume} from './rice-flume.js'
 import {sweep} from './cart-clearance.js'
 const original=survey(routes.find(r=>r.kind==='mountain'))

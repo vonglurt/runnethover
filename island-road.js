@@ -8,6 +8,9 @@ import {addFreightDeck} from './supported-view.js'
 // and simulation terrain retain their original identities throughout.
 export function islandRoad(parent,chunks,tile,fit,model,bypass){
  const cells=new Set([...fit.floor.keys(),...model.footing.floor.keys(),...bypass.cuts.keys()])
+ const protectedCells=new Set(cells)
+ for(const p of [...model.supports,...bypass.supports,...bypass.path])
+  protectedCells.add(idx(p.x,p.z))
  const keys=new Set()
  for(const k of cells){
   if(beds[k]||caldera.has(k))throw Error('Road overlaps water or rice')
@@ -44,5 +47,5 @@ export function islandRoad(parent,chunks,tile,fit,model,bypass){
   }
   layer.visible=active
  }
- return {layer,boardwalk,show,ground,cells,keys,climb}
+ return {layer,boardwalk,show,ground,cells,protectedCells,keys,climb}
 }

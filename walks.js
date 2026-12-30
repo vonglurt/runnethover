@@ -172,8 +172,8 @@ export function sample(r,d){
 export function journey(id='town'){
  return {at:id,seen:new Set([id]),route:null,paused:false,fast:false,steps:0,d:0,dir:1}
 }
-export function depart(w,r){
- if(w.route||!choices(w.at).includes(r))return
+export function depart(w,r,network=routes){
+ if(w.route||!network.includes(r)||(r.from!==w.at&&r.to!==w.at))return
  w.dir=w.at===r.from?1:-1
  w.d=w.dir===1?0:r.length
  w.route=r;w.paused=false

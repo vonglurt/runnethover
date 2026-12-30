@@ -14,10 +14,12 @@ export function supportedView(model,fit,bypass=null){
 }
 
 export function addFreightDeck(scene,model,fit,bypass,terrain=false,boardwalk=scene){
- const geometry=new T.BufferGeometry()
- geometry.setAttribute('position',new T.Float32BufferAttribute(model.triangles.flat(2),3))
- geometry.computeVertexNormals()
- scene.add(new T.Mesh(geometry,new T.MeshStandardMaterial({color:0xf5bb57,side:T.DoubleSide})))
+ for(const [faces,color] of [[model.triangles,0xf5bb57],[model.fascia,0x915832]]){
+  const geometry=new T.BufferGeometry()
+  geometry.setAttribute('position',new T.Float32BufferAttribute(faces.flat(2),3))
+  geometry.computeVertexNormals()
+  scene.add(new T.Mesh(geometry,new T.MeshStandardMaterial({color,side:T.DoubleSide})))
+ }
  const tiles=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial(),terrain?4500:model.supports.length+1)
  const block=new T.Object3D()
  let n=0
@@ -32,7 +34,10 @@ export function addFreightDeck(scene,model,fit,bypass,terrain=false,boardwalk=sc
   const y=(bypass??model).ground(x,z)
   box(x+.5,(y-5)/2,z+.5,1,y+5,1,fit.floor.has(idx(x,z))?0x996948:y>18?0x888576:0x76975a)
  }
- for(const {x,z,base,rise} of model.supports)box(x,base+rise/2,z,postWidth,rise,postWidth,0x613b24)
+ for(const {x,z,base,rise} of model.supports){
+  const h=rise
+  box(x,base+h/2,z,postWidth,h,postWidth,0x613b24)
+ }
  const {path,supports,pad}=model.footing
  addStairs(scene,{path,supports})
  box(pad.x,pad.y,pad.z,1,.12,1,0xea568b)

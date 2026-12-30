@@ -9,7 +9,7 @@ try{
  const click=async(...labels)=>{
   for(const name of labels)await p.locator('#actions').getByRole('button',{name,exact:true}).click()
  }
- await click('Caldera','Island road trial','Loop via stairs','Stop at Quartz','Hurry')
+ await click('Caldera','Mountain road','Loop via stairs','Stop at Quartz','Hurry')
  const title=async hasText=>p.locator('#title').filter({hasText}).waitFor({timeout:120000})
  await title('Stopped at Quartz vein')
  await click('Pack electrum · 3 left')
@@ -32,7 +32,7 @@ try{
  await click('Carry to Rim')
  await title('Stopped at Caldera rim')
  await checkMap(/Unload electrum/)
- await click('Restore hillside','Island road trial')
+ await click('Back to caldera','Mountain road')
  assert.match(await p.locator('#tip').innerText(),/Carrying electrum/)
  await click('Walk to Rim','Waiting point','Resume')
  await title('Reached Caldera rim')

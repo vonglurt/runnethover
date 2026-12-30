@@ -13,7 +13,7 @@ export function supportedRoad(fit){
  const footing=refugeFooting(refugeWalk(throughWalk(fit.fork.holds[0],fit.peak.holds[0],true,'reverse')),fit)
  const {ground}=footing
  const cover=Math.min(...conduit.filter(p=>fit.floor.has(idx(p.x,p.z))).map(p=>ground(p.x,p.z)-p.y))
- const triangles=[],grid=new Map(),supports=[]
+ const triangles=[],fascia=[],grid=new Map(),supports=[]
  function triangle(a,b,c){
   const u=b[0]-a[0],v=b[2]-a[2],w=c[0]-a[0],r=c[2]-a[2],det=u*r-v*w
   if(Math.abs(det)<1e-10)return
@@ -54,6 +54,12 @@ export function supportedRoad(fit){
    // Widen only the south edge. Keep posts and earthworks outside the rice.
    if(points===fit.road)pair[1][2]+=siding(x,z)
    if(prev){
+    // Timber edging below the walking surface also hides the pier tops.
+    for(const side of [0,1]){
+     const a=prev[side],b=pair[side]
+     const lower=([x,y,z])=>[x,y-.14,z]
+     fascia.push([a,b,lower(a)],[lower(a),b,lower(b)])
+    }
     triangle(prev[0],prev[1],pair[0])
     triangle(pair[0],prev[1],pair[1])
    }
@@ -63,6 +69,9 @@ export function supportedRoad(fit){
    for(const offset of [-.71,.71]){
     const [X,Y,Z]=edge(offset)
     post(X,Z,Y)
+    // The widened passing lane needs its own outer line of piers.
+    const extra=points===fit.road?siding(x,z):0
+    if(offset>0&&extra>.22)post(X,Z+extra,Y)
    }
   }
  }
@@ -79,6 +88,9 @@ export function supportedRoad(fit){
    for(const [X,,Z] of corners)post(X+.2*Math.sign(x-X),Z+.2*Math.sign(z-Z),y)
   }
  }
+ // At overlapping approach triangles the centerline estimate can leave
+ // a small gap. Seat each pier against the finished deck at its own x,z.
+ for(const p of supports)p.rise=surface(p.x,p.z)-p.base
  const wheels=fit.runs.map(({points})=>surveyClimb(points,(_,i,x,z)=>{
   const y=surface(x,z)
   return {on:y!==undefined,y:y??ground(x,z)}
@@ -94,5 +106,5 @@ export function supportedRoad(fit){
   }
   return {from:r.from,to:r.to,step,where}
  })
- return {wheels,cover,triangles,supports,ground,footing,surface,off,cross,access}
+ return {wheels,cover,triangles,fascia,supports,ground,footing,surface,off,cross,access}
 }

@@ -38,11 +38,11 @@ try{
  await click('Farm belt','Wheat','Delivery crew')
  assert.match(await page.locator('#tip').innerText(),/Favorite Beans.*2 XP/)
  await page.locator('#home').click()
- await click('Caldera','Island road trial','Meet downhill cart','Refuge approach')
+ await click('Caldera','Mountain road','Meet downhill cart','Refuge approach')
  await page.locator('#tip').filter({hasText:/Passing below refuge/}).waitFor()
  await page.locator('#tip').filter({hasText:/Gap [34]\./}).waitFor()
  await page.screenshot({path:process.env.CAPTURE?'docs/99-pass.png':undefined})
- await click('Resume','Road overview','Restore hillside')
+ await click('Resume','Road overview','Back to caldera')
  assert.deepEqual(errors,[])
  console.log('South, trainer, handoff, assignment and opposing traffic passed')
 }finally{await browser.close()}

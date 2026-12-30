@@ -1,6 +1,6 @@
 # Resume here
 
-**Next — Supported mountain road (P1).** Check the shared crossings and approaches with opposing carts before integrating road supports. Keep the rim trail, flume and Juniper intake clear. Timer paused.
+**Next — Freight continuity (P1, proposed).** Leave the mountain road during a foundry exchange. Keep both carts moving while the player visits town and verify exactly one receipt per destination after reload. Timer paused.
 
 - [x] Show Nell’s job choices, current skills, rewards and free pantry space. Completed mail with a full pantry after setting supplies aside (103).
 
@@ -133,7 +133,8 @@
 - [x] Exit-based dispatch passed 54 mine approach trials with pauses, reversal and three queued carts.
 
 - [x] Seven proposed sections passed wheel, radius and grade checks in both directions. Preview road is available in Cart survey.
-- [ ] P1 · Integrate the supported road after resolving shared path crossings. Preserve rice irrigation and the rim trail.
+- [x] Install the supported road and connect regular Trails to the deck and Quartz boardwalk. Verified opposing carts, refuge lock, 291 piers and flume clearance (113).
+- [ ] P1 · Continue active foundry exchanges outside the mountain view. Hold crossing traffic safely when a regular trail walker approaches (113).
 
 - [x] Surveyed the climb in both directions. Sections 2, 4, 6 and 7 failed the provisional cart checks.
 

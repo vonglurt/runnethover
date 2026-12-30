@@ -9,7 +9,7 @@ try{
  const click=async(...labels)=>{
   for(const name of labels)await p.locator('#actions').getByRole('button',{name,exact:true}).click()
  }
- await click('Caldera','Island road trial')
+ await click('Caldera','Mountain road')
  assert.match(await p.locator('#tip').innerText(),/Freight paused .*Rice channel cover 5.10/)
  if(process.env.ISLAND){
   await p.waitForTimeout(600)
@@ -46,9 +46,9 @@ try{
  assert.match(await p.locator('#tip').innerText(),/83.4 left · 92.8 walked/)
  await click('Turn around','Resume','Pause','Road overview','High pass to Quartz','Pause')
  assert.match(await p.locator('#title').innerText(),/To Quartz vein/)
- await click('Road overview','Walk to Rim','Pause','Restore hillside')
+ await click('Road overview','Walk to Rim','Pause','Back to caldera')
  assert.match(await p.locator('#tip').innerText(),/Rice channel/)
- await click('Island road trial','Restore hillside')
+ await click('Mountain road','Back to caldera')
  assert.deepEqual(errors,[])
  console.log('Island road, return walk and repeated restoration passed')
 }finally{await browser.close()}
