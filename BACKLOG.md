@@ -1,6 +1,6 @@
 # Resume here
 
-**Next — Southern spring (P2).** Connect seasonal runoff and measure dry-season flow at the mouth. Timer paused.
+**Next — Autosave conflicts (P2).** Open two tabs, check that stale progress cannot overwrite a newer save and verify recovery after reload. Timer paused.
 
 - [x] Show Nell’s job choices, current skills, rewards and free pantry space. Completed mail with a full pantry after setting supplies aside (103).
 
@@ -10,7 +10,7 @@
 - [x] Dispatch loaded carts simultaneously in both directions with a shared refuge hold and a passing lane above the rice terraces (100).
 - [x] Give Fern repeatable supply and mail jobs, saved Packing and Homing XP and cargo-specific speed bonuses (100).
 - [x] Meet a downhill cart at the refuge, preserve individual resident skills and add the Pine ranch shore lesson on the expanded coast (99).
-- [ ] P2 · Connect the southern spring to seasonal runoff. Check dry-season flow at the mouth.
+- [x] Route farm overflow through the southern spring and delta. Flow at the mouth declined to 0.119/s before the next storm (105).
 
 - [x] Lead one loaded cart from High pass to the Rim with a guided walker continuing to Quartz. Checked two speeds, a refuge pause and both arrivals (98).
 - [x] Give crop crews skill ranks, emoji reactions and matching hats for accepted deliveries. Verify full-depot behavior and saved ranks (98).

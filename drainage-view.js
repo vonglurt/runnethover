@@ -1,3 +1,4 @@
+import {rates} from './spring.js'
 import {catchments,pulse,tankCapacity,toggleTank,season,advanceSeason,rainStatus,raining} from './drainage.js'
 
 export function drainageView(land,{group,box,mesh}){
@@ -90,5 +91,5 @@ export function drainageView(land,{group,box,mesh}){
   weather=data.weather
   basins.forEach((b,i)=>Object.assign(b,data.basins[i]))
  }
- return {snapshot,restore,tick,reset,panel,toggle,storage,advance:()=>advanceSeason(weather,basins),get status(){return rainStatus(weather)},get tank(){return basins[0].tank}}
+ return {snapshot,restore,tick,reset,panel,toggle,storage,advance:()=>advanceSeason(weather,basins),get flow(){return {...rates(basins[0].tank.spring),paused:!weather.running&&weather.ticks>0}},get status(){return rainStatus(weather)},get tank(){return basins[0].tank}}
 }

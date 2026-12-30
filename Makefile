@@ -45,6 +45,7 @@ test:
 	node crater.test.mjs
 	node irrigation.test.mjs
 	node drainage.test.mjs
+	node spring.test.mjs
 	node season.test.mjs
 run: build
 	@target/debug/runnethover $(MODE)

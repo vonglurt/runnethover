@@ -213,11 +213,27 @@ for(let i=0;i<48;i++){
  const [x,z]=rim(1.05+rnd()*.11,rnd()*pi*2)
  mesh(fixed,'gem',0x647c78,x,-1.09,z,1+rnd(),rnd()*1.7,1+rnd())
 }
-// A mountain spring feeds the western shallows.
-for(let i=0;i<19;i++){
- const x=-20+sin(i*.42)*1.3,z=1+i*.68
- disc(fixed,0x64cfc3,x,.035,z,3+i*.08,2.8)
- disc(fixed,0x3fabbf,x,.06,z,2.3+i*.08,2)
+// A narrow pool remains between storms. The last ledges descend to the fork.
+const creek=[],creekRipples=[]
+let creekPhase=0
+for(let i=0;i<23;i++){
+ const x=-20+sin(i*.42)*1.3,z=1+i*.68,y=height(x,z)
+ disc(fixed,0xbca979,x,y+.02,z,3+i*.08,2.8,.02)
+ creek.push(disc(land,0x64cfc3,x,y+.045,z,3+i*.08,2.5),disc(land,0x3fabbf,x,y+.07,z,2.3+i*.08,2))
+ if(i%3===0)creekRipples.push(box(land,0xd6fffa,x,.1,z,.46,.024,.1))
+ if(i&&y<creek.at(-3).position.y-.08)
+  box(land,0x64cfc3,x,y+.27,z-.36,1.65,.56,.65)
+}
+function springView(dt,{source,paused}){
+ const wet=Math.min(1,Math.sqrt(source/.5))
+ creek.forEach((m,i)=>m.scale.x=((i%2?2.3:3)+Math.floor(i/2)*.08)*(.53+.47*wet))
+ if(!paused)creekPhase=(creekPhase+dt*.19*wet)%1
+ creekRipples.forEach((m,i)=>{
+  const u=22*((creekPhase+i/creekRipples.length)%1)
+  m.visible=wet>.02
+  m.scale.x=.54*wet
+  m.position.set(-20+sin(u*.42)*1.3+.35*sin(i*3.7),creek[2*Math.floor(u)].position.y+.07,1+u*.68)
+ })
 }
 for(let i=-4;i<=4;i++)box(fixed,wood,-19+i*.72,.31,4,.65,.22,1.8)
 const fruit=[],lamps=[],fish=[]
@@ -1643,7 +1659,7 @@ function refresh(){
  if(inventoryArea!==area)inventoryArea=-1
  const showingStock=inventoryArea!==-1
  const tracking=showingStock&&area===38&&escort?.order
- const key=[inventoryArea,tracking?cartReport.upPercent:null,tracking?cartReport.downPercent:null,tracking?Math.floor(industry.orders.elapsed):null,inStall&&time<feedUntil,area===38&&cartReport?.locked,lines[1].bay,...lines.map(r=>[r.active,r.inside,!!r.waiting,r.load,r.stock,r.delivered,r.distance===0,r.distance===r.length]),ledger,area,industry.cargo,industry.lifting,lines[1].irrigated,drainage.tank.water,drainage.tank.capacity,area===35||area===36?drainage.status:null,climate.state.mode,area===8?waterline.toFixed(2):null,area===8||area===32?Math.floor(climate.pool.ditch):null,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
+ const key=[inventoryArea,tracking?cartReport.upPercent:null,tracking?cartReport.downPercent:null,tracking?Math.floor(industry.orders.elapsed):null,inStall&&time<feedUntil,area===38&&cartReport?.locked,lines[1].bay,...lines.map(r=>[r.active,r.inside,!!r.waiting,r.load,r.stock,r.delivered,r.distance===0,r.distance===r.length]),ledger,area,industry.cargo,industry.lifting,lines[1].irrigated,drainage.tank.water,drainage.tank.capacity,area===5||area===35||area===36?drainage.status:null,climate.state.mode,area===8?waterline.toFixed(2):null,area===8||area===32?Math.floor(climate.pool.ditch):null,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
  if(prev===key)return
  board.refresh()
  prev=key
@@ -2118,6 +2134,7 @@ function refresh(){
   break
  }
  case 35:
+  go(5)
   tip=drainage.panel((label,fn)=>button(label,()=>{fn();prev=''}),divideView,cisternView)
   break
  case 34:
@@ -2350,8 +2367,13 @@ function refresh(){
  case 4:
  tip=count+' of 8 fish. One pear raises one fish. Harvest two for two meals, leaving at least two to breed.'
  button('Feed 1 pear',()=>act(3),!basket||count>=8);button('Harvest pair',()=>act(4),count<4||meals>10);go(1);go(3);break
- case 5:tip='The spring flows beneath the timber bridge, west of Billy’s pasture.';go(2);go(1);break
- case 6:tip='The original village, pasture and fish pond. Select a destination to explore.';go(3);go(1);go(4);go(2);break
+ case 5:
+ drainage.toggle(button)
+ button('River mouth',()=>{dest.set(-90,0,62);goalZoom=.85})
+ button('Spring bridge',()=>focus(5))
+ button('Cistern',cisternView)
+ go(6);break
+ case 6:go(5);tip='The original village, pasture and fish pond. Select a destination to explore.';go(3);go(1);go(4);go(2);break
  case 7:tip='Five neighborhoods rise from the eastern shore to the courthouse ridge.';go(19);go(14);go(9);break
  case 23:
  tip=editMsg
@@ -2646,10 +2668,16 @@ renderer.setAnimationLoop(()=>{
  }
  if(area===26)horseTick(horse,dt)
  drainage.tick(area===35,time)
- climate.tick(dt)
+ const flow=drainage.flow
+ springView(dt,flow)
+ climate.tick(dt,flow)
  industry.tick(dt)
  if($('atlas').open)updateDepth()
  animateTown(time);if(follow>=0)dest.copy(carts[follow].position);frame(dt);refresh()
+ if(area===5){
+  const label=drainage.status+' · Spring '+flow.source.toFixed(3)+'/s · At mouth '+flow.mouth.toFixed(3)+'/s · From cistern overflow'
+  if($('tip').textContent!==label)$('tip').textContent=label
+ }
  if(area===33){
   const b=climate.state.basins[basin]
   const tip=b?(b.r.side?'South':'North')+'bound · Rain '+b.rain.toFixed(2)+'/s · Stored '+b.storage.toFixed(1)+' · Outflow '+b.out.toFixed(2)+'/s':

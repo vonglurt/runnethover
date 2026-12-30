@@ -7069,3 +7069,71 @@ The player can trace a trade through reload and both arrivals. Next, measure sou
 [2] [Model checks](../inventory.test.mjs)
 
 [3] [Browser scenario](../inventory.browser.mjs)
+
+# 105 · Does the southern spring sustain flow between storms?
+
+Runneth Over · 2026-12-30 · Baseline 60bb9fd
+
+*Development record written by AI from model traces and Chrome. Paul requested seasonal runoff and more natural dry-season flow.*
+
+**Abstract—** Farm overflow now feeds a spring and then the delta. In a one-minute trial, flow at the mouth peaked 12.6 seconds after the second storm and declined to 0.119 units/s before the next rain. The rates represent the spring contribution only.
+
+**Index Terms—** seasonal runoff, groundwater, delta, irrigation
+
+## I. Objective
+
+Keep the cistern available to beans and account for excess water through the last dry tick. Check that the downstream peak follows recharge.
+
+## II. Equipment and materials
+
+| Equipment | Use | Setting |
+|---|---|---|
+| Node | Water balance | 60 Hz, six-unit tank, no withdrawals |
+| Chrome and playwright-core | Controls and display | Local Pages build, 1280 × 800 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Inspect the fixed disks in game.js and shared current animation in mountain-view.js at 60bb9fd. Farm overflow accumulated without a downstream outlet.
+
+### B. Change one condition
+
+2. Send new overflow through two stores with 28 and 7 game-second drainage times [1]. Vary the creek width and current speed with flow. Preserve previous saves by counting historical overflow as already discharged.
+
+### C. Verify
+
+3. Run `for f in spring drainage season island-save; do node "$f.test.mjs" || exit 1; done`. Track 3,600 ticks with storms at 0 and 15 seconds [2]. Check manual recharge, pause, linked storage and old and new saves.
+4. Run `make pages`, serve via `node_modules/.bin/vite --host 127.0.0.1 --port 4173` and run `GAME_URL=http://127.0.0.1:4173/pages/ CAPTURE=1 node spring.browser.mjs`. Visit the spring, start the season, switch to the mouth, pause and resume [3].
+
+## IV. Results
+
+**TABLE I. First cycle, spring contribution in game units/s**
+
+| Elapsed seconds | Spring | Mouth |
+|---|---:|---:|
+| 15.02 | 0.449 | 0.023 |
+| 30 | 0.263 | 0.283 |
+| 60 | 0.090 | 0.119 |
+
+The mouth peaked at 0.286 on tick 1,655. Groundwater, channel storage and cumulative discharge matched overflow within 0.000000001 unit at each tick. The tank held six units and overflow totaled 13. Chrome confirmed pause and resume.
+
+![Spring bridge and live dry-season readings](105-spring.png)
+
+*Fig. 1.* Water passes under the bridge with 39 seconds until rain. The mouth still receives less than the source releases.
+
+## V. Discussion and limitations
+
+The delay comes from two simulated stores. The travel times are gameplay choices. The delta includes an independent mountain current. Its banks stay fixed while current marks slow and fade. The spring itself narrows. Historical saves lack timing for past overflow.
+
+## VI. Conclusion and next experiment
+
+The spring sustains declining discharge through the first dry interval without consuming stored irrigation water. Next check autosave conflicts across two tabs.
+
+## References
+
+[1] [Spring model](../spring.js)
+
+[2] [Seasonal measurements](../spring.test.mjs)
+
+[3] [Browser scenario](../spring.browser.mjs)

@@ -44,7 +44,7 @@ export function mountainWeather(land){
  }
  syncLake()
  const currents=markers(landscape.flows.length*28,0xd5ffff,.66)
- let drift=0
+ const drift=landscape.flows.map(()=>0)
  const lake=markers(44,0xc0ffff,.56)
  const systems=state.basins.map(({r,clouds})=>{
   const mist=new T.SpriteMaterial({map:texture,transparent:true,depthWrite:false})
@@ -59,19 +59,23 @@ export function mountainWeather(land){
   const water=markers(Math.abs(r.head-r.end),0x46cadd,.76)
   return {mist,banks,rain,flow,water,phase:0}
  })
- function tick(dt){
+ function tick(dt,spring){
   weatherStep(state,dt)
   refill(pool,humidity(state),dt)
   syncLake()
   const t=state.time
-  drift=(drift+dt*(.025+.032*Math.min(2,state.basins[0].out)))%1
   landscape.flows.forEach((points,k)=>{
+   // Beacon Falls, village, paired farm branches, then the two sea outlets.
+   const upstream=state.basins[0].out
+   const rate=k<2?upstream:k===2?upstream*.6:(upstream*.6+(k<5?spring.source:spring.mouth))*.5
+   const strength=Math.min(1,Math.sqrt(rate/.42))
+   drift[k]=(drift[k]+dt*.055*strength)%1
    for(let n=0;n<28;n++){
-    const [u,z]=points[Math.floor(((drift+n/28)%1)*points.length)]
+    const [u,z]=points[Math.floor(((drift[k]+n/28)%1)*points.length)]
     const x=u+.7*Math.sin(n*17)
     const c=reserve[idx(x,z)]
     const visible=c===0x289eaf||c===0x46beba
-    put(currents,k*28+n,x,height(x,z)+.04,z,visible?.52:0,.035,.12)
+    put(currents,k*28+n,x,height(x,z)+.04,z,visible?.52*strength:0,.035,.12)
    }
   })
   currents.instanceMatrix.needsUpdate=true
@@ -93,7 +97,7 @@ export function mountainWeather(land){
     const p=clouds[(i*17)%clouds.length],a=(t*1.7+i*.618)%1
     put(rain,i,p.x+Math.sin(i)*2,p.y+10-a*10,p.z+2-3*a,.074,.91,.074)
    }
-   sys.phase=(sys.phase+dt*(.018+out*.05))%1
+   sys.phase=(sys.phase+dt*(.018*Math.min(1,out*5)+out*.05))%1
    const rise=Math.min(.48,storage*.06)
    for(let i=0;i<water.count;i++){
     const z=r.head+(i+.5)*Math.sign(r.end-r.head),p=channel(r,z)
@@ -104,7 +108,7 @@ export function mountainWeather(land){
    for(let i=0;i<flow.count;i++){
     const z=r.head+(r.end-r.head)*((i/flow.count+sys.phase)%1)
     const p=channel(r,z)
-    put(flow,i,p.x+.5*Math.sin(i),height(p.x,z)+rise+.1,z,.25,.065,.45+out*.4)
+    put(flow,i,p.x+.5*Math.sin(i),height(p.x,z)+rise+.1,z,.25*Math.min(1,out*5),.065,.45+out*.4)
    }
    for(const m of [rain,flow,water])m.instanceMatrix.needsUpdate=true
   })
@@ -117,5 +121,5 @@ export function mountainWeather(land){
   state.basins.forEach((b,i)=>Object.assign(b,data.basins[i]))
   syncLake()
  }
- return {snapshot,restore,tick,get pool(){return pool},get state(){return state},reset(){drift=0;pool=crater();syncLake();state=watershed(height);systems.forEach(s=>s.phase=0)}}
+ return {snapshot,restore,tick,get pool(){return pool},get state(){return state},reset(){drift.fill(0);pool=crater();syncLake();state=watershed(height);systems.forEach(s=>s.phase=0)}}
 }

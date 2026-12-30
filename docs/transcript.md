@@ -689,3 +689,9 @@ See the [lab report](lab.md) for the results and design proposals.
 Paul (text) — “push it. and continue with the next backlog item. lets get the village inventory and shipment tracking working. show how much ore is left and what the carts are carrying.. continue. love it.”
 
 Assistant (public updates, paraphrased in order) — I’ll push Nell’s board and distinguish underground ore from loads. GitHub confirmed 76ed9e5. I’ll make Inventory & carts available during freight and keep prior Pages notes separate. The panel reads the existing records. I’ll check between arrivals. Model checks passed and Chrome is testing reload. Chrome showed tin delivered while electrum was still traveling, then both wagons emptied.
+
+## 2026-12-30 · Southern spring (105)
+
+Paul (text) — “push it. and continue with the next backlog item. lets get the southern spring connected to seasonal runoff and make the rivers flow more naturally in the dry season..”
+
+Assistant (public updates, paraphrased in sequence) — I’ll check the backlog, push inventory and trace the spring. GitHub confirmed 60bb9fd. The static spring and delta currents need a connection to farm overflow while retaining irrigation water. Autosave conflicts are next. Groundwater and channel storage now delay the runoff. I’ll test the dry interval and older saves. The peak came 12.6 seconds after the second storm. Flow declined to 0.119/s and the model accounted for all 13 overflow units.

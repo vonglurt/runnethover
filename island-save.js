@@ -1,3 +1,4 @@
+import {spring} from './spring.js'
 import {orderBook} from './foundry-orders.js'
 import {ranchJobs} from './ranch-jobs.js'
 import {profiles} from './delivery-skills.js'
@@ -45,6 +46,10 @@ export function islandStore(storage,model,checkWorld){
    state.lesson=0
   }
   if(model.industry?.orders&&state?.industry&&!Object.hasOwn(state.industry,'orders'))state.industry.orders=orderBook()
+  const tank=state?.drainage?.basins?.[0]?.tank
+  // Historical overflow has already left the island.
+  if(model.drainage?.basins?.[0]?.tank?.spring&&tank&&!Object.hasOwn(tank,'spring'))
+   tank.spring={...spring(),sea:tank.overflow}
   if(model.jobs&&state&&!Object.hasOwn(state,'jobs'))state.jobs=ranchJobs(state.lesson)
   if(format!==version||!number(date)||!matches(state,model)||
     !integer(state.ledger,0,0xfffff)||state.pearBasket.length!==(state.ledger>>4&15)||

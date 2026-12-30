@@ -1,3 +1,4 @@
+import {spring,drain} from './spring.js'
 import {height} from './terrain.js'
 import {crest} from './divide.js'
 
@@ -45,7 +46,7 @@ export function catchments(){
  return [-1,1].map(side=>{
   const x=top+side*6,path=trace(x,z)
   const rise=height(x,z)-height(x+side*8,z)
-  return {side,path,rise,tank:side<0?{capacity:tankCapacity,water:0,used:0,overflow:0}:null,soil:0,held:0,spill:0,input:0,last:0}
+  return {side,path,rise,tank:side<0?{capacity:tankCapacity,water:0,used:0,overflow:0,spring:spring()}:null,soil:0,held:0,spill:0,input:0,last:0}
  })
 }
 export function pulse(basins,wind=0){
@@ -69,6 +70,7 @@ export function pulse(basins,wind=0){
    const captured=Math.min(excess,b.tank.capacity-b.tank.water)
    b.tank.water+=captured
    b.tank.overflow+=excess-captured
+   b.tank.spring.ground+=excess-captured
   }
  }
 }
@@ -80,12 +82,16 @@ export function season(){
 }
 const cycle=60*60,secondStorm=15*60
 export function advanceSeason(s,basins){
- if(!s.running)return
+ if(!s.running){
+  if(!s.ticks)drain(basins[0].tank.spring,1/60)
+  return
+ }
  const phase=s.ticks%cycle
  if(phase===0||phase===secondStorm){
   pulse(basins,-1)
   s.storms++
  }
+ drain(basins[0].tank.spring,1/60)
  s.ticks++
 }
 export function raining(s){
