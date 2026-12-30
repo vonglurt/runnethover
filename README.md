@@ -2,7 +2,9 @@
 
 ## Play Caldera Keep
 
-The island autosaves every 30 seconds and when you leave. Reopen the same address in the same browser profile to resume from the overview. Time stands still while the game is closed. Active rides, races and trials end on restore.
+The island autosaves every 30 seconds and requests a save when you leave. A sudden shutdown can interrupt a pending write. Reopen the same address in the same browser profile to resume from the overview. Time stands still while the game is closed. Active rides, races and trials end on restore.
+
+When another tab saves, **Save !** marks the older tab. Choose **Load latest island → Confirm load** to discard local changes and catch up, or save a checkpoint first to keep them. **Resume saving here → Replace autosave** deliberately replaces the other tab’s progress. New changes invalidate that confirmation. Tabs sharing a browser profile and origin use Web Locks to serialize writes where available. Older browsers check for changes before writing but cannot exclude simultaneous writes.
 
 Before experimenting, use **Save → Save checkpoint**. **Reset** replaces the autosave with a fresh island and keeps your checkpoint. Choose **Save → Restore → Confirm restore** to return to it. Both saves live in browser storage. Clearing site data removes them. Local play and GitHub Pages have separate saves.
 

@@ -695,3 +695,9 @@ Assistant (public updates, paraphrased in order) — I’ll push Nell’s board 
 Paul (text) — “push it. and continue with the next backlog item. lets get the southern spring connected to seasonal runoff and make the rivers flow more naturally in the dry season..”
 
 Assistant (public updates, paraphrased in sequence) — I’ll check the backlog, push inventory and trace the spring. GitHub confirmed 60bb9fd. The static spring and delta currents need a connection to farm overflow while retaining irrigation water. Autosave conflicts are next. Groundwater and channel storage now delay the runoff. I’ll test the dry interval and older saves. The peak came 12.6 seconds after the second storm. Flow declined to 0.119/s and the model accounted for all 13 overflow units.
+
+## 2026-12-30 · Conflicting island saves (106)
+
+Paul (text) — “push it. and continue with the next backlog item. lets get the island saves protected from conflicting changes across multiple browser tabs..”
+
+Assistant (public updates, paraphrased in order) — I’ll push the rivers and test two tabs. GitHub confirmed d2bf130. The old check allowed overlapping writes. I’ll serialize them, warn the stale tab and offer the latest island. The original checkpoint scenario passed. The new test queues two writers. The stale tab preserved its own checkpoint, a newer save cancelled replacement confirmation, and both recovery paths passed.

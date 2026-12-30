@@ -1,6 +1,6 @@
 # Resume here
 
-**Next — Autosave conflicts (P2).** Open two tabs, check that stale progress cannot overwrite a newer save and verify recovery after reload. Timer paused.
+**Next — Pages freshness (P2).** Compare committed assets against a clean build before deployment. Timer paused.
 
 - [x] Show Nell’s job choices, current skills, rewards and free pantry space. Completed mail with a full pantry after setting supplies aside (103).
 
@@ -19,7 +19,8 @@
 - [x] Share the flume geometry with the renderer and check driver, cargo and walker clearance. All 18 loaded runs clear the revised span (97).
 
 - [x] Resume island state and restore a manual checkpoint after Reset. Verified sculpt Undo, food and Fern in Chrome (96).
-- [ ] P2 · Open two tabs and verify a stale autosave cannot overwrite newer progress. Confirm recovery after reloading.
+- [x] Protect simultaneous island saves, load the latest island and recover after a stale tab reload (106).
+- [ ] P2 · Check abrupt tab closure with a queued autosave and compare browsers without Web Locks.
 - [x] Separate all 160 street residents with independent turning limits and two lanes. Verified all 12,720 pairs (95).
 - [x] Grade the five neighborhood loops with short steps and level doorway and well approaches. Checked both walking lanes and street centers (95).
 - [x] Plant residents' feet on the rendered paving. Verified one cycle across five neighborhoods, including turns and landings (94).

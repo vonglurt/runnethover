@@ -62,9 +62,9 @@ export function islandStore(storage,model,checkWorld){
   const raw=JSON.stringify({format:version,date:Date.now(),state})
   const saved=decode(raw)
   storage.setItem(slots[slot],raw)
-  return saved
+  return {...saved,raw}
  }
- return {read,write}
+ return {read,write,decode}
 }
 
 export function saveControls(capture,apply,checkWorld){
@@ -77,24 +77,40 @@ export function saveControls(capture,apply,checkWorld){
   el('saveMenu').title=message
   status.textContent=message
  }
- function autosave(){
+ const latest=el('latestIsland'),resume=el('resumeHere')
+ const changed='Another tab saved this island. Autosave paused. Load the latest island or keep this tab’s progress in a checkpoint.'
+ // Compare and commit inside the same lock, including manual replacements.
+ // Older browsers keep the original synchronous revision check.
+ function exclusive(action){
+  if(!navigator.locks)return action()
+  return navigator.locks.request(slots.resume,action).catch(()=>warn('Could not lock island storage. Try again.'))
+ }
+ function stale(){
+  conflict=true
+  details()
+  latest.hidden=false
+  resume.hidden=false
+  resume.textContent='Resume saving here'
+  warn(changed)
+ }
+ function commit(){
   if(!store||conflict)return
   try{
-   if(localStorage.getItem(slots.resume)!==expected){
-    conflict=true
-    warn('Another tab saved this island. Reload to resume it, or save a checkpoint here.')
-    return
-   }
-   store.write('resume',capture())
-   expected=localStorage.getItem(slots.resume)
+   if(localStorage.getItem(slots.resume)!==expected){stale();return}
+   expected=store.write('resume',capture()).raw
    last=performance.now()
    el('saveMenu').textContent='Save'
    el('saveMenu').title='Save or restore this island'
    return true
   }catch{warn('Autosave failed. Check browser storage. Your last save is unchanged.')}
  }
+ function autosave(){
+  if(store&&!conflict)return exclusive(commit)
+ }
  function details(){
   pending=''
+  latest.textContent='Load latest island'
+  resume.textContent='Resume saving here'
   save.textContent='Save checkpoint'
   load.textContent='Restore'
   load.disabled=true
@@ -111,13 +127,48 @@ export function saveControls(capture,apply,checkWorld){
  try{
   store=islandStore(localStorage,model,checkWorld)
   expected=localStorage.getItem(slots.resume)
-  const previous=store.read('resume')
+  const previous=store.decode(expected)
   if(previous)apply(previous.state)
  }catch{
   conflict=true
   warn('Could not resume. Automatic saving is paused to protect your data.')
  }
+ function checkChanges(){
+  if(!store)return
+  try{
+   if(localStorage.getItem(slots.resume)!==expected)stale()
+  }catch{warn('Could not check island storage.')}
+ }
+ window.addEventListener('storage',event=>{
+  if(event.key===slots.resume||event.key===null)checkChanges()
+  if(dialog.open&&(event.key===slots.checkpoint||event.key===null)){
+   details()
+   status.textContent='The checkpoint changed in another tab. Check it before continuing.'
+  }
+ })
+ window.addEventListener('pageshow',checkChanges)
+ latest.onclick=()=>exclusive(()=>{
+  try{
+   const raw=localStorage.getItem(slots.resume)
+   const saved=store.decode(raw)
+   if(!saved){warn('No autosave available. Save a checkpoint to keep this island.');return}
+   if(pending!=='latest:'+raw){
+    details();pending='latest:'+raw
+    latest.textContent='Confirm load'
+    status.textContent='Loading the latest island discards unsaved changes here and ends active rides.'
+    return
+   }
+   apply(saved.state)
+   expected=raw;conflict=false;last=performance.now()
+   latest.hidden=resume.hidden=true
+   el('saveMenu').textContent='Save'
+   el('saveMenu').title='Save or restore this island'
+   dialog.close()
+  }catch{warn('Could not load the latest island. Autosave remains paused.')}
+ })
  el('saveMenu').onclick=()=>{
+  if(!conflict)checkChanges()
+  latest.hidden=!store||!conflict
   details()
   if(!store)save.disabled=true
   el('resumeHere').hidden=!store||!conflict
@@ -125,7 +176,7 @@ export function saveControls(capture,apply,checkWorld){
   if(!conflict&&el('saveMenu').textContent==='Save')status.textContent='Autosaves here every 30 seconds and when you leave.'
   dialog.showModal()
  }
- el('resumeHere').onclick=()=>{
+ resume.onclick=()=>exclusive(()=>{
   try{
    const raw=localStorage.getItem(slots.resume)
    if(pending!=='resume:'+raw){
@@ -135,14 +186,15 @@ export function saveControls(capture,apply,checkWorld){
     return
    }
    expected=raw;conflict=false
-   if(autosave()){
+   if(commit()){
+    latest.hidden=true
     el('resumeHere').hidden=true
     status.textContent='Automatic saving resumed in this tab.'
     details()
-   }
+   }else conflict=true
   }catch{warn('Automatic saving unavailable. Check your browser storage settings.')}
- }
- save.onclick=()=>{
+ })
+ save.onclick=()=>exclusive(()=>{
   try{
    const current=localStorage.getItem(slots.checkpoint)
    if(current&&pending!==current){
@@ -153,13 +205,13 @@ export function saveControls(capture,apply,checkWorld){
    }
    store.write('checkpoint',capture())
    details()
-   status.textContent=autosave()?'Checkpoint saved on this device.':'Checkpoint saved. Automatic saving is unavailable.'
+   status.textContent=commit()?'Checkpoint saved on this device.':'Checkpoint saved. Autosave remains paused.'
   }catch{warn('Save failed. Check available storage. Your previous checkpoint is unchanged.')}
- }
- load.onclick=()=>{
+ })
+ load.onclick=()=>exclusive(()=>{
   try{
    const raw=localStorage.getItem(slots.checkpoint)
-   const saved=store.read('checkpoint')
+   const saved=store.decode(raw)
    if(!saved){details();return}
    if(pending!=='restore:'+raw){
     pending='restore:'+raw;load.textContent='Confirm restore';save.textContent='Save checkpoint'
@@ -168,9 +220,9 @@ export function saveControls(capture,apply,checkWorld){
    }
    apply(saved.state)
    dialog.close()
-   autosave()
+   commit()
   }catch{warn('Could not restore this checkpoint.')}
- }
+ })
  window.addEventListener('pagehide',autosave)
  document.addEventListener('visibilitychange',()=>{if(document.hidden)autosave()})
  return {autosave,tick(now){if(now-last>=30000){last=now;autosave()}}}

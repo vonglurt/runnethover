@@ -7137,3 +7137,73 @@ The spring sustains declining discharge through the first dry interval without c
 [2] [Seasonal measurements](../spring.test.mjs)
 
 [3] [Browser scenario](../spring.browser.mjs)
+
+# 106 · Can two tabs overwrite the same island?
+
+Runneth Over · 2026-12-30 · Baseline d2bf130
+
+*AI development record from code inspection and local Chrome runs. Paul requested protection from conflicting tab saves.*
+
+**Abstract—** Two game tabs queued saves from the same starting point. The first save survived. The second tab could save a checkpoint, load newer progress and resume saving. Chrome provided Web Locks for this test.
+
+**Index Terms—** autosave, concurrency, recovery, Web Locks
+
+## I. Objective
+
+Keep a stale tab from silently replacing a newer island. Allow recovery and cancel outdated replacement confirmations.
+
+## II. Equipment and materials
+
+| Equipment | Use | Setting |
+|---|---|---|
+| Node and Vite | Storage tests and release build | Local Pages assets |
+| Chrome via playwright-core | Two game tabs | One disposable context, 960 × 640 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Inspect d2bf130 in island-save.js. The revision check and write were separate operations. A post-write read could also adopt another tab’s revision. This identified a possible race by inspection.
+
+### B. Change one condition
+
+2. Serialize save operations under one origin lock [1]. Compare the actual serialized revision inside it. Listen for storage changes and bind recovery confirmations to the reviewed revision.
+
+### C. Verify
+
+3. Run `node island-save.test.mjs`, `make pages` and serve with `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Set `export GAME_URL=http://127.0.0.1:4173/pages/`. Run `node island-save.browser.mjs` [2].
+4. Run `CAPTURE=1 node tab-save.browser.mjs` [3]. Hold the lock, queue two synthetic pagehide events and release it. Save a checkpoint from the stale tab. Start replacing the autosave, change the first tab again, then load the latest island. Reset the second tab and reload the first.
+5. The first concurrent run stalled. A smaller viewport with progress logs completed. The cause of the stall was undetermined. The earlier process was stopped.
+
+## IV. Results
+
+**TABLE I. Shared browser profile**
+
+| Action | Observed outcome |
+|---|---|
+| Queue one pear then zero | Autosave retained one pear |
+| Checkpoint in stale tab | Serialized autosave unchanged |
+| First tab saves two pears | Replacement confirmation cancelled |
+| Load latest in second tab | Two pears visible |
+| Second tab resets, first reloads | Zero pears, saving available |
+| Original regression scenario | Terrain undo, reset, restore and saddle passed |
+
+![Conflict warning in the older orchard tab](106-tabs.png)
+
+*Fig. 1.* The stale orchard tab offers a checkpoint or the latest island before replacing progress.
+
+## V. Discussion and limitations
+
+A checkpoint keeps a separate copy. There is no automatic merge. Browsers without Web Locks retain the revision check but lack mutual exclusion. Synthetic lifecycle events exercise the queued handlers while the tab stays alive. Abrupt closure may interrupt a pending write.
+
+## VI. Conclusion and next experiment
+
+The queued writers preserved the newer revision and both recovery paths worked. Next compare the committed Pages assets against a clean build. Record any differing paths before release.
+
+## References
+
+[1] [Save controls](../island-save.js)
+
+[2] [Checkpoint regression](../island-save.browser.mjs)
+
+[3] [Two-tab scenario](../tab-save.browser.mjs)
