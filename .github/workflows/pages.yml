@@ -14,7 +14,21 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '26.15.1'
+      - run: rustup toolchain install 1.93.1 --profile minimal --target wasm32-unknown-unknown
+      - run: make check-pages
+        env:
+          WASM_TOOLCHAIN: '1.93.1'
   deploy:
+    needs: verify
     runs-on: ubuntu-latest
     environment:
       name: github-pages

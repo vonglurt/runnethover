@@ -1,138 +1,249 @@
-# Runneth Over · Festival of First Light
+# Resume here
 
-## Play Caldera Keep
+**Next — Wind pass (P2).** Ease the east bank beside the village river and measure the approach height changes. Timer paused.
 
-The island autosaves every 30 seconds and requests a save when you leave. A sudden shutdown can interrupt a pending write. Reopen the same address in the same browser profile to resume from the overview. Time stands still while the game is closed. Active rides, races and trials end on restore.
+- [x] Show Nell’s job choices, current skills, rewards and free pantry space. Completed mail with a full pantry after setting supplies aside (103).
 
-When another tab saves, **Save !** marks the older tab. Choose **Load latest island → Confirm load** to discard local changes and catch up, or save a checkpoint first to keep them. **Resume saving here → Replace autosave** deliberately replaces the other tab’s progress. New changes invalidate that confirmation. Tabs sharing a browser profile and origin use Web Locks to serialize writes where available. Older browsers check for changes before writing but cannot exclude simultaneous writes.
+- [x] Dispatch an electrum shipment from the Rim and return tin from High pass. Verify separate receipts, mid-trip saves, bronze casting and all three sluice repairs (101).
+- [x] Track ore, mountain shipments and farm loads from Village totals. Verified separate arrivals after reload (104).
 
-Before experimenting, use **Save → Save checkpoint**. **Reset** replaces the autosave with a fresh island and keeps your checkpoint. Choose **Save → Restore → Confirm restore** to return to it. Both saves live in browser storage. Clearing site data removes them. Local play and GitHub Pages have separate saves.
+- [x] Dispatch loaded carts simultaneously in both directions with a shared refuge hold and a passing lane above the rice terraces (100).
+- [x] Give Fern repeatable supply and mail jobs, saved Packing and Homing XP and cargo-specific speed bonuses (100).
+- [x] Meet a downhill cart at the refuge, preserve individual resident skills and add the Pine ranch shore lesson on the expanded coast (99).
+- [x] Route farm overflow through the southern spring and delta. Flow at the mouth declined to 0.119/s before the next storm (105).
 
-Press **H** or use the eye button to hide and restore the interface. **Escape** restores hidden controls without changing the view. **F3** toggles performance readings. On narrow screens, zoom in to separate nearby map labels.
+- [x] Lead one loaded cart from High pass to the Rim with a guided walker continuing to Quartz. Checked two speeds, a refuge pause and both arrivals (98).
+- [x] Give crop crews skill ranks, emoji reactions and matching hats for accepted deliveries. Verify full-depot behavior and saved ranks (98).
 
-Choose **Caldera → Island road trial → Flume crossing** for a close view of the irrigation channel above the switchback. Try **Climb from High pass** to walk the deck or **Restore hillside** to leave the trial. Choose **Walk with cart** with an empty pack for a guided uphill trip. The cart waits for a four-unit lead. Press **Resume** at the refuge. The driver parks at the Rim and you continue to Quartz. For the opposite direction, choose **Meet downhill cart**. Walk uphill or jump to **Refuge approach**. Stay on the pink platform until the loaded wagon parks at High pass, then **Resume** to reach Quartz.
+- [x] Locate eight support conflicts on the original climb and verify the trial deck walk and approaches clear the posts (97).
+- [x] Share the flume geometry with the renderer and check driver, cargo and walker clearance. All 18 loaded runs clear the revised span (97).
 
-For simultaneous traffic, choose **Caldera → Island road trial → Two-way carts** with an empty pack. Walk to the refuge or select **Refuge approach**. Both wagons leave together, pass above the rice fields and park at opposite ends. **Pause carts** holds both for inspection. Choose **Run carts** to continue and **Resume** once both have parked. Other walks keep freight paused.
+- [x] Resume island state and restore a manual checkpoint after Reset. Verified sculpt Undo, food and Fern in Chrome (96).
+- [x] Protect simultaneous island saves, load the latest island and recover after a stale tab reload (106).
+- [ ] P2 · Check abrupt tab closure with a queued autosave and compare browsers without Web Locks.
+- [x] Separate all 160 street residents with independent turning limits and two lanes. Verified all 12,720 pairs (95).
+- [x] Grade the five neighborhood loops with short steps and level doorway and well approaches. Checked both walking lanes and street centers (95).
+- [x] Plant residents' feet on the rendered paving. Verified one cycle across five neighborhoods, including turns and landings (94).
+- [x] Expand the beach outside the race corridors. Add dune grass, rock rims and 11 tidal pools with a South cape viewpoint (94).
+- [ ] P2 · Check foot motion at slow speed on a physical device. Watch for sudden vertical changes at raised slab edges.
+- [x] Checked 86 street joins across both edges, graded the Firehouse apron and matched street and plaza paving (93).
+- [x] Compact game interface, hide controls with H or the eye, desktop and phone viewport checks (93).
+- [ ] P2 · Try the compact controls on a physical phone. Check label reachability, navigation and text scaling.
+- [x] Surveyed the western paths including end caps, rerouted the High Pass turn and corrected the farm junction and falls trail. No buried samples in the revised survey (92).
+- [x] Graded 80 house approaches and six civic entrances. Maximum sampled center step 0.25 units (92).
+- [x] Integrated 51 film sources, corrected shared building foundations and lowered both ridges by Beans (91).
+- [x] Compared live Pages with a clean build and tested rejection of stale, missing and extra assets locally (107).
+- [ ] P1 · Confirm the first hosted verify job passes before deployment after pushing the new workflow (107).
+- [x] Diagnosed one Pages deploy that missed its own artifact as a GitHub timing lag and moved the workflow to the Node.js 24 actions, keeping `.nojekyll` (102).
+- [x] Old town seating. A level seat holds the foothill and river banks off the village, the river runs east of the houses and the fish pond, and new checks guard every base, path and rim (90).
+- [x] Island renamed Caldera Keep on screen on 2026-12-27 because Pearlight was taken. The survey file is now `docs/caldera-keep-heights.csv`.
+- [x] GitHub Actions serves the game on Pages. Verified the live island and four published assets (107).
+- [ ] P2 · Ease the one-step east bank between the village river and the Wind pass, and add a favicon.
 
-Choose **Farm belt → Wheat → Assign Ira**. After the first accepted delivery, **Delivery crew** shows the firehouse neighborhood. Sol specializes in beans and Mae in squash. Each accepted delivery trains one helper per participating district. Drivers rank up at 1, 3 and 6 deliveries. Residents earn a hat, a band and a gold pin at 1, 3 and 6 XP in their assigned crop. Favorites earn 2 XP per handoff and other crops earn 1. Go to **East city → Firehouse → Meet residents**. Select a helper and choose **Help** for a crop to prioritize that resident, then **Prefer** to change their favorite. Earlier XP stays with the resident. **Auto assign** resumes rotation.
+- [x] Watershed crossings. Four shared footbridges carry all 936 wet walk samples, the top paddy dikes are whole and the full suite passes again (89).
+- [ ] P2 · Move the Mill gap sign off the south end of the footbridge deck.
+- [ ] P2 · Proposed by Paul on 2026-12-27: add a lava side shaft to the caldera. Decide first whether it is scenery, a heat source for the Rim foundry or a hazard. Keep Crater Lake, the spill to the rice terraces and the rim trail intact.
+- [x] Check freight crossings over both delta branches. Shared bridge geometry and sampled all three freight routes including shoulders (88).
+- [x] Render the western feeder, contour paddies, farm delta and extended southern sandbar in the Watershed view (87, visual only).
+- [ ] P2 · Connect seasonal flood extent and paddy storage to measured inflow. Keep the current surface animation distinct from water accounting.
 
-Open **South cape → Job board** for Nell’s two deliveries, Fern’s XP, current speed bonuses and free pantry spaces. Use **Get Fern ready** before mounting. Once mounted, open **Job board** again and choose **Ride for supplies** or **Ride for mail**. The mail route goes directly to River beach for pickup, even on the first ride. The board also shows which loaded job can be resumed.
+- [ ] P1 · Test different base elevations on opposite sides of the north–south divide. Compare cross sections, preserved relief and the southern sand apron. Keep settlements, mine access and both lake race directions usable.
+- [ ] P1 · Trace a northern river between Old Town and the eastern city to a southern outlet. Check continuous downhill flow, village crossings, paddies and bridges before moving buildings.
 
-If the pantry fills during a supply ride, use **Visit bakehouse** to serve a meal, or **Return to ring → Job board → Set supplies aside** to switch to mail. Setting supplies aside clears the bags without changing XP or pantry stock.
+- [x] Playable eastern detour from High pass to the Rim via both Quartz holds. Checked camera, loaded round trip, turnaround, delivery and restoration. Freight and automatic pedestrian dispatch stay off.
+- [x] Measured projected koi fin overlaps and shoreline clearance during feeding. See experiment 86 for the baseline.
+- [x] Compared two pears through sharing and fish harvest. Both yield two meals. The fish route needs one more action.
 
-Visit **South cape → Pine ranch → Meet trainer**. Nell introduces Fern. Choose **Visit stall → Offer hay → Return to ring** to see her resting. In the ring, **Pet → Groom**, wait for Fern to return, then **Fit bridle → Fit saddle → Mount → Pine trail → Canter**. Fern stops at the ranch. Choose **Load supplies → Canter → Unload supplies** at the beach hut. Every accepted delivery adds one pantry meal and earns Fern 1 Packing XP. If the pantry is full, serve a meal in the village and return.
+- [x] One returning walker and an optional one-way walker finished all 1,124 schedules with clear exits and cart order preserved. Added Arrival bays → Return trip with replay and freeze.
 
-At the hut choose **Collect shore mail → Canter → Give mail to Nell** to earn 1 Homing XP. Choose **Canter** again to repeat the route. Fern earns a star at 1, 3 and 6 XP in each skill. Each star adds 4% speed while carrying the matching cargo, up to 12%. Racing times and unladen rides are unaffected. After reload, mount if necessary and choose **Pine trail**. A loaded job resumes at the ranch or beach pickup point. The first shore lesson on an older island counts toward Packing.
+- [x] Separate eastern arrival bays and one-way release rules. All 1,088 schedules finished. Longest stop was 41 seconds. A 60-second start offset with no pause required no waiting.
 
-**South cape → River beach** looks across the sand to the spring outlet. **Forest ridge** overlooks the new southern headland. The map now spans 352 × 300 cells, with 28 new rows south of the original survey.
+- [x] Added a two-walker passing place and close replay under Fit treads. All 336 paired trials finished with minimum gaps of 1.223 between walkers and 3.082 to carts. The trial assumes a known pair.
 
-Visit **South cape → Tide pools** for the dune belt below Willow Lake. The pools rise and fall every 48 seconds. This local tide leaves race surfaces and farm water unchanged.
+- [x] Matched 288 solo trips between Quartz holds on the shared and eastern routes. Eastern walkers finished sooner in every trial. All 288 simultaneous opposing controls had walker conflicts. Added Fit treads → Compare times.
 
-Open **Old town → Spring → Start season** to watch surplus water seep out below the timber bridge. Choose **River mouth** to follow it to the delta. The two rates show only the contribution from cistern overflow. **Pause season** holds that water in place. Mountain weather runs independently.
+- [x] Fitted 109 posts and eastern treads in the isolated trial. Verified 4,279 standing samples, both pack directions, 18 loaded runs, protected ground and unchanged channel cover. Eastern survey → Fit treads opens the preview.
 
-For seasonal watering, choose **Farm belt → Beans → Cistern → Use cistern → Start season**. A west storm arrives immediately and another follows 15 seconds later. The next cycle starts after 45 dry seconds. **Pause season** pauses automatic rain while crops and carts keep running. **Rain test → Dry reset** drains the tank and returns to manual rain.
+- [x] Surveyed a 106.52-unit eastern footpath between Quartz holds. Minimum sampled cart centerline gap rose from 2.21 to 3.08. Checked 18 runs, tread width, grade, caldera and channel cover. Added Eastern survey to the Quartz bypass view.
 
-Choose **Farm belt → Depot traffic** to assign drivers, see the queue and inspect pantry space. Choose **Open bay** to let Sol stage closer to the depot and enter once a returning western cart has cleared the junction. **Close bay** restores the single-lane rule. Amber markers indicate waiting carts. A paused cart in the shared lane keeps its place until you assign that driver again. If the pantry is full, serve a meal in the village.
+- [x] Split walker waits by pad and road. Following improved 704 of 768 paired schedules. The worst wait fell only from 252.5 to 252 s, all for the pad. Added the comparison to Quartz reversal replay.
 
-Try **Divide → Rain test → From west → Cistern → Use cistern → Assign Sol**. Western runoff fills six units by default. **Link second tank** raises capacity to twelve. Unlink when at most six units remain. Dry reset keeps the selected capacity and a full game reset restores one tank. Two units grow one bean crate every ten seconds if there is room. The cart can ship existing crates while the tank is empty. Return through **Farm belt → Beans → Cistern**. Dry reset clears the water budget and leaves existing crates alone. Timed refill is the default.
+- [x] Compared whole-road and refuge release on 768 paired schedules per policy and added a Quartz traffic replay toggle. Maximum cart wait fell from 223.2 to 112.5 s. Walker maximum remained 252.5 s.
 
-Choose **Divide → Rain test**. Release equal rain or select a wind direction. The green trace ends in the farm valley and the blue trace reaches the eastern plain. The budget accumulates with each pulse. Choose **Dry reset** between trials for the same starting conditions. This experiment runs separately from mountain weather and the irrigation spring.
+- [x] Highlighted Quartz pickup and loaded Rim delivery on the map. Checked cancellation, both directions, passing Quartz and reversing, plus three viewport sizes.
 
-Open **Divide** for the whole island, then select a pass to zoom in. On foot use **Trails → Pond bend → Wind pass → East library** for East City. Go by **Spring bridge → Mill gap → Farm lane** to enter the agricultural valley. The depot and squash fields moved west of the mountains.
+- [x] Connected voluntary Quartz collection to the Rim foundry. Verified both directions, duplicate pickup and unloading safeguards, hillside restoration and tin trade.
 
-Choose **Caldera → Mines & foundry**. For each of three sluices, collect two lots of copper ore, one of iron ore and one of electrum. Trade electrum for tin, cast bronze, smelt iron and repair the sluice. The lots represent shipments of different sizes. Open **Rice terraces** and release four units three times. Each full bed yields one meal when you choose **Harvest rice**. Try closing the middle gate before the first release. See the [geology notes](docs/geology.md).
+- [x] Added a mountain trail map with position, direction, landmarks and distance to the next stop. Checked desktop, portrait and landscape layouts, pause state and restoration.
 
-For a live shipment choose **Caldera → Mines & foundry → Quartz vein → Mine electrum → Foundry → Mountain freight → Dispatch for tin**. Start with an empty pack. Dispatch reserves one lot of electrum. The gold load travels downhill to High pass while the silver load brings one tin uphill. Tin becomes available for casting when it reaches the Rim. Both carts must arrive before you can dispatch again.
+- [x] Walkable High pass loop via the Rim, Quartz and eastern stairs. Verified four complete circuits, the Quartz turn, refuge stop, early return and restoration.
 
-**Pause carts** freezes both vehicles. **Hold shipment** saves the order and leaves the road. Choose **Mountain freight → Resume shipment** to finish it, including after reload. Only one order can travel at a time. The original instant trade is still available for unreserved ore. **Two-way carts** remains a practice run with no inventory changes.
+- [x] Connected High pass and Quartz through the Rim. Verified four round trips, cumulative distance, continuation at the Rim, refuge stops and hillside restoration.
 
-To walk to the rim, choose **Trails → Pear grove → High pass → Caldera rim**. Choose **Iron mine → Copper mine** on the western ledge or **Quartz vein** on the eastern rim. Pack one lot per trip. A repair takes two copper trips, one iron trip and one electrum trip. Return to **Caldera rim → Unload ore → Foundry** to use it. On-foot collection and the foundry menu draw from the same finite deposits.
+- [x] Playable switchbacks in both directions, with a level approach to the pink refuge. Verified normal and fast travel, automatic rest, camera view and restoration.
 
-Choose **Trails** from the island screen to start on foot in Old town. Pick a destination at each signpost. Open **Trail map** to pause and check your position. For Willow Lake, take Spring bridge → Mill gap → Farm lane → Sail club → South pier. **Island** leaves your walk in place until you return or reset.
+- [x] Added Caldera → Island road trial with reversible terrain meshes and playable Quartz walks. Checked sculpt history, restoration, irrigation and both lake race directions.
 
-Run `make play` to build and open the local browser scene. Click a destination or the ground to travel. Drag to pan, scroll to zoom, right-drag to orbit. Escape returns to the island. R resets the current island. Pick three pears, share one, feed two to the fish, harvest a pair and serve a meal in the village. Clear both stones by dragging toward grass. Stop the server with Ctrl-C. Use `make web` for static output in dist.
+- [x] Tested moving Quartz dispatch on copied routes. All 768 paired queues completed in cart order without sampled breaches. Added a moving 12× replay for pauses and reversals.
 
-Visit **Old town → Village → Stable** to meet Fern. Pet her, groom her and wait for her to return. Fit the bridle and saddle, then mount and walk the ring. Halt to dismount and switch riders. Leaving the stable pauses the session. Reset clears familiarity.
+- [x] Walked the copied Quartz bypass both ways with pack clearance checks. Verified eastern stairs, stationary waiting point and 18 loaded cart sweeps. Added playable pack preview.
 
-Requires Rust stable via rustup, Node 22.12+ with npm, Make, curl, tar and shasum. First build downloads locked packages and optionally a checksum-verified Rust target under target/. The care rule uses a direct WebAssembly export. Three.js handles rendering and picking. The island has a separate farm ledger. The orchard remains a separate CLI experiment.
+- [x] Surveyed a curved Quartz boardwalk on copied terrain. Cleared 798 walker samples, kept 5.10 units of channel cover and preserved all 18 freight wheel sweeps. Original and bypass views available.
 
-At dusk, Sol hangs a lantern beside Ira’s. Did the hand make that happen? Replay the week without it.
+- [x] Assembled a supported freight road trial with 280 posts. All 18 wheel sweeps remained on deck. Channel cover measured 5.10. Rim access survey found a Quartz trail break.
 
-[Design and playtest](docs/design.md) · [UML and technology decision](docs/architecture.md) · [Recorded runs](docs/traces.jsonl)
+- [x] Tested closer stops outside lane and pad edges after carts park. All 384 opposing cases improved. Maximum wait across 640 schedules fell from 254.55 to 253.30 seconds.
 
-## Run the experiment
+- [x] Tested overlapping travel on distinct same-side approach paths after carts parked. Saved 3.25 s on average in 256 cases. Opposing waits unchanged.
 
-Requires Rust, Cargo and Make. The simulation has no external crates. From this directory run
+- [x] Tested two reversing walkers from distinct holds with three carts. All 640 cases completed with one walker at a time on the refuge and zero sampled clearance breaches.
 
-    make test
-    make -s run MODE=offer
-    make -s compare | grep '"day":8'
+- [x] Compared one, two and three cart releases across 384 schedules each. Shorter batches reduced walker delay while increasing total wait. Retained three as the preview default.
 
-Compare runs wait, offer and take. Each starts from identical conditions. Standard output is JSON Lines with one record per resident per day. Shared counts are end-of-day snapshots repeated on both records. Count them once. Rebuild the fixture with `make -s compare > docs/traces.jsonl`.
+- [x] Traced late arrivals and tested conditional return stops. Maximum individual wait fell from 153.50 to 117.95 seconds across 384 matched trials. Walker delay reached 82.8 seconds.
 
-| Day 8 | Lanterns | Sol's craft | Pantry | On tree | Held by hand | Thanks | Resistance |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Wait | 3 | 0 | 3 | 1 | 0 | 0 | 0 |
-| Offer | 5 | 4 | 0 | 4 | 0 | 2 | 0 |
-| Take | 1 | 0 | 0 | 0 | 4 | 0 | 1 |
+- [x] Replayed three loaded carts and a reversing walker across 384 schedules and route combinations. All completed in cart request order with parked positions included.
 
-The shared harvest shifts Sol from gathering to making. Now the village has more lights but no stored meals. A storm that strips the orchard tomorrow would change the value of today's decision.
+- [x] Fitted the refuge on copied ground. Checked 84 walker samples, 18 loaded runs and 1,296 timing pairs with the sloped approach.
 
-The orchard is a headless rules experiment. The camera, hand, physics, artwork, weather and spending powers below are proposed work. The numbers demonstrate consequences of chosen rules. Playtesting determines whether people care about them.
+- [x] Tested staged reservations at a proposed refuge. Worst combined wait fell from 164.55 to 82.35 seconds with zero sampled breaches across 1,296 pairs.
 
-## Session notebook
+- [x] Tested walker holds across both freight junctions. All 1,296 guarded pairs finished with at least 2.96 units of sampled center clearance.
 
-[Resume here](BACKLOG.md) · [Care and terrain](docs/care.md) · [Transcript excerpts](docs/transcript.md) · [Lab reports](docs/lab.md)
+- [x] Joined High pass, switchbacks and Rim on copied terrain. Checked all 18 directed bay pairings and mapped shared walking stretches.
 
-[Reusable reporting directives](docs/lab-directives.md) · [Blank lab template](docs/lab-template.md)
-Choose Village → Tour homes → Next house to see the five exteriors. Back to well restores the plaza view.
+- [x] Previewed six level parking pads and tested full-width grading and loaded terrain clearance in both directions on copied ground.
 
-## Voxel edition
+- [x] Revised six parking approaches. Tested forward and reverse grades, turns, neighboring cart distance and approach holds.
 
-Run `make play` with Node, npm and Rust installed. Use Old town for the original encounters. Choose East city and select a landmark. Routes → Beans → Assign Sol → Follow cart starts a repeat job. Choose another route to assign its worker independently. Each delivery adds one meal up to 12. Serve meals in Village to free capacity.
+- [x] Tested three stationary cart positions per landing and five walker holds. Moved the rim and High pass signs clear of the proposed approach.
 
-Map shows five-unit contours. Hover for height, select land to travel or Save CSV for the current elevation grid. Sculpt opens the mountain brush. Click to raise or lower, drag to pan and use Undo to reverse edits. Editable bands are north of Z −26 and south of Z 50. Roads on the mountain are protected. Saved brush strokes support Undo after reload.
+- [x] High pass ↔ Quartz vein via eastern stairs. Verified 38 directed walks, pack clearance, ore delivery and reset.
 
-The headerless [baseline CSV](docs/caldera-keep-heights.csv) has 272 rows north to south and 352 columns west to east. Zero-based cell (column, row) starts at (column − 176, row − 136) in X,Z. One horizontal unit per cell and 0.25 vertical increments. Town ground is zero. Ocean cells use −1.25. Buildings and decorative water are separate from ground heights.
+- [x] Tested copied stair foundations, three inspection views and 3,383 walker clearance samples per direction.
 
-## Ride South Cape
+- [x] Widened the quartz shelf by five cells. Verified all 83 tread cells in both directions and the ore delivery loop.
 
-Open **South cape → South stable → Stable**. After mounting, select **Willow trail**. Choose Walk or Canter. Halt to turn around or return to the ring for dismounting. The guided trail stops at each end.
+- [x] Eastern contour preview reduced center support from 9.57 to 1.67. Mean scheduled wait fell to 0.09 seconds.
 
-Choose **Time trial** after mounting for a guided lap of the grass oval. Walking or cantering starts the clock. Halting keeps the clock running. Cross three gates in order, then finish at the checkered line. Restart the lap for another attempt or return to the ring.
+- [x] Trial earthworks on a terrain copy cleared both cart sweeps. Straight rim apron avoided two protected paddy cells. Verified 85 support pairs.
 
-For the **Lake race**, mount Fern and choose the course in the stable. Start at South pier. The default clockwise route passes Beacon tower, Sail club and Market stalls. Choose **Counterclockwise** before starting or after finishing to reverse the route. The finish requires all three landmarks. Restart keeps your chosen direction.
+- [x] Bidirectional loaded cart and trail sweep. Uphill 499 possible terrain contacts and 1,877 trail overlaps in 2,521 samples.
+- [x] Compared shared and east routes over 328 paired departures each. Eastern proposal needs supports up to 9.57 units.
+- [x] Exit-based dispatch passed 54 mine approach trials with pauses, reversal and three queued carts.
 
-## Water access
+- [x] Seven proposed sections passed wheel, radius and grade checks in both directions. Preview road is available in Cart survey.
+- [ ] P1 · Integrate the supported road after resolving shared path crossings. Preserve rice irrigation and the rim trail.
 
-At **Old town → Billy’s pasture**, choose **Watch shepherd**. After Billy drinks, **Visit potter** opens a trial without written hints. End the visit to resume normal village controls. Use **Inspect Billy** or **Inspect potter** for need, supply and access. **Save events** downloads local JSON Lines. Reset clears the session.
+- [x] Surveyed the climb in both directions. Sections 2, 4, 6 and 7 failed the provisional cart checks.
 
-Choose **Old town → Village → Village totals → Inventory & carts** for mine reserves, foundry stock, pack contents and farm loads. Open **Freight orders** to dispatch or resume. During a shipment, reopen **Inventory & carts** to watch each wagon and pause or resume both. Held orders keep their cargo until you resume.
+- [x] Crater Lake rises from 15.50 to 16.50. Map depth, shoreline, refill and reset verified.
 
-In **Village → Village totals**, compare household resources and work. Choose **Trace water** to follow the potter’s shortage to the well. The water count covers one tracked resident. Shared meals are counted once, including meals in preparation.
+- [x] Linked cisterns prevented four missed refills in the two-minute seasonal trial. Deliveries remained at eight.
 
-**Sprint** uses 20 energy per simulation second on straights and gentle arcs, or 40 on tight turns. Fern returns to a canter when empty. Cantering restores 4 points per second, walking 10. Sprint again at 40%. The upper display compares gate times with your fastest completed lap for this direction. Reset clears lap records.
+- [x] Eastern depot bay increased open deliveries from 21 to 24 and blocked deliveries from 16 to 19. Minimum observed spacing stayed at 3.91 units.
 
-## Shared pasture
+- [x] Depot yielding and paused-driver recovery. Minimum sampled spacing 3.91 units across open and blocked trials.
 
-From **Old town → Billy’s pasture → Shared pasture**, choose a flock size and open or close the trough. **Graze one day** uses 8 feed points per animal and restores 16 points on the resting side, capped at 100. Four animals can drink per day. **Rotate** switches sides before the next day. These experimental rules are separate from the shepherd lesson.
+- [x] T-shaped mountain chain, hillside city on eastern bench, western depot and squash fields. 14 walking stops and both passes.
+- [x] Test equal rainfall and reversing crosswinds on two terrain traces. Check local storage and overflow separately.
+- [x] Lowland cistern supplied by western spill. Verify overflow, drawdown and dry versus full deliveries.
+- [x] Compare seasonal and manual recharge. Six stored units supported three ten-second refill opportunities.
+- [x] Initial northern chain at 4.00 times its highland footprint. Verify southward drainage, lake storage, windward rain and fog.
+- [x] Raise East City on level pads and flood the caldera below the rim.
+- [x] Route modeled Crater Lake spill to rice irrigation. Compare wet and dry storm storage.
+- [x] Covered lake outlet, two trail crossings and a timed lift into the upper rice bed.
+- [x] Compared a 12-unit spring against free releases over six dry rounds. The limited spring missed the fourth request.
+- [x] Trace spring releases into rice meals. Open and blocked gates verified.
 
-## Runoff
+- [x] Caldera basin, curved ascent, three paddy levels, finite mines, tin trade and sluice repairs.
+- [x] Connect western iron and copper portals, verify 34 directed walks, preserve the lake and deliver both ores.
+- [x] Eastern quartz trail and four-trip repair with ore collected on foot. Verified 36 directed walks and 17 stops.
+- [x] Curve farm roads and verify static clearance, reverse traversal and all three deliveries.
+- [ ] P2 · Compare imported tin with a separate granite district. Test downstream placer formation only where an upstream metal source exists.
 
-Choose **Farm belt → Runoff**. Run water over the untouched slope, then reset the water and stack three stones. Compare the cleared plot with the tilled row. The front bed includes the three marked plants and the center reading is part of that total. **Reset water** preserves the earthworks. **New plot** also restores the stones and soil.
+- [x] Original island walks · 12 stops, 24 directed trips, map and walking resident independent of the stable.
+- [x] Caldera rim and Willow Lake trail controls checked at three phone sizes. Walker clear at both sampled locations.
+- [ ] P2 · Check the complete shoreline walk on a physical phone.
 
-## Orchard meal trace
+## P0 · Current sequence
 
-Run `cargo run --offline --locked -- wait --meals` to see which fruit each resident ate, its ripening and picking days, its picker and whether it passed through the pantry. Substitute `offer` or `take` to compare. IDs restart per run. The separate island game tracks picks by tree and session number. The oldest pear in the basket is the next one shared or fed to fish.
+1. [x] Fish first. Two connected ovals, flexing bodies, flat forked tails, steering and feeding ripples. Verified through eight fish and one harvest.
+2. [x] Radial village. Center the well, stagger houses around a common green and face front doors toward the water. Vary footprints, heights, gables, roof pitches and eave counts. Keep the potter visible and routes open.
+3. [x] Household inspection. Prototype one kitchen and dinette with a pantry and table. Follow a meal from farm to plate.
+4. [x] Articulated residents. Build pelvis, torso, upper and lower legs, knees, arms and feet. Test varied adult male and female silhouettes walking, bending and sitting on a saddle without clipping.
+5. [x] Horse care and riding. Pet, groom and pause for voluntary return. Retain familiarity across visits. Fit tack and saddle, then mount and dismount with stable feet and knees. Recheck both builds for clipping on a moving horse.
 
-## Lantern workshop
+## P1 · Riding world
 
-Choose **Old town → Orchard → Lantern workshop**. Compare the original two-workday recipe with the skill bonus. Select Wait, Offer or Take and a day. After four workdays, the next lantern takes one workday. This replay is separate from the island inventory.
+- [x] Compare horse-racing interfaces and add finite sprint energy, recovery, distance and best-lap splits.
+- [x] Test early versus late sprint decisions on corners and straights.
+- [ ] Ask riders to predict recovery and identify a split to improve before adding competitors.
 
-Use `cargo run --offline --locked -- offer --skilled` for the alternative native run. Omit the flag for the original rule. `make orchard-parity` rebuilds the native program and WebAssembly module and compares the workshop’s four readings on all eight days.
+- [x] Animate mounting and dismounting. Verify rider clearance through a full lap and measure hoof slip during gait changes.
 
-In **Lantern workshop**, select **Invite mentor** to compare a third replay. Sol spends two village thanks on the first eligible workday and earns one additional skill point. The invitation leaves the island ledger untouched. Use `cargo run --offline --locked -- offer --mentor` for the same rules in the native orchard. The flag includes skilled crafting.
+6. [x] Expand the island. Reserve a lake, grass infield and trail corridors. Preserve current settlements and camera travel.
+7. [x] Connect stable, lookout and shore by horse trail. Check continuous footing and turning clearance at a walk and canter.
+8. [x] Build a race circuit with a grass infield, start line, ordered gates and lap timing. Reject skipped checkpoints.
+9. [x] Add a scenic lake race past tourist landmarks. Verify a complete lap in both directions before adding competitors.
 
-Choose **Lantern workshop → Take** to compare pantry and local storage. With `cargo run --offline --locked -- take --local`, two blocked meals trigger local storage of the next surplus. Add `--meals` to follow the stored pear.
+The sequence is provisional. Village scale informs human proportions, rider joints set saddle geometry, and trail testing precedes timing.
 
-Choose **Mountains** to follow Juniper, Cloudwater or North Beck. Auto cycles moisture. Rain and Clear let you compare the delayed flow out of each lake. **Caldera → Lake view** shows Crater Lake, which has a fixed water level. The CSV preserves the submerged bed.
+## P1 · Simulation follow-ups after the riding foundation
+
+- [x] Reuse the event format for care. Add inspection, the shepherd demonstration and the unprompted [transfer test](docs/care.md).
+- [ ] Run the transfer study with five new players. Record explanations and test the four-of-five criterion in docs/care.md.
+
+- [x] Inspect homes, workplaces and village totals. Trace one shortage from household to inaccessible resource.
+- [ ] Extend household water records beyond the potter and model weaving output for the loft.
+- [x] Sheep and goats share grazing land. Test grass regrowth, crowding, water access and pasture rotation.
+- [x] Shape land. Remove and stack stones, till rows and redirect runoff. Check water and rock conservation.
+- [x] Identify orchard meals by harvest, picker and eater while preserving the original replay.
+- [x] Compare lantern work speed at skill four and verify workshop readings against native runs.
+- [x] Compare an optional mentor with skilled solo work, including payment and hunger priorities.
+- [x] Compare resistance and local storage against Take.
+- [x] Compared a day-nine western storm with fair weather for tank storage and bean deliveries.
+- [ ] Compare browser and native replays. Profile the 3D view on Mac and Linux.
+
+## P2 · Explore
+
+- [ ] Horse familiarity unlocks tack practice, saddling and optional pony barrel courses. Reward calm, clean turns as well as time.
+- [ ] Erosion, terraced paddies and seasonal irrigation.
+- [ ] Festival traditions, opposing mentors, inherited patterns and original gifts.
+
+## Owner decisions
+
+- [x] MIT license added on 2026-12-27, Copyright (c) 2026 Paul Richeson, on Paul's approval.
+- [x] Pushed main to a private GitHub repository on 2026-12-27 on Paul's approval. Going public still waits on the excerpt review below.
+- [x] Renamed to Runneth Over on 2026-12-27 on Paul's decision (Psalm 23:5; the caldera as the cup). Crate, binary, GitHub repository and on-screen title changed. The crate and repository became `runnethover`, with no hyphen, later the same day. Earlier lab reports keep the old name. The local folder is still god-mode.
+- [ ] P2 · Check for other games named Runneth Over and choose a domain. The .com and .org are taken.
+- [ ] Review session excerpts before public release.
+
+## Verified
+
+- [x] Orchard CLI, three scenarios, five tests, replay fixture, design criteria and three UML diagrams.
+
+## Island milestone
+- [x] Continuous island, camera travel, pan, zoom and orbit. Both stone encounters verified.
+- [x] Orchard, feed, fish harvest and meal service tested together.
+- [ ] P1 · Decide whether to add growth time or rebalance feeding after the equal-yield comparison. Stock currently increases immediately.
+- [ ] P1 · Add terrain-aware placement and water flow.
+
+## Other verified foundations
+- [x] Orchard extracted into a library. All 48 replay records preserved.
+- [x] Blocked, thirsty and hydrated animal cases. Shared droplet cue for Billy and the potter. Ground drag works.
+- [ ] Improve fish spacing in crowded feeding turns. Check fin clearance separately from center containment.
+
+## Regional expansion and voxel edition
+- [x] Five well neighborhoods, 80 additional houses, 160 animated residents, five civic landmarks, hilltop estate and branching back roads.
+- [x] Three repeat cart assignments, cargo retention, camera follow and shared food storage.
+- [x] Lighthouse, cascade, paddies, elevation grid, mountain switchbacks, map travel, CSV export, sculpt and undo.
+- [x] Verified grade, turning radius and wheel coverage on all 18 continuous mountain routes, including joins. Live jobs remain off.
+- [ ] P1 · Add editable route stops, queue priorities and household demand. Give residents independent work schedules.
+- [x] Rainfall and lake overflow feed the rice terraces through the lift.
+
+## Verify a Pages release
+
+Stage any new source files so Git lists them. Run `make pages`, then `make check-pages`. Commit the source and the entire `pages/` folder together. The check copies tracked working files into a temporary directory, installs locked dependencies and rebuilds the game there. It compares every output file, including hidden files, with `pages/`. Missing, extra or changed assets fail the check.
+
+The Pages workflow runs the same check before uploading. It uses Node 26.15.1 and Rust 1.93.1 with the wasm32-unknown-unknown target. To reproduce that compiler locally with rustup, run `WASM_TOOLCHAIN=1.93.1 make check-pages` after installing that toolchain and target. Local builds otherwise use stable Rust. The normal Pages and workflow push triggers and manual dispatch still apply.

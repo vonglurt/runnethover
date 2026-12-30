@@ -701,3 +701,9 @@ Assistant (public updates, paraphrased in sequence) — I’ll check the backlog
 Paul (text) — “push it. and continue with the next backlog item. lets get the island saves protected from conflicting changes across multiple browser tabs..”
 
 Assistant (public updates, paraphrased in order) — I’ll push the rivers and test two tabs. GitHub confirmed d2bf130. The old check allowed overlapping writes. I’ll serialize them, warn the stale tab and offer the latest island. The original checkpoint scenario passed. The new test queues two writers. The stale tab preserved its own checkpoint, a newer save cancelled replacement confirmation, and both recovery paths passed.
+
+## 2026-12-30 · Pages freshness (107)
+
+Paul (text) — “push it. and continue with the next backlog item. lets verify that the published game assets match a fresh build before deployment.”
+
+Assistant (public updates, paraphrased in order) — I’ll push save protection and verify the release. GitHub confirmed f598713. The previous bundle was live during deployment. I’ll build in isolation. All four live files and the isolated build matched. A damaged copy failed for all three discrepancies. Chrome loaded the new bundle. The existing triggers will stay in place with verification required first.

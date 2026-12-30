@@ -1,6 +1,6 @@
 # Resume here
 
-**Next — Pages freshness (P2).** Compare committed assets against a clean build before deployment. Timer paused.
+**Next — Wind pass (P2).** Ease the east bank beside the village river and measure the approach height changes. Timer paused.
 
 - [x] Show Nell’s job choices, current skills, rewards and free pantry space. Completed mail with a full pantry after setting supplies aside (103).
 
@@ -32,10 +32,11 @@
 - [x] Surveyed the western paths including end caps, rerouted the High Pass turn and corrected the farm junction and falls trail. No buried samples in the revised survey (92).
 - [x] Graded 80 house approaches and six civic entrances. Maximum sampled center step 0.25 units (92).
 - [x] Integrated 51 film sources, corrected shared building foundations and lowered both ridges by Beans (91).
-- [ ] P2 · Check Pages freshness against a clean build before release. The current workflow trusts committed assets.
+- [x] Compared live Pages with a clean build and tested rejection of stale, missing and extra assets locally (107).
+- [ ] P1 · Confirm the first hosted verify job passes before deployment after pushing the new workflow (107).
 - [x] Old town seating. A level seat holds the foothill and river banks off the village, the river runs east of the houses and the fish pond, and new checks guard every base, path and rim (90).
 - [x] Island renamed Caldera Keep on screen on 2026-12-27 because Pearlight was taken. The survey file is now `docs/caldera-keep-heights.csv`.
-- [ ] Owner step · Turn on GitHub Pages with source “GitHub Actions”. The workflow publishes the prebuilt `pages/` folder. Run `make pages` and commit before each release. Pages makes the game public, and a private repository needs a paid GitHub plan for it.
+- [x] GitHub Actions serves the game on Pages. Verified the live island and four published assets (107).
 - [ ] P2 · Ease the one-step east bank between the village river and the Wind pass, and add a favicon.
 
 - [x] Watershed crossings. Four shared footbridges carry all 936 wet walk samples, the top paddy dikes are whole and the full suite passes again (89).

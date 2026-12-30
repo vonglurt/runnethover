@@ -7207,3 +7207,72 @@ The queued writers preserved the newer revision and both recovery paths worked. 
 [2] [Checkpoint regression](../island-save.browser.mjs)
 
 [3] [Two-tab scenario](../tab-save.browser.mjs)
+
+# 107 · Do the published game files match a clean build?
+
+Runneth Over · 2026-12-30 · Release f598713
+
+*AI development record from GitHub Actions, local builds and Chrome. Paul requested a freshness check before deployment.*
+
+**Abstract—** The four published files matched the committed release and an isolated rebuild. A modified copy failed verification. The revised workflow requires a read-only verification job before deployment. Its hosted run is pending.
+
+**Index Terms—** GitHub Pages, reproducibility, WebAssembly, release verification
+
+## I. Objective
+
+Detect missing, extra or changed assets before upload. Preserve the release directory during verification.
+
+## II. Equipment and materials
+
+| Equipment | Purpose | Setting |
+|---|---|---|
+| macOS, Node 26.15.1, npm 11.21.3 | Isolated build | Vite 7.3.8, Rust 1.93.1 |
+| GitHub Pages and Chrome | Live check | Disposable profile, 1200 × 750 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Push f598713. Run `gh run view 52805550989 --json status,conclusion,url` [1]. While deployment ran, the public HTML referenced index-rX42S6sg.js. Wait for success before comparing.
+2. For each file listed in Table I, set `f` to its relative path and run `curl -fsSL "https://vonglurt.github.io/runnethover/$f" -o /tmp/pages107-file && cmp "pages/$f" /tmp/pages107-file`. Open the site in Chrome and wait for Old town.
+
+### B. Change one condition
+
+3. Add `make check-pages` [2]. Copy Git-listed inputs into a temporary folder, run the normal release recipe there and compare both trees with `diff -qr`. Require the verify job before deploy [3].
+
+### C. Verify
+
+4. Run `make check-pages`. In a disposable checkout with the checker, rename pages/.nojekyll to pages/extra and append one line to pages/index.html. Repeat the check. Inspect the workflow dependency with a YAML parser.
+
+## IV. Results
+
+**TABLE I. Published release after deployment**
+
+| File | Live versus Git | Rebuild versus Git |
+|---|---|---|
+| index.html | Identical | Identical |
+| assets/index-CXSsmbYq.js | Identical | Identical |
+| care.wasm | Identical | Identical |
+| .nojekyll | Identical | Identical |
+
+The damaged copy returned a nonzero exit and reported all three differences. Chrome loaded the matching JavaScript bundle.
+
+![Live game after the save protection release](107-pages.png)
+
+*Fig. 1.* The published game rendered the island overview and navigation controls.
+
+## V. Discussion and limitations
+
+The existing deployment succeeded before the new prerequisite was added. The local check used fresh dependencies and outputs with cached downloads and compiler libraries. Linux runner parity remains unverified. Future releases can change the public files.
+
+## VI. Conclusion and next experiment
+
+The published release matched the local build. After the workflow is pushed, confirm verify succeeds before deploy starts. The next terrain experiment measures the east bank approach to Wind pass.
+
+## References
+
+[1] [Release run 52805550989](https://github.com/vonglurt/runnethover/actions/runs/52805550989)
+
+[2] [Release checker](../tools/check-pages.mjs)
+
+[3] [Pages workflow](../.github/workflows/pages.yml)

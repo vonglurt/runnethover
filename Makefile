@@ -52,9 +52,12 @@ run: build
 compare: build
 	@for mode in wait offer take; do target/debug/runnethover $$mode || exit 1; done
 
-.PHONY: play web pages
-node_modules/.ready: package-lock.json
-	npm ci --cache target/npm --no-audit --no-fund
+.PHONY: play web pages check-pages
+check-pages:
+	node tools/check-pages.mjs
+NPM_CACHE ?= target/npm
+node_modules/.ready: package-lock.json package.json
+	npm ci --cache "$(NPM_CACHE)" --no-audit --no-fund
 	touch $@
 web: node_modules/.ready
 	sh wasm.sh
