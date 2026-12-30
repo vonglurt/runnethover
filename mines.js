@@ -75,7 +75,7 @@ export function mines(land,fixed,{group,box,mesh}){
    button('Foundry',()=>visit(-1))
    button('Village',village)
    return (site===-3?'Under the trail · 15.70 → 17.80 lift. ':'')+'Upper → Middle → Lower · '+c.water.join(' → ')+'　Each needs 3. Rice channel '+Math.floor(pool.ditch)+'/12 · Lake used '+pool.used+' · '+
-    'In '+c.inflow+' · Spill '+c.spill+' · Used '+c.used+' · Pantry '+meals+'/12'+
+    'In '+c.inflow+' · Spill '+c.spill+' ('+c.returned+' to river) · Used '+c.used+' · Pantry '+meals+'/12'+
     (s.sluices<3?' · Repair gates from the top down.':c.closed?' · Middle gate closed.':'')
   }
   const [cu,fe,au]=s.ore
@@ -108,6 +108,6 @@ export function mines(land,fixed,{group,box,mesh}){
   s=data.foundry;orders=data.orders;c=data.cascade;lift=data.lift
   drawLift(lift);update()
  }
- return {get orders(){return orders},receive:report=>receive(orders,s,report),
+ return {get returned(){return c.returned},get atRice(){return site===-2||site===-3},get orders(){return orders},receive:report=>receive(orders,s,report),
   snapshot:()=>({foundry:s,cascade:c,lift,orders}),restore,tick,get lifting(){return lift.load},reset,panel,trailPanel,get cargo(){return sites[s.carried]?.ore},select(i){site=i;return i===-3?sump:sites[i]}}
 }

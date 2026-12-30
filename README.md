@@ -2,6 +2,8 @@
 
 ## Play Caldera Keep
 
+Choose **Divide → Trace river**. Use **Next stop** to follow the village river through both farm channels to the delta. At **Rice return**, choose **Rice controls** to inspect the gates. With three repaired sluices and the middle gate open, excess water from the full beds crosses the flume and drains through seven terraces. The river return is part of the spill total. Choose **Rice return** to watch it descend.
+
 The island autosaves every 30 seconds and requests a save when you leave. A sudden shutdown can interrupt a pending write. Reopen the same address in the same browser profile to resume from the overview. Time stands still while the game is closed. Active rides, races and trials end on restore.
 
 When another tab saves, **Save !** marks the older tab. Choose **Load latest island → Confirm load** to discard local changes and catch up, or save a checkpoint first to keep them. **Resume saving here → Replace autosave** deliberately replaces the other tab’s progress. New changes invalidate that confirmation. Tabs sharing a browser profile and origin use Web Locks to serialize writes where available. Older browsers check for changes before writing but cannot exclude simultaneous writes.

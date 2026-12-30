@@ -59,5 +59,6 @@ for(const closed of [false,true]){
   assert.equal(c.spill,c.ditch+c.bypass+c.used)
  }
  assert.equal(plots.spill,closed?9:3)
+ assert.equal(plots.returned,closed?0:3)
  assert.equal(startLift(p,c,3),false)
 }

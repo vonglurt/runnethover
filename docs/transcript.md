@@ -719,3 +719,9 @@ Assistant (public updates, paraphrased in order) — I’ll push the safeguard a
 Paul (text) — “push it. and continue with the next backlog item. lets move the Mill Gap sign off the footbridge landing and improve pedestrian clearance in both directions.”
 
 Assistant (public updates, paraphrased in order) — I’ll push Wind Pass and measure the landing. The sign left 0.55 units between the board and Farm Lane centerline. I’ll move it onto level ground and check all three connecting trails both ways. The sign is on grass and the clearance after allowing for walker width increased from 0.125 to 1.665 units. All six directions passed.
+
+## 2026-12-30 · Village river and rice return (110)
+
+Paul (text) — “push it. and continue with the next backlog item. lets trace the northern river through the village to both southern outlets and make sure the downhill flow, crossings and rice irrigation connections are working.”
+
+Assistant (public updates, paraphrased in order) — I’ll push Mill Gap and trace the final terrain. Both outlets were reachable but the flume missed the top tier and the dikes interrupted drainage. I’ll keep the lake supply. The revised span cleared 18 cart runs and two walks. The river passed 850 samples and open versus closed gates returned three versus zero units. Mill Gap deployed. The browser tour and clean build passed. I found an earlier README overwrite and restored the play guide alongside the release instructions.

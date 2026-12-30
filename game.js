@@ -7,7 +7,8 @@ import {ranchScene} from './ranch-view.js'
 import {northRows} from './grid.js'
 import {convoy} from './shared-crossing.js'
 import {crews,rank,skill,profiles,practiceDelivery,residentName} from './delivery-skills.js'
-import {flume} from './rice-flume.js'
+import {riverStops} from './river-tour.js'
+import {flume,drainX,drainStart,drainEnd} from './rice-flume.js'
 import {saveControls} from './island-save.js'
 import {tide} from './beaches.js'
 import {people,pose as streetPose,sole,coatWidth} from './street-walk.js'
@@ -530,7 +531,13 @@ for(const [x,z] of [[-96,-20],[-94,-18],[-112,-14],[-116,-12],[-99,6],[-119,6],
 const spray=Array.from({length:22},(_,i)=>ball(land,0xddffff,-107+(i%7)*.48,0,3.8,.35,.33,.37))
 // Timber flume carries the lowest upper bench across the switchback.
 for(const {x,y,z,w,h,d,water} of flume())box(fixed,water?0x54bfc4:wood,x,y,z,w,h,d)
+for(const {x,y,z} of landscape.spillways){
+ const bottom=height(x,z+1)
+ box(fixed,0x54bfc4,x,(y+bottom)/2,z+.52,.9,y-bottom,.1)
+ for(const side of [-1,1])box(fixed,wood,x+side*.47,y+.1,z,.1,.2,1)
+}
 for(const [x,y,z] of landscape.rice){
+ if(x===drainX&&z>=drainStart&&z<drainEnd)continue
  mesh(fixed,'cone',0xbcd85b,x,y+.36,z,.42,.86,.42)
 }
 // The water stays below the cart deck. Align railings with each approach.
@@ -767,6 +774,20 @@ function addPack(parent){
 }
 const pack=addPack(hiker)
 const industry=mines(land,fixed,parts)
+// Show only newly released lower-gate overflow. Loading a save must not
+// replay the historical total as another pulse.
+const returnFoam=Array.from({length:10},()=>box(land,0xe5ffff,0,0,0,.52,.045,.15))
+let seenReturn=0,returnAge=Infinity
+function showRiceReturn(dt){
+ if(industry.returned>seenReturn)returnAge=0
+ seenReturn=industry.returned
+ returnAge+=dt
+ for(const [i,m] of returnFoam.entries()){
+  const z=drainStart+returnAge*3-i*.68
+  m.visible=z>=drainStart&&z<=drainEnd
+  if(m.visible)m.position.set(drainX+.14*sin(i*7),height(drainX,z)+.07,z)
+ }
+}
 // Batch repeated scenery by material and geometry.
 fixed.updateMatrixWorld(true)
 const sets=new Map()
@@ -1536,7 +1557,13 @@ function goatReset(){
  demo=-1;inspection=false;rock.rotation.x=.1
  goatTick=0;goatClear=false;rock.position.set(0,.59,0)
 }
-let basin=-1
+let basin=-1,riverStop=-1
+function traceRiver(i){
+ focus(0);area=34;riverStop=i
+ const [,x,y,z,scale]=riverStops[i]
+ dest.set(x,y,z);center.copy(dest)
+ goalAngle=angle=0;goalZoom=zoom=scale
+}
 function rainTest(){
  focus(0);area=35;dest.set(43,12,29);center.copy(dest)
  goalAngle=angle=0;goalZoom=zoom=1.52
@@ -1546,6 +1573,7 @@ function cisternView(){
  goalAngle=angle=-.44;goalZoom=zoom=.45
 }
 function divideView(){
+ riverStop=-1
  focus(0);area=34
  dest.set(8,10,0);center.copy(dest)
  goalAngle=angle=0
@@ -1572,6 +1600,7 @@ function reset(){
  drainage.reset()
  climate.reset()
  industry.reset()
+ seenReturn=0;returnAge=Infinity
  walk=hike.journey()
  pastureTrial=grazing()
  plot=field();flowClock=0
@@ -1598,11 +1627,12 @@ function captureIsland(){
  }
 }
 function validIsland(s){
- const w=s.walk,r=hike.routes[w.route]
+ const w=s.walk,r=hike.routes[w.route],plots=s.industry.cascade
  return Object.hasOwn(hike.stops,w.at)&&w.seen.includes(w.at)&&w.seen.every(id=>Object.hasOwn(hike.stops,id))&&
   (w.route===-1||(r&&[r.from,r.to].includes(w.at)&&w.d>=0&&w.d<=r.length))&&
   [1,-1].includes(w.dir)&&s.carts.every((cart,i)=>cart.distance>=0&&cart.distance<=2*lines[i].length)&&
   Number.isInteger(s.selected)&&s.selected>=-1&&s.selected<s.roster.length&&[0,1,2].includes(s.lesson)&&validJobs(s.jobs,s.lesson)&&
+  Number.isSafeInteger(plots.returned)&&plots.returned>=0&&plots.returned<=plots.spill&&
   validBook(s.industry.orders,s.industry.foundry)&&
   s.roster.every(p=>[0,1,2].includes(p.favorite)&&[0,1,2].includes(p.job)&&p.xp.every(x=>Number.isSafeInteger(x)&&x>=0))&&
   ['Auto','Rain','Clear'].includes(s.climate.mode)&&validHorse(s.horse)
@@ -1621,7 +1651,7 @@ function restoreIsland(s){
  for(const [key,splits] of s.bests)bests.set(key,splits)
  walk={...s.walk,seen:new Set(s.walk.seen),route:hike.routes[s.walk.route]??null}
  lines.forEach((line,i)=>Object.assign(line,s.carts[i]))
- industry.restore(s.industry);climate.restore(s.climate);drainage.restore(s.drainage)
+ industry.restore(s.industry);seenReturn=industry.returned;climate.restore(s.climate);drainage.restore(s.drainage)
  acc=0;ride=startRide();prev='';editMsg=''
 }
 const saves=saveControls(captureIsland,restoreIsland,validIsland)
@@ -2138,6 +2168,18 @@ function refresh(){
   tip=drainage.panel((label,fn)=>button(label,()=>{fn();prev=''}),divideView,cisternView)
   break
  case 34:
+  if(riverStop>=0){
+   const [name,,,,,note]=riverStops[riverStop]
+   $('title').textContent=(riverStop+1)+' / '+riverStops.length+' · '+name
+   tip=note
+   if(riverStop)button('Previous stop',()=>traceRiver(riverStop-1))
+   if(riverStop<riverStops.length-1)button('Next stop',()=>traceRiver(riverStop+1))
+   if(name==='Rice return')button('Rice controls',()=>visitMine(-2))
+   if(riverStop>=5)button('Both outlets',()=>{dest.set(-98,0,70);goalZoom=1.38})
+   button('Divide',divideView)
+   break
+  }
+  button('Trace river',()=>traceRiver(0))
   tip='Wind pass connects Old Town and East City. Mill gap opens south to the farms.'
   button('Wind pass',()=>{dest.set(crest(4),5,4);goalZoom=.99})
   button('Mill gap',()=>{dest.set(-20,3,20);goalZoom=.92})
@@ -2157,6 +2199,7 @@ function refresh(){
  case 32:
   tip=industry.panel((label,action,off)=>button(label,()=>{action();prev=''},off),visitMine,$('title'),meals,
    level=>deliverMeal('Caldera · '+level+' terrace · Rice',0xffedbd),()=>focus(3),climate.pool,sendFreight)
+  if(industry.atRice)button('Rice return',()=>traceRiver(3))
   button('Inventory & carts',openInventory)
   break
  case 31:{
@@ -2672,6 +2715,7 @@ renderer.setAnimationLoop(()=>{
  springView(dt,flow)
  climate.tick(dt,flow)
  industry.tick(dt)
+ showRiceReturn(dt)
  if($('atlas').open)updateDepth()
  animateTown(time);if(follow>=0)dest.copy(carts[follow].position);frame(dt);refresh()
  if(area===5){

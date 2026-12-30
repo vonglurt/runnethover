@@ -1,6 +1,6 @@
 # Resume here
 
-**Next — Village river (P1).** Trace the northern headwaters to the southern outlets. Check grades, crossings and paddy connections before moving buildings. Timer paused.
+**Next — Seasonal flood extent (P2).** Measure paddy storage and flooded area against inflow through wet and dry periods. Timer paused.
 
 - [x] Show Nell’s job choices, current skills, rewards and free pantry space. Completed mail with a full pantry after setting supplies aside (103).
 
@@ -47,7 +47,7 @@
 - [ ] P2 · Connect seasonal flood extent and paddy storage to measured inflow. Keep the current surface animation distinct from water accounting.
 
 - [ ] P1 · Test different base elevations on opposite sides of the north–south divide. Compare cross sections, preserved relief and the southern sand apron. Keep settlements, mine access and both lake race directions usable.
-- [ ] P1 · Trace a northern river between Old Town and the eastern city to a southern outlet. Check continuous downhill flow, village crossings, paddies and bridges before moving buildings.
+- [x] Traced the northern river to both sea outlets, checked pedestrian and cart decks, and connected seven terrace spillways to the farm branch (110).
 
 - [x] Playable eastern detour from High pass to the Rim via both Quartz holds. Checked camera, loaded round trip, turnaround, delivery and restoration. Freight and automatic pedestrian dispatch stay off.
 - [x] Measured projected koi fin overlaps and shoreline clearance during feeding. See experiment 86 for the baseline.

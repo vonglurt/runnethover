@@ -50,6 +50,8 @@ export function islandStore(storage,model,checkWorld){
   // Historical overflow has already left the island.
   if(model.drainage?.basins?.[0]?.tank?.spring&&tank&&!Object.hasOwn(tank,'spring'))
    tank.spring={...spring(),sea:tank.overflow}
+  const plots=state?.industry?.cascade
+  if(model.industry?.cascade?.returned!==undefined&&plots&&!Object.hasOwn(plots,'returned'))plots.returned=0
   if(model.jobs&&state&&!Object.hasOwn(state,'jobs'))state.jobs=ranchJobs(state.lesson)
   if(format!==version||!number(date)||!matches(state,model)||
     !integer(state.ledger,0,0xfffff)||state.pearBasket.length!==(state.ledger>>4&15)||

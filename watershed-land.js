@@ -1,3 +1,4 @@
+import {drainX,drainStart,drainEnd} from './rice-flume.js'
 import {windGrade,saddle} from './divide.js'
 import {northRows} from './grid.js'
 import {beaches} from './beaches.js'
@@ -103,6 +104,15 @@ export function shapeLand({heights:h,reserve,idx,W,H,sea}){
    rice.push([i%W-W/2+.5,h[i]/4,Math.floor(i/W)-northRows+.5])
   }
  })
+ // One narrow notch per dike. The field above sets the spillway lip.
+ const spillways=[]
+ for(let z=drainStart+1;z<drainEnd;z++){
+  const i=idx(drainX,z)
+  if(reserve[i]!==0x999346)continue
+  h[i]=h[i-W]
+  reserve[i]=0x46beba
+  spillways.push({x:drainX,z,y:h[i]/4})
+ }
  const nearest=new Map()
  for(const line of reaches){
   const samples=[]
@@ -155,5 +165,5 @@ export function shapeLand({heights:h,reserve,idx,W,H,sea}){
   if(across<=1.5)windBed.add(i)
  }
  const beach=beaches({heights:h,reserve,idx,color,sea})
- return {rice,color,flows,beach,windBed}
+ return {rice,color,flows,beach,windBed,spillways}
 }

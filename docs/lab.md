@@ -7419,3 +7419,77 @@ The relocated sign clears the approaches without rerouting pedestrians. Next tra
 [3] [Clearance checks](../walks.test.mjs)
 
 [4] [Browser scenario](../mill-gap.browser.mjs)
+
+# 110 · Can the village river reach both outlets and receive rice overflow?
+
+Runneth Over · 2026-12-30 · Baseline b03b72f
+
+*AI development record from voxel surveys and Chrome. Paul requested a downhill trace, crossing checks and irrigation verification.*
+
+**Abstract—** The existing river reached both outlets. A revised flume and seven spillways now connect the stepped rice fields to the western farm channel. Three releases through three open gates returned three units to the river. Closing the middle gate prevented that return.
+
+**Index Terms—** river connectivity, spillways, irrigation, bridge clearance
+
+## I. Objective
+
+Verify a connected path over level or descending water cells from the northern headwaters to each outlet. Check bridge coverage and account for field overflow separately from other spills.
+
+## II. Equipment and materials
+
+| Equipment | Method | Setting |
+|---|---|---|
+| Node | Four-neighbor search and route samples | Final voxel map, quarter-unit heights |
+| Chrome | Guided river tour | Disposable profile, 1280 × 800 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Sample the five village reaches in landscape.flows [1]. The design point was 32 but the generated start cell measured 31.75. Use that measured value. Check the old flume endpoint at x −53.5 beside the second tier. Inspect the raised dikes along x −56.5.
+
+### B. Change one condition
+
+2. Retain the existing lake lift and upper beds. Turn the flume west to the top tier, notch each downstream dike and show a pulse on a new lower-gate discharge. Count returned units within spill. Initialize previous saves at zero historical returns [2].
+3. Add eight camera stops. Restore the play guide accidentally replaced during experiment 107 and retain the release instructions in a separate documentation repair.
+
+### C. Verify
+
+4. Run `for f in river walks terrain crater irrigation freight crossing island-save island-batch; do node "$f.test.mjs" || exit 1; done`. Compare open and closed gates after three four-unit diversions. Check adjacent water pieces and all seven field elevations [1, 3].
+5. Run `make pages`, serve with `node_modules/.bin/vite --host 127.0.0.1 --port 4173` and run `CAPTURE=1 node river-tour.browser.mjs`. Use a disposable three-repair save and release three batches. Visit both outlets [4]. Run `make check-pages` with new inputs staged.
+
+## IV. Results
+
+**TABLE I. Final terrain and delivery checks**
+
+| Check | Observation |
+|---|---|
+| River, two farm arms and two outlets | 850 samples, no rise, both outlets at −1.25 |
+| Footbridges | 936 wet samples on four decks |
+| Farm carts | 80 wet samples each for beans and squash, all supported |
+| Mountain crossing | 18 clear cart runs, minimum padded walking headroom 2.295 |
+| Twelve units, gates open | Nine held, three spilled to river |
+| Twelve units, middle closed | Three held, nine spilled, zero to lower flume |
+
+Chrome reached all eight stops. The release matched the clean build.
+
+![Rice return from the timber flume through seven notched terraces to the farm channel](110-river.png)
+
+*Fig. 1.* The flume turns west above the highest flooded tier. The return channel passes down the center to the western arm.
+
+## V. Discussion and limitations
+
+The search allows level cells. It verifies connectivity without calculating velocity or flood depth. The lake lift and three beds use the existing water budget. The seven lower terraces convey overflow visually and have no independent storage yet. The pulse illustrates a release and does not measure travel time.
+
+## VI. Conclusion and next experiment
+
+The river and lower terrace return connect without moving buildings. Next compare flooded area and stored water during wet and dry periods.
+
+## References
+
+[1] [Voxel and crossing survey](../river.test.mjs)
+
+[2] [Gate accounting](../irrigation.js)
+
+[3] [Lift and diversion checks](../crater.test.mjs)
+
+[4] [Browser tour](../river-tour.browser.mjs)
