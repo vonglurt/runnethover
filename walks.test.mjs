@@ -194,3 +194,30 @@ for(let i=0;i<=Math.ceil(wind.length*100);i++){
 assert.equal(previousWind.y,4.5)
 assert.ok(steepest<.35&&stepUp<=.5&&burial<=.025)
 console.log('Wind pass',{steepest,stepUp,burial})
+
+// The sign face extends farther into the approach than its post.
+// Sweep a full tread around the walker over each route and its reverse.
+import {signPosition,signWidth} from './walks.js'
+const mill=footbridges.find(b=>b.name==='Mill gap')
+const [sx,sz]=signPosition('gap')
+assert.ok(sx-signWidth/2>mill.x+mill.width/2&&sz-.09>mill.z+mill.length/2)
+for(const x of [sx-signWidth/2,sx+signWidth/2])for(const z of [sz-.09,sz+.09]){
+ assert.equal(height(x,z),0)
+ assert.ok(!reserve[idx(x,z)])
+}
+const approaches=choices('gap')
+assert.equal(approaches.length,3)
+let signClearance=Infinity
+for(const r of approaches)for(const start of [r.from,r.to]){
+ const w=journey(start)
+ depart(w,r)
+ do{
+  const {x,z}=walker(w)
+  const gap=Math.hypot(Math.max(0,Math.abs(x-sx)-signWidth/2),Math.max(0,Math.abs(z-sz)-.09))-.425
+  signClearance=Math.min(signClearance,gap)
+  assert.ok(gap>=1.5,start+' approaches Mill gap sign')
+  advanceWalk(w,.01)
+ }while(w.route)
+ assert.equal(w.at,other(r,start))
+}
+console.log('Mill gap sign, six directions, minimum clearance',signClearance)

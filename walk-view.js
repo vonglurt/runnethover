@@ -1,14 +1,15 @@
 import {northRows} from './grid.js'
-import {routes,stops,signPosition,sample,walker,journey} from './walks.js'
+import {routes,stops,signWidth,signPosition,sample,walker,journey} from './walks.js'
 import {W,H,tint,height} from './terrain.js'
 
 export function trailSigns(parent,{box,group}){
  for(const id in stops){
   const {y}=walker(journey(id))
   const [x,z]=signPosition(id)
-  const pole=group(parent,x,Math.max(y,height(x,z)),z)
+  const ground=height(x,z)
+  const pole=group(parent,x,id==='gap'?ground:Math.max(y,ground),z)
   box(pole,0x71462f,0,.77,0,.13,1.54,.13)
-  box(pole,0x176356,0,1.22,0,.82,.38,.16)
+  box(pole,0x176356,0,1.22,0,signWidth,.38,.16)
   box(pole,0xffdc78,0,1.22,0,.2,.2,.18).rotation.z=Math.PI/4
  }
  for(const r of routes){

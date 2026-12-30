@@ -7350,3 +7350,72 @@ The approach now gains height continuously from the level landing. Next move the
 [4] [Gravel surface](../walk-view.js)
 
 [5] [Round trip](../wind-pass.browser.mjs)
+
+# 109 · How much walking space is there beside the Mill gap sign?
+
+Runneth Over · 2026-12-30 · Baseline cbb38ba
+
+*AI development record from geometry checks and Chrome. Paul requested a clear landing in both directions.*
+
+**Abstract—** Moving the sign east onto grass increased minimum clearance from 0.125 to 1.665 game units. The bridge and trails stayed in place.
+
+**Index Terms—** pedestrian clearance, wayfinding, footbridge
+
+## I. Objective
+
+Keep the board outside the deck width and the southern landing. Verify every trail into and out of Mill gap.
+
+## II. Equipment and materials
+
+| Equipment | Method | Setting |
+|---|---|---|
+| Node | Walk simulation | 0.01 second steps, 0.425 half tread |
+| Chrome via playwright-core | Release view | 1200 × 750 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Inspect the Mill gap position in [1] at cbb38ba. Farm lane follows x = −20 past the board. Subtract half the board width (0.41) and the half tread from the 0.96 center offset.
+
+### B. Change one condition
+
+2. Place the sign at (−17.5, 21.5) and anchor the post to local ground [2]. Share the board width between the renderer and clearance test.
+
+### C. Verify
+
+3. Run `node walks.test.mjs` [3] and `node mountain-staging.test.mjs`. Check all four sign corners on dry ground and walk both directions between Mill gap and each of Rice terraces, Spring bridge and Farm lane.
+4. Run `make pages` and `make check-pages`. Serve using `node_modules/.bin/vite --host 127.0.0.1 --port 4173`. Run `CAPTURE=1 node mill-gap.browser.mjs` [4].
+
+## IV. Results
+
+**TABLE I. Farm lane clearance in game units**
+
+| Measure | Original | Relocated |
+|---|---:|---:|
+| Centerline to board edge | 0.550 | 2.090 |
+| Space beyond half tread | 0.125 | 1.665 |
+
+All six directions passed. Chrome reached the landing from Spring bridge and Farm lane and crossed back north. The staging checks and clean build comparison passed.
+
+![Walker on the open landing with the sign on the right](109-mill-gap.png)
+
+*Fig. 1.* The sign stands on the eastern shoulder beyond the end of the rail.
+
+## V. Discussion and limitations
+
+The original board stood just beyond the planks but inside the projected deck width. The survey measures one walker against a fixed sign. It does not simulate two walkers passing simultaneously.
+
+## VI. Conclusion and next experiment
+
+The relocated sign clears the approaches without rerouting pedestrians. Next trace the northern village river to both southern outlets and identify uphill steps or disconnected crossings.
+
+## References
+
+[1] [Trail positions](../walks.js)
+
+[2] [Sign renderer](../walk-view.js)
+
+[3] [Clearance checks](../walks.test.mjs)
+
+[4] [Browser scenario](../mill-gap.browser.mjs)

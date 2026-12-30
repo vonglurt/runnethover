@@ -1,6 +1,6 @@
 # Resume here
 
-**Next — Mill gap (P2).** Move the sign off the southern footbridge landing and check pedestrian clearance in both directions. Timer paused.
+**Next — Village river (P1).** Trace the northern headwaters to the southern outlets. Check grades, crossings and paddy connections before moving buildings. Timer paused.
 
 - [x] Show Nell’s job choices, current skills, rewards and free pantry space. Completed mail with a full pantry after setting supplies aside (103).
 
@@ -40,7 +40,7 @@
 - [x] Graded the east bank from Pond bend to Wind pass and added the caldera favicon. Checked both walking directions (108).
 
 - [x] Watershed crossings. Four shared footbridges carry all 936 wet walk samples, the top paddy dikes are whole and the full suite passes again (89).
-- [ ] P2 · Move the Mill gap sign off the south end of the footbridge deck.
+- [x] Grounded the Mill gap sign east of the landing and verified all six approaches and departures with 1.665 units minimum clearance (109).
 - [ ] P2 · Proposed by Paul on 2026-12-27: add a lava side shaft to the caldera. Decide first whether it is scenery, a heat source for the Rim foundry or a hazard. Keep Crater Lake, the spill to the rice terraces and the rim trail intact.
 - [x] Check freight crossings over both delta branches. Shared bridge geometry and sampled all three freight routes including shoulders (88).
 - [x] Render the western feeder, contour paddies, farm delta and extended southern sandbar in the Watershed view (87, visual only).

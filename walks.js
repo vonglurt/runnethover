@@ -23,7 +23,10 @@ export const stops={
  sails:['Sail club',-34,65,'Two sails mark the north shore of Willow Lake.'],
  pier:['South pier',-34,113,'The timber pier reaches back into the lake.']
 }
+export const signWidth=.82
 export function signPosition(id){
+ // Leave the entire south landing clear, including the turn to Farm lane.
+ if(id==='gap')return [farmGap+2.5,21.5]
  if(id==='peak')return [-49.5,-36.5]
  if(id==='fork')return [-37.5,-14.5]
  const [,x,z]=stops[id]

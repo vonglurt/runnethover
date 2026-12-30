@@ -713,3 +713,9 @@ Assistant (public updates, paraphrased in order) — I’ll push save protection
 Paul (text) — “push it. and continue with the next backlog item. lets smooth the eastern riverbank approaching Wind Pass and make the terrain more natural for pedestrians.”
 
 Assistant (public updates, paraphrased in order) — I’ll push the safeguard and measure the bank. Hosted verification passed. The route rises by 0.75 at a step and its edge intersects terrain by as much as 0.48. I’ll preserve the bridge and summit. The new path climbs at most 0.34 per horizontal unit and river cells are unchanged. Chrome completed the round trip. I corrected the summit rounding error and checked the release build.
+
+## 2026-12-30 · Mill gap landing (109)
+
+Paul (text) — “push it. and continue with the next backlog item. lets move the Mill Gap sign off the footbridge landing and improve pedestrian clearance in both directions.”
+
+Assistant (public updates, paraphrased in order) — I’ll push Wind Pass and measure the landing. The sign left 0.55 units between the board and Farm Lane centerline. I’ll move it onto level ground and check all three connecting trails both ways. The sign is on grass and the clearance after allowing for walker width increased from 0.125 to 1.665 units. All six directions passed.
