@@ -47,6 +47,8 @@ export function islandStore(storage,model,checkWorld){
    state.lesson=0
   }
   if(model.industry?.orders&&state?.industry&&!Object.hasOwn(state.industry,'orders'))state.industry.orders=orderBook()
+  const orders=state?.industry?.orders
+  if(model.industry?.orders&&orders&&!Object.hasOwn(orders,'paused'))orders.paused=orders.active
   // Previous releases already sent flume overflow to the river.
   if(model.drainage?.paddies&&state?.drainage&&!Object.hasOwn(state.drainage,'paddies'))
    state.drainage.paddies=dryPaddies()

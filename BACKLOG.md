@@ -1,6 +1,6 @@
 # Resume here
 
-**Next — Freight continuity (P1, proposed).** Leave the mountain road during a foundry exchange. Keep both carts moving while the player visits town and verify exactly one receipt per destination after reload. Timer paused.
+**Next — Northeast fishing harbor (P1).** Preserve the river mouth, connect an arctic forest mill to boatbuilding and settle the eastern hillside south of the city. Timer paused.
 
 - [x] Show Nell’s job choices, current skills, rewards and free pantry space. Completed mail with a full pantry after setting supplies aside (103).
 
@@ -134,7 +134,7 @@
 
 - [x] Seven proposed sections passed wheel, radius and grade checks in both directions. Preview road is available in Cart survey.
 - [x] Install the supported road and connect regular Trails to the deck and Quartz boardwalk. Verified opposing carts, refuge lock, 291 piers and flume clearance (113).
-- [ ] P1 · Continue active foundry exchanges outside the mountain view. Hold crossing traffic safely when a regular trail walker approaches (113).
+- [x] Continue live shipments off camera, protect all five hiking approaches and restore separate receipts in village inventory (114).
 
 - [x] Surveyed the climb in both directions. Sections 2, 4, 6 and 7 failed the provisional cart checks.
 

@@ -61,3 +61,11 @@ for(let i=1;i<=3;i++){
 assert.equal(dispatch(b,s),false)
 assert.equal(validBook({...b,active:true},s),false)
 console.log('Three finite exchanges, reload between arrivals, duplicate guards and three repaired sluices passed')
+
+// Old orders were held whenever the player left the road.
+const legacy={...old,industry:{foundry:foundry(),orders:orderBook()}}
+work(legacy.industry.foundry,'mine',2)
+dispatch(legacy.industry.orders,legacy.industry.foundry)
+delete legacy.industry.orders.paused
+const previous=store.decode(JSON.stringify({format:1,date:1,state:legacy}))
+assert.equal(previous.state.industry.orders.paused,true)

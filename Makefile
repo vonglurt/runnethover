@@ -34,6 +34,7 @@ test:
 	node mountain-staging.test.mjs
 	node crossing.test.mjs
 	node shared-crossing.test.mjs
+	node freight-crossing.test.mjs
 	node foundry-orders.test.mjs
 	node ranch-jobs.test.mjs
 	node ranch-board.test.mjs

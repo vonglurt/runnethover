@@ -12,7 +12,7 @@ function farmCart(r){
 
 export function inventory({foundry:s,orders:b},lines,live=null){
  const ore=sites.map(({ore},i)=>({name:ore,left:s.remaining[i],held:s.ore[i],pack:Number(s.carried===i)}))
- const status=!b.active?b.completed?'Delivered':'No order':!live?'On hold':live.paused?'Paused':'In transit'
+ const status=!b.active?b.completed?'Delivered':'No order':!live?'On hold':live.waiting?'Waiting for hiker':live.paused?'Paused':'In transit'
  function wagon(cargo,destination,received,percent){
   const loaded=b.active&&!received
   return {cargo,destination,loaded,load:loaded?'1 lot':'Empty',

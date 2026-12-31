@@ -1,7 +1,7 @@
 // Only the electrum is local stock. The High pass merchant supplies the
 // matching tin. Keep both receipts until the last wagon reaches its bay.
 export function orderBook(){
- return {active:false,elapsed:0,tinReceived:false,electrumReceived:false,completed:0}
+ return {active:false,paused:false,elapsed:0,tinReceived:false,electrumReceived:false,completed:0}
 }
 
 export function dispatch(book,stock){

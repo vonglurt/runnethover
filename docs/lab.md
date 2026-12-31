@@ -7710,3 +7710,64 @@ The permanent route clears the supports in both directions. Next leave an active
 [3] [Opposing traffic simulation](../shared-crossing.test.mjs)
 
 [4] [Hike restore](../mountain-network.browser.mjs) and [passing trial](../paired-jobs.browser.mjs)
+
+# 114 · Can both mountain deliveries finish while the player visits town?
+
+Runneth Over · 2026-12-30 · Baseline 3ac0078
+
+*Development record written by AI from test logs and Chrome captures. Paul requested offscreen freight and safe pedestrian crossings.*
+
+**Abstract—** A live foundry order now advances on the island clock. Village inventory recorded separate arrivals and one completed order. Five approaches stayed at least 3.79 units from sampled cart paths outside their gates. A hiker already on the shared road must leave before the wagons move.
+
+**Index Terms—** freight, reservations, autosave, trail access
+
+## I. Objective
+
+Leave the road, keep both loads moving and resume a saved order without duplicating receipts.
+
+## II. Equipment
+
+| Tool | Configuration |
+|---|---|
+| Node | Installed mountain network and both cart paths |
+| Chrome | Clean profiles on the local Pages build |
+
+## III. Procedure
+
+**A. Baseline.** The road camera previously owned the shipment clock. Leaving held both carts.
+
+**B. Change.** Give orders their own guide, persist explicit holds and restore elapsed travel. Let hikers inside the shared road exit first. Cap incoming walkers at the approaches even when skipping [1].
+
+**C. Verify.** Run `node freight-crossing.test.mjs`, `node foundry-orders.test.mjs` and `node shared-crossing.test.mjs`. Serve the built project on port 4173. Run `GAME_URL=http://127.0.0.1:4173/pages/ node freight-crossing.browser.mjs`. Initial real-time runs exceeded browser timeouts. The smaller viewport test waits for the saved pause state before reload. Set `NEAR=1` to seed 25 seconds of travel before the first arrival [2].
+
+## IV. Results
+
+**TABLE I. Movement and receipt checks**
+
+| Check | Result |
+|---|---|
+| Gates stopping fast travel | 5 of 5 |
+| Closest sampled path outside reserved area | 3.799 units |
+| Tin on first arrival | 1 |
+| Restored electrum progress in seeded trial | 71% |
+| Completed orders after both arrivals | 1 |
+
+![Old Town inventory with tin delivered and electrum aboard](114-village.png)
+
+*Fig. 1.* Paused in town after the first receipt. The downhill cart still carries its lot.
+
+## V. Discussion and limitations
+
+Both the full run and seeded run verified the receipt split, automatic release and reload. Separate numerical tests completed all three exchanges and rejected duplicate receipts [3]. The gates conservatively reserve the entire road. The clock runs during gameplay and stops when the game closes.
+
+## VI. Conclusion and next experiment
+
+The player can explore while the order runs. Next test a separate harbor timber route without disturbing the northeastern river outlet.
+
+## References
+
+[1] [Hiking gates](../freight-crossing.js) and [clearance tests](../freight-crossing.test.mjs)
+
+[2] [Town and reload trial](../freight-crossing.browser.mjs)
+
+[3] [Receipt checks](../foundry-orders.test.mjs)

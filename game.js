@@ -1,5 +1,6 @@
 import {inventory,drawInventory} from './inventory.js'
 import {ranchBoard} from './ranch-board.js'
+import {insideCrossing,waitingForCarts,advanceTrail} from './freight-crossing.js'
 import {validBook} from './foundry-orders.js'
 import {twoWay} from './two-way.js'
 import {ranchJobs,validJobs,jobRide,ranchAction,handoff,skills,level} from './ranch-jobs.js'
@@ -351,7 +352,7 @@ function openInventory(){
  prev=''
  refresh()
 }
-$('inventoryPause').onclick=()=>{escort.paused=!escort.paused;prev='';refresh()}
+$('inventoryPause').onclick=()=>{pauseFreight(!industry.orders.paused);refresh()}
 $('closeInventory').onclick=()=>{inventoryArea=-1;prev='';refresh()}
 $('inventoryHomes').onclick=()=>{inventoryArea=-1;focus(3);villageOpen=true;refresh()}
 $('inventoryOrders').onclick=()=>{inventoryArea=-1;visitMine(-4);refresh()}
@@ -1025,20 +1026,60 @@ function freightLoad(wagon,i,color){
  for(const z of [-.38,.38])box(metal,0x674126,0,.42,z,1.24,.84,.09)
  return {crate,metal}
 }
-function sendFreight(){
- openMountainRoad()
- startIslandWalk(1,fullHike)
- // Freight orders put the guide on the protected platform immediately.
- trialWalk.d=fullHike.refuge
- trialWalk.paused=true
- escort=twoWay(freightFit,fullHike,industry.orders.elapsed)
- escort.order=true
- cartReport=escort.step(trialWalk,0)
+// The order owns its guide and clock even when a survey uses trialWalk.
+let shipment
+function restoreFreight(){
+ const book=industry.orders
+ const guide=startLeg(fullHike,1)
+ guide.d=fullHike.refuge
+ guide.paused=true
+ const service=twoWay(freightFit,fullHike,book.elapsed)
+ service.order=true
+ shipment={guide,service}
+ escort=service
+ islandWalking=true
  mountainWagon.visible=returnWagon.visible=true
  for(const load of loads)load.crate.visible=false
- goalAngle=angle=.18
- goalZoom=zoom=1.05
+ moveFreight(0)
+}
+function pauseFreight(paused){
+ industry.orders.paused=paused
+ prev=''
  saves.autosave()
+}
+function sendFreight(){
+ industry.orders.paused=false
+ if(!shipment)restoreFreight()
+ openMountainRoad()
+ saves.autosave()
+}
+function placeWagons(c){
+ mountainWagon.position.set(c.x,c.y+.05,c.z)
+ mountainWagon.rotation.set(c.pitch,c.yaw,0,'YXZ')
+ if(c.other){
+  const b=c.other
+  returnWagon.position.set(b.x,b.y+.05,b.z)
+  returnWagon.rotation.set(b.pitch,b.yaw,0,'YXZ')
+ }
+}
+function moveFreight(dt){
+ const {guide,service}=shipment
+ const waiting=insideCrossing(walk)
+ service.paused=industry.orders.paused||waiting
+ cartReport=service.step(guide,dt)
+ if(waiting)cartReport.status='Waiting for hiker · Leave the road in Trails'
+ placeWagons(cartReport)
+ loads[0].metal.visible=!cartReport.upParked
+ loads[1].metal.visible=!cartReport.downParked
+ if(dt&&industry.receive(cartReport)){
+  if(!industry.orders.active){
+   shipment=null
+   notice='Freight delivered · Tin at Rim · Electrum at High pass'
+   until=time+4
+  }
+  prev=''
+  saves.autosave()
+ }
 }
 function startDetour(dir){
  detour??=easternWalk(installedRoad,eastern,originalStairs,freightFit,trialTrip,bypassFit)
@@ -1069,6 +1110,16 @@ function installMountainRoad(){
  }
 }
 function openMountainRoad(){
+ if(shipment){
+  trialWalk=shipment.guide
+  islandWalking=true
+  islandHiker.visible=true
+  area=38
+  goalAngle=angle=.18
+  goalZoom=zoom=1.05
+  prev=''
+  return
+ }
  escort=null
  for(const load of loads){load.crate.visible=true;load.metal.visible=false}
  returnWagon.visible=mountainWagon.visible=false
@@ -1596,6 +1647,7 @@ function reset(){
  drainage.reset()
  climate.reset()
  industry.reset()
+ shipment=null;escort=null;cartReport=null;islandWalking=false
  walk=hike.journey()
  pastureTrial=grazing()
  plot=field();flowClock=0
@@ -1647,7 +1699,9 @@ function restoreIsland(s){
  for(const [key,splits] of s.bests)bests.set(key,splits)
  walk={...s.walk,seen:new Set(s.walk.seen),...network.resume(s.walk)}
  lines.forEach((line,i)=>Object.assign(line,s.carts[i]))
- industry.restore(s.industry);climate.restore(s.climate);drainage.restore(s.drainage)
+ industry.restore(s.industry)
+ if(industry.orders.active)restoreFreight()
+ climate.restore(s.climate);drainage.restore(s.drainage)
  acc=0;ride=startRide();prev='';editMsg=''
 }
 const saves=saveControls(captureIsland,restoreIsland,validIsland)
@@ -1677,15 +1731,18 @@ function act(code){
  until=time+1.8
 }
 function refresh(){
- roadActors.visible=area===38
+ roadActors.visible=area===38||!!shipment&&!insideCrossing(walk)
+ islandHiker.visible=area===38&&islandWalking
  detour?.show(area===38&&islandWalking&&trialWalk.track===detour.route)
  const ripe=ledger&15,basket=ledger>>4&15,meals=ledger>>8&15,count=ledger>>12&15,thanks=ledger>>16&15
  const status=t=>t===240?'Thirst relieved':t>=150?'Drinking':t?'Walking to water':''
  const msg=notice&&time<until?notice:''
  if(inventoryArea!==area)inventoryArea=-1
  const showingStock=inventoryArea!==-1
- const tracking=showingStock&&area===38&&escort?.order
- const key=[area===34&&riverStop===3&&drainage.showers,inventoryArea,tracking?cartReport.upPercent:null,tracking?cartReport.downPercent:null,tracking?Math.floor(industry.orders.elapsed):null,inStall&&time<feedUntil,area===38&&cartReport?.locked,lines[1].bay,...lines.map(r=>[r.active,r.inside,!!r.waiting,r.load,r.stock,r.delivered,r.distance===0,r.distance===r.length]),ledger,area,industry.cargo,industry.lifting,lines[1].irrigated,drainage.tank.water,drainage.tank.capacity,area===5||area===35||area===36||area===34&&riverStop===3?drainage.status:null,climate.state.mode,area===8?waterline.toFixed(2):null,area===8||area===32?Math.floor(climate.pool.ditch):null,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
+ const tracking=!!shipment
+ const waiting=waitingForCarts(walk,tracking)
+ const occupied=tracking&&insideCrossing(walk)
+ const key=[area===34&&riverStop===3&&drainage.showers,inventoryArea,waiting,occupied,tracking,industry.orders.paused,tracking&&showingStock?cartReport.upPercent:null,tracking&&showingStock?cartReport.downPercent:null,tracking&&showingStock?Math.floor(industry.orders.elapsed):null,inStall&&time<feedUntil,area===38&&cartReport?.locked,lines[1].bay,...lines.map(r=>[r.active,r.inside,!!r.waiting,r.load,r.stock,r.delivered,r.distance===0,r.distance===r.length]),ledger,area,industry.cargo,industry.lifting,lines[1].irrigated,drainage.tank.water,drainage.tank.capacity,area===5||area===35||area===36||area===34&&riverStop===3?drainage.status:null,climate.state.mode,area===8?waterline.toFixed(2):null,area===8||area===32?Math.floor(climate.pool.ditch):null,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
  if(prev===key)return
  board.refresh()
  prev=key
@@ -1696,22 +1753,22 @@ function refresh(){
  stockPanel.hidden=!showingStock
  let data
  if(showingStock||villageOpen){
-  const live=tracking?{up:cartReport.upPercent,down:cartReport.downPercent,paused:escort.paused}:null
+  const live=tracking?{up:cartReport.upPercent,down:cartReport.downPercent,paused:industry.orders.paused,waiting:occupied}:null
   data=inventory(industry.snapshot(),lines,live)
   if(showingStock){
    drawInventory(stockPanel,data,meals)
    $('inventoryPause').hidden=!tracking||!data.active
-   if(tracking)$('inventoryPause').textContent=escort.paused?'Run carts':'Pause carts'
+   if(tracking)$('inventoryPause').textContent=industry.orders.paused?'Run carts':'Pause carts'
    $('inventoryHomes').hidden=area!==3
-   $('inventoryOrders').hidden=!!tracking
-   $('inventoryFarm').hidden=area===9||!!tracking
+   $('inventoryOrders').hidden=area===38
+   $('inventoryFarm').hidden=area===9||area===38
   }
  }
  const summary=$('villagePanel')
  summary.hidden=!villageOpen||area!==3||transfer||stop>=0
  if(!summary.hidden){
   summary.innerHTML='<h2>Village totals</h2><p>'+report.summary+'<br>'+report.needs+'</p>'+
-   '<button id="showInventory">Inventory &amp; carts</button><p>'+data.left+' ore lots left · '+(industry.orders.active?'Shipment on hold':industry.orders.completed+' orders complete')+'</p>'+
+   '<button id="showInventory">Inventory &amp; carts</button><p>'+data.left+' ore lots left · '+(industry.orders.active?data.status:industry.orders.completed+' orders complete')+'</p>'+
    report.rows.map(r=>'<div><b>'+r.name+'</b><br>'+r.home+'<span>'+r.work+'</span></div>').join('')+
    '<button id="traceWell">Trace water</button><button id="closeVillage">Close</button>'
   $('showInventory').onclick=openInventory
@@ -1752,8 +1809,12 @@ function refresh(){
     const active=industry.orders.active
     $('title').textContent=active?'Mountain freight · Order '+(industry.orders.completed+1):'Order complete · Rim foundry'
     button('Inventory & carts',openInventory)
-    if(active)button(escort.paused?'Run carts':'Pause carts',()=>{escort.paused=!escort.paused;prev=''})
-    button(active?'Hold shipment':'Mountain freight',()=>{saves.autosave();visitMine(-4)})
+    if(active){
+     button(industry.orders.paused?'Run carts':'Pause carts',()=>pauseFreight(!industry.orders.paused))
+     button('Explore island',()=>focus(0))
+     if(occupied)button('Return to Trails',()=>{focus(0);area=31;zoom=goalZoom=.26})
+    }
+    button(active?'Hold shipment':'Mountain freight',()=>{if(active)pauseFreight(true);visitMine(-4)})
     button('Foundry',()=>{saves.autosave();visitMine(-1)})
     break
    }
@@ -2204,7 +2265,7 @@ function refresh(){
  }
  case 32:
   tip=industry.panel((label,action,off)=>button(label,()=>{action();prev=''},off),visitMine,$('title'),meals,
-   level=>deliverMeal('Caldera · '+level+' terrace · Rice',0xffedbd),()=>focus(3),climate.pool,sendFreight)
+   level=>deliverMeal('Caldera · '+level+' terrace · Rice',0xffedbd),()=>focus(3),climate.pool,sendFreight,occupied)
   if(industry.atRice)button('Rice return',()=>traceRiver(3))
   button('Inventory & carts',openInventory)
   break
@@ -2214,7 +2275,11 @@ function refresh(){
    button(walk.paused?'Resume':'Pause',()=>walk.paused=!walk.paused)
    button(walk.fast?'Stroll':'Brisk pace',()=>walk.fast=!walk.fast)
    button('Turn back',()=>walk.dir*=-1)
-   button('Skip to stop',()=>{walk.paused=false;hike.advanceWalk(walk,1000)})
+   button('Skip to stop',()=>{walk.paused=false;advanceTrail(walk,1000,tracking)},waiting)
+   if(waiting){
+    tip='Waiting for both carts · Turn back or wait for clearance'
+    if(industry.orders.paused)button('Run carts',()=>pauseFreight(false))
+   }
   }else{
    tip=hike.stops[walk.at][3]+' · '+walk.seen.size+' / '+Object.keys(hike.stops).length+' visited'
    for(const r of network.paths){
@@ -2225,6 +2290,7 @@ function refresh(){
    if(walk.at==='fork'||walk.at==='peak')button('Mountain road',openMountainRoad)
    industry.trailPanel(walk.at,button,visitMine)
   }
+  if(occupied)tip+=' · Carts waiting. Leave via Pear grove, Rice trail or a mine.'
   if(industry.cargo)tip+=' · Carrying '+industry.cargo.toLowerCase()+' → Caldera rim'
   button('Trail map',()=>showTrails(walk,network.paths))
   break
@@ -2640,6 +2706,7 @@ renderer.setAnimationLoop(()=>{
   r.visible=age>=0&&age<1.8;r.scale.setScalar(Math.max(.01,age*1.12))
  })
  if(area!==23)cursor.visible=false
+ if(shipment)moveFreight(dt)
  if(area===37&&scanMode===14&&passingGroup?.visible)playPassing(dt)
  if(area===37&&scanMode===13)playQuartzRun(dt)
  if((area===37&&scanMode===12)||(area===38&&islandWalking)){
@@ -2654,23 +2721,11 @@ renderer.setAnimationLoop(()=>{
    else hike.advanceWalk(w,dt)
    if(!w.route||w.paused||beforeQuartz!==quartzAhead(w))prev=''
   }
-  if(area===38&&escort){
+  if(area===38&&escort&&!escort.order){
    const locked=cartReport.locked
    if(!$('mountainMap').open)cartReport=escort.step(w,dt)
    if(locked!==cartReport.locked)prev=''
-   const c=cartReport
-   if(escort.order){
-    loads[0].metal.visible=!c.upParked
-    loads[1].metal.visible=!c.downParked
-    if(industry.receive(c)){prev='';saves.autosave()}
-   }
-   mountainWagon.position.set(c.x,c.y+.05,c.z)
-   mountainWagon.rotation.set(c.pitch,c.yaw,0,'YXZ')
-   if(c.other){
-    const b=c.other
-    returnWagon.position.set(b.x,b.y+.05,b.z)
-    returnWagon.rotation.set(b.pitch,b.yaw,0,'YXZ')
-   }
+   placeWagons(cartReport)
   }
   const p=hike.sample(w.track??trialTrip.route,w.d)
   actor.position.set(p.x,p.y+.05,p.z)
@@ -2693,8 +2748,8 @@ renderer.setAnimationLoop(()=>{
  hiker.visible=area===31||(area===37&&scanMode===6)
  if(area===31){
   pack.visible=!!industry.cargo
-  const moving=walk.route&&!walk.paused&&!$('walkMap').open
-  if(moving)hike.advanceWalk(walk,dt)
+  const moving=walk.route&&!walk.paused&&!$('walkMap').open&&!waitingForCarts(walk,!!shipment)
+  if(moving)advanceTrail(walk,dt,!!shipment)
   const p=network.onDeck(hike.walker(walk))
   hiker.position.set(p.x,p.y+.05,p.z);hiker.rotation.y=p.yaw
   strideHiker(moving?'Walk':'Stand',walk.steps)

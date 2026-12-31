@@ -46,20 +46,20 @@ export function mines(land,fixed,{group,box,mesh}){
   if(advanceLift(lift,dt,c,s.sluices))update()
   drawLift(lift)
  }
- function panel(button,visit,title,meals,deliver,village,pool,send){
+ function panel(button,visit,title,meals,deliver,village,pool,send,occupied){
   if(site===-4){
    title.textContent='Mountain freight · '+orders.completed+' completed'
    if(orders.active){
-    button('Resume shipment',send,s.carried!==null)
+    button(orders.paused?'Resume shipment':'Follow shipment',send)
    }else{
     button('Dispatch for tin',()=>{if(dispatch(orders,s))send()},!s.ore[2]||s.carried!==null)
    }
    button('Quartz vein',()=>visit(2))
    button('Foundry',()=>visit(-1))
    const stock=' · Electrum '+s.ore[2]+' · Tin '+s.tin
-   if(s.carried!==null)return 'Unload your pack at the Rim first.'+stock
-   if(orders.active)return 'On hold · '+(orders.tinReceived?'Tin received at Rim':'Tin to Rim')+
+   if(orders.active)return (orders.paused?'On hold':occupied?'Waiting for hiker':'In transit')+' · '+(orders.tinReceived?'Tin received at Rim':'Tin to Rim')+
     ' · '+(orders.electrumReceived?'Electrum received at High pass':'Electrum to High pass')+stock
+   if(s.carried!==null)return 'Unload your pack at the Rim first.'+stock
    if(!s.ore[2])return (s.remaining[2]?'Mine electrum at Quartz vein to order tin.':'No electrum left to trade.')+stock
    return 'Send 1 electrum to High pass for 1 tin at the Rim.'+stock
   }
