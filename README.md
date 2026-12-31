@@ -2,6 +2,10 @@
 
 ## Play Caldera Keep
 
+Choose **East city → Coast road → Coast coach** to follow the shuttle through eight waterfront cottages and across Cloudwater Bridge. **East crofts** shows five household farms on the southern hillside.
+
+Choose **Fishing port → Mill & haul**. The mill uses two spruce trees and the cart takes four boards to the pier. **Build boat** spends four boards. Six harvestable trees supply three berths. Choose **Go fishing** to send the lead boat for one meal. You can explore while it works. A full pantry holds the catch until room opens. Timber, boats and active trips are saved.
+
 Choose **Divide → Rice paddies → Open intake → Beacon stream** to see the Juniper stream split above Beacon Falls. Gravity feeds tier 1 without repairs. Starting a season automatically opens an untouched intake. The gate setting and water levels persist in island saves.
 
 Choose **Divide → Trace river** and **Next stop** to follow the village river to the delta. At **Rice return**, choose **Rim beds** to inspect the separate Crater Lake lift. Mine metals repair its sluices. Excess water crosses the road on a flume and joins the return channel below the paddies.

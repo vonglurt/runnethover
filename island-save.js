@@ -1,3 +1,4 @@
+import {shipyard} from './harbor.js'
 import {dryPaddies} from './paddies.js'
 import {spring} from './spring.js'
 import {orderBook} from './foundry-orders.js'
@@ -40,6 +41,7 @@ export function islandStore(storage,model,checkWorld){
  function decode(raw){
   if(raw===null)return null
   const {format,date,state}=JSON.parse(raw)
+  if(model.yard&&state&&!Object.hasOwn(state,'yard'))state.yard=shipyard()
   // Older v1 islands recorded only shared delivery totals.
   if(model.roster&&state&& !Object.hasOwn(state,'roster')&&Array.isArray(state.carts)){
    state.roster=profiles(state.carts.map(c=>c.delivered))

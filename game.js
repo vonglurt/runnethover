@@ -1,3 +1,5 @@
+import {harborView} from './harbor-view.js'
+import {shipyard,workYard,yardTick,validYard} from './harbor.js'
 import {inventory,drawInventory} from './inventory.js'
 import {ranchBoard} from './ranch-board.js'
 import {insideCrossing,waitingForCarts,advanceTrail} from './freight-crossing.js'
@@ -728,14 +730,14 @@ for(let i=0;i<42;i++){
  if(cape(x,z)?.[0]<0)box(fixed,0x8edadd,x,-.47,z,1.7,.018,.12)
 }
 const updateSurf=ranchScene(fixed,parts,southern)
-const yard=group(fixed,6,0,69)
-box(yard,0xa84631,0,1.42,0,5.7,2.84,4)
+const stableYard=group(fixed,6,0,69)
+box(stableYard,0xa84631,0,1.42,0,5.7,2.84,4)
 for(const s of [-1,1]){
- box(yard,0x264f52,0,3.36,s*1.15,6.4,.24,2.77).rotation.x=s*.48
- box(yard,0x59352a,s*1.32,1.1,2.02,1.85,2.2,.1)
- for(let i=0;i<4;i++)box(yard,cream,s*1.32,.18+i*.25,2.13,1.92,.17,.11)
+ box(stableYard,0x264f52,0,3.36,s*1.15,6.4,.24,2.77).rotation.x=s*.48
+ box(stableYard,0x59352a,s*1.32,1.1,2.02,1.85,2.2,.1)
+ for(let i=0;i<4;i++)box(stableYard,cream,s*1.32,.18+i*.25,2.13,1.92,.17,.11)
 }
-for(let i=-2;i<=2;i++)box(yard,cream,i*1.32,1.38,2.09,.14,2.76,.15)
+for(let i=-2;i<=2;i++)box(stableYard,cream,i*1.32,1.38,2.09,.14,2.76,.15)
 for(let j=0;j<2;j++)for(let i=0;i<10;i++){
  const x=18+i*3.5,z=89+(j?20:-20)
  box(fixed,wood,x,.76,z,.28,1.52,.28)
@@ -775,6 +777,33 @@ function addPack(parent){
 }
 const pack=addPack(hiker)
 const industry=mines(land,fixed,parts)
+const drawHarbor=harborView(land,fixed,parts)
+let yard=shipyard(),harborStop=0
+const portViews=[
+ ['Cloudwater Harbor',153,2,-53,.81],
+ ['Spruce mill',141,3,-54,.43],
+ ['Fishing pier',156,0,-51,.41],
+ ['North light',164,4,-57,.61],
+ ['East crofts',108,2,32,.99],
+ ['Family farm',107,3,34,.32],
+ ['Coast road',143,4,-18,1.53],
+ ['Waterfront',147,2,-14,.71],
+ ['Coast coach',145,4,-14,.38]
+]
+function visitHarbor(i){
+ focus(0)
+ area=39
+ harborStop=i
+ const [,x,y,z,k]=portViews[i]
+ dest.set(x,y,z)
+ goalZoom=k*Math.max(1,1.5*innerHeight/innerWidth)
+ goalAngle=i>=6?.64:i>=4?.14:.24
+}
+function yardAction(action){
+ if(!workYard(yard,action))return
+ prev=''
+ saves.autosave()
+}
 // Batch repeated scenery by material and geometry.
 fixed.updateMatrixWorld(true)
 const sets=new Map()
@@ -811,7 +840,7 @@ function frame(dt){
  const offset=area===31&&trailSidebar.matches ? (.36*innerWidth-72)*h/innerHeight : 0
  Object.assign(camera,{left:-a*h-offset,right:a*h-offset,top:h,bottom:-h})
  const elevation=190+Math.min(zoom,2)*90
- let distance=area===0&&goalAngle===0?177:area===38?(islandWalking?165:80+235*Math.max(0,Math.min(1,(.6-zoom)/.36))):area===37&&scanMode===12?165:area===37&&scanMode>=7?45:area===35?125:area===34?87:250
+ let distance=area===39&&harborStop>=4?108:area===0&&goalAngle===0?177:area===38?(islandWalking?165:80+235*Math.max(0,Math.min(1,(.6-zoom)/.36))):area===37&&scanMode===12?165:area===37&&scanMode>=7?45:area===35?125:area===34?87:250
  // Shorten the horizontal camera offset when a nearby ridge blocks the walker.
  if(area===31||(area===34&&zoom<2)||(area===38&&islandWalking)){
   for(let d=.75;d<=62;d+=.5){
@@ -825,7 +854,7 @@ function frame(dt){
  const labelBounds=[]
  for(const {el,pos,id} of marks){
  const v=pos.clone().project(camera)
- el.hidden=area===38||area===37||area===36||area===35||area===34||area===33||area===8||area===32||area===31||area===30||area===29||area===28||area===27||area===26||area===25||area===24||area===23||area===22?true:id>=14?(id<20?(area!==7||zoom<.83):zoom<1.5):zoom>2.1?!(id>=6&&id<=9):zoom<.53||id===6||(id>9&&zoom<.85&&area!==9)||(id<6&&zoom>1.47)
+ el.hidden=area===39||area===38||area===37||area===36||area===35||area===34||area===33||area===8||area===32||area===31||area===30||area===29||area===28||area===27||area===26||area===25||area===24||area===23||area===22?true:id>=14?(id<20?(area!==7||zoom<.83):zoom<1.5):zoom>2.1?!(id>=6&&id<=9):zoom<.53||id===6||(id>9&&zoom<.85&&area!==9)||(id<6&&zoom>1.47)
  if(el.hidden)continue
  const x=(1+v.x)*innerWidth/2;let y=(1-v.y)*innerHeight/2
  // Keep the main destinations first. Avoid overlapping touch targets
@@ -1646,6 +1675,7 @@ function reset(){
  cheers.fill(0);celebrate.fill(0);roster=profiles();selected=-1;lesson=0;jobs=ranchJobs();training=false
  drainage.reset()
  climate.reset()
+ yard=shipyard()
  industry.reset()
  shipment=null;escort=null;cartReport=null;islandWalking=false
  walk=hike.journey()
@@ -1664,7 +1694,7 @@ reset()
 function captureIsland(){
  const {at,route,seen,paused,fast,steps,d,dir}=walk
  return {
-  ledger,queue,pearBasket,harvestId,stage,growth,feeding,time,swimmers,roster,selected,lesson,jobs,
+  yard,ledger,queue,pearBasket,harvestId,stage,growth,feeding,time,swimmers,roster,selected,lesson,jobs,
   goatTick,personTick,goatClear,personClear,thirsty,demo,transfer,care:log.snapshot(),
   rock:drag?.obj===rock?[0,.59,0]:rock.position.toArray(),rotation:rock.rotation.x,
   block:drag?.obj===block?[7,.59,-3]:block.position.toArray(),
@@ -1676,7 +1706,7 @@ function captureIsland(){
 }
 function validIsland(s){
  const w=s.walk,r=hike.routes[w.route],plots=s.industry.cascade
- return Object.hasOwn(hike.stops,w.at)&&w.seen.includes(w.at)&&w.seen.every(id=>Object.hasOwn(hike.stops,id))&&
+ return validYard(s.yard)&&Object.hasOwn(hike.stops,w.at)&&w.seen.includes(w.at)&&w.seen.every(id=>Object.hasOwn(hike.stops,id))&&
   (w.route===-1||(r&&[r.from,r.to].includes(w.at)&&w.d>=0&&w.d<=r.length))&&
   [1,-1].includes(w.dir)&&s.carts.every((cart,i)=>cart.distance>=0&&cart.distance<=2*lines[i].length)&&
   Number.isInteger(s.selected)&&s.selected>=-1&&s.selected<s.roster.length&&[0,1,2].includes(s.lesson)&&validJobs(s.jobs,s.lesson)&&
@@ -1699,6 +1729,7 @@ function restoreIsland(s){
  for(const [key,splits] of s.bests)bests.set(key,splits)
  walk={...s.walk,seen:new Set(s.walk.seen),...network.resume(s.walk)}
  lines.forEach((line,i)=>Object.assign(line,s.carts[i]))
+ yard=s.yard
  industry.restore(s.industry)
  if(industry.orders.active)restoreFreight()
  climate.restore(s.climate);drainage.restore(s.drainage)
@@ -1742,7 +1773,7 @@ function refresh(){
  const tracking=!!shipment
  const waiting=waitingForCarts(walk,tracking)
  const occupied=tracking&&insideCrossing(walk)
- const key=[area===34&&riverStop===3&&drainage.showers,inventoryArea,waiting,occupied,tracking,industry.orders.paused,tracking&&showingStock?cartReport.upPercent:null,tracking&&showingStock?cartReport.downPercent:null,tracking&&showingStock?Math.floor(industry.orders.elapsed):null,inStall&&time<feedUntil,area===38&&cartReport?.locked,lines[1].bay,...lines.map(r=>[r.active,r.inside,!!r.waiting,r.load,r.stock,r.delivered,r.distance===0,r.distance===r.length]),ledger,area,industry.cargo,industry.lifting,lines[1].irrigated,drainage.tank.water,drainage.tank.capacity,area===5||area===35||area===36||area===34&&riverStop===3?drainage.status:null,climate.state.mode,area===8?waterline.toFixed(2):null,area===8||area===32?Math.floor(climate.pool.ditch):null,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
+ const key=[area===39&&harborStop,area===39&&Math.ceil(yard.trip),area===39&&Math.ceil(yard.fishing),area===34&&riverStop===3&&drainage.showers,inventoryArea,waiting,occupied,tracking,industry.orders.paused,tracking&&showingStock?cartReport.upPercent:null,tracking&&showingStock?cartReport.downPercent:null,tracking&&showingStock?Math.floor(industry.orders.elapsed):null,inStall&&time<feedUntil,area===38&&cartReport?.locked,lines[1].bay,...lines.map(r=>[r.active,r.inside,!!r.waiting,r.load,r.stock,r.delivered,r.distance===0,r.distance===r.length]),ledger,area,industry.cargo,industry.lifting,lines[1].irrigated,drainage.tank.water,drainage.tank.capacity,area===5||area===35||area===36||area===34&&riverStop===3?drainage.status:null,climate.state.mode,area===8?waterline.toFixed(2):null,area===8||area===32?Math.floor(climate.pool.ditch):null,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
  if(prev===key)return
  board.refresh()
  prev=key
@@ -1785,12 +1816,12 @@ function refresh(){
  document.body.classList.toggle('inside',area===30||area===29||area===28||area>=24&&area<=26)
  $('tip').style.whiteSpace=area===35?'pre-line':''
  document.body.classList.toggle('walking',area===31)
- document.body.classList.toggle('hiking',area===38||area===37||area===36||area===35||area===31||area===32||area===33||area===34)
+ document.body.classList.toggle('hiking',area===39||area===38||area===37||area===36||area===35||area===31||area===32||area===33||area===34)
  parking.visible=area===37&&scanMode===7
  surveyCart.visible=area===37&&(!deckMode||scanMode===6)
  worksLayer.visible=area===37&&deckMode&&[3,4,8,9].includes(scanMode)
  overlay.visible=area===37&&deckMode&&scanMode<5&&scanMode!==3
- $('title').textContent=area===38?'Mountain road':area===37?'Cart survey · '+(leg+1)+' / '+climbReport.length:area===36?'Bean cistern · '+drainage.tank.water+' / '+drainage.tank.capacity:area===35?'Divide · Rain test':area===34?'The Great Divide':area===33?'Mountain weather':area===32?'Foundry':area===31?hike.stops[walk.route?hike.destination(walk):walk.at][0]:area===30?'Runoff · '+plot.tick+' / 40':area===29?'Shared pasture':area===28?'Willow trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt'):area===27?stops[stopIndex][0]:area===26?'Fern · '+horse.phase:area===25?'Residents · '+exercise:area===24?'Bakehouse · '+['Pantry','Kitchen','Dinette'][stage]:area===23?'Shape earth':area===22?'Terrain survey':places[area][0]
+ $('title').textContent=area===39?portViews[harborStop][0]:area===38?'Mountain road':area===37?'Cart survey · '+(leg+1)+' / '+climbReport.length:area===36?'Bean cistern · '+drainage.tank.water+' / '+drainage.tank.capacity:area===35?'Divide · Rain test':area===34?'The Great Divide':area===33?'Mountain weather':area===32?'Foundry':area===31?hike.stops[walk.route?hike.destination(walk):walk.at][0]:area===30?'Runoff · '+plot.tick+' / 40':area===29?'Shared pasture':area===28?'Willow trail · '+(ride.speed>2?'Canter':ride.speed?'Walk':'Halt'):area===27?stops[stopIndex][0]:area===26?'Fern · '+horse.phase:area===25?'Residents · '+exercise:area===24?'Bakehouse · '+['Pantry','Kitchen','Dinette'][stage]:area===23?'Shape earth':area===22?'Terrain survey':places[area][0]
  let tip=''
  switch(area){
  case 38:{
@@ -2427,11 +2458,29 @@ function refresh(){
   }else go(1)
   button('Leave bakehouse',()=>{focus(3);stop=0;visit()})
   break
+ case 39:{
+  if(harborStop<4){
+   const haul=yard.trip>6?'Loaded cart · '+Math.ceil(yard.trip-6)+' s to pier':yard.trip?'Cart returning · '+Math.ceil(yard.trip)+' s':yard.cut===6?'Grove harvested':'2 spruce → 4 boards'
+   const fish=yard.fishing?(yard.fishing<=.001?'Pantry full':Math.ceil(yard.fishing)+' s to catch'):yard.landed+(yard.landed===1?' catch':' catches')
+   tip=haul+' · '+yard.boards+' boards · '+yard.boats+'/3 boats · '+fish
+   button('Mill & haul',()=>yardAction('haul'),!!yard.trip||yard.cut>=6)
+   button('Build boat',()=>yardAction('build'),yard.boards<4)
+   button('Go fishing',()=>yardAction('fish'),!yard.boats||!!yard.fishing)
+  }else if(harborStop>=6)tip='East City → Waterfront → Cloudwater Bridge → Spruce mill and fishing pier'
+  else tip='Five households tend individual plots along the lower hillside.'
+  for(const [i,[name]] of portViews.entries()){
+   if(i===harborStop)continue
+   if(i===0||i===6||i===4||i===5&&harborStop===4||harborStop<4&&i<4||harborStop>=6&&i>=6)
+    button(name,()=>visitHarbor(i))
+  }
+  go(7)
+  break
+ }
  case 0:
  $('title').textContent='A harvest to share'
  tip=innerWidth<720?'Choose a destination or drag to explore.':'Scroll to zoom · Drag to pan · Right-drag to orbit · H to hide'
  button('Watershed',()=>{dest.set(-5,4,12);goalAngle=0;goalZoom=Math.max(6.35,171/Math.max(24*innerWidth/innerHeight,35))})
- go(6);go(7);go(9);go(3);button('South cape',()=>visitCape(0));button('Trails',()=>{focus(0);area=31;zoom=goalZoom=.26});button('Caldera',()=>focus(8));button('Mountains',()=>visitRange(-1));button('Divide',divideView);break
+ go(6);go(7);go(9);go(3);button('Fishing port',()=>visitHarbor(0));button('South cape',()=>visitCape(0));button('Trails',()=>{focus(0);area=31;zoom=goalZoom=.26});button('Caldera',()=>focus(8));button('Mountains',()=>visitRange(-1));button('Divide',divideView);break
  case 1:
  tip=ripe+' of 6 trees ripe. Pick pears for Billy’s neighbors or feed the fish. One tree ripens every 12 seconds.'
  button('Lantern workshop',openWorkshop);button('Pick pear',()=>act(1),!ripe||basket>=8);button('Share 1 pear',()=>act(2),!basket||meals>=12);go(4);go(3);break
@@ -2491,7 +2540,7 @@ function refresh(){
  button('Cistern',cisternView)
  go(6);break
  case 6:go(5);tip='The original village, pasture and fish pond. Select a destination to explore.';go(3);go(1);go(4);go(2);break
- case 7:tip='Five neighborhoods rise from the eastern shore to the courthouse ridge.';go(19);go(14);go(9);break
+ case 7:tip='Five neighborhoods rise from the eastern shore to the courthouse ridge.';button('Fishing port',()=>visitHarbor(0));button('Coast road',()=>visitHarbor(6));button('East crofts',()=>visitHarbor(4));go(19);go(14);go(9);break
  case 23:
  tip=editMsg
  button(brush===1?'✓ Raise':'Raise',()=>{brush=1;prev=''})
@@ -2706,6 +2755,12 @@ renderer.setAnimationLoop(()=>{
   r.visible=age>=0&&age<1.8;r.scale.setScalar(Math.max(.01,age*1.12))
  })
  if(area!==23)cursor.visible=false
+ if(yardTick(yard,dt,()=>deliverMeal('Cloudwater · Fresh fish',0x79c3ca))){
+  prev=''
+  saves.autosave()
+ }
+ const coach=drawHarbor(yard,time)
+ if(area===39&&harborStop===8)dest.set(coach.x,coach.y+1,coach.z)
  if(shipment)moveFreight(dt)
  if(area===37&&scanMode===14&&passingGroup?.visible)playPassing(dt)
  if(area===37&&scanMode===13)playQuartzRun(dt)

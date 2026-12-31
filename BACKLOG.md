@@ -1,6 +1,10 @@
 # Resume here
 
-**Next — Northeast fishing harbor (P1).** Preserve the river mouth, connect an arctic forest mill to boatbuilding and settle the eastern hillside south of the city. Timer paused.
+**Next — Waterfront life (P1, proposed).** Give the first cottage a resident walking to the pier. Verify driveway clearance, a safe coach encounter and a return trip across Cloudwater. Timer paused.
+
+- [x] Connect East City to Cloudwater Harbor via eight waterfront homes, a bridge and a running coach. Extend the north shelf for a mill, dock, light and guardhouse. Build fishing boats and deliver a catch. Add five family farms south of East City (115).
+- [ ] P2 · Rotate all three boats through the fishing route, test safe departures and add a spruce replanting cycle (115).
+- [ ] P2 · Connect the five household plots to residents and seasonal food production (115).
 
 - [x] Show Nell’s job choices, current skills, rewards and free pantry space. Completed mail with a full pantry after setting supplies aside (103).
 

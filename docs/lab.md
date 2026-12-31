@@ -7771,3 +7771,74 @@ The player can explore while the order runs. Next test a separate harbor timber 
 [2] [Town and reload trial](../freight-crossing.browser.mjs)
 
 [3] [Receipt checks](../foundry-orders.test.mjs)
+
+# 115 · Can East City reach a working fishing harbor beside Cloudwater?
+
+Runneth Over · 2026-12-30 · Baseline 87b4f95
+
+*Development record written by AI from game captures and route tests. Paul specified the harbor, forest industry, household farms and urban connection.*
+
+**Abstract—** A sheltered pier and spruce mill now join the eastern street ring by a 102.41-unit road. A coach follows the coastal route. A fishing boat delivered a meal after reload. The current fishing action sends only the lead boat.
+
+**Index Terms—** harbor, street grade, boatbuilding, coastal settlement
+
+## I. Objective
+
+Keep the northeastern river open, extend homes toward the sea and connect city streets to the timber road. Verify the cart reaches the dock and a saved boat can return with food.
+
+## II. Equipment
+
+| Tool | Configuration |
+|---|---|
+| Terrain | Quarter-unit voxel heights, existing Cloudwater channel |
+| Browser | Chrome, 1280 × 800, fresh local profile |
+| Simulation | Node, 1,001 samples per vehicle route [1], [2] |
+
+## III. Procedure
+
+**A. Baseline.** Sample the northeastern slopes and river cells. The city ring ended near (128, −1). The first harbor layout connected only the mill and pier.
+
+**B. Change.** Extend a headland around the anchorage and grade five household plots south of the city. Add eight waterfront cottages below the bluff. Fit a curved road from the city paving to the mill bend, spanning the river. Early samples found a buried wheel at the urban join and a raised shoulder across the timber road. Hold the city level across the shoulder and trim the final junction after both earthworks [1].
+
+**C. Verify.** Run `node harbor.test.mjs`, `node terrain.test.mjs`, `node streets.test.mjs` and `make check-pages`. Serve the project on port 4173. Use `GAME_URL=http://127.0.0.1:4173/pages/ node harbor.browser.mjs` to mill two trees, haul four boards, build a boat, fish, visit the farms, follow the coach and reload [3].
+
+## IV. Results
+
+**TABLE I. Observed checks**
+
+| Measure | Result |
+|---|---:|
+| City ring to mill junction | 102.41 units |
+| Maximum sampled road grade | 24.89% |
+| Road samples above reserved river cells | 13, all on bridge |
+| Existing city entrance joins passing | 86 / 86 |
+| Boats built from six trees in simulation | 3 |
+| Meals after saved trip in Chrome | 1 |
+
+![The eastern street ring and harbor](115-road.png)
+
+*Fig. 1.* The route descends past the cottages and crosses the estuary to the port.
+
+![Mill, timber cart, dock and boat](115-harbor.png)
+
+*Fig. 2.* The cart returns to the mill after delivering timber. The lighthouse marks the outer headland.
+
+![Five cottages with individual garden plots](115-farms.png)
+
+*Fig. 3.* The southern neighborhood connects to a lane above the beach.
+
+## V. Discussion and limitations
+
+The cart and fishing trip advance while exploring. A full pantry defers the catch. The coach is a visual shuttle. The new homes and garden plots have no household simulation yet. The six harvestable trees supply three berths without regrowth. The two additional boats remain moored.
+
+## VI. Conclusion and next experiment
+
+The city reaches the harbor and fishing contributes food. Next walk a resident from one cottage to the pier and back, checking coach clearance on the bridge.
+
+## References
+
+[1] [Coastal road](../coast-road.js) and [harbor production](../harbor.js)
+
+[2] [Geometry and inventory tests](../harbor.test.mjs)
+
+[3] [Browser trial](../harbor.browser.mjs) and [scenery](../harbor-view.js)

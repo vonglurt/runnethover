@@ -43,6 +43,7 @@ test:
 	node stair-foundation.test.mjs
 	node traffic.test.mjs
 	node terrain.test.mjs
+	node harbor.test.mjs
 	node crater.test.mjs
 	node river.test.mjs
 	node paddies.test.mjs

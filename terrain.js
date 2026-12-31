@@ -1,3 +1,4 @@
+import {harborLand} from './harbor.js'
 import {southLand} from './south.js'
 import {northRows} from './grid.js'
 import {streetGrade} from './street-grade.js'
@@ -216,6 +217,7 @@ export const minePaths=[
  // Cover the 0.425 half tread plus a voxel half diagonal (0.707).
  mineRoad([-50,-33],quartz,[[-38,-33],[-26,-40]],1.14)
 ]
+const harborCells=harborLand({height,heights,idx,reserve})
 export function surface(x,z){
  return caldera.has(idx(x,z))?max(waterline,height(x,z)):height(x,z)
 }
@@ -253,7 +255,7 @@ export function sculpt(x,z,direction,radius=3){
  for(let u=Math.floor(x)-radius;u<=Math.floor(x)+radius;u++)
  for(let v=Math.floor(z)-radius;v<=Math.floor(z)+radius;v++){
   const d=hypot(u+.5-x,v+.5-z),i=idx(u,v)
-  if(d>=radius||u< -175||u>=175||v< -135||v>=135||caldera.has(i)||banks.has(i)||landscape.windBed.has(i)||stairCells.has(i)||freightCells.has(i)||road[i]||beds[i]||reserve[i]||heights[i]<0)continue
+  if(d>=radius||u< -175||u>=175||v< -135||v>=135||caldera.has(i)||banks.has(i)||landscape.windBed.has(i)||stairCells.has(i)||freightCells.has(i)||harborCells.has(i)||road[i]||beds[i]||reserve[i]||heights[i]<0)continue
   if(v>=-26&&v<=50)continue
   const before=heights[i]
   const average=source?(source[i-1]+source[i+1]+source[i-W]+source[i+W])/4:0

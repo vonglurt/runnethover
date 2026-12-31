@@ -761,3 +761,21 @@ I checked the backlog and pushed the terrain work. The trial road disappeared on
 **Assistant (condensed public updates)**
 
 I pushed the supported road. I moved the order to the island clock and gave an existing hiker priority. The village showed tin delivered and electrum in transit. I checked all five approaches and tested reloading between receipts.
+
+## 2026-12-30 · Experiment 115
+
+**Paul (verbatim)**
+
+> in the north east, can you create a fishing port dock, where fishing boats are made (using the artic forest trees lumber mill. we then have small rural living houses with small farms for a single house on the east side of the island east of the ridge. south of east city. you can extend a bit of land to create a protected port, and maywe its a bit more to the north nb the river north east of east city because there would be trees near river. add more trees. arctic trees. lumber mills.  roats and ability to transport them to fishing dock port harbor, also place light house, also maybe even a guard house. consider the land contours, you may need to extend the land shelfs.
+
+**Assistant (public updates, condensed)**
+
+I separated the harbor work from freight, surveyed the steep northeast shore and extended a shelf around a sheltered dock. I placed five farmsteads and connected the mill, boatbuilding and fishing to island saves. A boat returned after reload. I corrected gaps in the hillside lanes.
+
+**Paul (verbatim)**
+
+> ok. but the harbor and lumber need to connect to the urban road, in fact , extend the houses down by the water. and connect it to the harbor
+
+**Assistant (public updates, condensed)**
+
+I connected the urban ring to eight waterfront homes, Cloudwater Bridge and the mill junction. I checked both wheel tracks and the existing city entrances. The road menu follows a coast coach.
