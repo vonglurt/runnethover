@@ -1,3 +1,4 @@
+import {promenade} from './waterfront.js'
 import {coastal,cottages,coastLength,coachAt} from './coast-road.js'
 import {height,idx,reserve} from './terrain.js'
 import {haul,crofts,lane,track,driveway,boatPosition} from './harbor.js'
@@ -27,6 +28,7 @@ export function harborView(land,fixed,{group,mesh,box}){
  for(let i=0;i<6;i++)spruce(138+i%3*2,-59+Math.floor(i/3)*1.7,4.1+Math.sin(i),true)
  for(let i=0;i<530;i++){
   const x=102+(i*23.83)%65,z=-69+(i*13.27)%34
+  if(promenade.some(p=>Math.hypot(p.x-x,p.z-z)<1.45))continue
   if(coastal.some(p=>Math.hypot(p.x-x,p.z-z)<2.35))continue
   if(x>134&&z> -60&&z< -45||x>144&&z> -51&&z< -38||x>157&&z> -64)continue
   if(height(x,z)>1&&height(x,z)<29&&Math.abs(height(x+.7,z)-height(x-.7,z))<2.6)
@@ -108,6 +110,18 @@ export function harborView(land,fixed,{group,mesh,box}){
     box(fixed,timber,u,(a.y+.71+bottom)/2,v,.15,a.y+.71-bottom,.15)
     box(fixed,oak,u,a.y+.67,v,.12,.14,1.55).rotation.y=yaw
    }
+  }
+ }
+ // The pedestrian planks follow the same stations as the walking animation.
+ let lastPier=-2
+ for(let i=1;i<promenade.length;i++){
+  const a=promenade[i-1],b=promenade[i]
+  road(xyz(a),xyz(b),1.04,i%4===0?0xc38a4e:0xe4b879)
+  if(b.d-lastPier<1.45||b.d>promenade.at(-1).d-.5)continue
+  const y=height(b.x,b.z)
+  if(b.y-y>.32&&!reserve[idx(b.x,b.z)]){
+   box(fixed,timber,b.x,(b.y+y)/2-.1,b.z,.24,b.y-y-.2,.24)
+   lastPier=b.d
   }
  }
  for(const [i,{x,y,z,side,p}] of cottages.entries()){

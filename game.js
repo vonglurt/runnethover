@@ -1,3 +1,4 @@
+import {waterfrontWalk} from './waterfront.js'
 import {harborView} from './harbor-view.js'
 import {shipyard,workYard,yardTick,validYard} from './harbor.js'
 import {inventory,drawInventory} from './inventory.js'
@@ -778,6 +779,8 @@ function addPack(parent){
 const pack=addPack(hiker)
 const industry=mines(land,fixed,parts)
 const drawHarbor=harborView(land,fixed,parts)
+const isla=group(land,0,0,0),strideIsla=resident(isla,1,parts)
+let islaStatus=''
 let yard=shipyard(),harborStop=0
 const portViews=[
  ['Cloudwater Harbor',153,2,-53,.81],
@@ -788,7 +791,8 @@ const portViews=[
  ['Family farm',107,3,34,.32],
  ['Coast road',143,4,-18,1.53],
  ['Waterfront',147,2,-14,.71],
- ['Coast coach',145,4,-14,.38]
+ ['Coast coach',145,4,-14,.38],
+ ['Follow Isla',146,4,5,.21]
 ]
 function visitHarbor(i){
  focus(0)
@@ -797,7 +801,7 @@ function visitHarbor(i){
  const [,x,y,z,k]=portViews[i]
  dest.set(x,y,z)
  goalZoom=k*Math.max(1,1.5*innerHeight/innerWidth)
- goalAngle=i>=6?.64:i>=4?.14:.24
+ goalAngle=i===9?.12:i>=6?.64:i>=4?.14:.24
 }
 function yardAction(action){
  if(!workYard(yard,action))return
@@ -1773,7 +1777,7 @@ function refresh(){
  const tracking=!!shipment
  const waiting=waitingForCarts(walk,tracking)
  const occupied=tracking&&insideCrossing(walk)
- const key=[area===39&&harborStop,area===39&&Math.ceil(yard.trip),area===39&&Math.ceil(yard.fishing),area===34&&riverStop===3&&drainage.showers,inventoryArea,waiting,occupied,tracking,industry.orders.paused,tracking&&showingStock?cartReport.upPercent:null,tracking&&showingStock?cartReport.downPercent:null,tracking&&showingStock?Math.floor(industry.orders.elapsed):null,inStall&&time<feedUntil,area===38&&cartReport?.locked,lines[1].bay,...lines.map(r=>[r.active,r.inside,!!r.waiting,r.load,r.stock,r.delivered,r.distance===0,r.distance===r.length]),ledger,area,industry.cargo,industry.lifting,lines[1].irrigated,drainage.tank.water,drainage.tank.capacity,area===5||area===35||area===36||area===34&&riverStop===3?drainage.status:null,climate.state.mode,area===8?waterline.toFixed(2):null,area===8||area===32?Math.floor(climate.pool.ditch):null,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
+ const key=[area===39&&harborStop,area===39&&harborStop===9&&islaStatus,area===39&&Math.ceil(yard.trip),area===39&&Math.ceil(yard.fishing),area===34&&riverStop===3&&drainage.showers,inventoryArea,waiting,occupied,tracking,industry.orders.paused,tracking&&showingStock?cartReport.upPercent:null,tracking&&showingStock?cartReport.downPercent:null,tracking&&showingStock?Math.floor(industry.orders.elapsed):null,inStall&&time<feedUntil,area===38&&cartReport?.locked,lines[1].bay,...lines.map(r=>[r.active,r.inside,!!r.waiting,r.load,r.stock,r.delivered,r.distance===0,r.distance===r.length]),ledger,area,industry.cargo,industry.lifting,lines[1].irrigated,drainage.tank.water,drainage.tank.capacity,area===5||area===35||area===36||area===34&&riverStop===3?drainage.status:null,climate.state.mode,area===8?waterline.toFixed(2):null,area===8||area===32?Math.floor(climate.pool.ditch):null,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
  if(prev===key)return
  board.refresh()
  prev=key
@@ -2466,11 +2470,14 @@ function refresh(){
    button('Mill & haul',()=>yardAction('haul'),!!yard.trip||yard.cut>=6)
    button('Build boat',()=>yardAction('build'),yard.boards<4)
    button('Go fishing',()=>yardAction('fish'),!yard.boats||!!yard.fishing)
+  }else if(harborStop===9){
+   $('title').textContent='Isla · '+islaStatus
+   tip='Waterfront cottage ↔ Fishing pier'
   }else if(harborStop>=6)tip='East City → Waterfront → Cloudwater Bridge → Spruce mill and fishing pier'
   else tip='Five households tend individual plots along the lower hillside.'
   for(const [i,[name]] of portViews.entries()){
    if(i===harborStop)continue
-   if(i===0||i===6||i===4||i===5&&harborStop===4||harborStop<4&&i<4||harborStop>=6&&i>=6)
+   if(i===9||i===0||i===6||i===4||i===5&&harborStop===4||harborStop<4&&i<4||harborStop>=6&&i>=6)
     button(name,()=>visitHarbor(i))
   }
   go(7)
@@ -2760,6 +2767,12 @@ renderer.setAnimationLoop(()=>{
   saves.autosave()
  }
  const coach=drawHarbor(yard,time)
+ const walker=waterfrontWalk(time)
+ islaStatus=walker.status
+ isla.position.set(walker.x,walker.y+.05,walker.z)
+ isla.rotation.y=walker.yaw
+ strideIsla(walker.moving?'Walk':'Stand',walker.steps)
+ if(area===39&&harborStop===9)dest.set(walker.x,walker.y+1,walker.z)
  if(area===39&&harborStop===8)dest.set(coach.x,coach.y+1,coach.z)
  if(shipment)moveFreight(dt)
  if(area===37&&scanMode===14&&passingGroup?.visible)playPassing(dt)

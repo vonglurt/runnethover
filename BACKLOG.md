@@ -1,6 +1,8 @@
 # Resume here
 
-**Next — Waterfront life (P1, proposed).** Give the first cottage a resident walking to the pier. Verify driveway clearance, a safe coach encounter and a return trip across Cloudwater. Timer paused.
+**Next — Working fleet (P1).** Rotate three fishing boats and replant the cut spruce grove. Timer paused.
+
+- [x] Follow Isla from her cottage to the pier and home past the coach, bridge rail and timber cart (116).
 
 - [x] Connect East City to Cloudwater Harbor via eight waterfront homes, a bridge and a running coach. Extend the north shelf for a mill, dock, light and guardhouse. Build fishing boats and deliver a catch. Add five family farms south of East City (115).
 - [ ] P2 · Rotate all three boats through the fishing route, test safe departures and add a spruce replanting cycle (115).

@@ -7842,3 +7842,58 @@ The city reaches the harbor and fishing contributes food. Next walk a resident f
 [2] [Geometry and inventory tests](../harbor.test.mjs)
 
 [3] [Browser trial](../harbor.browser.mjs) and [scenery](../harbor-view.js)
+
+# 116 · Can a waterfront resident walk to the pier and back safely?
+
+Runneth Over · 2026-12-31 · Baseline 4316df7
+
+*AI development record from game captures and geometry tests. Paul requested the next backlog item.*
+
+**Abstract—** Isla follows a 79.24-unit walkway each way. An 87.46-second cycle crossed the river twice. The closest sampled vehicle clearance exceeded the 0.40-unit center-to-edge target.
+
+**Index Terms—** pedestrian, waterfront, clearance
+
+## I. Objective
+
+Connect cottage one to the pier while the coast coach and lumber cart operate.
+
+## II. Equipment and materials
+
+Node route simulation and Chrome at 1280 × 800 on the local Pages build.
+
+## III. Procedure
+
+**A. Baseline.** The initial shoulder doubled back where the bridge met a curve. The first smoothed path came within 0.246 units of the coach envelope.
+
+**B. Change.** Average the heading over 3.7 units and widen the offset near the bridge. Use one plank profile for scenery and walking [1].
+
+**C. Verify.** Run `node waterfront.test.mjs` and `make pages`. Serve port 4173 and run `GAME_URL=http://127.0.0.1:4173/pages/ node waterfront.browser.mjs`. The fresh browser fixture sets island time to 59 seconds for the inbound crossing [2].
+
+## IV. Results
+
+**TABLE I. Minimum sampled distance from walker center to envelope**
+
+| Object | Units |
+|---|---:|
+| Coach | 0.454 |
+| Cottage | 0.459 |
+| Bridge rail | 0.722 |
+| Lumber cart | 2.203 |
+
+![Isla crossing alongside the coach](116-crossing.png)
+
+*Fig. 1.* The coach passes Isla on the inbound leg.
+
+## V. Discussion and limitations
+
+The simulation sampled one full round trip at 25 ms intervals. Clearance uses rectangular envelopes. Isla follows the saved island clock and currently rests at the pier.
+
+## VI. Conclusion and next experiment
+
+The crossing passed. Next verify independent departures from all three berths.
+
+## References
+
+[1] [Walk profile](../waterfront.js)
+
+[2] [Sweep](../waterfront.test.mjs) and [browser check](../waterfront.browser.mjs)

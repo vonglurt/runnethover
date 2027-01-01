@@ -779,3 +779,15 @@ I separated the harbor work from freight, surveyed the steep northeast shore and
 **Assistant (public updates, condensed)**
 
 I connected the urban ring to eight waterfront homes, Cloudwater Bridge and the mill junction. I checked both wheel tracks and the existing city entrances. The road menu follows a coast coach.
+
+## 2026-12-31 · Experiment 116
+
+**Paul (verbatim)**
+
+> hi codex.
+>
+> continue next.
+
+**Assistant (public replies condensed)**
+
+I checked the backlog and took the first waterfront commute. Isla now walks to the pier and back. I smoothed a turn and checked the crossing against both vehicles and the rail. The round trip passed in simulation and I captured the coach encounter in Chrome.
