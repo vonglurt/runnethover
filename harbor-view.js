@@ -1,7 +1,8 @@
+import {marketLink as link} from './gardens.js'
 import {promenade} from './waterfront.js'
 import {coastal,cottages,coastLength,coachAt} from './coast-road.js'
 import {height,idx,reserve} from './terrain.js'
-import {haul,crofts,lane,track,driveway,boatPosition,regrow,boatScale} from './harbor.js'
+import {haul,crofts,track,driveway,boatPosition,regrow,boatScale} from './harbor.js'
 
 export function harborView(land,fixed,{group,mesh,box}){
  const timber=0x774326,oak=0xc78648,white=0xffefc6,slate=0x335267,red=0xbd4030,glass=0x84d5db
@@ -175,7 +176,6 @@ export function harborView(land,fixed,{group,mesh,box}){
  })
  // Family holdings follow the contour below East City.
  // Join the gap between the southern city neighborhoods.
- const link=t=>[83.6+1.45*Math.sin(t*Math.PI),3.66+Math.max(0,15-17*t)*.25,10+t*(lane(83.6)-10)]
  for(let j=0;j<48;j++)road(link(j/48),link((j+1)/48),1.26,0xe5be78)
  for(let x=75;x<140;x+=.5)road(track(x),track(x+.5),1.2,0xe5be78)
  for(const [i,[x,z,y]] of crofts.entries()){
@@ -183,10 +183,6 @@ export function harborView(land,fixed,{group,mesh,box}){
   road(driveway(x,z,y,0),driveway(x,z,y,1),.87,0xe5be78)
   road([x,y+.08,z+1],[x-2.6,y+.08,z+1],.87,0xe5be78)
   box(fixed,0x86542d,x+2.38,y+.05,z,3.9,.1,4.55)
-  for(let j=0;j<6;j++)for(let k=0;k<7;k++){
-   const u=x+.8+j*.62,v=z-1.9+k*.64
-   cone(fixed,[0x66993e,0xe5a63e,0x84ab47][i%3],u,y+.34,v,.58,.65)
-  }
   for(let j=0;j<6;j++)box(fixed,timber,x+.3+j*.87,y+.4,z+2.54,.14,.8,.14)
   box(fixed,oak,x+2.5,y+.58,z+2.54,4.58,.16,.13)
   // Small apple trees and windbreaks mark the boundaries of each lot.

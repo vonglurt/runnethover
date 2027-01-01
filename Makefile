@@ -44,6 +44,7 @@ test:
 	node traffic.test.mjs
 	node terrain.test.mjs
 	node harbor.test.mjs
+	node gardens.test.mjs
 	node waterfront.test.mjs
 	node crater.test.mjs
 	node river.test.mjs

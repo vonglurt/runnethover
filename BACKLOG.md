@@ -1,12 +1,12 @@
 # Resume here
 
-**Next — Household plots (P1, proposed).** Connect one East Crofts garden to a resident and a seasonal harvest. Check that a full pantry preserves the crop through reload. Timer paused.
+**Next — Garden delivery priorities (P1).** Let the player choose the next ready household without interrupting a basket in transit. Verify reload and fair rotation. Timer paused.
 
 - [x] Follow Isla from her cottage to the pier and home past the coach, bridge rail and timber cart (116).
 
 - [x] Connect East City to Cloudwater Harbor via eight waterfront homes, a bridge and a running coach. Extend the north shelf for a mill, dock, light and guardhouse. Build fishing boats and deliver a catch. Add five family farms south of East City (115).
 - [x] Rotate three fishing boats, check hull clearance and regrow the spruce pairs after harvesting (117).
-- [ ] P2 · Connect the five household plots to residents and seasonal food production (115).
+- [x] Connect five household gardens to seasonal rain, resident deliveries and full pantry recovery (118).
 
 - [x] Show Nell’s job choices, current skills, rewards and free pantry space. Completed mail with a full pantry after setting supplies aside (103).
 

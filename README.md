@@ -2,6 +2,8 @@
 
 ## Play Caldera Keep
 
+Choose **East city → East crofts → Start gardens**. This starts or resumes the shared season. After two showers the five growers harvest and take turns delivering baskets. Choose **Family farm → Next household** to inspect the plots. **Follow basket** follows the current delivery. At capacity, use **Village pantry** to prepare, plate and serve a meal. The waiting grower then unloads.
+
 Choose **Fishing port → Follow Isla** to accompany a waterfront resident across the bridge, out to the fishing pier and home again.
 
 Choose **East city → Coast road → Coast coach** to follow the shuttle through eight waterfront cottages and across Cloudwater Bridge. **East crofts** shows five household farms on the southern hillside.

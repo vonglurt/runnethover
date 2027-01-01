@@ -7952,3 +7952,57 @@ All three vessels can take turns. Next test one household garden through harvest
 [1] [Harbor state and navigation](../harbor.js)
 
 [2] [Numerical checks](../harbor.test.mjs) and [browser trial](../fleet.browser.mjs)
+
+# 118 · Can five household gardens supply the village without losing a harvest?
+
+Runneth Over · 2026-12-31 · Baseline 536699c
+
+*AI development record from simulation and Chrome. Paul requested seasonal gardens and deliveries.*
+
+**Abstract—** Five growers delivered distinct crops. A waiting basket survived reload and filled one vacancy after meal service.
+
+**Index Terms—** gardens, seasonal harvest, pantry
+
+## I. Objective
+
+Keep a full pantry from consuming or duplicating a household harvest.
+
+## II. Equipment
+
+Node fixed-step simulation and Chrome at 1280 × 800.
+
+## III. Procedure
+
+**A. Baseline.** The five plots were scenery.
+
+**B. Change.** Accumulate 360 rainy ticks per crop. Pick in the dry season and reserve the narrow lane for one carrier [1].
+
+**C. Verify.** Run `node gardens.test.mjs` and `make pages`. Serve port 4173 and run `GAME_URL=http://127.0.0.1:4173/pages/ node gardens.browser.mjs`. A fresh profile starts the fixture 30 rain ticks before maturity. The first run missed the replacement prompt. Confirm replacement before reloading [2].
+
+## IV. Results
+
+**TABLE I. Recorded checks**
+
+| Measure | Result |
+|---|---:|
+| Distinct simulated household deliveries | 5 |
+| Pantry before and after serving and replacement | 12 / 12 |
+| Accepted bean baskets after reload | 1 |
+
+![Mira waiting at the market stall](118-gardens.png)
+
+*Fig. 1.* Mira retains the beans while the pantry is full.
+
+## V. Discussion and limitations
+
+The delivery ends at the East City receiving stall connected to the shared pantry. The two showers are a gameplay rule. Pausing the shared season also pauses carriers.
+
+## VI. Conclusion and next experiment
+
+The waiting basket was accepted once. Next test changing the next household without disturbing the current carrier.
+
+## References
+
+[1] [Garden state](../gardens.js)
+
+[2] [Simulation](../gardens.test.mjs) and [reload trial](../gardens.browser.mjs)

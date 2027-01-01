@@ -103,7 +103,7 @@ export function drainageView(land,{group,box,mesh},fields){
   basins.forEach((b,i)=>Object.assign(b,data.basins[i]))
  }
  return {snapshot,restore,tick,reset,panel,toggle,storage,advance,
-  get paddies(){return paddies},get showers(){return raining(weather)},
+  get weather(){return weather},get paddies(){return paddies},get showers(){return raining(weather)},
   divert(rate,dt){
    const split=beaconFlow(paddies,weather,rate,dt,fields)
    discharge=dt?Math.max(0,paddies.river-lastOut)/dt:0

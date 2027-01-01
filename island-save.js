@@ -1,3 +1,4 @@
+import {gardenState} from './gardens.js'
 import {shipyard} from './harbor.js'
 import {dryPaddies} from './paddies.js'
 import {spring} from './spring.js'
@@ -41,6 +42,7 @@ export function islandStore(storage,model,checkWorld){
  function decode(raw){
   if(raw===null)return null
   const {format,date,state}=JSON.parse(raw)
+  if(model.gardens&&state&&!Object.hasOwn(state,'gardens'))state.gardens=gardenState()
   if(model.yard&&state&&!Object.hasOwn(state,'yard'))state.yard=shipyard()
   if(model.yard&&state?.yard&&!Object.hasOwn(state.yard,'vessel')){
    state.yard.vessel=0
