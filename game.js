@@ -1,3 +1,4 @@
+import {caller,visitPose} from './house-call.js'
 import {postX,north as postNorth,south as postSouth,postState,postPose,trip as postTrip,sendPost,readPost,validPost} from './district-post.js'
 import {cleanup,pickup as leafPickup,drop as leafDrop} from './cleanup.js'
 import {eligible,prioritize,gardenState,validGardens,gardenStep,growers,gardener,lanes} from './gardens.js'
@@ -716,7 +717,7 @@ const stewards=people.filter(p=>p.i%32===0).map(person=>{
   }
  }}
 })
-let post=postState(),followingPost=false
+let guestLabel='',post=postState(),followingPost=false,watchVisit=false
 const courier=group(land,postX,0,0)
 mesh(courier,'cone',0x244c79,0,.56,0,.65,1.12,.65)
 ball(courier,0xefbd8d,0,1.09,0,.51,.56,.51)
@@ -753,7 +754,11 @@ function animateTown(t){
  saltwater.position.y=tide(t)
  spray.forEach((m,i)=>{const q=(t*1.05+i/22)%1;m.position.y=8.14-7.93*q*q;m.position.z=1.98+q*3.15})
  for(let i=0;i<walkers;i++){
-  const p=walkAt(people[i],t-shiftStart)
+  const p=i>=64&&i<96&&i%8===7?visitPose(people[i],t-shiftStart):walkAt(people[i],t-shiftStart)
+  if(watchVisit&&i===caller(t-shiftStart).i){
+   const label=residentName(i)+' · '+(p.visit||'Library lane')
+   if(guestLabel!==label){guestLabel=label;prev=''}
+  }
   if(i%32===0)stewards[i/32].draw(t,p)
   if(profileOpen&&selected===i)dest.set(p.x,p.hem+1,p.z)
   const profile=roster[i],crop=profile.job,tier=rank(profile.xp[crop])
@@ -983,7 +988,7 @@ function visit(){
  goalZoom=.172;notice='';prev=''
 }
 function focus(i){
- followingPost=false
+ followingPost=false;watchVisit=false
  profileOpen=false
  inventoryArea=-1;villageOpen=false;inspection=false;transfer=false
  follow=-1
@@ -2724,6 +2729,15 @@ function refresh(){
   button('Next district',()=>visitHelper((selected+32)%walkers))
   button('Auto assign',()=>{selected=-1;profileOpen=false;prev=''})
   go(9);break
+ }
+ if(area===16){
+  if(watchVisit){
+   $('title').textContent='Library · House calls'
+   tip=guestLabel
+   button('Leave doorstep',()=>focus(16))
+   break
+  }
+  button('House calls',()=>{watchVisit=true;dest.set(lots[46].x-1.5,8.8,lots[46].z+1.4);goalZoom=.16;goalAngle=-.68;prev=''})
  }
  if(area===14||area===16){
   if(followingPost){

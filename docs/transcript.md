@@ -861,3 +861,9 @@ I pushed the garden commit. Mira finished her trip, Lin went next after reload a
 ### 2026-12-31 · 123
 
 **Assistant (paraphrase)** I’ll check which doorsteps have room for a visitor and leave the live visit for a later pass.
+
+### 2026-12-31 · 124
+
+**Paul** push it. and continue with the next backlog item. lets get the residents making house calls, walking up to the front door and back without blocking the other pedestrians.
+
+**Assistant (public replies condensed)** I pushed the four commits and tried the Library doorstep. A straight approach came too close to the wall. The curved visit passed both lane checks. The usage cutoff was reached, so I stopped after this item.

@@ -8300,3 +8300,53 @@ Approach lot 46, wait and rejoin the lane while preserving a 0.71-unit separatio
 ## References
 
 [1] [Doorstep screen](../doorstep.test.mjs) and [walking lanes](../street-walk.js)
+
+# 124 · Can a visitor return without stopping the crowd?
+
+Runneth Over · 2026-12-31 · be2e74e baseline
+
+*AI record from simulation and Chrome. Paul requested unobstructed house calls.*
+
+**Abstract—** Four residents briefly leave their groups to visit Library lot 46. A curved path cleared the wall and both lanes.
+
+**Index Terms—** House calls, walk cycles, spacing.
+
+## I. Objective
+
+Stop at the door and rejoin without moving another walker off course.
+
+## II. Equipment and materials
+
+Node 26.15.1 and Chrome at 1280 × 800 on a fresh island.
+
+## III. Procedure
+
+The straight approach left just 0.205 units to the wall. Curve toward the path and reserve each trailing walker’s slot during a 0.9 second stop [1]. Run `node house-call.test.mjs`, then `make pages`. Serve locally and run `GAME_URL=http://127.0.0.1:4173/pages/ CAPTURE=docs/124-visit.png node house-call.browser.mjs` [2].
+
+## IV. Results
+
+**TABLE I. Minimum sampled distances in world units**
+
+| Check | Distance |
+|---|---:|
+| Visitor center to wall | 0.389 |
+| Walker centers at 120 Hz | 0.755 |
+| Opposing lane across 2,048 phases | 0.746 |
+
+![Luz Pine at the Library doorstep](124-visit.png)
+
+*Fig. 1.* Chrome observed arrival and rejoining. The foreground roof partly obscures the lane.
+
+## V. Discussion
+
+The timing follows the fixed walking groups. Unexpected obstacles and other houses remain untested.
+
+## VI. Conclusion and next experiment
+
+Try the same clearance checks at Firehouse lot 14.
+
+## References
+
+[1] [Visit motion](../house-call.js)
+
+[2] [Spacing](../house-call.test.mjs) and [Chrome](../house-call.browser.mjs)

@@ -1,6 +1,8 @@
 # Resume here
 
-**Next — House calls (P1, proposed).** Try Library lot 46. Check nearby walls, approach and return before adding a live visitor. Timer paused.
+**Next — House calls (P1, proposed).** Screen Firehouse lot 14 for a second visit. Timer paused.
+
+- [x] Four Library residents visit lot 46 and rejoin moving pedestrians (124).
 
 - [ ] P1 Check automatic yielding at a temporarily blocked district lane. Current lanes separate traffic by construction.
 - [ ] P2 Explore shared toilets, household trash and building upkeep as sources of resident work.

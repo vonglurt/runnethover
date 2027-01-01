@@ -2,6 +2,8 @@
 
 ## Play Caldera Keep
 
+Choose **East city → Firehouse → Next landmark → Next landmark → House calls** to watch residents visit a Library doorstep.
+
 Open **Old town → Village → Village totals** for household requests. Each home gets one meal per round. Deliveries reserve food in arrival order. **Serve meal** feeds the next household, or enter the bakehouse to prepare and plate it first. A new round starts after all five homes eat.
 
 Choose **East city → Firehouse → District post → Send letter** to follow Pip to the library. The route continues when you leave. Open **District post** at either end and choose **Read reply** when Pip returns. The library shows current food shortages and links to **Village requests**.
