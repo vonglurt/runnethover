@@ -2,7 +2,7 @@
 
 ## Play Caldera Keep
 
-Choose **East city → Firehouse → Next landmark → Next landmark → House calls** to watch residents visit a Library doorstep.
+Choose **East city → Firehouse → House calls** to watch residents visit a neighbor. For the Library doorstep, choose **Next landmark** twice from the Firehouse before opening **House calls**.
 
 Open **Old town → Village → Village totals** for household requests. Each home gets one meal per round. Deliveries reserve food in arrival order. **Serve meal** feeds the next household, or enter the bakehouse to prepare and plate it first. A new round starts after all five homes eat.
 

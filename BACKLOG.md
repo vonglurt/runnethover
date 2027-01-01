@@ -1,6 +1,8 @@
 # Resume here
 
-**Next — House calls (P1, proposed).** Screen Firehouse lot 14 for a second visit. Timer paused.
+**Next — Island feature review (P1).** Capture town closeups and compare visual improvements. Timer paused.
+
+- [x] Add four Firehouse visitors at lot 14 and check both lanes (125).
 
 - [x] Four Library residents visit lot 46 and rejoin moving pedestrians (124).
 

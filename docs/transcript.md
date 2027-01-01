@@ -867,3 +867,9 @@ I pushed the garden commit. Mira finished her trip, Lin went next after reload a
 **Paul** push it. and continue with the next backlog item. lets get the residents making house calls, walking up to the front door and back without blocking the other pedestrians.
 
 **Assistant (public replies condensed)** I pushed the four commits and tried the Library doorstep. A straight approach came too close to the wall. The curved visit passed both lane checks. The usage cutoff was reached, so I stopped after this item.
+
+### 2026-12-31 · 125
+
+**Paul** push it. and continue with the next backlog item. lets get the residents making house calls in the Firehouse neighborhood too. make sure they can get to the front doors and back without blocking the other walkers.
+
+**Assistant (condensed)** Pushed Library visits. Firehouse visitors leave the back of a group. Both districts passed the spacing checks.

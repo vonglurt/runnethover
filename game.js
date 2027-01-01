@@ -1,4 +1,4 @@
-import {caller,visitPose} from './house-call.js'
+import {calls,caller,visitPose} from './house-call.js'
 import {postX,north as postNorth,south as postSouth,postState,postPose,trip as postTrip,sendPost,readPost,validPost} from './district-post.js'
 import {cleanup,pickup as leafPickup,drop as leafDrop} from './cleanup.js'
 import {eligible,prioritize,gardenState,validGardens,gardenStep,growers,gardener,lanes} from './gardens.js'
@@ -680,7 +680,7 @@ const uniforms=[],wardrobes=people.map(()=>[]),celebrate=new Float64Array(walker
 function visitHelper(i){
  focus(14+Math.floor(i/32))
  selected=i;profileOpen=true
- const p=walkAt(people[i],time-shiftStart)
+ const p=townPose(people[i],time-shiftStart)
  dest.set(p.x,p.hem+1,p.z);goalZoom=.19;prev=''
  if(roster[i].xp[roster[i].job])celebrate[i]=time+4
 }
@@ -748,15 +748,19 @@ function drawPost(t){
  })
  if(followingPost)dest.set(postX,p.y+.6,p.z)
 }
+function townPose(person,t){
+ return calls.get(person.district)?.visitors.includes(person)?visitPose(person,t):walkAt(person,t)
+}
 function animateTown(t){
+ const guest=watchVisit&&calls.has(area-14)?caller(t-shiftStart,area-14):null
  drawPost(t)
  updateSurf(t)
  saltwater.position.y=tide(t)
  spray.forEach((m,i)=>{const q=(t*1.05+i/22)%1;m.position.y=8.14-7.93*q*q;m.position.z=1.98+q*3.15})
  for(let i=0;i<walkers;i++){
-  const p=i>=64&&i<96&&i%8===7?visitPose(people[i],t-shiftStart):walkAt(people[i],t-shiftStart)
-  if(watchVisit&&i===caller(t-shiftStart).i){
-   const label=residentName(i)+' · '+(p.visit||'Library lane')
+  const p=townPose(people[i],t-shiftStart)
+  if(i===guest?.i){
+   const label=residentName(i)+' · '+(p.visit||'On the street')
    if(guestLabel!==label){guestLabel=label;prev=''}
   }
   if(i%32===0)stewards[i/32].draw(t,p)
@@ -2730,14 +2734,15 @@ function refresh(){
   button('Auto assign',()=>{selected=-1;profileOpen=false;prev=''})
   go(9);break
  }
- if(area===16){
+ if(calls.has(area-14)){
+  const porch=calls.get(area-14)
   if(watchVisit){
-   $('title').textContent='Library · House calls'
+   $('title').textContent=civic[area-14][0]+' · House calls'
    tip=guestLabel
-   button('Leave doorstep',()=>focus(16))
+   button('Leave doorstep',()=>focus(area))
    break
   }
-  button('House calls',()=>{watchVisit=true;dest.set(lots[46].x-1.5,8.8,lots[46].z+1.4);goalZoom=.16;goalAngle=-.68;prev=''})
+  button('House calls',()=>{watchVisit=true;guestLabel='';dest.set(porch.x,porch.y+.55,porch.z);goalZoom=.16;goalAngle=-.68;prev=''})
  }
  if(area===14||area===16){
   if(followingPost){

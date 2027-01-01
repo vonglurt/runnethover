@@ -8350,3 +8350,50 @@ Try the same clearance checks at Firehouse lot 14.
 [1] [Visit motion](../house-call.js)
 
 [2] [Spacing](../house-call.test.mjs) and [Chrome](../house-call.browser.mjs)
+
+# 125 · Firehouse visits
+
+Runneth Over · 2026-12-31 · baseline 7d843a0
+
+*AI record of Chrome and simulation results. Paul requested Firehouse visits.*
+
+**Abstract—** Four visitors reached lot 14 and returned with room for passing traffic.
+
+**Index Terms—** Pedestrians, doorstep, spacing.
+
+## I. Objective
+
+Keep both lanes moving during a visit.
+
+## II. Equipment and materials
+
+Node 26.15.1, Chrome and a fresh 1280 × 800 profile.
+
+## III. Procedure
+
+Start with the Library route. Apply its curved approach to lot 14 and compare both districts at 120 Hz [1]. Run `node house-call.test.mjs`, `make pages`, serve locally and run `DISTRICT=Firehouse GAME_URL=http://127.0.0.1:4173/pages/ CAPTURE=docs/125-firehouse.png node house-call.browser.mjs`.
+
+## IV. Results
+
+**TABLE I. Minimum sampled distances in world units**
+
+| District | Moving walkers | Opposing lane sweep | Wall |
+|---|---:|---:|---:|
+| Firehouse | 0.791 | 0.789 | 0.465 |
+| Library | 0.755 | 0.746 | 0.389 |
+
+![Firehouse visitor at the front door](125-firehouse.png)
+
+*Fig. 1.* Chrome observed the doorway pause and return.
+
+## V. Discussion
+
+The routes assume fixed walking speeds. The red roof hides part of the lane.
+
+## VI. Conclusion and next experiment
+
+Review district views for foreground obstructions.
+
+## References
+
+[1] [Route](../house-call.js) and [checks](../house-call.test.mjs)

@@ -10,7 +10,11 @@ try{
   for(const name of labels)await p.locator('#actions').getByRole('button',{name,exact:true}).click()
  }
  p.setDefaultTimeout(50000)
- await click('East city','Firehouse','Next landmark','Next landmark','House calls')
+ const fire=process.env.DISTRICT==='Firehouse'
+ await click('East city','Firehouse')
+ if(!fire)await click('Next landmark','Next landmark')
+ await click('House calls')
+ assert.match(await p.locator('#title').innerText(),fire?/Firehouse/:/Library/)
  const tip=p.locator('#tip')
  await tip.filter({hasText:'At the door'}).waitFor({timeout:120000})
  if(process.env.CAPTURE)await p.screenshot({path:process.env.CAPTURE})
