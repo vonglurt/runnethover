@@ -8125,3 +8125,63 @@ The Pottery stayed served and the Bakehouse still needed food. Next connect one 
 [1] [Street movement](../street-walk.js), [coach](../coast-road.js) and [game](../game.js)
 
 [2] [Browser fixture](../demand.browser.mjs) and [spacing check](../pedestrian-spacing.test.mjs)
+
+# 121 · Can a street steward finish a cleanup round after reload?
+
+Runneth Over · 2026-12-31 · baseline fce9c5a
+
+*AI record from simulation and browser observations. Paul asked about cleanup and resident work.*
+
+**Abstract—** A firehouse steward completed one bag after a checkpoint during collection. Five districts support the same scheduled errand.
+
+**Index Terms—** Street upkeep, compost, checkpoint.
+
+## I. Objective
+
+Follow a pickup and deposit across a save boundary without duplicating the count.
+
+## II. Equipment and materials
+
+Node 26.15.1, local Chrome, 1280 × 800 and a new island.
+
+## III. Procedure
+
+### A. Baseline
+
+Walkers followed a loop without carrying anything. Following a resident kept the camera at the initial position.
+
+### B. Change
+
+Follow the moving walker. Use the saved shift start and lap speed for leaf, basket and deposit phases [1]. Choose drop points by comparing street and verge heights.
+
+### C. Verification
+
+Run `node cleanup.test.mjs` and `make pages`. Serve the repository locally. Run `GAME_URL=http://127.0.0.1:4173/pages/ CAPTURE=docs/121-cleanup.png node cleanup.browser.mjs` in a fresh Chrome profile [2].
+
+## IV. Results
+
+**TABLE I. Cleanup checks**
+
+| Measure | Observed |
+|---|---:|
+| Bin sites within 0.16 units of walking grade | 5/5 |
+| Simulated deposits per district after two drops | 2 |
+| First firehouse deposit after reload | 1 |
+
+![Ada carrying a basket of leaves near the firehouse](121-cleanup.png)
+
+*Fig. 1.* Ada carries the basket before her first deposit.
+
+## V. Discussion
+
+Collection is automatic. Counts derive from elapsed simulation time. Compost does not affect crops. The close view initially showed an ambiguous brown ball, replaced by a handled basket.
+
+## VI. Conclusion and next experiment
+
+One shift survived reload. Check whether a courier can reach the next district without stepping through either walking ring.
+
+## References
+
+[1] [Shift logic](../cleanup.js)
+
+[2] [Simulation](../cleanup.test.mjs) and [Chrome check](../cleanup.browser.mjs)

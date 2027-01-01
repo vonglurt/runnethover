@@ -1,3 +1,4 @@
+import {cleanup,pickup as leafPickup,drop as leafDrop} from './cleanup.js'
 import {eligible,prioritize,gardenState,validGardens,gardenStep,growers,gardener,lanes} from './gardens.js'
 import {gardenView} from './garden-view.js'
 import {waterfrontWalk} from './waterfront.js'
@@ -19,7 +20,7 @@ import {paddyView} from './paddy-view.js'
 import {flume} from './rice-flume.js'
 import {saveControls} from './island-save.js'
 import {tide} from './beaches.js'
-import {people,walkAt,sole,coatWidth} from './street-walk.js'
+import {people,walkAt,support as streetSupport,sole,coatWidth} from './street-walk.js'
 import {cityRoads,paving,plazas} from './streets.js'
 import {westernPaths} from './western-paths.js'
 import {easternWalk} from './eastern-walk.js'
@@ -677,18 +678,51 @@ const uniforms=[],wardrobes=people.map(()=>[]),celebrate=new Float64Array(walker
 function visitHelper(i){
  focus(14+Math.floor(i/32))
  selected=i;profileOpen=true
- const p=walkAt(people[i],time)
+ const p=walkAt(people[i],time-shiftStart)
  dest.set(p.x,p.hem+1,p.z);goalZoom=.19;prev=''
  if(roster[i].xp[roster[i].job])celebrate[i]=time+4
 }
 const drivers=crews.map((_,i)=>uniform(i))
 const cheers=[0,0,0]
+let shiftStart=0
+const stewards=people.filter(p=>p.i%32===0).map(person=>{
+ const leaves=group(land,0,0,0),bin=group(land,0,0,0)
+ for(let i=0;i<6;i++)ball(leaves,i%2?0xe59a25:0xa34b1f,.13*cos(i),.04+i*.013,.12*sin(i),.25,.09,.19)
+ box(bin,0x286859,0,.23,0,.4,.46,.4)
+ box(bin,0xffcf70,0,.47,0,.45,.08,.45)
+ const bag=group(land,0,0,0)
+ box(bag,0xa0592c,0,0,0,.32,.25,.31)
+ box(bag,0xeeb362,0,.11,0,.36,.05,.35)
+ for(const side of [-1,1]){
+  box(bag,0x78402a,side*.13,.21,0,.035,.21,.035)
+  ball(bag,side>0?0x96af37:0xe9902c,side*.07,.15,0,.16,.13,.22)
+ }
+ box(bag,0x78402a,0,.31,0,.29,.035,.035)
+ function place(obj,seconds,offset){
+  const [x,z]=person.track(person.phase+seconds(person.district)*person.speed,offset)
+  obj.position.set(x,streetSupport(x,z,.22),z)
+ }
+ place(leaves,leafPickup,.21)
+ place(bin,leafDrop,.72)
+ return {draw(t,p){
+  const job=cleanup(t,shiftStart,person)
+  leaves.visible=job.leaves
+  bag.visible=job.carrying
+  if(job.carrying){
+   const a=person.start-person.phase-(t-shiftStart)*person.speed
+   bag.position.set(p.x-.32*cos(a),p.hem+.43,p.z-.32*sin(a))
+   bag.rotation.y=-a
+  }
+ }}
+})
 function animateTown(t){
  updateSurf(t)
  saltwater.position.y=tide(t)
  spray.forEach((m,i)=>{const q=(t*1.05+i/22)%1;m.position.y=8.14-7.93*q*q;m.position.z=1.98+q*3.15})
  for(let i=0;i<walkers;i++){
-  const p=walkAt(people[i],t)
+  const p=walkAt(people[i],t-shiftStart)
+  if(i%32===0)stewards[i/32].draw(t,p)
+  if(profileOpen&&selected===i)dest.set(p.x,p.hem+1,p.z)
   const profile=roster[i],crop=profile.job,tier=rank(profile.xp[crop])
   if(tier||uniforms[i]){
    let crew=uniforms[i]
@@ -1696,7 +1730,7 @@ function reset(){
  log=careLog()
  horse=stableState()
  if(changes()){while(changes())undo();rebuild(tiles);atlas(places,paths,survey)}
- extraMeals=0;queue.length=0;pearBasket.length=0;harvestId=0;stage=0
+ shiftStart=time;extraMeals=0;queue.length=0;pearBasket.length=0;harvestId=0;stage=0
  lines=routes();ledger=6+8192;thirsty=true;goatReset();personTick=0;personClear=false;block.position.set(7,.59,-3)
  swimmers.splice(0,8,...school());growth=0;feeding=-10;drag=null;focus(0)
 }
@@ -1705,7 +1739,7 @@ reset()
 function captureIsland(){
  const {at,route,seen,paused,fast,steps,d,dir}=walk
  return {
-  gardens,yard,extraMeals,ledger,queue,pearBasket,harvestId,stage,growth,feeding,time,swimmers,roster,selected,lesson,jobs,
+  gardens,yard,shiftStart,extraMeals,ledger,queue,pearBasket,harvestId,stage,growth,feeding,time,swimmers,roster,selected,lesson,jobs,
   goatTick,personTick,goatClear,personClear,thirsty,demo,transfer,care:log.snapshot(),
   rock:drag?.obj===rock?[0,.59,0]:rock.position.toArray(),rotation:rock.rotation.x,
   block:drag?.obj===block?[7,.59,-3]:block.position.toArray(),
@@ -1717,7 +1751,7 @@ function captureIsland(){
 }
 function validIsland(s){
  const w=s.walk,r=hike.routes[w.route],plots=s.industry.cascade
- return Number.isSafeInteger(s.extraMeals)&&s.extraMeals>=0&&(!s.extraMeals||(s.ledger>>16)===15)&&validGardens(s.gardens)&&validYard(s.yard)&&Object.hasOwn(hike.stops,w.at)&&w.seen.includes(w.at)&&w.seen.every(id=>Object.hasOwn(hike.stops,id))&&
+ return s.shiftStart>=0&&s.shiftStart<=s.time&&Number.isSafeInteger(s.extraMeals)&&s.extraMeals>=0&&(!s.extraMeals||(s.ledger>>16)===15)&&validGardens(s.gardens)&&validYard(s.yard)&&Object.hasOwn(hike.stops,w.at)&&w.seen.includes(w.at)&&w.seen.every(id=>Object.hasOwn(hike.stops,id))&&
   (w.route===-1||(r&&[r.from,r.to].includes(w.at)&&w.d>=0&&w.d<=r.length))&&
   [1,-1].includes(w.dir)&&s.carts.every((cart,i)=>cart.distance>=0&&cart.distance<=2*lines[i].length)&&
   Number.isInteger(s.selected)&&s.selected>=-1&&s.selected<s.roster.length&&[0,1,2].includes(s.lesson)&&validJobs(s.jobs,s.lesson)&&
@@ -1740,6 +1774,7 @@ function restoreIsland(s){
  for(const [key,splits] of s.bests)bests.set(key,splits)
  walk={...s.walk,seen:new Set(s.walk.seen),...network.resume(s.walk)}
  lines.forEach((line,i)=>Object.assign(line,s.carts[i]))
+ shiftStart=s.shiftStart
  extraMeals=s.extraMeals
  gardens=s.gardens
  yard=s.yard
@@ -1799,7 +1834,8 @@ function refresh(){
  if(!gardening)choosingFarm=false
  const carrier=gardens.carrier
  const atMarket=carrier>=0&&gardens.d===lanes[carrier].length&&!gardens.returning
- const key=[gardening&&drainage.status,gardening&&atMarket,area===39&&harborStop,area===39&&yard.growth[2]>=regrow,area===39&&harborStop===9&&islaStatus,area===39&&Math.ceil(yard.trip),area===39&&Math.ceil(yard.fishing),area===34&&riverStop===3&&drainage.showers,inventoryArea,waiting,occupied,tracking,industry.orders.paused,tracking&&showingStock?cartReport.upPercent:null,tracking&&showingStock?cartReport.downPercent:null,tracking&&showingStock?Math.floor(industry.orders.elapsed):null,inStall&&time<feedUntil,area===38&&cartReport?.locked,lines[1].bay,...lines.map(r=>[r.active,r.inside,!!r.waiting,r.load,r.stock,r.delivered,r.distance===0,r.distance===r.length]),ledger,area,industry.cargo,industry.lifting,lines[1].irrigated,drainage.tank.water,drainage.tank.capacity,area===5||area===35||area===36||area===34&&riverStop===3?drainage.status:null,climate.state.mode,area===8?waterline.toFixed(2):null,area===8||area===32?Math.floor(climate.pool.ditch):null,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
+ const shift=profileOpen&&selected>=0?cleanup(time,shiftStart,people[selected]):null
+ const key=[shift?.completed,shift?.leaves,shift?.carrying,gardening&&drainage.status,gardening&&atMarket,area===39&&harborStop,area===39&&yard.growth[2]>=regrow,area===39&&harborStop===9&&islaStatus,area===39&&Math.ceil(yard.trip),area===39&&Math.ceil(yard.fishing),area===34&&riverStop===3&&drainage.showers,inventoryArea,waiting,occupied,tracking,industry.orders.paused,tracking&&showingStock?cartReport.upPercent:null,tracking&&showingStock?cartReport.downPercent:null,tracking&&showingStock?Math.floor(industry.orders.elapsed):null,inStall&&time<feedUntil,area===38&&cartReport?.locked,lines[1].bay,...lines.map(r=>[r.active,r.inside,!!r.waiting,r.load,r.stock,r.delivered,r.distance===0,r.distance===r.length]),ledger,area,industry.cargo,industry.lifting,lines[1].irrigated,drainage.tank.water,drainage.tank.capacity,area===5||area===35||area===36||area===34&&riverStop===3?drainage.status:null,climate.state.mode,area===8?waterline.toFixed(2):null,area===8||area===32?Math.floor(climate.pool.ditch):null,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
  if(prev===key)return
  board.refresh()
  prev=key
@@ -2644,6 +2680,9 @@ function refresh(){
   const p=roster[selected]
   $('title').textContent=residentName(selected)+' · '+civic[area-14][0]
   tip='Favorite '+lines[p.favorite].crop+' ×2 · Helping with '+lines[p.job].crop+' · '+p.xp.map((v,j)=>crews[j].icon+' '+v+' XP '+ '★'.repeat(rank(v))).join('  ')
+  if(selected%32===0){
+   tip=(shift.carrying?'Carrying leaves to compost':shift.leaves?'Collecting leaves':'Street clean')+' · '+shift.completed+(shift.completed===1?' bag':' bags')+' composted · '+tip
+  }else button('Follow steward',()=>visitHelper(selected-selected%32))
   lines.forEach((r,j)=>button('Help '+r.crop,()=>{p.job=j;prev=''},j===p.job))
   button('Prefer '+lines[p.job].crop,()=>{p.favorite=p.job;prev=''},p.favorite===p.job)
   button('Next resident',()=>visitHelper((selected+1)%walkers))

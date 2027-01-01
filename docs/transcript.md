@@ -843,3 +843,11 @@ I pushed the garden commit. Mira finished her trip, Lin went next after reload a
 **Paul** do the walkers do any transportation of goods or create any demand to incorporate into the game. bathrooms? cleanup? trash? upkeep?
 
 **Assistant (paraphrase)** Growers carry baskets. Town walkers have delivery experience but no sanitation needs. A collection errand could connect a walker to a real consequence of meals.
+
+### 2026-12-31 · 121
+
+**Assistant (paraphrase)** The meal and walking changes are committed locally. I’ll give a walker a cleanup errand.
+
+**Paul** do residents walk between districts? to check the mail and do housecalls?
+
+**Assistant (paraphrase)** Residents currently circle one district. Mail and house calls are separate follow-ups. Ada completed the first cleanup run through reload. I’ll check the road between the firehouse and library.

@@ -52,11 +52,11 @@ export const people=Array.from({length:lots.length*2},(_,i)=>{
   const [x,z]=track((n+.5)*stride,n%2?.095:-.095)
   return {x,z,y:support(x,z)}
  })
- return {i,district,dir,start,phase,track,contacts}
+ return {i,district,dir,start,phase,track,contacts,speed:dir>0?.105:.116}
 })
 
 export function walkAt(person,time){
- return pose(person,person.phase+time*(person.dir>0?.105:.116))
+ return pose(person,person.phase+time*person.speed)
 }
 
 export function pose(person,phase){
