@@ -21,12 +21,20 @@ export const lanes=crofts.map(([x,z,y])=>{
  return {stations,length}
 })
 export function gardenState(){
- return {active:false,carrier:-1,next:0,d:0,returning:false,plots:growers.map(()=>({tend:0,rain:0,ready:false,delivered:0}))}
+ return {active:false,carrier:-1,next:0,priority:-1,d:0,returning:false,plots:growers.map(()=>({tend:0,rain:0,ready:false,delivered:0}))}
 }
 const integer=n=>Number.isSafeInteger(n)&&n>=0
+export function eligible(g,i){
+ return g.active&&integer(i)&&i<g.plots.length&&i!==g.carrier&&g.plots[i].ready
+}
+export function prioritize(g,i){
+ if(i!==-1&&!eligible(g,i))return false
+ g.priority=i
+ return true
+}
 export function validGardens(g){
  return g.plots.length===lanes.length&&g.plots.every(p=>integer(p.tend)&&p.tend<240&&integer(p.rain)&&p.rain<=360&&integer(p.delivered)&&(!p.ready||p.rain===360))&&
-  integer(g.next)&&g.next<lanes.length&&g.d>=0&&(g.carrier===-1?g.d===0&&!g.returning:
+  (g.priority===-1||eligible(g,g.priority))&&integer(g.next)&&g.next<lanes.length&&g.d>=0&&(g.carrier===-1?g.d===0&&!g.returning:
    integer(g.carrier)&&g.carrier<lanes.length&&g.d<=lanes[g.carrier].length&&
    (g.returning||g.plots[g.carrier].ready))
 }
@@ -42,16 +50,28 @@ export function gardenStep(g,weather,showers,deliver){
   if(p.rain===360&&!p.ready&&phase>=1080+i*90){p.ready=true;changed=true}
  }
  if(g.carrier===-1){
-  for(let j=0;j<lanes.length;j++){
+  // A one-time choice borrows the lane without advancing normal rotation.
+  // Give a selected grower time to walk from the bed to the driveway.
+  if(g.priority!==-1){
+   if(g.plots[g.priority].tend)return changed
+   g.carrier=g.priority
+   g.priority=-1
+   changed=true
+  }else for(let j=0;j<lanes.length;j++){
    const i=(g.next+j)%lanes.length
-   if(g.plots[i].ready&&!g.plots[i].tend){g.carrier=i;changed=true;break}
+   if(g.plots[i].ready&&!g.plots[i].tend){
+    g.carrier=i
+    g.next=(i+1)%lanes.length
+    changed=true
+    break
+   }
   }
   if(g.carrier===-1)return changed
  }
  const i=g.carrier,p=g.plots[i],step=3.6/60
  if(g.returning){
   g.d=Math.max(0,g.d-step)
-  if(!g.d){g.carrier=-1;g.returning=false;g.next=(i+1)%lanes.length;changed=true}
+  if(!g.d){g.carrier=-1;g.returning=false;changed=true}
  }else{
   g.d=Math.min(lanes[i].length,g.d+step)
   if(g.d===lanes[i].length){

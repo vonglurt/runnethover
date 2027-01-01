@@ -8006,3 +8006,57 @@ The waiting basket was accepted once. Next test changing the next household with
 [1] [Garden state](../gardens.js)
 
 [2] [Simulation](../gardens.test.mjs) and [reload trial](../gardens.browser.mjs)
+
+# 119 · Can a chosen household go next without displacing a carrier?
+
+Runneth Over · 2026-12-31 · Baseline ec304b6
+
+*AI development record from simulation and browser checks. Paul requested one-trip priorities.*
+
+**Abstract—** A saved selection reserves the next trip. Mira finished her route before Lin left. Normal rotation then resumed with Otis.
+
+**Index Terms—** delivery order, rotation, household gardens
+
+## I. Objective
+
+Allow a ready household to go next while protecting the current trip and the ordinary queue.
+
+## II. Equipment
+
+Node simulation and Chrome at 1280 × 800 on the local Pages build.
+
+## III. Procedure
+
+**A. Baseline.** A single cursor advanced when the carrier came home. Changing that cursor mid-trip would lose the selection on return.
+
+**B. Change.** Advance the regular cursor at ordinary departure. Save a separate one-trip choice and consume it only at dispatch. Migrate older mid-trip saves [1].
+
+**C. Verify.** Run `node gardens.test.mjs`, `node island-save.test.mjs` and `make check-pages`. Serve the project on port 4173. Run `GAME_URL=http://127.0.0.1:4173/pages/ node garden-order.browser.mjs`. The fixture pauses Mira four units into her trip, selects Kit then Lin, reloads and resumes [2].
+
+## IV. Results
+
+**TABLE I. Dispatch evidence**
+
+| Check | Observed |
+|---|---|
+| Browser after reload | Mira carrying beans, Lin next |
+| Browser after return | One delivery, Lin carrying carrots |
+| Simulation with full pantry and reload | Mira, Lin, Otis, Bea, Kit |
+
+![Mira on the way and Lin next](119-priority.png)
+
+*Fig. 1.* The delivery menu disables the current carrier and identifies the next household.
+
+## V. Discussion and limitations
+
+One selection can be replaced or cleared before departure. Unharvested plots cannot reserve the lane. The simulation verified the full sequence. Chrome covered the first handoff.
+
+## VI. Conclusion and next experiment
+
+The requested handoff preserved the ordinary rotation. Next verify one household meal request through service and reload.
+
+## References
+
+[1] [Garden scheduling](../gardens.js) and [save migration](../island-save.js)
+
+[2] [Simulation](../gardens.test.mjs) and [browser check](../garden-order.browser.mjs)

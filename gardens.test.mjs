@@ -44,3 +44,33 @@ assert.equal(deliveries.length,5)
 growers.forEach(([name,crop],i)=>assert.equal(deliveries[i],'East Crofts · '+name+' · '+crop))
 console.log(deliveries,{buried})
 assert.equal(buried,0)
+
+// Legacy mid-trip saves kept the cursor at the departing household.
+import {prioritize} from './gardens.js'
+const prior=gardenState()
+delete prior.priority
+prior.active=true
+prior.carrier=0
+prior.d=2
+for(const p of prior.plots)Object.assign(p,{rain:360,ready:true})
+g=load({...base,gardens:prior})
+assert.equal(g.next,1)
+assert.equal(g.priority,-1)
+assert.ok(!prioritize(g,0)&&!prioritize(g,5))
+assert.ok(prioritize(g,2)&&prioritize(g,-1))
+assert.equal(g.priority,-1)
+assert.ok(prioritize(g,3))
+room=0
+deliveries.length=0
+for(let j=0;j<500;j++)step()
+assert.equal(g.d,lanes[0].length)
+assert.ok(prioritize(g,4))
+g=load({...base,gardens:g})
+assert.equal(g.carrier,0)
+assert.equal(g.priority,4)
+room=5
+for(let j=0;j<9000&&deliveries.length<5;j++)step()
+assert.deepEqual(deliveries.map(source=>source.split(' · ')[1]),['Mira','Lin','Otis','Bea','Kit'])
+assert.equal(g.priority,-1)
+assert.ok(!prioritize(g,g.carrier))
+console.log('Mid-trip priority, replacement, cancellation, reload and rotation passed')

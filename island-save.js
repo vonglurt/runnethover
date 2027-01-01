@@ -43,6 +43,12 @@ export function islandStore(storage,model,checkWorld){
   if(raw===null)return null
   const {format,date,state}=JSON.parse(raw)
   if(model.gardens&&state&&!Object.hasOwn(state,'gardens'))state.gardens=gardenState()
+  const gardens=state?.gardens
+  if(model.gardens&&gardens&&!Object.hasOwn(gardens,'priority')){
+   gardens.priority=-1
+   // Earlier saves advanced the rotation on return instead of departure.
+   if(gardens.carrier>=0)gardens.next=(gardens.carrier+1)%model.gardens.plots.length
+  }
   if(model.yard&&state&&!Object.hasOwn(state,'yard'))state.yard=shipyard()
   if(model.yard&&state?.yard&&!Object.hasOwn(state.yard,'vessel')){
    state.yard.vessel=0

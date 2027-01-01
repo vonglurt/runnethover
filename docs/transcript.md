@@ -811,3 +811,13 @@ I picked up fleet rotation and spruce regrowth. The original hull clipped the ba
 **Assistant (public replies condensed)**
 
 I pushed the four previous commits. Five growers share seasonal rain and take turns carrying food to the village. I corrected the browser test to confirm checkpoint replacement and verified the waiting basket through reload. I left the timer off.
+
+## 2026-12-31 · Experiment 119
+
+**Paul (verbatim)**
+
+> push it. and continue with the next backlog item. lets get the household delivery priorities working so we can choose which farm delivers next without interrupting a delivery already on the way.
+
+**Assistant (public replies condensed)**
+
+I pushed the garden commit. Mira finished her trip, Lin went next after reload and Otis kept his place in the simulation. I stopped after this item.

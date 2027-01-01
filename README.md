@@ -2,7 +2,7 @@
 
 ## Play Caldera Keep
 
-Choose **East city → East crofts → Start gardens**. This starts or resumes the shared season. After two showers the five growers harvest and take turns delivering baskets. Choose **Family farm → Next household** to inspect the plots. **Follow basket** follows the current delivery. At capacity, use **Village pantry** to prepare, plate and serve a meal. The waiting grower then unloads.
+Choose **East city → East crofts → Start gardens**. This starts or resumes the shared season. After two showers the five growers harvest and take turns delivering baskets. Choose **Family farm → Next household** to inspect the plots. **Delivery order** lets you select a harvested crop for the next trip. Pick another ready household to replace the choice or use **Clear priority**. The current carrier returns first and normal rotation resumes after the selected trip. **Follow basket** follows the current delivery. At capacity, use **Village pantry** to prepare, plate and serve a meal. The waiting grower then unloads.
 
 Choose **Fishing port → Follow Isla** to accompany a waterfront resident across the bridge, out to the fishing pier and home again.
 

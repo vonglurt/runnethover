@@ -1,6 +1,8 @@
 # Resume here
 
-**Next — Garden delivery priorities (P1).** Let the player choose the next ready household without interrupting a basket in transit. Verify reload and fair rotation. Timer paused.
+**Next — Household demand (P1, proposed).** Show which village household needs a meal and verify that serving once updates its request across reload. Timer paused.
+
+- [x] Give a ready household the next delivery without interrupting the active carrier. Verified replacement, clearing, full pantry reload and normal rotation (119).
 
 - [x] Follow Isla from her cottage to the pier and home past the coach, bridge rail and timber cart (116).
 

@@ -1,4 +1,4 @@
-import {gardenState,validGardens,gardenStep,growers,gardener,lanes} from './gardens.js'
+import {eligible,prioritize,gardenState,validGardens,gardenStep,growers,gardener,lanes} from './gardens.js'
 import {gardenView} from './garden-view.js'
 import {waterfrontWalk} from './waterfront.js'
 import {harborView} from './harbor-view.js'
@@ -781,7 +781,7 @@ function addPack(parent){
 const pack=addPack(hiker)
 const industry=mines(land,fixed,parts)
 const drawGardens=gardenView(land,fixed,parts)
-let gardens=gardenState(),farmIndex=2
+let gardens=gardenState(),farmIndex=2,choosingFarm=false
 const drawHarbor=harborView(land,fixed,parts)
 const isla=group(land,0,0,0),strideIsla=resident(isla,1,parts)
 let islaStatus=''
@@ -800,6 +800,7 @@ const portViews=[
  ['Follow basket',107,3,34,.27]
 ]
 function visitHarbor(i){
+ choosingFarm=false
  focus(0)
  area=39
  harborStop=i
@@ -1785,6 +1786,7 @@ function refresh(){
  const waiting=waitingForCarts(walk,tracking)
  const occupied=tracking&&insideCrossing(walk)
  const gardening=area===39&&[4,5,10].includes(harborStop)
+ if(!gardening)choosingFarm=false
  const carrier=gardens.carrier
  const atMarket=carrier>=0&&gardens.d===lanes[carrier].length&&!gardens.returning
  const key=[gardening&&drainage.status,gardening&&atMarket,area===39&&harborStop,area===39&&yard.growth[2]>=regrow,area===39&&harborStop===9&&islaStatus,area===39&&Math.ceil(yard.trip),area===39&&Math.ceil(yard.fishing),area===34&&riverStop===3&&drainage.showers,inventoryArea,waiting,occupied,tracking,industry.orders.paused,tracking&&showingStock?cartReport.upPercent:null,tracking&&showingStock?cartReport.downPercent:null,tracking&&showingStock?Math.floor(industry.orders.elapsed):null,inStall&&time<feedUntil,area===38&&cartReport?.locked,lines[1].bay,...lines.map(r=>[r.active,r.inside,!!r.waiting,r.load,r.stock,r.delivered,r.distance===0,r.distance===r.length]),ledger,area,industry.cargo,industry.lifting,lines[1].irrigated,drainage.tank.water,drainage.tank.capacity,area===5||area===35||area===36||area===34&&riverStop===3?drainage.status:null,climate.state.mode,area===8?waterline.toFixed(2):null,area===8||area===32?Math.floor(climate.pool.ditch):null,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
@@ -2492,6 +2494,24 @@ function refresh(){
    const summary=harborStop===5?cropStage+' · '+plot.delivered+' delivered':count+' delivered'
    tip=gardens.active?[drainage.status.split(' · ')[0],summary,'Pantry '+meals+'/12',harborStop===10?'':job].filter(Boolean).join(' · '):
     'Five households · Two showers grow each crop. Harvest starts in the dry season.'
+   const priority=gardens.priority
+   const next=priority<0?'':growers[priority][0]+' next'
+   if(next)tip+=' · '+next
+   if(choosingFarm){
+    $('title').textContent='Delivery order'
+    tip=[job,next||'Regular rotation','Choose a ready basket for one trip'].filter(Boolean).join(' · ')
+    const choose=j=>{
+     if(prioritize(gardens,j)){prev='';saves.autosave()}
+    }
+    growers.forEach(([who,food],j)=>{
+     const label=j===carrier?'On route':j===priority?'Next':eligible(gardens,j)?food:'Growing'
+     button(who+' · '+label,()=>choose(j),!eligible(gardens,j)||priority===j)
+    })
+    if(next)button('Clear priority',()=>choose(-1))
+    button('Done',()=>{choosingFarm=false;prev=''})
+    break
+   }
+   if(gardens.active)button('Delivery order',()=>{choosingFarm=true;prev=''})
    if(!gardens.active)button('Start gardens',()=>{
     gardens.active=true;drainage.weather.running=true;prev='';saves.autosave()
    })
