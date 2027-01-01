@@ -42,6 +42,10 @@ export function islandStore(storage,model,checkWorld){
   if(raw===null)return null
   const {format,date,state}=JSON.parse(raw)
   if(model.yard&&state&&!Object.hasOwn(state,'yard'))state.yard=shipyard()
+  if(model.yard&&state?.yard&&!Object.hasOwn(state.yard,'vessel')){
+   state.yard.vessel=0
+   state.yard.growth=[0,0,0]
+  }
   // Older v1 islands recorded only shared delivery totals.
   if(model.roster&&state&& !Object.hasOwn(state,'roster')&&Array.isArray(state.carts)){
    state.roster=profiles(state.carts.map(c=>c.delivered))

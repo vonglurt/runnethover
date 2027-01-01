@@ -791,3 +791,13 @@ I connected the urban ring to eight waterfront homes, Cloudwater Bridge and the 
 **Assistant (public replies condensed)**
 
 I checked the backlog and took the first waterfront commute. Isla now walks to the pier and back. I smoothed a turn and checked the crossing against both vehicles and the rail. The round trip passed in simulation and I captured the coach encounter in Chrome.
+
+## 2026-12-31 · Experiment 117
+
+**Paul (verbatim)**
+
+> continue to improve
+
+**Assistant (public replies condensed)**
+
+I picked up fleet rotation and spruce regrowth. The original hull clipped the bank, so I adjusted the turn and hull size. The three boats cleared the sampled shore and moorings. Chrome showed Teal returning and Honey taking the next turn. Spruce pairs regrow over 90 game seconds. Three berths remain the limit.

@@ -1,6 +1,6 @@
 import {waterfrontWalk} from './waterfront.js'
 import {harborView} from './harbor-view.js'
-import {shipyard,workYard,yardTick,validYard} from './harbor.js'
+import {fleet,regrow,shipyard,workYard,yardTick,validYard} from './harbor.js'
 import {inventory,drawInventory} from './inventory.js'
 import {ranchBoard} from './ranch-board.js'
 import {insideCrossing,waitingForCarts,advanceTrail} from './freight-crossing.js'
@@ -1777,7 +1777,7 @@ function refresh(){
  const tracking=!!shipment
  const waiting=waitingForCarts(walk,tracking)
  const occupied=tracking&&insideCrossing(walk)
- const key=[area===39&&harborStop,area===39&&harborStop===9&&islaStatus,area===39&&Math.ceil(yard.trip),area===39&&Math.ceil(yard.fishing),area===34&&riverStop===3&&drainage.showers,inventoryArea,waiting,occupied,tracking,industry.orders.paused,tracking&&showingStock?cartReport.upPercent:null,tracking&&showingStock?cartReport.downPercent:null,tracking&&showingStock?Math.floor(industry.orders.elapsed):null,inStall&&time<feedUntil,area===38&&cartReport?.locked,lines[1].bay,...lines.map(r=>[r.active,r.inside,!!r.waiting,r.load,r.stock,r.delivered,r.distance===0,r.distance===r.length]),ledger,area,industry.cargo,industry.lifting,lines[1].irrigated,drainage.tank.water,drainage.tank.capacity,area===5||area===35||area===36||area===34&&riverStop===3?drainage.status:null,climate.state.mode,area===8?waterline.toFixed(2):null,area===8||area===32?Math.floor(climate.pool.ditch):null,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
+ const key=[area===39&&harborStop,area===39&&yard.growth[2]>=regrow,area===39&&harborStop===9&&islaStatus,area===39&&Math.ceil(yard.trip),area===39&&Math.ceil(yard.fishing),area===34&&riverStop===3&&drainage.showers,inventoryArea,waiting,occupied,tracking,industry.orders.paused,tracking&&showingStock?cartReport.upPercent:null,tracking&&showingStock?cartReport.downPercent:null,tracking&&showingStock?Math.floor(industry.orders.elapsed):null,inStall&&time<feedUntil,area===38&&cartReport?.locked,lines[1].bay,...lines.map(r=>[r.active,r.inside,!!r.waiting,r.load,r.stock,r.delivered,r.distance===0,r.distance===r.length]),ledger,area,industry.cargo,industry.lifting,lines[1].irrigated,drainage.tank.water,drainage.tank.capacity,area===5||area===35||area===36||area===34&&riverStop===3?drainage.status:null,climate.state.mode,area===8?waterline.toFixed(2):null,area===8||area===32?Math.floor(climate.pool.ditch):null,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
  if(prev===key)return
  board.refresh()
  prev=key
@@ -2464,9 +2464,10 @@ function refresh(){
   break
  case 39:{
   if(harborStop<4){
-   const haul=yard.trip>6?'Loaded cart · '+Math.ceil(yard.trip-6)+' s to pier':yard.trip?'Cart returning · '+Math.ceil(yard.trip)+' s':yard.cut===6?'Grove harvested':'2 spruce → 4 boards'
+   const haul=yard.trip>6?'Loaded cart · '+Math.ceil(yard.trip-6)+' s to pier':yard.trip?'Cart returning · '+Math.ceil(yard.trip)+' s':yard.cut===6?(yard.growth[2]>=regrow?'Grove restored':'Spruce regrowing'):'2 spruce → 4 boards'
    const fish=yard.fishing?(yard.fishing<=.001?'Pantry full':Math.ceil(yard.fishing)+' s to catch'):yard.landed+(yard.landed===1?' catch':' catches')
-   tip=haul+' · '+yard.boards+' boards · '+yard.boats+'/3 boats · '+fish
+   const vessel=yard.boats?fleet[yard.vessel]+(yard.fishing?' · ':' next · '):''
+   tip=haul+' · '+yard.boards+' boards · '+yard.boats+'/3 boats · '+vessel+fish
    button('Mill & haul',()=>yardAction('haul'),!!yard.trip||yard.cut>=6)
    button('Build boat',()=>yardAction('build'),yard.boards<4)
    button('Go fishing',()=>yardAction('fish'),!yard.boats||!!yard.fishing)

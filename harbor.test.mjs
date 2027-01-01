@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {boatPosition,crofts,haul,driveway,shipyard,workYard,yardTick,validYard} from './harbor.js'
+import {boatPosition,boatScale,regrow,crofts,haul,driveway,shipyard,workYard,yardTick,validYard} from './harbor.js'
 import {coastal,cottages,coachAt,coastLength} from './coast-road.js'
 import {height,sea,reserve,idx} from './terrain.js'
 import {paving,covers} from './streets.js'
@@ -30,10 +30,20 @@ for(let i=0;i<=1000;i++){
   assert.ok(height(p.x+d*Math.cos(p.yaw),p.z-d*Math.sin(p.yaw))<=p.y)
   assert.ok(height(x+d*Math.cos(yaw),z-d*Math.sin(yaw))<=y)
  }
+ // Sweep both ends of each hull plank through the turn, including
+ // the return leg and the two remaining vessels in their berths.
  for(let j=0;j<3;j++){
-  const [u,v]=boatPosition(j,t*20)
-  for(const a of [-1,0,1])for(const b of [-1,0,1])
-   assert.equal(height(u+a*(j?.85:1.9),v+b*(j?1.9:.85)),sea)
+  const [x,z,yaw]=boatPosition(j,t*20,j)
+  for(let plank=-3;plank<=3;plank++)for(const end of [-.285,.285])for(const side of [-1,1]){
+   const f=boatScale*(plank*.54+end),w=boatScale*side*(1.81-.105*plank*plank)/2
+   const u=x+f*Math.cos(yaw)+w*Math.sin(yaw),v=z-f*Math.sin(yaw)+w*Math.cos(yaw)
+   assert.equal(height(u,v),sea)
+   assert.ok(v> -49.85)
+   for(let k=0;k<3;k++)if(k!==j){
+    const [X,Z]=boatPosition(k,0)
+    assert.ok(Math.abs(X-u)>.905||Math.abs(Z-v)>1.91)
+   }
+  }
  }
 }
 const old={ledger:0,queue:[],pearBasket:[]}
@@ -61,3 +71,21 @@ yardTick(yard,1,()=>true)
 yardTick(yard,1,()=>true)
 assert.equal(yard.landed,1)
 console.log({grade,wet,coastLength,boats:yard.boats})
+
+assert.equal(yard.vessel,1)
+for(const i of [1,2]){
+ assert.ok(workYard(yard,'fish'))
+ yardTick(yard,7,()=>true)
+ yard=reload({...old,yard})
+ assert.equal(yard.vessel,i)
+ yardTick(yard,13,()=>true)
+}
+assert.equal(yard.vessel,0)
+assert.equal(yard.landed,3)
+yardTick(yard,regrow,()=>true)
+assert.deepEqual(yard.growth,[regrow,regrow,regrow])
+assert.equal(yard.cut,6)
+const legacy={...yard}
+delete legacy.vessel
+delete legacy.growth
+assert.equal(reload({...old,yard:legacy}).vessel,0)

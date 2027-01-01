@@ -1,7 +1,7 @@
 import {promenade} from './waterfront.js'
 import {coastal,cottages,coastLength,coachAt} from './coast-road.js'
 import {height,idx,reserve} from './terrain.js'
-import {haul,crofts,lane,track,driveway,boatPosition} from './harbor.js'
+import {haul,crofts,lane,track,driveway,boatPosition,regrow,boatScale} from './harbor.js'
 
 export function harborView(land,fixed,{group,mesh,box}){
  const timber=0x774326,oak=0xc78648,white=0xffefc6,slate=0x335267,red=0xbd4030,glass=0x84d5db
@@ -69,7 +69,7 @@ export function harborView(land,fixed,{group,mesh,box}){
  // The watch path crests the headland, above the shipping channel.
  const lookout=t=>[160+7*t,2.92+.27*t,-60.6+5*t*t]
  for(let j=0;j<28;j++)road(lookout(j/28),lookout((j+1)/28),.85,0xe2b978,2.1)
- for(const [x,z] of [[162,-46],[171,-48],[155,-57]]){
+ for(const [x,z] of [[165,-47.6],[171,-48],[155,-57]]){
   disk(fixed,white,x,-1.13,z,.53,.22)
   disk(fixed,red,x,-.82,z,.34,.46)
  }
@@ -205,7 +205,11 @@ export function harborView(land,fixed,{group,mesh,box}){
   const a=coachAt(distance),b=coachAt(Math.min(coastLength,distance+.3))
   coach.position.set(a.x,a.y+.035,a.z)
   coach.rotation.set(-Math.atan2(b.y-a.y,.3),a.yaw,0,'YXZ')
-  grove.forEach((p,i)=>p.visible=i>=s.cut)
+  grove.forEach((p,i)=>{
+   const age=s.growth[Math.floor(i/2)]
+   p.visible=i>=s.cut||age>=5
+   p.scale.setScalar(i>=s.cut?1:.12+.88*age/regrow)
+  })
   wheel.rotation.x=s.trip*2
   const t=1-Math.abs(6-s.trip)/6,[x,y,z]=haul(t)
   cart.position.set(x,y+.04,z)
@@ -213,10 +217,11 @@ export function harborView(land,fixed,{group,mesh,box}){
   load.visible=s.trip>6
   stacks.forEach((p,i)=>p.visible=i*4<s.boards)
   boats.forEach((p,i)=>{
+   p.scale.setScalar(boatScale)
    p.visible=i<s.boats
-   const [x,z]=boatPosition(i,s.fishing)
+   const [x,z,yaw]=boatPosition(i,s.fishing,s.vessel)
    p.position.set(x,-.95+.07*Math.sin(2*time+i),z)
-   p.rotation.y=i?Math.PI/2:s.fishing>0&&s.fishing<10?Math.PI:0
+   p.rotation.y=yaw
    p.rotation.x=.035*Math.cos(time+i)
   })
   return a

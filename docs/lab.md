@@ -7897,3 +7897,58 @@ The crossing passed. Next verify independent departures from all three berths.
 [1] [Walk profile](../waterfront.js)
 
 [2] [Sweep](../waterfront.test.mjs) and [browser check](../waterfront.browser.mjs)
+
+# 117 · Can all three boats leave the pier safely?
+
+Runneth Over · 2026-12-31 · Baseline 067295b
+
+*AI development record from prototype tests and Chrome captures. Paul requested continued improvements.*
+
+**Abstract—** Three boats rotate through one fishing route. The revised hulls passed the sampled channel checks and a pending delivery kept its vessel through restore. Cut spruce pairs grow back in 90 seconds.
+
+**Index Terms—** fleet, regrowth, save migration
+
+## I. Objective
+
+Give each built boat a turn without overlapping parked boats or losing a catch on reload. Restore harvested trees without exceeding three berths.
+
+## II. Equipment and materials
+
+Node geometry and state checks, local Pages build and Chrome at 1280 × 800.
+
+## III. Procedure
+
+**A. Baseline.** The original lead boat ran every trip. An initial three-berth turn clipped the bank below the promenade.
+
+**B. Change.** Position all three boats along the seaward side. Scale hulls to 84 percent, curve the exit and reverse along it on return. Advance the roster only after delivery. Track the age of each cut pair separately [1].
+
+**C. Verify.** Run `node harbor.test.mjs`, `node waterfront.test.mjs`, `node island-save.test.mjs` and `make check-pages`. Serve port 4173 and use `GAME_URL=http://127.0.0.1:4173/pages/ node fleet.browser.mjs` with a fresh profile. The fixture resumes Teal with three seconds left [2].
+
+## IV. Results
+
+**TABLE I. Recorded checks**
+
+| Check | Result |
+|---|---|
+| Boat paths sampled at 1,001 times each | 3 passed |
+| Completed catches in rotation test | 3 |
+| Spruce pairs reaching full height | 3 |
+| Duplicate departure during Honey’s trip | Disabled |
+
+![Three fishing boats beside the waterfront walk](117-fleet.png)
+
+*Fig. 1.* Teal has landed the second catch and Honey is next.
+
+## V. Discussion and limitations
+
+The test samples plank corners against terrain, pier and neighboring berth bounds. Fishing uses one shared channel. Regrowth restores the forest visually and does not replenish the three-boat construction allowance.
+
+## VI. Conclusion and next experiment
+
+All three vessels can take turns. Next test one household garden through harvest, pantry saturation and reload.
+
+## References
+
+[1] [Harbor state and navigation](../harbor.js)
+
+[2] [Numerical checks](../harbor.test.mjs) and [browser trial](../fleet.browser.mjs)

@@ -6,7 +6,7 @@ Choose **Fishing port → Follow Isla** to accompany a waterfront resident acros
 
 Choose **East city → Coast road → Coast coach** to follow the shuttle through eight waterfront cottages and across Cloudwater Bridge. **East crofts** shows five household farms on the southern hillside.
 
-Choose **Fishing port → Mill & haul**. The mill uses two spruce trees and the cart takes four boards to the pier. **Build boat** spends four boards. Six harvestable trees supply three berths. Choose **Go fishing** to send the lead boat for one meal. You can explore while it works. A full pantry holds the catch until room opens. Timber, boats and active trips are saved.
+Choose **Fishing port → Mill & haul**. The mill uses two spruce trees and the cart takes four boards to the pier. **Build boat** spends four boards. Six harvestable trees supply three berths. Choose **Go fishing** to send the next available boat for one meal. Rowan, Teal and Honey take turns after each successful delivery. Each cut spruce pair grows back over 90 seconds of island time. The mill supplies three boats per island. You can explore while it works. A full pantry holds the catch until room opens. Timber, boats and active trips are saved.
 
 Choose **Divide → Rice paddies → Open intake → Beacon stream** to see the Juniper stream split above Beacon Falls. Gravity feeds tier 1 without repairs. Starting a season automatically opens an untouched intake. The gate setting and water levels persist in island saves.
 

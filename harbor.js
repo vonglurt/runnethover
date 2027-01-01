@@ -10,9 +10,19 @@ export function driveway(x,z,y,t){
  const [,start,v]=track(x)
  return [x,start+(y+.08-start)*t,v+(z+1-v)*t]
 }
-export function boatPosition(i,remaining){
- const run=i===0?Math.sin(remaining*Math.PI/20):0
- return [i?151+i*4:157+28*run,i?-55:-48+1.8*Math.min(1,run*4)]
+export const boatScale=.84
+export const fleet=['Rowan','Teal','Honey']
+export const regrow=90
+// Pull out stern-first on the return leg. Keep the bow aligned with
+// the fairway as each boat rounds the end of the mooring row.
+export function boatPosition(i,remaining,active=0){
+ const d=i===active?26*Math.sin(remaining*Math.PI/20):0
+ const berth=156.1+2.90*i
+ const radius=2.1,straight=.96
+ const theta=Math.min(Math.PI/2,Math.max(0,d-straight)/radius)
+ const x=berth+radius*(1-Math.cos(theta))+Math.max(0,d-straight-radius*Math.PI/2)
+ const z=-47.91+Math.min(d,straight)+radius*Math.sin(theta)
+ return [x,z,theta-Math.PI/2]
 }
 export function harborLand({height,heights,idx,reserve}){
  const protectedCells=new Set()
@@ -75,10 +85,12 @@ export function harborLand({height,heights,idx,reserve}){
  return protectedCells
 }
 export function shipyard(){
- return {cut:0,boards:0,trip:0,boats:0,fishing:0,landed:0}
+ return {cut:0,boards:0,trip:0,boats:0,fishing:0,landed:0,vessel:0,growth:[0,0,0]}
 }
 export function validYard(s){
  return [s.cut,s.boards,s.boats,s.landed].every(n=>Number.isSafeInteger(n)&&n>=0)&&
+  Number.isInteger(s.vessel)&&s.vessel>=0&&s.vessel<Math.max(1,s.boats)&&
+  s.growth.length===3&&s.growth.every((n,i)=>n>=0&&n<=regrow&&(i*2<s.cut||n===0))&&
   s.boats<=3&&s.cut<=6&&s.cut%2===0&&s.boards%4===0&&s.trip>=0&&s.trip<=12&&
   s.fishing>=0&&s.fishing<=20&&(!s.fishing||s.boats>0)&&
   s.cut*2===s.boats*4+s.boards+(s.trip>6?4:0)
@@ -92,6 +104,7 @@ export function workYard(s,action){
 }
 export function yardTick(s,dt,deliver){
  let change=false
+ for(let i=0;i<s.cut/2;i++)s.growth[i]=Math.min(regrow,s.growth[i]+dt)
  if(s.trip){
   const loaded=s.trip>6
   s.trip=Math.max(0,s.trip-dt)
@@ -101,7 +114,7 @@ export function yardTick(s,dt,deliver){
  if(s.fishing){
   s.fishing=Math.max(0,s.fishing-dt)
   if(!s.fishing){
-   if(deliver()){s.landed++;change=true}
+   if(deliver()){s.landed++;s.vessel=(s.vessel+1)%s.boats;change=true}
    else s.fishing=.001
   }
  }

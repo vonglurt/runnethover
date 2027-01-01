@@ -1,11 +1,11 @@
 # Resume here
 
-**Next — Working fleet (P1).** Rotate three fishing boats and replant the cut spruce grove. Timer paused.
+**Next — Household plots (P1, proposed).** Connect one East Crofts garden to a resident and a seasonal harvest. Check that a full pantry preserves the crop through reload. Timer paused.
 
 - [x] Follow Isla from her cottage to the pier and home past the coach, bridge rail and timber cart (116).
 
 - [x] Connect East City to Cloudwater Harbor via eight waterfront homes, a bridge and a running coach. Extend the north shelf for a mill, dock, light and guardhouse. Build fishing boats and deliver a catch. Add five family farms south of East City (115).
-- [ ] P2 · Rotate all three boats through the fishing route, test safe departures and add a spruce replanting cycle (115).
+- [x] Rotate three fishing boats, check hull clearance and regrow the spruce pairs after harvesting (117).
 - [ ] P2 · Connect the five household plots to residents and seasonal food production (115).
 
 - [x] Show Nell’s job choices, current skills, rewards and free pantry space. Completed mail with a full pantry after setting supplies aside (103).
