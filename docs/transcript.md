@@ -851,3 +851,9 @@ I pushed the garden commit. Mira finished her trip, Lin went next after reload a
 **Paul** do residents walk between districts? to check the mail and do housecalls?
 
 **Assistant (paraphrase)** Residents currently circle one district. Mail and house calls are separate follow-ups. Ada completed the first cleanup run through reload. I’ll check the road between the firehouse and library.
+
+### 2026-12-31 · 122 · Continuing the district mail question
+
+**Assistant (public updates paraphrased)** The two stops fit between the walking loops. The first browser test assumed a Library shortcut that does not exist. I corrected it to use Next landmark twice. Pip’s reply shows live village food demand.
+
+**Assistant (condensed)** The simulation checked 1,921 poses. The direct landmark route worked in Chrome. Pip’s reply opened the household requests and the saved read count reached one.

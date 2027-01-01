@@ -1,3 +1,4 @@
+import {postState} from './district-post.js'
 import {gardenState} from './gardens.js'
 import {shipyard} from './harbor.js'
 import {dryPaddies} from './paddies.js'
@@ -42,6 +43,7 @@ export function islandStore(storage,model,checkWorld){
  function decode(raw){
   if(raw===null)return null
   const {format,date,state}=JSON.parse(raw)
+  if(model.post&&state&&!Object.hasOwn(state,'post'))state.post=postState()
   if(Object.hasOwn(model,'shiftStart')&&state&&!Object.hasOwn(state,'shiftStart'))state.shiftStart=state.time
   if(Object.hasOwn(model,'extraMeals')&&state&&!Object.hasOwn(state,'extraMeals'))state.extraMeals=0
   if(model.gardens&&state&&!Object.hasOwn(state,'gardens'))state.gardens=gardenState()

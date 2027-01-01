@@ -1,10 +1,10 @@
 # Resume here
 
-**Next — District mail (P1, proposed).** Test a postal handoff between the firehouse and library. Timer paused.
+**Next — House calls (P1, proposed).** Find one accessible doorstep for a resident visit and check that a visitor can wait clear of both lanes. Timer paused.
 
 - [ ] P1 Check automatic yielding at a temporarily blocked district lane. Current lanes separate traffic by construction.
 - [ ] P2 Explore shared toilets, household trash and building upkeep as sources of resident work.
-- [ ] P2 Test doorstep house calls beyond the district mail stops.
+- [x] Exchange district mail and open live household demand from the library reply (122).
 - [x] Follow a district steward carrying fallen leaves to a compost bin through reload (121).
 - [x] Show village meal demand and verify one basket through service and reload (120).
 - [x] Let groups pass on five district loops and clear the police station coach stop (120).

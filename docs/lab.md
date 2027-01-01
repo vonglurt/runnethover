@@ -8185,3 +8185,64 @@ One shift survived reload. Check whether a courier can reach the next district w
 [1] [Shift logic](../cleanup.js)
 
 [2] [Simulation](../cleanup.test.mjs) and [Chrome check](../cleanup.browser.mjs)
+
+# 122 · Can the firehouse exchange mail with the library?
+
+Runneth Over · 2026-12-31 · baseline 9fbf936
+
+*AI development record from road sampling and Chrome. Paul proposed district mail and house calls.*
+
+**Abstract—** The road between two walking loops supports a short return trip. A dedicated courier carries one letter at a time. The reply links to the village food requests.
+
+**Index Terms—** District mail, pedestrian clearance, delivery state.
+
+## I. Objective
+
+Send a letter, leave the camera, reconnect from the library and read exactly one reply.
+
+## II. Equipment and materials
+
+Node 26.15.1 and Chrome, 1280 × 800, new island. The route uses the existing firehouse–library road [1].
+
+## III. Procedure
+
+### A. Baseline
+
+The district walkers stay on their own circuits. Road support dropped sharply near both ends. At z = 2.8 the nearest lane came within 0.765 units.
+
+### B. Change
+
+Place stops at z = −4 and 2.4, center the courier on x = 67 and reserve two seconds at the library. Derive progress from saved simulation time. The initial browser run timed out looking for Library on East City's menu. Use Next landmark twice from Firehouse.
+
+### C. Verification
+
+Run `node district-post.test.mjs`, `node island-save.test.mjs` and `make pages`. Serve the repository locally and run `GAME_URL=http://127.0.0.1:4173/pages/ CAPTURE=docs/122-post.png node district-post.browser.mjs` with Chrome [2].
+
+## IV. Results
+
+**TABLE I. Simulated postal route**
+
+| Observation | Result |
+|---|---:|
+| Poses checked at 120 Hz including endpoints | 1,921 |
+| Minimum sampled lane gap, world units | 1.163 |
+| Return time, simulated seconds | 16 |
+| Replies accepted from two read attempts | 1 |
+
+![Pip with a sealed letter on the road between red boxes](122-post.png)
+
+*Fig. 1.* The courier leaves the firehouse box toward the library.
+
+## V. Discussion
+
+A second browser attempt timed out after navigating through Home. The verified path used Leave post, Next landmark twice and District post directly. Chrome reported the library, the return, a Pottery shortage, five open requests and a saved read count of one. The reply is a live report. It does not preserve a historic inventory snapshot.
+
+## VI. Conclusion and next experiment
+
+Pip connects two roadside boxes. Regular residents remain on district loops. Check one visitor waiting at a doorstep without blocking passing walkers.
+
+## References
+
+[1] [District post](../district-post.js)
+
+[2] [Route checks](../district-post.test.mjs) and [mail browser test](../district-post.browser.mjs)

@@ -1,3 +1,4 @@
+import {postX,north as postNorth,south as postSouth,postState,postPose,trip as postTrip,sendPost,readPost,validPost} from './district-post.js'
 import {cleanup,pickup as leafPickup,drop as leafDrop} from './cleanup.js'
 import {eligible,prioritize,gardenState,validGardens,gardenStep,growers,gardener,lanes} from './gardens.js'
 import {gardenView} from './garden-view.js'
@@ -715,7 +716,39 @@ const stewards=people.filter(p=>p.i%32===0).map(person=>{
   }
  }}
 })
+let post=postState(),followingPost=false
+const courier=group(land,postX,0,0)
+mesh(courier,'cone',0x244c79,0,.56,0,.65,1.12,.65)
+ball(courier,0xefbd8d,0,1.09,0,.51,.56,.51)
+mesh(courier,'disk',0x244c79,0,1.31,0,.6,.12,.6)
+const letter=group(courier,0,.52,.31)
+box(letter,cream,0,0,0,.42,.28,.05)
+ball(letter,0xbb4128,0,0,.04,.1,.1,.04)
+const boots=[0,1].map(()=>({
+ shoe:ball(land,0x432f25,0,0,0,.18,.14,.2),
+ leg:box(land,0x263e52,0,0,0,.11,1,.11)
+}))
+for(const z of [postNorth,postSouth]){
+ const x=postX+.59,y=streetSupport(x,z,.22)
+ box(land,wood,x,y+.42,z,.1,.84,.1)
+ box(land,0xb8432d,x,y+.86,z,.35,.47,.36)
+ box(land,cream,x,y+.9,z+.19,.25,.07,.025)
+}
+function drawPost(t){
+ const p=postPose(post,t)
+ courier.position.set(postX,p.y,p.z)
+ letter.visible=p.status==='To library'||p.status==='Returning'
+ p.feet.forEach(({x,y,z},i)=>{
+  const {shoe,leg}=boots[i]
+  shoe.position.set(x,y+.07,z)
+  leg.position.set(x,(p.y+.15+y)/2,(z+p.z)/2)
+  leg.scale.y=Math.hypot(p.y+.05-y,p.z-z)
+  leg.rotation.x=Math.atan2(p.z-z,p.y+.05-y)
+ })
+ if(followingPost)dest.set(postX,p.y+.6,p.z)
+}
 function animateTown(t){
+ drawPost(t)
  updateSurf(t)
  saltwater.position.y=tide(t)
  spray.forEach((m,i)=>{const q=(t*1.05+i/22)%1;m.position.y=8.14-7.93*q*q;m.position.z=1.98+q*3.15})
@@ -950,6 +983,7 @@ function visit(){
  goalZoom=.172;notice='';prev=''
 }
 function focus(i){
+ followingPost=false
  profileOpen=false
  inventoryArea=-1;villageOpen=false;inspection=false;transfer=false
  follow=-1
@@ -1730,7 +1764,7 @@ function reset(){
  log=careLog()
  horse=stableState()
  if(changes()){while(changes())undo();rebuild(tiles);atlas(places,paths,survey)}
- shiftStart=time;extraMeals=0;queue.length=0;pearBasket.length=0;harvestId=0;stage=0
+ post=postState();shiftStart=time;extraMeals=0;queue.length=0;pearBasket.length=0;harvestId=0;stage=0
  lines=routes();ledger=6+8192;thirsty=true;goatReset();personTick=0;personClear=false;block.position.set(7,.59,-3)
  swimmers.splice(0,8,...school());growth=0;feeding=-10;drag=null;focus(0)
 }
@@ -1739,7 +1773,7 @@ reset()
 function captureIsland(){
  const {at,route,seen,paused,fast,steps,d,dir}=walk
  return {
-  gardens,yard,shiftStart,extraMeals,ledger,queue,pearBasket,harvestId,stage,growth,feeding,time,swimmers,roster,selected,lesson,jobs,
+  gardens,yard,post,shiftStart,extraMeals,ledger,queue,pearBasket,harvestId,stage,growth,feeding,time,swimmers,roster,selected,lesson,jobs,
   goatTick,personTick,goatClear,personClear,thirsty,demo,transfer,care:log.snapshot(),
   rock:drag?.obj===rock?[0,.59,0]:rock.position.toArray(),rotation:rock.rotation.x,
   block:drag?.obj===block?[7,.59,-3]:block.position.toArray(),
@@ -1751,7 +1785,7 @@ function captureIsland(){
 }
 function validIsland(s){
  const w=s.walk,r=hike.routes[w.route],plots=s.industry.cascade
- return s.shiftStart>=0&&s.shiftStart<=s.time&&Number.isSafeInteger(s.extraMeals)&&s.extraMeals>=0&&(!s.extraMeals||(s.ledger>>16)===15)&&validGardens(s.gardens)&&validYard(s.yard)&&Object.hasOwn(hike.stops,w.at)&&w.seen.includes(w.at)&&w.seen.every(id=>Object.hasOwn(hike.stops,id))&&
+ return validPost(s.post,s.time)&&s.shiftStart>=0&&s.shiftStart<=s.time&&Number.isSafeInteger(s.extraMeals)&&s.extraMeals>=0&&(!s.extraMeals||(s.ledger>>16)===15)&&validGardens(s.gardens)&&validYard(s.yard)&&Object.hasOwn(hike.stops,w.at)&&w.seen.includes(w.at)&&w.seen.every(id=>Object.hasOwn(hike.stops,id))&&
   (w.route===-1||(r&&[r.from,r.to].includes(w.at)&&w.d>=0&&w.d<=r.length))&&
   [1,-1].includes(w.dir)&&s.carts.every((cart,i)=>cart.distance>=0&&cart.distance<=2*lines[i].length)&&
   Number.isInteger(s.selected)&&s.selected>=-1&&s.selected<s.roster.length&&[0,1,2].includes(s.lesson)&&validJobs(s.jobs,s.lesson)&&
@@ -1774,6 +1808,7 @@ function restoreIsland(s){
  for(const [key,splits] of s.bests)bests.set(key,splits)
  walk={...s.walk,seen:new Set(s.walk.seen),...network.resume(s.walk)}
  lines.forEach((line,i)=>Object.assign(line,s.carts[i]))
+ post=s.post
  shiftStart=s.shiftStart
  extraMeals=s.extraMeals
  gardens=s.gardens
@@ -1835,7 +1870,7 @@ function refresh(){
  const carrier=gardens.carrier
  const atMarket=carrier>=0&&gardens.d===lanes[carrier].length&&!gardens.returning
  const shift=profileOpen&&selected>=0?cleanup(time,shiftStart,people[selected]):null
- const key=[shift?.completed,shift?.leaves,shift?.carrying,gardening&&drainage.status,gardening&&atMarket,area===39&&harborStop,area===39&&yard.growth[2]>=regrow,area===39&&harborStop===9&&islaStatus,area===39&&Math.ceil(yard.trip),area===39&&Math.ceil(yard.fishing),area===34&&riverStop===3&&drainage.showers,inventoryArea,waiting,occupied,tracking,industry.orders.paused,tracking&&showingStock?cartReport.upPercent:null,tracking&&showingStock?cartReport.downPercent:null,tracking&&showingStock?Math.floor(industry.orders.elapsed):null,inStall&&time<feedUntil,area===38&&cartReport?.locked,lines[1].bay,...lines.map(r=>[r.active,r.inside,!!r.waiting,r.load,r.stock,r.delivered,r.distance===0,r.distance===r.length]),ledger,area,industry.cargo,industry.lifting,lines[1].irrigated,drainage.tank.water,drainage.tank.capacity,area===5||area===35||area===36||area===34&&riverStop===3?drainage.status:null,climate.state.mode,area===8?waterline.toFixed(2):null,area===8||area===32?Math.floor(climate.pool.ditch):null,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
+ const key=[followingPost,postTrip(post,time),post.read,shift?.completed,shift?.leaves,shift?.carrying,gardening&&drainage.status,gardening&&atMarket,area===39&&harborStop,area===39&&yard.growth[2]>=regrow,area===39&&harborStop===9&&islaStatus,area===39&&Math.ceil(yard.trip),area===39&&Math.ceil(yard.fishing),area===34&&riverStop===3&&drainage.showers,inventoryArea,waiting,occupied,tracking,industry.orders.paused,tracking&&showingStock?cartReport.upPercent:null,tracking&&showingStock?cartReport.downPercent:null,tracking&&showingStock?Math.floor(industry.orders.elapsed):null,inStall&&time<feedUntil,area===38&&cartReport?.locked,lines[1].bay,...lines.map(r=>[r.active,r.inside,!!r.waiting,r.load,r.stock,r.delivered,r.distance===0,r.distance===r.length]),ledger,area,industry.cargo,industry.lifting,lines[1].irrigated,drainage.tank.water,drainage.tank.capacity,area===5||area===35||area===36||area===34&&riverStop===3?drainage.status:null,climate.state.mode,area===8?waterline.toFixed(2):null,area===8||area===32?Math.floor(climate.pool.ditch):null,walk.at,walk.route?.to,walk.dir,walk.paused,walk.fast,plot.tick,plot.stack,plot.tilled,plot.running,stage,villageOpen,inspection,transfer,demo>=0,horse.phase,horse.build,ride.speed,ride.energy>=40,ride.dir,ride.result,ride.gates,area===28?Math.round(ride.d):0,status(goatTick),status(personTick),thirsty,msg,goatClear,personClear].join()
  if(prev===key)return
  board.refresh()
  prev=key
@@ -2689,6 +2724,24 @@ function refresh(){
   button('Next district',()=>visitHelper((selected+32)%walkers))
   button('Auto assign',()=>{selected=-1;profileOpen=false;prev=''})
   go(9);break
+ }
+ if(area===14||area===16){
+  if(followingPost){
+   const status=postTrip(post,time)
+   $('title').textContent='Pip · District post'
+   tip='Firehouse ↔ Library · '+status+' · '+post.read+' replies read'
+   if(status==='Ready'){
+    if(post.read){
+     tip='Library reply · '+(shortfall?homes[served+meals].name+' needs food. '+shortfall+' meals short.':'All homes have food for this round.')+' · '+post.read+(post.read===1?' reply read':' replies read')
+     button('Village requests',()=>{focus(3);villageOpen=true})
+    }
+    button('Send letter',()=>{if(sendPost(post,time))saves.autosave()})
+   }
+   if(status==='Reply waiting')button('Read reply',()=>{if(readPost(post,time))saves.autosave()})
+   button('Leave post',()=>focus(area))
+   break
+  }
+  button('District post',()=>{followingPost=true;goalZoom=.19})
  }
  if(area===21||area===20)button('Rice paddies',()=>traceRiver(3))
  if(area<=18)button('Meet residents',()=>visitHelper((area-14)*32))
