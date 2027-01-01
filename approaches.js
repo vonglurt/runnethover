@@ -10,7 +10,8 @@ export function approaches(pads,height){
   const x=p.x+sin(p.yaw)*p.d,z=p.z+cos(p.yaw)*p.d
   const [X,Z]=home?street(home.i,home.a):[x,z+(estate?6.05:1.06)]
   const length=hypot(X-x,Z-z),yaw=atan2(X-x,Z-z)
-  const end=height(X,Z)
+  // Carry the firehouse well terrace through the first downhill doorstep.
+  const end=height(X,Z)+(index===4?1.5:index===5?1:0)
   const limit=.25*Math.max(1,Math.floor(length/.24)-1)
   if(home)p.level=max(end-min(limit,.25),min(end+limit,p.level))
   // Keep the last two residential treads flush with the walking lane.

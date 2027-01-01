@@ -8060,3 +8060,68 @@ The requested handoff preserved the ordinary rotation. Next verify one household
 [1] [Garden scheduling](../gardens.js) and [save migration](../island-save.js)
 
 [2] [Simulation](../gardens.test.mjs) and [browser check](../garden-order.browser.mjs)
+
+# 120 · Who eats, and can groups pass on town streets?
+
+Runneth Over · 2026-12-31 · baseline e541ace
+*AI development record from source, Chrome and simulation traces. Paul identified the demand and movement issues.*
+
+**Abstract—** A delivered basket fed one home through reload. Opposing groups completed district circuits. Moving the coast coach stop removed a conflict at the police station.
+
+**Index Terms—** Meal requests, pedestrian spacing, coach clearance.
+
+## I. Objective
+
+Verify one household handoff and allow people to pass without retracing short arcs or losing foot contact.
+
+## II. Equipment and materials
+
+Node 26.15.1 ran the simulations. Chrome used a fresh 1280 × 800 profile against the local Pages build.
+
+## III. Procedure
+
+### A. Baseline
+
+Each walker reversed near one house. A full lap exposed a steep drop at the firehouse well. The first regrade left one failed doorstep join.
+
+### B. Change
+
+Spread the grade across two doorsteps. Offset foot phases in groups of four. Shorten the coach route by 2.4 units at the city end. A missing coach distance binding broke the first combined render and was restored. Derive household reservations from pantry order and completed servings [1].
+
+### C. Verification
+
+Run `node FILE.test.mjs` for streets, street-grade, street-walk, pedestrian-spacing, waterfront, island-save and inspection. Run `make pages`, serve the repository on port 4173 and run `GAME_URL=http://127.0.0.1:4173/pages/ CAPTURE=docs/120-demand.png node demand.browser.mjs`. The isolated fixture starts Mira at the stall and omits the new overflow field [2].
+
+## IV. Results
+
+**TABLE I. Observed checks**
+
+| Measure | Result |
+|---|---:|
+| Meals reserved then consumed | 1 |
+| Homes short after service | 4 |
+| Door joins passing | 86/86 |
+| Smallest sampled center separation over 60 s | 0.818 |
+| Coach roof envelope gap at revised stop | 0.263 |
+
+![One basket reserved at Pottery](120-demand.png)
+
+*Fig. 1.* Mira's beans cover the first request. Four homes still need deliveries.
+
+![Passing groups around the firehouse](120-crowd.png)
+
+*Fig. 2.* Firehouse after service and reload. The movement evidence comes from the 120 Hz sampling.
+
+## V. Discussion
+
+Foot support passed across 409,600 poses. The diagnostic clipping counts in the script describe the old height formula. Routes separate traffic geometrically. They do not respond to arbitrary new obstacles. The browser checked the first serving only. Service beyond 15 uses a saved overflow count.
+
+## VI. Conclusion and next experiment
+
+The Pottery stayed served and the Bakehouse still needed food. Next connect one visible pickup to a completed resident errand.
+
+## References
+
+[1] [Street movement](../street-walk.js), [coach](../coast-road.js) and [game](../game.js)
+
+[2] [Browser fixture](../demand.browser.mjs) and [spacing check](../pedestrian-spacing.test.mjs)

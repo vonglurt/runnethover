@@ -1,6 +1,11 @@
 # Resume here
 
-**Next — Household demand (P1, proposed).** Show which village household needs a meal and verify that serving once updates its request across reload. Timer paused.
+**Next — Resident errands (P1, proposed).** Give a walker a visible pickup and drop-off with a measurable village effect. Timer paused.
+
+- [ ] P1 Check automatic yielding at a temporarily blocked district lane. Current lanes separate traffic by construction.
+- [ ] P2 Explore shared toilets, litter collection and building upkeep as sources of resident work.
+- [x] Show village meal demand and verify one basket through service and reload (120).
+- [x] Let groups pass on five district loops and clear the police station coach stop (120).
 
 - [x] Give a ready household the next delivery without interrupting the active carrier. Verified replacement, clearing, full pantry reload and normal rotation (119).
 

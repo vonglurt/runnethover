@@ -2,6 +2,10 @@
 
 ## Play Caldera Keep
 
+Open **Old town → Village → Village totals** for household requests. Each home gets one meal per round. Deliveries reserve food in arrival order. **Serve meal** feeds the next household, or enter the bakehouse to prepare and plate it first. A new round starts after all five homes eat.
+
+Choose **East city → Firehouse → Meet residents** to follow the two streams of walkers around the well.
+
 Choose **East city → East crofts → Start gardens**. This starts or resumes the shared season. After two showers the five growers harvest and take turns delivering baskets. Choose **Family farm → Next household** to inspect the plots. **Delivery order** lets you select a harvested crop for the next trip. Pick another ready household to replace the choice or use **Clear priority**. The current carrier returns first and normal rotation resumes after the selected trip. **Follow basket** follows the current delivery. At capacity, use **Village pantry** to prepare, plate and serve a meal. The waiting grower then unloads.
 
 Choose **Fishing port → Follow Isla** to accompany a waterfront resident across the bridge, out to the fishing pier and home again.

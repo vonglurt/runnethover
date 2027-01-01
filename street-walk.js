@@ -3,11 +3,11 @@ import {height,doorPaths} from './terrain.js'
 import {paving,plazas} from './streets.js'
 
 const {abs,cos,sin,PI,max,min,floor,hypot}=Math
-const stride=PI/14
+const stepsPerLap=160,stride=2*PI/stepsPerLap
 export const sole=.092,coatWidth=.66
 // Lanes stay inside the 1.57-wide street. Leave more than one coat
 // between people even where the winding curb turns toward the other lane.
-const lane=.43,turnGap=.14
+const lane=.43
 // Index the same surfaces the renderer uses. Each shoe has a circular
 // sole, so a toe over a raised slab needs support even before its center.
 const buckets=new Map()
@@ -41,58 +41,33 @@ export function support(x,z,r=sole){
  return y
 }
 
-// Precompute gentle arcs once. A resident turns before a retaining
-// wall instead of stretching a leg up to the next building terrace.
-function route(lot,offset,center,span){
- const track=phase=>street(lot.i,center+span*sin(phase),offset)
- const contacts=Array.from({length:28},(_,n)=>{
-  const [x,z]=street(lot.i,center+span*sin((n+.5)*stride),offset+(n%2?.12:-.12))
+// Both streams share a clock within each lane. Uneven headways form
+// groups without letting a faster follower catch a slower leader.
+export const people=Array.from({length:lots.length*2},(_,i)=>{
+ const district=lots[i>>1].i,j=(i>>1)%16,dir=i%2?1:-1
+ const phase=(i*.618034%1)*stride*2
+ const start=(j>>2)*PI/2+[0,.245,.52,.82][j%4]+district*.31+dir*(.12-phase)
+ const track=(phase,foot=0)=>street(district,start+dir*phase,dir*(lane+foot))
+ const contacts=Array.from({length:stepsPerLap},(_,n)=>{
+  const [x,z]=track((n+.5)*stride,n%2?.095:-.095)
   return {x,z,y:support(x,z)}
  })
- return {track,contacts,span,center,offset}
-}
-// Bound both turnarounds by the angular midpoint to the next home.
-// Reserving this gap for every phase keeps spacing independent of speed.
-function select(lot,i){
- const j=i>>1,base=lot.i*16,k=j-base
- const prev=lots[base+(k+15)%16].a-(k===0?2*PI:0)
- const next=lots[base+(k+1)%16].a+(k===15?2*PI:0)
- const lo=(prev+lot.a+turnGap)/2,hi=(lot.a+next-turnGap)/2
- const offset=i%2?lane:-lane
- let best,score=Infinity
- for(const scale of [1,.85,.7,.55,.4,.25]){
-  const span=(hi-lo)*scale/2
-  for(const bias of scale===1?[0]:[0,-1,1,-.5,.5]){
-   const center=(lo+hi)/2+bias*((hi-lo)/2-span)
-   const cost=(1-scale)*.12+abs(center-lot.a)*.1
-   if(cost>=score)continue
-   const candidate=route(lot,offset,center,span)
-   let reach=0
-   for(let j=0;j<112;j++){
-    const p=pose(candidate,j*stride/4)
-    reach=max(reach,p.hem-min(p.plant.y,p.swing.y))
-    if(cost+max(0,reach-.59)>=score)break
-   }
-   const result=cost+max(0,reach-.59)
-   if(result<score){score=result;best=candidate}
-  }
- }
- return best
-}
-export const people=Array.from({length:lots.length*2},(_,i)=>{
- const lot=lots[i>>1]
- return {i,district:lot.i,...select(lot,i)}
+ return {i,district,dir,start,phase,track,contacts}
 })
+
+export function walkAt(person,time){
+ return pose(person,person.phase+time*(person.dir>0?.105:.116))
+}
 
 export function pose(person,phase){
  const {contacts}=person
- const beat=phase/stride,n=floor(beat)%28,u=beat-floor(beat)
- const plant=contacts[n],a=contacts[(n+27)%28],b=contacts[(n+1)%28]
+ const beat=phase/stride,n=floor(beat)%stepsPerLap,u=beat-floor(beat)
+ const plant=contacts[n],a=contacts[(n+stepsPerLap-1)%stepsPerLap],b=contacts[(n+1)%stepsPerLap]
  const f=u*u*(3-2*u)
  const x=a.x+(b.x-a.x)*f,z=a.z+(b.z-a.z)*f
- const lift=.14*sin(PI*u)
+ const lift=.085*sin(PI*u)**2
  const swing={x,z,y:max(support(x,z),a.y+(b.y-a.y)*f)+lift}
  const [cx,cz]=person.track(phase)
- const hem=max(support(cx,cz,coatWidth/2)+.035,plant.y+.24,swing.y+.12)
+ const hem=max(support(cx,cz,coatWidth/2)+.035,plant.y+.24,swing.y+.12)+.025*sin(PI*u)**2
  return {x:cx,z:cz,hem,plant,swing,left:n%2?swing:plant,right:n%2?plant:swing}
 }

@@ -1,42 +1,45 @@
 import assert from 'node:assert/strict'
-import {people,pose,sole,coatWidth} from './street-walk.js'
+import {people,walkAt,sole,coatWidth} from './street-walk.js'
 import {civic} from './districts.js'
-const {hypot,min,max,PI,asin}=Math
-
-// Compare independently chosen phases, including both ends of every arc.
-// For street() the radius is at most 7.3+.54+.4+.43 and |dr/da| <= 2.42.
-// Bound displacement to the nearest sample on either side of each pair.
-const divisions=48,speedBound=hypot(7.3+.54+.4+.43,3*.54+2*.4)
-const arcs=people.map(p=>{
- const samples=Array.from({length:divisions+1},(_,i)=>p.track(asin(2*i/divisions-1)))
- const [x,z]=p.track(0)
- assert.ok(hypot(samples[0][0]-samples.at(-1)[0],samples[0][1]-samples.at(-1)[1])>.4)
- return {samples,x,z,r:speedBound*p.span}
-})
-const nearest=civic.slice(0,5).map(()=>Infinity)
-let pairs=0,shoeRadius=0
-for(const p of people){
- const a=arcs[p.i]
- for(let i=0;i<p.i;i++){
-  const b=arcs[i]
-  let gap=hypot(a.x-b.x,a.z-b.z)-a.r-b.r
-  if(gap<1){
-   let d2=Infinity
-   for(const [x,z] of a.samples)for(const [u,v] of b.samples)d2=min(d2,(x-u)**2+(z-v)**2)
-   gap=Math.sqrt(d2)-(a.r+b.r)/divisions
+import {routes,position} from './freight.js'
+const {hypot,min,max}=Math
+// Both streams complete a lap within 60 s. At 120 Hz subtract
+// a conservative bound for relative motion between samples.
+const dt=1/120,speed=1.1
+let shoeRadius=0
+for(let district=0;district<5;district++){
+ const locals=people.filter(p=>p.district===district)
+ let nearest=Infinity
+ for(let tick=0;tick<=7200;tick++){
+  const poses=locals.map(p=>walkAt(p,tick*dt))
+  for(const [i,q] of poses.entries()){
+   for(const f of [q.left,q.right])shoeRadius=max(shoeRadius,hypot(q.x-f.x,q.z-f.z)+sole)
+   for(let j=0;j<i;j++){
+    const b=poses[j]
+    nearest=min(nearest,hypot(q.x-b.x,q.z-b.z))
+   }
   }
-  for(const k of [p.district,people[i].district])nearest[k]=min(nearest[k],gap)
-  assert.ok(gap>coatWidth+.05,'Residents '+i+' and '+p.i+' too close: '+gap)
-  pairs++
  }
- // The animated legs join the hips to the shoes. Check that each shoe
- // stays within the horizontal body envelope through both turnarounds.
- for(let j=0;j<448;j++){
-  const q=pose(p,2*PI*j/448)
-  for(const f of [q.left,q.right])shoeRadius=max(shoeRadius,hypot(q.x-f.x,q.z-f.z)+sole)
- }
+ console.log(civic[district][0],nearest,shoeRadius)
+ assert.ok(nearest-speed*dt>coatWidth+.05)
 }
 assert.ok(shoeRadius<=coatWidth/2)
-assert.equal(pairs,12720)
-nearest.forEach((d,i)=>console.log(civic[i][0],'center distance lower bound',d.toFixed(4)))
-console.log({pairs,shoeRadius})
+// Depot carts stay west of every ring, including the outer lane.
+const west=min(...civic.slice(0,5).map(([,x])=>x-9))
+for(const r of routes())for(let d=0;d<2*r.length;d+=.1){
+ r.distance=d
+ assert.ok(position(r)[0]<west-4)
+}
+// Conservative horizontal radius encloses the coach roof at any yaw.
+const {coachAt,coachDistance}=await import('./coast-road.js')
+let clearance=Infinity,old=Infinity
+for(let i=0;i<3600;i++){
+ const [x,z]=people[129].track(i*Math.PI/1800)
+ for(const t of [0,.1,.2,.3,.4,.5,1]){
+  const q=coachAt(coachDistance(t))
+  clearance=min(clearance,hypot(x-q.x,z-q.z)-1.36-coatWidth/2)
+ }
+ old=min(old,hypot(x-128,z+1))
+}
+console.log({old,clearance})
+assert.ok(clearance>.2)

@@ -19,7 +19,7 @@ import {paddyView} from './paddy-view.js'
 import {flume} from './rice-flume.js'
 import {saveControls} from './island-save.js'
 import {tide} from './beaches.js'
-import {people,pose as streetPose,sole,coatWidth} from './street-walk.js'
+import {people,walkAt,sole,coatWidth} from './street-walk.js'
 import {cityRoads,paving,plazas} from './streets.js'
 import {westernPaths} from './western-paths.js'
 import {easternWalk} from './eastern-walk.js'
@@ -677,7 +677,7 @@ const uniforms=[],wardrobes=people.map(()=>[]),celebrate=new Float64Array(walker
 function visitHelper(i){
  focus(14+Math.floor(i/32))
  selected=i;profileOpen=true
- const p=streetPose(people[i],time*(.52+i%5*.04)+i*1.3)
+ const p=walkAt(people[i],time)
  dest.set(p.x,p.hem+1,p.z);goalZoom=.19;prev=''
  if(roster[i].xp[roster[i].job])celebrate[i]=time+4
 }
@@ -688,7 +688,7 @@ function animateTown(t){
  saltwater.position.y=tide(t)
  spray.forEach((m,i)=>{const q=(t*1.05+i/22)%1;m.position.y=8.14-7.93*q*q;m.position.z=1.98+q*3.15})
  for(let i=0;i<walkers;i++){
-  const p=streetPose(people[i],t*(.52+i%5*.04)+i*1.3)
+  const p=walkAt(people[i],t)
   const profile=roster[i],crop=profile.job,tier=rank(profile.xp[crop])
   if(tier||uniforms[i]){
    let crew=uniforms[i]
@@ -884,7 +884,7 @@ function frame(dt){
  el.style.left=x+'px';el.style.top=y+'px'
  }
 }
-let ledger,goatTick,personTick,goatClear,personClear,thirsty,time=0,acc=0,growth,feeding,drag,prev='',notice='',until=0
+let extraMeals=0,ledger,goatTick,personTick,goatClear,personClear,thirsty,time=0,acc=0,growth,feeding,drag,prev='',notice='',until=0
 const drawRoom=bakehouse({box,mesh,ball,sun})
 const queue=[],pearBasket=[]
 let harvestId=0
@@ -1696,7 +1696,7 @@ function reset(){
  log=careLog()
  horse=stableState()
  if(changes()){while(changes())undo();rebuild(tiles);atlas(places,paths,survey)}
- queue.length=0;pearBasket.length=0;harvestId=0;stage=0
+ extraMeals=0;queue.length=0;pearBasket.length=0;harvestId=0;stage=0
  lines=routes();ledger=6+8192;thirsty=true;goatReset();personTick=0;personClear=false;block.position.set(7,.59,-3)
  swimmers.splice(0,8,...school());growth=0;feeding=-10;drag=null;focus(0)
 }
@@ -1705,7 +1705,7 @@ reset()
 function captureIsland(){
  const {at,route,seen,paused,fast,steps,d,dir}=walk
  return {
-  gardens,yard,ledger,queue,pearBasket,harvestId,stage,growth,feeding,time,swimmers,roster,selected,lesson,jobs,
+  gardens,yard,extraMeals,ledger,queue,pearBasket,harvestId,stage,growth,feeding,time,swimmers,roster,selected,lesson,jobs,
   goatTick,personTick,goatClear,personClear,thirsty,demo,transfer,care:log.snapshot(),
   rock:drag?.obj===rock?[0,.59,0]:rock.position.toArray(),rotation:rock.rotation.x,
   block:drag?.obj===block?[7,.59,-3]:block.position.toArray(),
@@ -1717,7 +1717,7 @@ function captureIsland(){
 }
 function validIsland(s){
  const w=s.walk,r=hike.routes[w.route],plots=s.industry.cascade
- return validGardens(s.gardens)&&validYard(s.yard)&&Object.hasOwn(hike.stops,w.at)&&w.seen.includes(w.at)&&w.seen.every(id=>Object.hasOwn(hike.stops,id))&&
+ return Number.isSafeInteger(s.extraMeals)&&s.extraMeals>=0&&(!s.extraMeals||(s.ledger>>16)===15)&&validGardens(s.gardens)&&validYard(s.yard)&&Object.hasOwn(hike.stops,w.at)&&w.seen.includes(w.at)&&w.seen.every(id=>Object.hasOwn(hike.stops,id))&&
   (w.route===-1||(r&&[r.from,r.to].includes(w.at)&&w.d>=0&&w.d<=r.length))&&
   [1,-1].includes(w.dir)&&s.carts.every((cart,i)=>cart.distance>=0&&cart.distance<=2*lines[i].length)&&
   Number.isInteger(s.selected)&&s.selected>=-1&&s.selected<s.roster.length&&[0,1,2].includes(s.lesson)&&validJobs(s.jobs,s.lesson)&&
@@ -1740,6 +1740,7 @@ function restoreIsland(s){
  for(const [key,splits] of s.bests)bests.set(key,splits)
  walk={...s.walk,seen:new Set(s.walk.seen),...network.resume(s.walk)}
  lines.forEach((line,i)=>Object.assign(line,s.carts[i]))
+ extraMeals=s.extraMeals
  gardens=s.gardens
  yard=s.yard
  industry.restore(s.industry)
@@ -1756,28 +1757,37 @@ function deliverMeal(source,color){
  return true
 }
 function act(code){
- const next=farm(ledger,code)
+ // The original packed ledger has four bits for thanks. Continue
+ // serving from the same FIFO after the lantern counter fills.
+ const overflow=code===6&&(ledger>>16)===15&&queue.length>0
+ const next=overflow?ledger-256:farm(ledger,code)
  if(next===ledger)return
  // The highest visible tree loses its bunch on an accepted pick.
  if(code===1)pearBasket.push({tree:ledger&15,id:++harvestId})
  const pear=code===2||code===3?pearBasket.shift():null
  if(code===2)queue.push({source:'Orchard · Tree '+pear.tree+' · Pear #'+pear.id,color:0xb3ce46})
  if(code===4)for(let i=0;i<2;i++)queue.push({source:'Fish farm · Fish',color:0xf09168})
- if(code===6){queue.shift();stage=0}
+ if(code===6){
+  notice=homes[((ledger>>16)+extraMeals)%homes.length].name+' received '+queue.shift().source
+  if(overflow)extraMeals++
+  stage=0
+ }
  ledger=next
  if(code===3)feeding=time
  if(code===1)notice='Picked pear #'+harvestId+' from tree '+pearBasket.at(-1).tree
  if(code===2)notice='Pear #'+pear.id+' delivered to the pantry'
  if(code===3)notice='Pear #'+pear.id+' fed to a new fish'
  if(code===4)notice='Two meals delivered'
- if(code===6)notice='A villager lit a lantern'
+
  until=time+1.8
 }
 function refresh(){
  roadActors.visible=area===38||!!shipment&&!insideCrossing(walk)
  islandHiker.visible=area===38&&islandWalking
  detour?.show(area===38&&islandWalking&&trialWalk.track===detour.route)
- const ripe=ledger&15,basket=ledger>>4&15,meals=ledger>>8&15,count=ledger>>12&15,thanks=ledger>>16&15
+ const ripe=ledger&15,basket=ledger>>4&15,meals=ledger>>8&15,count=ledger>>12&15,thanks=(ledger>>16&15)+extraMeals
+ const served=thanks%homes.length,recipient=homes[served].name
+ const shortfall=Math.max(0,homes.length-served-meals)
  const status=t=>t===240?'Thirst relieved':t>=150?'Drinking':t?'Walking to water':''
  const msg=notice&&time<until?notice:''
  if(inventoryArea!==area)inventoryArea=-1
@@ -1815,9 +1825,14 @@ function refresh(){
  summary.hidden=!villageOpen||area!==3||transfer||stop>=0
  if(!summary.hidden){
   summary.innerHTML='<h2>Village totals</h2><p>'+report.summary+'<br>'+report.needs+'</p>'+
+   '<b>Meal round '+(1+Math.floor(thanks/homes.length))+' · '+served+' served · '+shortfall+' short</b>'+
    '<button id="showInventory">Inventory &amp; carts</button><p>'+data.left+' ore lots left · '+(industry.orders.active?data.status:industry.orders.completed+' orders complete')+'</p>'+
-   report.rows.map(r=>'<div><b>'+r.name+'</b><br>'+r.home+'<span>'+r.work+'</span></div>').join('')+
+   report.rows.map((r,i)=>'<div><b>'+r.name+'</b> · '+(i<served?'Served':i-served>=meals?'Needs food':i===served?['Reserved next','Preparing','Plated'][stage]:'Reserved')+'<br>'+r.home+'<span>'+r.work+'</span></div>').join('')+
    '<button id="traceWell">Trace water</button><button id="closeVillage">Close</button>'
+  // Saved source labels are plain text, never markup.
+  summary.querySelectorAll('div').forEach((row,i)=>{
+   if(i>=served&&queue[i-served])row.querySelector('b').after(' · '+queue[i-served].source)
+  })
   $('showInventory').onclick=openInventory
   $('traceWell').onclick=()=>{villageOpen=false;inspection=true;refresh()}
   $('closeVillage').onclick=()=>{villageOpen=false;refresh()}
@@ -2467,10 +2482,10 @@ function refresh(){
   button('Turn',()=>view+=Math.PI/4)
   go(3);break
  case 24:
-  tip=meals?queue[0].source+' → Pantry'+['',' → Kitchen',' → Kitchen → Plate'][stage]+'. '+(meals-Number(stage>0))+' in pantry.':'Pantry empty. Pick and share a pear at the orchard or start a farm route.'
+  tip=recipient+' household · '+(meals?queue[0].source+' → Pantry'+['',' → Kitchen',' → Kitchen → Plate'][stage]+'. '+(meals-Number(stage>0))+' in pantry.':'Pantry empty. Pick and share a pear at the orchard or start a farm route.')
   if(meals){
    if(stage<2)button(stage?'Plate meal':'Prepare meal',()=>stage++)
-   else button('Serve meal',()=>act(6),thanks>=15)
+   else button('Serve meal',()=>act(6))
   }else go(1)
   button('Leave bakehouse',()=>{focus(3);stop=0;visit()})
   break
@@ -2584,7 +2599,7 @@ function refresh(){
  button(inspection?'Close inspection':'Inspect potter',()=>inspection=!inspection)
  if(log.events.length)button('Save events',()=>exportCare(log))
  button('Stable',enterStable)
- button('Residents',()=>{cancel();area=25;notice='';exercise='Walk';elapsed=0;view=.58;paused=false});button('Tour homes',visit);button('Enter bakehouse',enterKitchen);button('Serve meal',()=>act(6),!meals||thanks>=15);go(1);go(2);break
+ button('Residents',()=>{cancel();area=25;notice='';exercise='Walk';elapsed=0;view=.58;paused=false});button('Tour homes',visit);button('Enter bakehouse',enterKitchen);button('Serve meal',()=>act(6),!meals);go(1);go(2);break
  case 4:
  tip=count+' of 8 fish. One pear raises one fish. Harvest two for two meals, leaving at least two to breed.'
  button('Feed 1 pear',()=>act(3),!basket||count>=8);button('Harvest pair',()=>act(4),count<4||meals>10);go(1);go(3);break

@@ -9,8 +9,8 @@ export function inspectVillage({clear,tick,ripe,basket,fish,meals,stage,thanks,l
  const carts=lines.filter(r=>r.active).length
  const rows=[
   [water,need?'Potter waiting for water':'One vessel made'],
-  [meals+' meals shared',meals-Number(stage>0)+' in pantry · '+['Table clear','Preparing one','One plated'][stage]],
-  ['No household record','Weaving is not tracked yet'],
+  [meals+(meals===1?' meal in stock':' meals in stock'),meals-Number(stage>0)+' in pantry · '+['Table clear','Preparing one','One plated'][stage]],
+  ['Weaving household','Weaving is not tracked yet'],
   [basket+' pears in basket',ripe+' ripe in orchard'],
   [fish+' fish in pond',pairs+' '+(pairs===1?'pair':'pairs')+' available to harvest']
  ]

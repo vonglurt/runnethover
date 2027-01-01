@@ -42,6 +42,7 @@ export function islandStore(storage,model,checkWorld){
  function decode(raw){
   if(raw===null)return null
   const {format,date,state}=JSON.parse(raw)
+  if(Object.hasOwn(model,'extraMeals')&&state&&!Object.hasOwn(state,'extraMeals'))state.extraMeals=0
   if(model.gardens&&state&&!Object.hasOwn(state,'gardens'))state.gardens=gardenState()
   const gardens=state?.gardens
   if(model.gardens&&gardens&&!Object.hasOwn(gardens,'priority')){

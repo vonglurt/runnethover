@@ -821,3 +821,25 @@ I pushed the four previous commits. Five growers share seasonal rain and take tu
 **Assistant (public replies condensed)**
 
 I pushed the garden commit. Mira finished her trip, Lin went next after reload and Otis kept his place in the simulation. I stopped after this item.
+
+### 2026-12-31 · 120 · Text messages and condensed public replies
+
+**Paul** push it. and continue with the next backlog item. lets get individual household meal requests and village food demand working. show which families need food and make sure deliveries satisfy their requests.
+
+**Assistant (paraphrase)** I pushed the delivery priority change and will trace reservations through service and reload.
+
+**Paul** can you make the walking animation a little more believe able, can they groups of walkers pass eachother, like a crowd. its strange hows its animated.
+
+**Assistant (paraphrase)** I found short back-and-forth routes and will try continuous district loops.
+
+**Paul** do they walk around carts and obsticles?
+
+**Assistant (paraphrase)** The town lanes are fixed. Mountain crossings have separate yielding rules.
+
+**Paul** continue working unil 90% for today
+
+**Assistant (paraphrase)** The available meter is rolling. Farm carts stay west of the loops. The coast coach needs more room at the police station.
+
+**Paul** do the walkers do any transportation of goods or create any demand to incorporate into the game. bathrooms? cleanup? trash? upkeep?
+
+**Assistant (paraphrase)** Growers carry baskets. Town walkers have delivery experience but no sanitation needs. A collection errand could connect a walker to a real consequence of meals.

@@ -10,15 +10,15 @@ for(let district=0;district<5;district++){
  for(const p of people.filter(p=>p.district===district)){
   const lot=lots[p.i>>1]
   let previous
-  for(let j=0;j<448;j++){
-   const phase=j*Math.PI/224
+  for(let j=0;j<2560;j++){
+   const phase=j*Math.PI/1280
    if(j%4===0){
     const [x,z]=street(district,lot.a+.26*Math.sin(phase),p.i%2?.31:-.31)
     const delta=height(x,z)+.05+.045*Math.sin(phase*14)-support(x,z,0)
     if(delta<-.01)clipped++
     if(delta>.01)floating++
    }
-   const step=pose(p,phase+Math.PI/448)
+   const step=pose(p,phase+Math.PI/2560)
    if(j%16)assert.deepEqual(step.plant,previous)
    previous=step.plant
    assert.equal(step.plant.y,support(step.plant.x,step.plant.z))

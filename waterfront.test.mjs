@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {promenade,cycle,waterfrontWalk,pierDistance} from './waterfront.js'
-import {coastal,cottages,coachAt,coastLength} from './coast-road.js'
+import {coastal,cottages,coachAt,coachDistance} from './coast-road.js'
 import {haul} from './harbor.js'
 import {height} from './terrain.js'
 const rails=[]
@@ -26,8 +26,7 @@ for(let t=0;t<cycle;t+=.025){
  const bridge=p.status==='Crossing Cloudwater'
  if(bridge&&!last)legs++
  last=bridge
- const run=coastLength-2.6
- if(bridge)meeting=Math.min(meeting,clearance(p,coachAt(run-Math.abs(run-t*4.2%(2*run))),.72,1.11))
+ if(bridge)meeting=Math.min(meeting,clearance(p,coachAt(coachDistance(t)),.72,1.11))
  for(const q of coaches)coach=Math.min(coach,clearance(p,q,.72,1.11))
  for(const q of carts)cart=Math.min(cart,clearance(p,q,.67,1.08))
  for(const q of rails)rail=Math.min(rail,clearance(p,q,.075,.78))

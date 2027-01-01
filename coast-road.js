@@ -66,3 +66,11 @@ export function gradeCoast({idx,height,heights,reserve},cells){
   write(u,v,bed+(height(u,v)-bed)*Math.max(0,d-1.65))
  }
 }
+
+// Keep the coach body outside the police station walking ring and
+// leave the opposite turnaround clear of the mill junction.
+export function coachDistance(time){
+ const stop=2.4,run=coastLength-2.6-stop
+ const phase=time*4.2%(2*run)
+ return stop+run-Math.abs(run-phase)
+}

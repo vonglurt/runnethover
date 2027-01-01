@@ -1,6 +1,6 @@
 import {marketLink as link} from './gardens.js'
 import {promenade} from './waterfront.js'
-import {coastal,cottages,coastLength,coachAt} from './coast-road.js'
+import {coastal,cottages,coastLength,coachDistance,coachAt} from './coast-road.js'
 import {height,idx,reserve} from './terrain.js'
 import {haul,crofts,track,driveway,boatPosition,regrow,boatScale} from './harbor.js'
 
@@ -195,10 +195,7 @@ export function harborView(land,fixed,{group,mesh,box}){
   for(let j=0;j<6;j++)spruce(x-5+j*1.6,z+4+Math.sin(j),2.6+Math.cos(j))
  }
  return (s,time)=>{
-  // Turn short of the timber junction, leaving the mill cart its own lane.
-  const run=coastLength-2.6,phase=time*4.2%(2*run)
-  const distance=run-Math.abs(run-phase)
-  const a=coachAt(distance),b=coachAt(Math.min(coastLength,distance+.3))
+  const distance=coachDistance(time),a=coachAt(distance),b=coachAt(Math.min(coastLength,distance+.3))
   coach.position.set(a.x,a.y+.035,a.z)
   coach.rotation.set(-Math.atan2(b.y-a.y,.3),a.yaw,0,'YXZ')
   grove.forEach((p,i)=>{
