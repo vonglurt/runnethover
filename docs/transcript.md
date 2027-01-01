@@ -857,3 +857,7 @@ I pushed the garden commit. Mira finished her trip, Lin went next after reload a
 **Assistant (public updates paraphrased)** The two stops fit between the walking loops. The first browser test assumed a Library shortcut that does not exist. I corrected it to use Next landmark twice. Pip’s reply shows live village food demand.
 
 **Assistant (condensed)** The simulation checked 1,921 poses. The direct landmark route worked in Chrome. Pip’s reply opened the household requests and the saved read count reached one.
+
+### 2026-12-31 · 123
+
+**Assistant (paraphrase)** I’ll check which doorsteps have room for a visitor and leave the live visit for a later pass.

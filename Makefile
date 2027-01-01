@@ -14,6 +14,7 @@ test:
 	node pedestrian-spacing.test.mjs
 	node cleanup.test.mjs
 	node district-post.test.mjs
+	node doorstep.test.mjs
 	node street-grade.test.mjs
 	node beaches.test.mjs
 	node residents.test.mjs

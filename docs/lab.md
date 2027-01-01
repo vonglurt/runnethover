@@ -8246,3 +8246,57 @@ Pip connects two roadside boxes. Regular residents remain on district loops. Che
 [1] [District post](../district-post.js)
 
 [2] [Route checks](../district-post.test.mjs) and [mail browser test](../district-post.browser.mjs)
+
+# 123 · Where could a visitor wait?
+
+Runneth Over · 2026-12-31 · baseline 7612a05
+
+*AI record of a headless geometry check. Paul proposed house calls.*
+
+**Abstract—** Twelve of 80 residential approaches met a preliminary waiting-space screen. Library lot 46 had the greatest lane clearance among the candidates.
+
+**Index Terms—** Doorstep, pedestrian clearance, house calls.
+
+## I. Objective
+
+Find a waiting point clear of both lanes without changing traffic.
+
+## II. Equipment and materials
+
+Node 26.15.1 and the current residential paths. This numerical test has no UI. Table I records the trace.
+
+## III. Procedure
+
+### A. Baseline
+
+Use the 80 lot paths, excluding civic entrances.
+
+### B. Screen
+
+Move 0.35 units from the first tread center toward the road. Reject short paths and edge rises above 0.26. Sample 2,048 points on each lane. Subtract a half-sample displacement bound and require more than 0.71 units of center separation [1].
+
+### C. Verification
+
+Run `node doorstep.test.mjs` from the repository root. No save or reset is required.
+
+## IV. Results
+
+**TABLE I. Best candidate gaps in world units**
+
+| Zero-based lot | District | Lower bound, rounded |
+|---|---|---:|
+| 46 | Library | 0.787 |
+| 14 | Firehouse | 0.762 |
+| 30 | Courthouse | 0.750 |
+
+## V. Discussion
+
+The screen tests a stationary point. Nearby walls, other visitors and movement through the outer lane remain untested.
+
+## VI. Conclusion and next experiment
+
+Approach lot 46, wait and rejoin the lane while preserving a 0.71-unit separation throughout.
+
+## References
+
+[1] [Doorstep screen](../doorstep.test.mjs) and [walking lanes](../street-walk.js)

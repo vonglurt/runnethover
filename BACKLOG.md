@@ -1,9 +1,10 @@
 # Resume here
 
-**Next — House calls (P1, proposed).** Find one accessible doorstep for a resident visit and check that a visitor can wait clear of both lanes. Timer paused.
+**Next — House calls (P1, proposed).** Try Library lot 46. Check nearby walls, approach and return before adding a live visitor. Timer paused.
 
 - [ ] P1 Check automatic yielding at a temporarily blocked district lane. Current lanes separate traffic by construction.
 - [ ] P2 Explore shared toilets, household trash and building upkeep as sources of resident work.
+- [x] Screen 80 residential approaches for a stationary visitor clear of both walking lanes (123).
 - [x] Exchange district mail and open live household demand from the library reply (122).
 - [x] Follow a district steward carrying fallen leaves to a compost bin through reload (121).
 - [x] Show village meal demand and verify one basket through service and reload (120).
