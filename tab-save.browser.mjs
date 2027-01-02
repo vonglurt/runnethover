@@ -13,12 +13,13 @@ try{
  const leave=p=>p.evaluate(()=>window.dispatchEvent(new Event('pagehide')))
  const flush=p=>p.evaluate(key=>navigator.locks.request(key,()=>true),slots.resume)
  const warning=p=>p.locator('#saveMenu').filter({hasText:'Save !'}).waitFor()
- await Promise.all([a,b].map(async p=>{
+ // Load in order so the first tab's 30-second autosave is queued first.
+ for(const p of [a,b]){
   p.on('pageerror',e=>errors.push(e.message))
   await p.goto(process.env.GAME_URL||'http://127.0.0.1:4173/')
   await action(p,'Old town').click()
   await action(p,'Orchard').click()
- }))
+ }
  console.log('Picking pear')
  await action(a,'Pick pear').click()
  await pears(a,1)
@@ -26,8 +27,8 @@ try{
  await a.evaluate(key=>new Promise(ready=>{
   navigator.locks.request(key,()=>new Promise(release=>{window.unlock=release;ready()}))
  }),slots.resume)
- await leave(a)
- await leave(b)
+ // A departing tab writes at once, so wait for both timed autosaves instead.
+ await a.waitForFunction(async key=>(await navigator.locks.query()).pending.filter(l=>l.name===key).length===2,slots.resume)
  assert.ok(await raw(b)===null,'Autosave ran before the controlled writes')
  await a.evaluate(()=>window.unlock())
  await flush(a)

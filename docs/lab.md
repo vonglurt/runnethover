@@ -8579,3 +8579,83 @@ The reservation stayed visible across reload without additional save fields. Nex
 [1] [Meal state](../village.js) and [basket rendering](../game.js)
 
 [2] [Simulation](../village.test.mjs) and [browser fixture](../demand.browser.mjs)
+
+# 129 · Does the last autosave survive when the tab closes?
+
+Runneth Over · 2027-01-01 · baseline 788a7d4, branch `claude/backlog-loop`
+
+*AI record from Chrome trials. Paul asked for the backlog to be implemented. The item came from experiment 106.*
+
+**Abstract—** With the Web Locks API present, the save made as a tab leaves was lost in all 24 trials that closed, navigated or froze the page, because the write waited for a lock callback that never ran. Without the API the same departures saved in all 12 trials. Writing at once on departure, under the existing revision check, saved all 36. A renderer crash still loses up to 30 seconds, as before.
+
+**Index Terms—** Autosave, page lifecycle, Web Locks, local storage.
+
+## I. Objective
+
+The backlog asked for a check of abrupt tab closure with a queued autosave, and a comparison with browsers that lack Web Locks. Success means a pear picked seconds before leaving is present in storage afterward and resumes in a new tab, for every departure that sends the page an event.
+
+## II. Equipment and materials
+
+| Item and version | Role | Relevant configuration |
+|---|---|---|
+| macOS, Darwin 25.6.0 | Host | One machine |
+| Node 26.15.1, playwright-core 1.56.1 | Test driver | Chrome channel, headless, 960 × 640 |
+| Google Chrome 159 | Browser under test | Fresh context per trial |
+| Vite 7.3.8 on port 4273 | Serves the checkout | `GAME_URL=http://127.0.0.1:4273/` |
+| [`tab-close.browser.mjs`](../tab-close.browser.mjs) | Fixture | One pear picked, no earlier save |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Start the game in a fresh context. Choose Old town, Orchard and Pick pear. Confirm `Pears 1` and that the resume slot is still empty, so only a departure can write it.
+2. Open a second page on `caldera.svg`, which shares the origin but never starts the game. It reads storage after the first page has gone.
+3. Leave in one of five ways: close the page, close it after `beforeunload`, navigate to `about:blank`, freeze the page and then close it, or crash the renderer with `Page.crash`. The crash is the control. It sends no event, so no departure save can run.
+4. Repeat each departure under three lock conditions: the lock free, the lock held by the second page, and `navigator.locks` hidden by an init script to stand in for a browser without the API. Three trials each.
+5. Run `BASELINE=1 GAME_URL=http://127.0.0.1:4273/ node tab-close.browser.mjs` against the unchanged save code.
+
+Every event departure lost the pear when locks existed and kept it when they did not. The departure handler asked for the lock and returned. The page ended before the lock manager answered, so the write never happened. The browsers thought to be the risk were the only ones that saved.
+
+### B. Change one condition
+
+6. In [`island-save.js`](../island-save.js) the `pagehide` and `visibilitychange` handlers now call the commit directly. The commit still compares the stored text with the revision this tab last saw and stops with the existing warning if another tab has saved. Timed saves, checkpoints, restore and resume still take the lock.
+7. The two-tab fixture from experiment 106 had used synthetic `pagehide` events to queue two writes behind a held lock. Those now write at once, so the fixture waits for both tabs' 30-second timed saves to queue instead, and loads the tabs in order so the first tab's save is first in line.
+
+### C. Verify
+
+8. `GAME_URL=http://127.0.0.1:4273/ node tab-close.browser.mjs` repeats all 45 trials and asserts 3 of 3 for each event departure and 0 of 3 for the crash. When a save is found, a new tab must show `Pears 1` with no save warning.
+9. `node island-save.test.mjs`, `node tab-save.browser.mjs` and `node island-save.browser.mjs` passed. The last one had failed twice in two runs against unchanged main: it read the status line before the locked checkpoint finished. It now waits for `Checkpoint saved`.
+
+## IV. Results
+
+**TABLE I. Trials that kept the pear, of three**
+
+| Departure | Locks free, before → after | Lock held elsewhere, before → after | No Web Locks, before → after |
+|---|---|---|---|
+| Close | 0 → 3 | 0 → 3 | 3 → 3 |
+| Close after `beforeunload` | 0 → 3 | 0 → 3 | 3 → 3 |
+| Navigate away | 0 → 3 | 0 → 3 | 3 → 3 |
+| Freeze, then close | 0 → 3 | 0 → 3 | 3 → 3 |
+| Renderer crash (control) | 0 → 0 | 0 → 0 | 0 → 0 |
+
+![Orchard in a new tab after the first tab was closed, showing Pears 1 and a normal Save button](129-resumed.png)
+
+*Fig. 1. A new tab after an abrupt close with the lock held elsewhere. The pear picked before closing is in the basket and autosave is active.*
+
+## V. Discussion and limitations
+
+The loss was deterministic, not a race: 0 of 24 before and 24 of 24 after with locks present. Earlier fixtures missed it because they dispatched `pagehide` by script and kept the page alive, which let the queued callback run.
+
+The departure write does not take the lock. Two tabs that leave within the same instant could both pass the revision check and the later write would win. That window was not measured. It is the same check that browsers without the API already rely on.
+
+Only Chrome ran. The no-locks condition hides the API in Chrome and is not a different engine. Freezing is a lifecycle emulation, not a phone discarding a background tab. Three trials per cell is enough for an all-or-nothing effect and too few to bound a rare failure. A crash or power loss still loses everything since the last timed or action save, up to 30 seconds.
+
+## VI. Conclusion and next experiment
+
+A departing tab must write before its handler returns. Next, save shortly after each accepted player action and rerun the crash row. Success is the crash control keeping the pear in 3 of 3 trials without a frame-time change on the F3 display.
+
+## References
+
+[1] [Departure fixture](../tab-close.browser.mjs) and [save controls](../island-save.js)
+
+[2] [Two-tab fixture](../tab-save.browser.mjs), [checkpoint fixture](../island-save.browser.mjs) and [experiment 106](#106--can-two-tabs-overwrite-the-same-island)

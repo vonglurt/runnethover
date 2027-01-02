@@ -26,9 +26,9 @@ try{
  }
  assert.ok(await actions('Undo').isEnabled(),'Expected sculpt edit')
  await press('saveMenu');await press('checkpoint')
- const message=await page.locator('#saveStatus').innerText()
- console.log(message,await page.locator('#savedIsland').innerText())
- assert.match(message,/Checkpoint saved/)
+ // Saving waits for the storage lock, so the message arrives a moment later.
+ await page.locator('#saveStatus').filter({hasText:'Checkpoint saved'}).waitFor()
+ console.log(await page.locator('#saveStatus').innerText(),await page.locator('#savedIsland').innerText())
  if(process.env.CAPTURE)await page.screenshot({path:process.env.CAPTURE})
  await close()
  await page.reload()

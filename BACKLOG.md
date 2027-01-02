@@ -43,7 +43,9 @@
 
 - [x] Resume island state and restore a manual checkpoint after Reset. Verified sculpt Undo, food and Fern in Chrome (96).
 - [x] Protect simultaneous island saves, load the latest island and recover after a stale tab reload (106).
-- [ ] P2 · Check abrupt tab closure with a queued autosave and compare browsers without Web Locks.
+- [x] Checked abrupt tab closure with a queued autosave, with and without Web Locks. The departing save was lost in 24 of 24 Chrome trials with locks and now lands in all 36 (129).
+- [ ] P2 · Proposed: save shortly after each accepted action so a renderer crash keeps the last move. Evidence: the crash row in `tab-close.browser.mjs` keeps the pear in 3 of 3 trials with no frame-time change (129).
+- [ ] P2 · Repeat the departure trials in Safari and Firefox. Chrome stood in for a browser without Web Locks (129).
 - [x] Separate all 160 street residents with independent turning limits and two lanes. Verified all 12,720 pairs (95).
 - [x] Grade the five neighborhood loops with short steps and level doorway and well approaches. Checked both walking lanes and street centers (95).
 - [x] Plant residents' feet on the rendered paving. Verified one cycle across five neighborhoods, including turns and landings (94).

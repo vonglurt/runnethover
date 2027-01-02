@@ -251,7 +251,10 @@ export function saveControls(capture,apply,checkWorld){
    commit()
   }catch{warn('Could not restore this checkpoint.')}
  })
- window.addEventListener('pagehide',autosave)
- document.addEventListener('visibilitychange',()=>{if(document.hidden)autosave()})
+ // A departing page may end before a queued lock callback runs, so write
+ // now. The revision check still protects a newer save from another tab.
+ function leave(){commit()}
+ window.addEventListener('pagehide',leave)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()})
  return {autosave,tick(now){if(now-last>=30000){last=now;autosave()}}}
 }
