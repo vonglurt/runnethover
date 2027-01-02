@@ -1,4 +1,4 @@
-import {homes} from './village.js'
+import {homes,mealRequest} from './village.js'
 import assert from 'node:assert/strict'
 for(const {x,z,yaw,r,w,d,name} of homes){
  const dx=Math.sin(yaw),dz=Math.cos(yaw)
@@ -88,3 +88,15 @@ let spur=0
 for(let x=22;x<48;x++)for(let z=16;z<=30;z++)spur=Math.max(spur,height(x,z))
 assert.ok(spur>=14&&spur<=16)
 console.log('Eastern bean spur peak',spur)
+// Each pantry slot covers at most one outstanding request, even if plated.
+for(let served=0;served<homes.length;served++)for(let n=0;n<=12;n++){
+ const queue=Array.from({length:n},(_,i)=>({source:'Meal '+i}))
+ for(const stage of n?[0,1,2]:[0]){
+  const rows=homes.map((_,i)=>mealRequest(i,served,queue,stage))
+  assert.equal(rows.filter(r=>r.basket==='away').length,served)
+  assert.equal(rows.filter(r=>r.basket==='empty').length,Math.max(0,homes.length-served-n))
+  assert.deepEqual(rows.filter(r=>r.basket==='full').map(r=>r.source),queue.slice(0,homes.length-served).map(m=>m.source))
+  assert.equal(rows[served].status,n?['Reserved next','Preparing','Plated'][stage]:'Needs food')
+ }
+}
+console.log('Door baskets match pantry reservations across all five homes')

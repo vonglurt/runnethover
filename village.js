@@ -10,3 +10,12 @@ export const homes=[
  const x=10+r*Math.sin(a),z=-3-r*Math.cos(a)
  return {name,x,z,yaw,r,w,d,h,pitch,roof,wall}
 })
+
+// Preparing and plating keep the oldest meal reserved until service.
+export function mealRequest(index,served,queue,stage){
+ const slot=index-served
+ if(slot<0)return {status:'Served',basket:'away'}
+ const meal=queue[slot]
+ if(!meal)return {status:'Needs food',basket:'empty'}
+ return {status:slot?'Reserved':['Reserved next','Preparing','Plated'][stage],basket:'full',source:meal.source}
+}

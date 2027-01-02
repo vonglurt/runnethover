@@ -4,6 +4,8 @@
 
 Choose **East city → Firehouse → House calls** to watch residents visit a neighbor. For the Library doorstep, choose **Next landmark** twice from the Firehouse before opening **House calls**.
 
+Choose **Village → Tour homes** to see each family’s meal request. An empty red-rimmed basket means the household needs food. A full green-rimmed basket means a meal is reserved. After serving, the family takes its basket inside until the next round.
+
 Open **Old town → Village → Village totals** for household requests. Each home gets one meal per round. Deliveries reserve food in arrival order. **Serve meal** feeds the next household, or enter the bakehouse to prepare and plate it first. A new round starts after all five homes eat.
 
 Choose **East city → Firehouse → District post → Send letter** to follow Pip to the library. The route continues when you leave. Open **District post** at either end and choose **Read reply** when Pip returns. The library shows current food shortages and links to **Village requests**.

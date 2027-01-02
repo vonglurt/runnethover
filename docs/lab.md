@@ -8523,3 +8523,59 @@ The three default views clear the roof. Next test whether a basket at a village 
 [1] [Camera and doorstep controls](../game.js)
 
 [2] [Chrome capture](../house-call.browser.mjs) and [spacing test](../house-call.test.mjs)
+
+# 128 · Can the front door show who needs a meal?
+
+Runneth Over · 2027-01-01 · baseline e1fda48
+
+*AI record from simulation and Chrome captures. Paul requested household baskets.*
+
+**Abstract—** Five doorstep baskets reflect the same requests as Village totals. A Pottery reservation survived reload. Serving removed that basket and left the Bakehouse waiting.
+
+**Index Terms—** Meal reservations, visual feedback, save continuity.
+
+## I. Objective
+
+Distinguish waiting, reserved and served homes from street level.
+
+## II. Equipment and materials
+
+Node 26.15.1, Chrome at 1280 × 800 and a fresh test profile.
+
+## III. Procedure
+
+### A. Baseline
+
+The request list showed each household’s status. A lit lamp could persist across rounds.
+
+### B. Change
+
+Derive both the list and the basket from the served count and pantry queue [1]. Keep a reserved basket full during preparation and plating. Show the source on the home tour.
+
+### C. Verification
+
+Run `node village.test.mjs`, `node inspection.test.mjs` and `make pages`. Serve locally and run `GAME_URL=http://127.0.0.1:4173/pages/ BASKETS=docs/128 node demand.browser.mjs`. The fixture starts Mira at the receiving stall [2]. Reload before and after serving.
+
+## IV. Results
+
+**TABLE I. Pottery from the home tour**
+
+| Waiting | Reserved | Reloaded | Served and reloaded |
+|---|---|---|---|
+| ![Empty](128-empty.png) | ![Reserved](128-full.png) | ![Restored](128-restored.png) | ![Served](128-served.png) |
+
+*Fig. 1.* Mira’s beans cover one request. The Bakehouse keeps its empty basket.
+
+## V. Discussion
+
+The simulation covered five positions in the round and pantry counts from zero through twelve. Chrome covered one household handoff. Produce is symbolic across all sources. The tour text identifies the actual meal.
+
+## VI. Conclusion and next experiment
+
+The reservation stayed visible across reload without additional save fields. Next compare two different reserved crops at neighboring doors.
+
+## References
+
+[1] [Meal state](../village.js) and [basket rendering](../game.js)
+
+[2] [Simulation](../village.test.mjs) and [browser fixture](../demand.browser.mjs)

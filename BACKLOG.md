@@ -1,7 +1,8 @@
 # Resume here
 
-**Next — Household baskets (P2, proposed).** Show waiting and reserved food at village doors. Check one delivery and reload. Timer paused.
+**Next — Household deliveries (P2, proposed).** Show the reserved crop in the doorstep basket and check two different sources across reload. Timer paused.
 
+- [x] Display household food demand at five doors and check reservation and service across reload (128).
 - [x] Review 24 views and refine civic landmarks and house fronts (126).
 - [x] Raise the Firehouse visit camera and inspect approach, pause and return (127).
 - [x] Add four Firehouse visitors at lot 14 and check both lanes (125).

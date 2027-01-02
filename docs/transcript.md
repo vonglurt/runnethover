@@ -889,3 +889,9 @@ I pushed the garden commit. Mira finished her trip, Lin went next after reload a
 **Paul** next please continue
 
 **Assistant (public replies condensed)** I picked the Firehouse camera from the backlog. The higher angle keeps the lane visible. Chrome captured approach, pause and return, and spacing checks passed for both districts.
+
+### 2027-01-01 · 128
+
+**Paul** push it. and continue with the next backlog item. lets get the food baskets outside village homes working so we can see which families need food and which have deliveries reserved.
+
+**Assistant (public updates condensed)** I pushed the three local commits and connected baskets to Village totals. Mira’s delivery filled the Pottery basket while the neighbors’ baskets stayed empty. The reservation survived reload and the basket disappeared after serving.

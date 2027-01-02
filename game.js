@@ -78,7 +78,7 @@ import {freightCells,southern,terrainStrokes,doorPaths,pads,landscape,surface,wa
 import {columns,atlas,updateDepth} from './atlas.js'
 import {civic,lots} from './districts.js'
 import {freightBridges,deckTop,fields,bayDistance,depotX,depotBuildingX,barnOffset,routes,position,fleetStep} from './freight.js'
-import {homes} from './village.js'
+import {homes,mealRequest} from './village.js'
 import {school,swim,shoreline} from './swimming.js'
 import {koi} from './koi.js'
 import * as T from 'three/webgpu'
@@ -253,7 +253,7 @@ function springView(dt,{source,paused}){
  })
 }
 for(let i=-4;i<=4;i++)box(fixed,wood,-19+i*.72,.31,4,.65,.22,1.8)
-const fruit=[],lamps=[],fish=[]
+const fruit=[],lamps=[],doorBaskets=[],fish=[]
 for(let i=0;i<6;i++){
  const x=-15+(i%3)*3.5,z=-9+Math.floor(i/3)*3.8
  shadow(fixed,x,z,3.3,2.2);box(fixed,wood,x,1,z,.48,2,.48)
@@ -275,6 +275,34 @@ for(let i=0;i<32;i++){
 }
 box(plaza,0xe6c594,0,.064,4,1.32,.06,5.5)
 const timber=0x72432e,glass=0x305562
+function doorBasket(parent,face){
+ // Clear the central path, flower bed and porch posts.
+ const basket=group(parent,1.03,0,face+1.52)
+ const empty=group(basket,0,0,0),full=group(basket,0,0,0)
+ const slat=(g,c,x,y,z,w,h,d)=>box(g,c,x,y,z,w,h,d)
+ slat(basket,timber,0,.09,0,.79,.18,.61)
+ for(const side of [-1,1]){
+  slat(basket,0xc48442,0,.28,side*.29,.81,.29,.09)
+  slat(basket,0xe6a75a,side*.36,.28,0,.09,.29,.55)
+  slat(basket,wood,side*.36,.59,0,.065,.48,.075)
+ }
+ slat(basket,wood,0,.84,0,.78,.07,.08)
+ for(const [g,c] of [[empty,0xdc4935],[full,0x117563]]){
+  for(const side of [-1,1]){
+   slat(g,c,0,.43,side*.3,.88,.12,.1)
+   slat(g,c,side*.39,.43,0,.1,.12,.56)
+  }
+ }
+ ball(full,cream,0,.45,0,.76,.25,.59)
+ ball(full,0xffb52e,-.14,.61,.1,.43,.46,.4)
+ ball(full,0xe95332,.16,.56,.15,.29,.32,.28)
+ for(const side of [-1,1])ball(full,0x80bc34,side*.17,.68,-.12,.28,.48,.26).rotation.z=-side*.43
+ return state=>{
+  basket.visible=state!=='away'
+  empty.visible=state==='empty'
+  full.visible=state==='full'
+ }
+}
 function house({x,z,w,d,h,yaw,roof,wall,pitch,r},i){
  const home=group(fixed,x,0,z);home.rotation.y=yaw
  const B=(...a)=>box(home,...a)
@@ -325,6 +353,7 @@ function house({x,z,w,d,h,yaw,roof,wall,pitch,r},i){
  }
  if(i===0||i===2)disc(home,0x455558,0,h+.28,face+.05,.39,.39,.09).rotation.x=pi/2
  const lamp=group(land,x,0,z);lamp.rotation.y=yaw
+ doorBaskets.push(doorBasket(lamp,face))
  lamps.push(ball(lamp,0xffbd3e,.57,1.85,face+.34,.32,.4,.32))
  const start=face+.7,end=r-1.38
  for(let j=0;j<7;j++)B(j%2?0xe5c38e:0xf2d7a3,0,.122,start+(end-start)*j/7,.86,.062,(end-start)/7-.035)
@@ -1931,6 +1960,8 @@ function refresh(){
  prev=key
  $('stock').innerHTML=[['Pears',basket],['Fish',count],['Meals',meals],['Thanks',thanks]].map(([n,v])=>'<span>'+n+' <b>'+v+'</b></span>').join('')
  fruit.forEach((f,i)=>f.visible=i<ripe);lamps.forEach((l,i)=>l.visible=i<thanks)
+ const requests=homes.map((_,i)=>mealRequest(i,served,queue,stage))
+ doorBaskets.forEach((draw,i)=>draw(requests[i].basket))
  const report=area===3?inspectVillage({clear:personClear,tick:personTick,ripe,basket,fish:count,meals,stage,thanks,lines}):null
  const stockPanel=$('inventory')
  stockPanel.hidden=!showingStock
@@ -1953,11 +1984,11 @@ function refresh(){
   summary.innerHTML='<h2>Village totals</h2><p>'+report.summary+'<br>'+report.needs+'</p>'+
    '<b>Meal round '+(1+Math.floor(thanks/homes.length))+' · '+served+' served · '+shortfall+' short</b>'+
    '<button id="showInventory">Inventory &amp; carts</button><p>'+data.left+' ore lots left · '+(industry.orders.active?data.status:industry.orders.completed+' orders complete')+'</p>'+
-   report.rows.map((r,i)=>'<div><b>'+r.name+'</b> · '+(i<served?'Served':i-served>=meals?'Needs food':i===served?['Reserved next','Preparing','Plated'][stage]:'Reserved')+'<br>'+r.home+'<span>'+r.work+'</span></div>').join('')+
+   report.rows.map((r,i)=>'<div><b>'+r.name+'</b> · '+requests[i].status+'<br>'+r.home+'<span>'+r.work+'</span></div>').join('')+
    '<button id="traceWell">Trace water</button><button id="closeVillage">Close</button>'
   // Saved source labels are plain text, never markup.
   summary.querySelectorAll('div').forEach((row,i)=>{
-   if(i>=served&&queue[i-served])row.querySelector('b').after(' · '+queue[i-served].source)
+   if(requests[i].source)row.querySelector('b').after(' · '+requests[i].source)
   })
   $('showInventory').onclick=openInventory
   $('traceWell').onclick=()=>{villageOpen=false;inspection=true;refresh()}
@@ -2714,12 +2745,14 @@ function refresh(){
   $('title').textContent=homes[stop].name+' · '+(stop+1)+' / 5'
   const architecture=['A sheltered porch beside the potter’s path.','A wide awning and a low side wing.','A second floor beneath the steepest gable.','A shallow green roof with a side extension.','A blue roof facing the well above the pond.'][stop]
   const row=report.rows[stop]
-  tip=architecture+' '+row.home+' · '+row.work
+  const request=requests[stop]
+  tip=request.status+(request.source?' · '+request.source:'')+' · '+architecture+' '+row.home+' · '+row.work
   if(stop===0)button('Trace water',()=>{focus(3);inspection=true})
   if(stop===1)button('Enter bakehouse',enterKitchen)
   button('Next house',visit);button('Back to well',()=>focus(3));break
  }
  tip=personTick===240?'The potter made a new vessel. Serve meals to light the houses.':status(personTick)||'The potter keeps looking at the well. What is in the way?'
+ if(!inspection)tip+=' Empty basket · needs food. Full · reserved.'
  if(inspection)tip=report.trace+' '+log.inspect('Potter',true,personClear,personTick).split(' · ').at(-1)
  button('Village totals',()=>{villageOpen=true;inspection=false})
  button(inspection?'Close inspection':'Inspect potter',()=>inspection=!inspection)

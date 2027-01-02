@@ -10,6 +10,21 @@ try{
  const click=async(...labels)=>{
   for(const name of labels)await p.locator('#actions').getByRole('button',{name,exact:true}).click()
  }
+ const tour=async(status,id)=>{
+  await click('Tour homes')
+  await p.locator('#tip').filter({hasText:status}).waitFor()
+  if(process.env.BASKETS){
+   await p.evaluate(()=>new Promise(done=>{
+    let frames=22
+    function step(){if(--frames)requestAnimationFrame(step);else done()}
+    step()
+   }))
+   await p.screenshot({path:process.env.BASKETS+'-'+id+'.png'})
+  }
+  await click('Back to well')
+ }
+ await click('Village')
+ await tour(/Needs food/,'empty')
  await p.click('#saveMenu')
  await p.click('#checkpoint')
  await p.locator('#saveStatus').filter({hasText:'Checkpoint saved'}).waitFor()
@@ -31,6 +46,11 @@ try{
  assert.match(await panel.innerText(),/0 served · 4 short/)
  if(process.env.CAPTURE)await p.screenshot({path:process.env.CAPTURE})
  await p.click('#closeVillage')
+ await tour(/Reserved next.*Mira · Beans/,'full')
+ await p.waitForFunction(()=>JSON.parse(localStorage.getItem('runnethover.island.resume')).state.queue.length===1)
+ await p.reload()
+ await click('Village')
+ await tour(/Reserved next.*Mira · Beans/,'restored')
  await click('Enter bakehouse','Prepare meal','Plate meal','Serve meal')
  await p.waitForFunction(()=>{
   const s=JSON.parse(localStorage.getItem('runnethover.island.resume')).state
@@ -40,7 +60,10 @@ try{
  await totals()
  assert.match(await panel.innerText(),/Pottery · Served/)
  assert.match(await panel.innerText(),/Bakehouse · Needs food/)
+ await p.click('#closeVillage')
+ await tour(/Served/,'served')
  await p.click('#home')
+ await p.locator('#title').filter({hasText:'A harvest to share'}).waitFor()
  await click('East city','Firehouse')
  await p.waitForTimeout(1700)
  if(process.env.CAPTURE)await p.screenshot({path:process.env.CAPTURE.replace('demand','crowd')})
