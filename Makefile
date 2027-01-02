@@ -5,6 +5,7 @@ build:
 test:
 	cargo test --offline --locked
 	node swimming.test.mjs
+	node koi-crowd.test.mjs
 	node island-batch.test.mjs
 	node island-save.test.mjs
 	node village.test.mjs

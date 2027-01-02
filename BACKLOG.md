@@ -258,7 +258,9 @@ The sequence is provisional. Village scale informs human proportions, rider join
 ## Other verified foundations
 - [x] Orchard extracted into a library. All 48 replay records preserved.
 - [x] Blocked, thirsty and hydrated animal cases. Shared droplet cue for Billy and the potter. Ground drag works.
-- [ ] Improve fish spacing in crowded feeding turns. Check fin clearance separately from center containment.
+- [x] Improved fish spacing in feeding turns and checked fin clearance separately from center containment. Eight feeding koi overlap fins in 25 of 208 frames, down from 165, with no fin past the bank (130).
+- [ ] P2 · Proposed: compare a 4-second feeding window with 2.6 seconds. Evidence: seven of eight koi within 0.3 of their place and 20 degrees of the food at the end of four of five feedings (130).
+- [ ] P2 · Have a person judge the koi's sideways drift at the pond. Mean 0.25 units a second with eight fish (130).
 
 ## Regional expansion and voxel edition
 - [x] Five well neighborhoods, 80 additional houses, 160 animated residents, five civic landmarks, hilltop estate and branching back roads.

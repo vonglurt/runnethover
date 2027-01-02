@@ -8659,3 +8659,85 @@ A departing tab must write before its handler returns. Next, save shortly after 
 [1] [Departure fixture](../tab-close.browser.mjs) and [save controls](../island-save.js)
 
 [2] [Two-tab fixture](../tab-save.browser.mjs), [checkpoint fixture](../island-save.browser.mjs) and [experiment 106](#106--can-two-tabs-overwrite-the-same-island)
+
+# 130 · Can eight koi feed without swimming through each other?
+
+Runneth Over · 2027-01-01 · baseline 788a7d4, branch `claude/backlog-loop`
+
+*AI record from simulation and one Chrome capture. Paul asked for the backlog to be implemented. Experiment 86 set the baseline.*
+
+**Abstract—** Eight feeding koi overlapped fins in 165 of 208 sampled frames. A feeding ring with one place per fish, giving way, a sideways drift between near-touching fish and a bank rule for the tail's sweep cut that to 25 of 208, and cruising overlap from 736 to 74 of 992. No fin vertex crossed the waterline in 7,200 consecutive steps. The fish now slide sideways a little, and the 2.6-second feeding often ends before the ring is complete.
+
+**Index Terms—** Steering, crowding, containment, koi.
+
+## I. Objective
+
+The backlog asked for better spacing in crowded feeding turns, with fin clearance checked separately from center containment. Success means fewer feeding frames with projected fin overlap than experiment 86 recorded, no fin past the waterline, and no change to meals or saved fields.
+
+## II. Equipment and materials
+
+| Item and version | Role | Relevant configuration |
+|---|---|---|
+| Node 26.15.1, three 0.180.0 | Headless model and posed fins | `school()` start, 60 steps a second |
+| [`koi-crowd.test.mjs`](../koi-crowd.test.mjs) | Measurement and limits | 120 s, feeding 2.6 s in every 15 s, every sixth step |
+| [`island-batch.test.mjs`](../island-batch.test.mjs) | Independent copy of the experiment 86 measure | Unchanged |
+| Chrome 159 at 1280 × 800, Vite on port 4273 | One pond capture | [`koi.browser.mjs`](../koi.browser.mjs) |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Pose each fish, project its eight fin triangles onto the pond plane and count frames in which any two fish overlap. Count separately any fin vertex outside the shoreline, and how far.
+2. On the unchanged model, two, four and eight fish overlapped in 2, 56 and 165 of 208 feeding frames, matching experiment 86. The same measure while cruising gave 15, 173 and 736 of 992. The closest pair of centers came within 0.071 units. No fin crossed the shore.
+
+Every feeding fish steered for a point within 1.25 units of the food and kept swimming, so eight bodies about 1.8 long circled one spot. Cruising was already crowded, so each feeding began with fish overlapped.
+
+### B. Change one condition at a time
+
+3. **Ring.** Give each fish a place on an ellipse around the food, spaced evenly by arc length and assigned in the fish's current order around the food. Nothing is stored, so saves are unchanged. Eight fish: 136 of 208. The fish reached their places but circled them.
+4. **Park and pivot.** A fish moves only along its nose. Advance as far as that closes the gap, then turn the nose to the food. Top views showed a clean ring in the first feeding, yet 139 of 208. Later feedings ran out of time and pairs still crossed.
+5. **Wider ring, spread heads, give way.** About 113 of 208.
+6. **Sideways drift.** Fish closer than 1.65 drift apart without turning. Eight fish fell to 19 to 25 frames, but fin tips now passed the bank by up to 0.088 units. Tracing showed the tail's side sweep at the two inlet points, where the shore turns inward.
+7. **Bank rule.** Measure depth under the nose, the tail and both ends of its sweep. Ease the fish toward open water when that depth is small, and refuse a step, drift or turn that makes it worse.
+
+### C. Verify
+
+8. `node koi-crowd.test.mjs` runs two to eight fish for 120 s, then eight fish at every step. `node island-batch.test.mjs` repeats the experiment 86 measure with its own code. `node swimming.test.mjs` keeps the center, turn-rate, step and travel limits.
+9. Ten-minute runs for two to eight fish, and `CAPTURE=… GAME_URL=http://127.0.0.1:4273/ node koi.browser.mjs`, which picks six pears, feeds six and captures the pond.
+
+## IV. Results
+
+**TABLE I. Frames with projected fin overlap, 120 s, every sixth step**
+
+| Fish | Feeding before | Feeding after | Cruising before | Cruising after | Closest centers after |
+|---|---|---|---|---|---|
+| 2 | 2 / 208 | 0 / 208 | 15 / 992 | 0 / 992 | 1.478 |
+| 4 | 56 / 208 | 1 / 208 | 173 / 992 | 8 / 992 | 1.118 |
+| 6 | not run | 11 / 208 | not run | 10 / 992 | 1.102 |
+| 8 | 165 / 208 | 25 / 208 | 736 / 992 | 74 / 992 | 0.858 |
+
+Eight fish at every step of 120 s: 161 of 1,248 feeding frames and 428 of 5,952 cruising frames overlapped, and no fin vertex left the water. Over ten minutes eight fish overlapped in 153 of 1,040 feeding frames and no run from two to eight fish put a fin ashore. The independent batch test reported 0, 1 and 25 for two, four and eight fish. Least distance traveled in 120 s went from 137.5, 120.6 and 98.3 to 129.5, 108.3 and 91.6 for two, four and eight fish.
+
+![Eight koi gathered around the middle of the fish pond, none lying across another](130-koi-ring.png)
+
+*Fig. 1. The pond about 2.4 seconds after the sixth pear. Eight koi hold separate places around the food. Six feedings in quick succession restarted the ring, so it is not yet even.*
+
+## V. Discussion and limitations
+
+The ring alone changed little. Most of the gain came from letting near-touching fish drift apart, which also thinned the cruising school that each feeding starts from. The cost is sideways motion: with eight fish the mean is 0.25 units a second and 41 percent of fish-steps exceed 0.25. No person has judged whether that reads as a koi sculling or as sliding.
+
+The bank finding answers the second half of the backlog item. Center containment keeps a fish's middle 1.03 inside the shore, but the tail reaches 1.16 and sweeps 0.45 to the side. The earlier model never crossed because its fish never stopped or drifted. Once they could, fins crossed at the inlet until the tail's sweep was checked directly.
+
+The model is deterministic from one starting school, so these are single trajectories per fish count, and small rule changes moved the eight-fish count between 19 and 30. Overlap is a view from above, not a collision in depth. The test limits are loose on purpose: 45 feeding and 120 cruising frames for eight fish. Meal counts, the ledger and the save format did not change.
+
+## VI. Conclusion and next experiment
+
+Spacing improved by a factor of six for eight fish and fins stay in the water. Next compare the 2.6-second feeding window with 4 seconds. Success is at least seven of eight fish within 0.3 of their place and 20 degrees of the food at the end of four of five feedings.
+
+## References
+
+[1] [Swimming model](../swimming.js) and [koi geometry](../koi.js)
+
+[2] [Crowding test](../koi-crowd.test.mjs), [batch test](../island-batch.test.mjs) and [pond fixture](../koi.browser.mjs)
+
+[3] [Experiment 86](#86--which-of-six-island-checks-reveal-a-problem)
