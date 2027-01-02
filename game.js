@@ -444,6 +444,14 @@ for(const [index,{x,z,yaw,i,a}] of lots.entries()){
  }
  for(let j=0;j<4;j++)box(b,cream,0,h+j*.15,0,w*(1-j*.25),.155,2.14)
  box(b,timber,0,.68,1.12,.58,1.36,.08)
+ // Keep the low-poly roof silhouette legible from the district camera.
+ box(b,timber,0,h+.68,0,.14,.13,2.53)
+ box(b,c,0,1.43,1.15,.86,.12,.25)
+ box(b,0xf5be53,.17,.7,1.165,.085,.085,.04)
+ for(const side of [-1,1]){
+  box(b,cream,side*.69,1.05,1.14,.05,.56,.035)
+  box(b,wood,side*.69,.75,1.14,.5,.08,.13)
+ }
  if(rnd()>.33)box(b,wood,-.5,h+.6,-.46,.37,1.1,.39)
 
  if(rnd()>.3)pine(x-2.2*sin(yaw),z-2.2*cos(yaw),1.9+rnd()*2.15)
@@ -489,7 +497,41 @@ function landmark(i){
   if(i===1)for(let j=0;j<9;j++)box(p,cream,0,4.2+.19*j,1.75,7.22-j*.8,.2,1.33)
   else ball(p,c,0,3.97,-1,4.89,4.36,4.33)
  }
+ // A shared cornice and locally distinct landmarks above the eaves.
+ const brass=0xf1b947
+ box(p,cream,0,3.57,-1,7.2,.14,4.77)
+ if(i===0){
+  // Twin roof lights above the engine bays.
+  for(const side of [-1,1]){
+   box(p,timber,side*1.55,4.08,-.12,1.66,.16,1.28)
+   for(const n of [-1,1])box(p,0x90cbd0,side*1.55+n*.36,4.19,-.12,.64,.12,1.09)
+   box(p,brass,side*3.19,2.36,1.4,.2,.43,.24)
+  }
+ }else if(i===1){
+  disc(p,brass,0,4.65,2.46,.69,.69,.1).rotation.x=pi/2
+  for(const s of [-1,1])box(p,0xb75235,s*2.44,2.5,1.54,.49,1.98,.09)
+ }else if(i===2){
+  box(p,timber,0,5.33,-1,.28,.22,5.49)
+  // Folded pages over the lintel.
+  for(const s of [-1,1]){
+   box(p,cream,s*.48,3.66,1.78,.99,.58,.14).rotation.z=s*.17
+   box(p,brass,s*.48,3.32,1.79,1.04,.1,.16).rotation.z=s*.17
+  }
+ }else if(i===3){
+  disc(p,brass,0,5.97,-1,1.72,1.72,.21)
+  disc(p,cream,0,6.34,-1,.94,.94,.62)
+  mesh(p,'cone',c,0,6.96,-1,1.57,.83,1.57)
+  ball(p,brass,0,7.44,-1,.32,.32,.32)
+ }else if(i===4){
+  for(const side of [-1,1]){
+   box(p,cream,side*2.23,1.95,1.4,.09,1.73,.07)
+   box(p,cream,side*2.23,1.95,1.4,1.32,.09,.07)
+  }
+  box(p,c,0,2.82,1.53,2.08,.23,1.1)
+  mesh(p,'gem',brass,0,3.14,1.9,.57,.72,.25)
+ }
  if(i===5)for(const s of [-1,1]){
+  disc(p,brass,s*3.42,4.93,-1,2.34,2.34,.19)
   disc(p,cream,s*3.42,2.5,-1,2.18,2.18,5)
   mesh(p,'cone',c,s*3.42,6.48,-1,3.16,3.06,3.16)
   box(p,0xf1b947,s*3.42,8.15,-1,.2,1.1,.2)

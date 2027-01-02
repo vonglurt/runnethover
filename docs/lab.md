@@ -8397,3 +8397,73 @@ Review district views for foreground obstructions.
 ## References
 
 [1] [Route](../house-call.js) and [checks](../house-call.test.mjs)
+
+# 126 · Caldera Keep in 24 views
+
+Runneth Over · 2026-12-31 to 2027-01-01 · baseline 415a5b2
+
+*AI review from in-game captures and source changes. Paul requested the island review and visual refinements.*
+
+**Abstract—** Roof details distinguish the civic buildings at town scale. Street views still need clearer signals of activity. The [illustrated review](126-island.html) pairs each location with a proposed improvement and includes two switchable comparisons.
+
+**Index Terms—** Art direction, landmarks, village activity, camera.
+
+## I. Objective
+
+Assess the town at its normal play angles and improve visual identity without moving paths or doors.
+
+## II. Equipment and materials
+
+Chrome, Playwright Core and 1280 × 800 game captures. The captions describe the pictured state. Proposed changes are separate from the playable work.
+
+## III. Procedure
+
+### A. Baseline
+
+Capture the Firehouse and Library on 415a5b2. Roof surfaces dominate both pictures.
+
+### B. Change
+
+Give East City houses ridge caps, lintels, window divisions and sills. Add civic details including paired skylights, a courthouse seal, a book above the Library entrance, a Museum lantern and a Police station canopy. Keep the changes above street level [1].
+
+### C. Verification
+
+At each revision run `make pages` and serve the repository root on port 4173. Run `BASELINE=1 GAME_URL=http://127.0.0.1:4173/pages/ node review.browser.mjs` on the baseline using the new capture script. Omit BASELINE on the revised build [2]. Open the gallery in Chrome, test both switches and inspect a 390-pixel viewport.
+
+## IV. Results
+
+**TABLE I. Coverage and principal findings**
+
+| Area | Views | Finding |
+|---|---:|---|
+| East City | 6 | Roof details read at distance. Wells and approach layouts still repeat. |
+| Old Town | 5 | The well organizes the village. Meal requests remain inside the panel. |
+| Western watershed | 2 | The cascade is easy to follow. Small terrace inlets blend into the banks. |
+| Farm belt | 5 | Crop colors work. Labels compete near the depot. |
+| Eastern shore | 6 | Red roofs mark the port. Waterfront homes need individual cues. |
+
+![Earlier Firehouse](126-before-firehouse.jpg)
+
+*Fig. 1.* The earlier plain roof.
+
+![Firehouse with twin skylights](126-firehouse.jpg)
+
+*Fig. 2.* Roof lights now repeat the spacing of the engine bays.
+
+![Library and surrounding houses](126-library.jpg)
+
+*Fig. 3.* The roof ridge reads more clearly than the book over the door. [Open the complete gallery and comparisons](126-island.html).
+
+## V. Discussion
+
+All 24 current images and both comparison images loaded in Chrome. The gallery fit a 390-pixel viewport without horizontal scrolling. The report covers town districts and surrounding working areas, excluding remote wilderness and riding courses. Camera framing and moving walkers can differ between captures. The visual assessment is qualitative.
+
+## VI. Conclusion and next experiment
+
+Retain the roof cues. Compare two Firehouse doorstep angles during a full visit. Require an unobscured visitor and a visible passing lane from approach through return.
+
+## References
+
+[1] [Town rendering](../game.js)
+
+[2] [Capture script](../review.browser.mjs) and [illustrated review](126-island.html)
