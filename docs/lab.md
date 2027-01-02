@@ -8467,3 +8467,59 @@ Retain the roof cues. Compare two Firehouse doorstep angles during a full visit.
 [1] [Town rendering](../game.js)
 
 [2] [Capture script](../review.browser.mjs) and [illustrated review](126-island.html)
+
+# 127 · Can the Firehouse camera show the visit and passing lane together?
+
+Runneth Over · 2027-01-01 · baseline bf10327
+
+*AI record from game captures and simulation output. Paul requested the next backlog pass.*
+
+**Abstract—** A steeper Firehouse view moved the roof below the pedestrian route in three sampled frames. The approach still has some visual overlap between walkers.
+
+**Index Terms—** Camera framing, pedestrian visibility, house calls.
+
+## I. Objective
+
+Keep the visitor and through traffic visible in the default doorstep view.
+
+## II. Equipment and materials
+
+Node 26.15.1, Vite 7.3.8 and Chrome at 1280 × 800. The [earlier capture](125-firehouse.png) shows the original angle before the architectural refinements.
+
+## III. Procedure
+
+### A. Baseline
+
+The roof obscured the inner lane at the original horizontal camera distance of 250 units.
+
+### B. Change
+
+Ease that distance toward 105 during Firehouse visits. Center the view 0.65 units farther down the path. Retain the existing Library angle [1].
+
+### C. Verification
+
+Run `node house-call.test.mjs` and `make pages`. Serve on port 4173. In a new Chrome profile run `DISTRICT=Firehouse GAME_URL=http://127.0.0.1:4173/pages/ CAPTURE=docs/127-door.png VISIT_STEPS=docs/127 node house-call.browser.mjs` [2].
+
+## IV. Results
+
+**TABLE I. Firehouse visit stages**
+
+| Approach | Door | Return |
+|---|---|---|
+| ![Approach](127-approach.png) | ![Pause](127-door.png) | ![Rejoining](127-return.png) |
+
+*Fig. 1.* Luz Hill in orange approaches the green-roofed house and returns to the moving group. The street remains visible above the red roof.
+
+## V. Discussion
+
+Minimum sampled opposing lane distances were 0.789 units at Firehouse and 0.746 at Library. The camera changes preserve pedestrian motion. The captures cover one desktop view. Manual orbit and portrait screens remain untested.
+
+## VI. Conclusion and next experiment
+
+The three default views clear the roof. Next test whether a basket at a village door can distinguish a waiting household from one with reserved food across reload.
+
+## References
+
+[1] [Camera and doorstep controls](../game.js)
+
+[2] [Chrome capture](../house-call.browser.mjs) and [spacing test](../house-call.test.mjs)

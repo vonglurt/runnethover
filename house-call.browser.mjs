@@ -16,9 +16,14 @@ try{
  await click('House calls')
  assert.match(await p.locator('#title').innerText(),fire?/Firehouse/:/Library/)
  const tip=p.locator('#tip')
+ if(process.env.VISIT_STEPS){
+  await tip.filter({hasText:'Walking up'}).waitFor({timeout:120000})
+  await p.screenshot({path:process.env.VISIT_STEPS+'-approach.png'})
+ }
  await tip.filter({hasText:'At the door'}).waitFor({timeout:120000})
  if(process.env.CAPTURE)await p.screenshot({path:process.env.CAPTURE})
  await tip.filter({hasText:'Rejoining'}).waitFor()
+ if(process.env.VISIT_STEPS)await p.screenshot({path:process.env.VISIT_STEPS+'-return.png'})
  await click('Leave doorstep')
  assert.deepEqual(errors,[])
  console.log('Door and return passed')

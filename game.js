@@ -960,6 +960,7 @@ function resize(){
 }
 resize();window.onresize=resize
 const trailSidebar=matchMedia('(max-height:500px) and (orientation:landscape)')
+let doorstepTilt=0
 function frame(dt){
  const t=1-Math.exp(-7*dt)
  center.lerp(dest,t);zoom+=(goalZoom-zoom)*t;angle+=(goalAngle-angle)*t
@@ -969,6 +970,9 @@ function frame(dt){
  Object.assign(camera,{left:-a*h-offset,right:a*h-offset,top:h,bottom:-h})
  const elevation=190+Math.min(zoom,2)*90
  let distance=area===39&&harborStop>=4?108:area===0&&goalAngle===0?177:area===38?(islandWalking?165:80+235*Math.max(0,Math.min(1,(.6-zoom)/.36))):area===37&&scanMode===12?165:area===37&&scanMode>=7?45:area===35?125:area===34?87:250
+ // Look over the engine bays while keeping the two passing lanes in frame.
+ doorstepTilt+=((watchVisit&&area===14?1:0)-doorstepTilt)*t
+ if(area===14)distance-=145*doorstepTilt
  // Shorten the horizontal camera offset when a nearby ridge blocks the walker.
  if(area===31||(area===34&&zoom<2)||(area===38&&islandWalking)){
   for(let d=.75;d<=62;d+=.5){
@@ -2784,7 +2788,12 @@ function refresh(){
    button('Leave doorstep',()=>focus(area))
    break
   }
-  button('House calls',()=>{watchVisit=true;guestLabel='';dest.set(porch.x,porch.y+.55,porch.z);goalZoom=.16;goalAngle=-.68;prev=''})
+  button('House calls',()=>{
+   watchVisit=true;guestLabel=''
+   const inset=area===14?.65:0
+   dest.set(porch.x+inset*porch.dx,porch.y+.55,porch.z+inset*porch.dz)
+   goalZoom=.16;goalAngle=-.68;prev=''
+  })
  }
  if(area===14||area===16){
   if(followingPost){

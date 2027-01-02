@@ -1,9 +1,9 @@
 # Resume here
 
-**Next — House call camera (P1, proposed).** Keep the Firehouse visitor and passing lane visible together. Timer paused.
+**Next — Household baskets (P2, proposed).** Show waiting and reserved food at village doors. Check one delivery and reload. Timer paused.
 
 - [x] Review 24 views and refine civic landmarks and house fronts (126).
-- [ ] P2 Try the activity cues in the island review, starting with food baskets.
+- [x] Raise the Firehouse visit camera and inspect approach, pause and return (127).
 - [x] Add four Firehouse visitors at lot 14 and check both lanes (125).
 
 - [x] Four Library residents visit lot 46 and rejoin moving pedestrians (124).

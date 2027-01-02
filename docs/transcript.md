@@ -883,3 +883,9 @@ I pushed the garden commit. Mira finished her trip, Lin went next after reload a
 **Paul** still working?
 
 **Assistant (condensed)** Yes. I captured 24 locations and two earlier views, reviewed the images and assembled a comparison gallery. The proposals focus on legible entrances and visible work.
+
+### 2027-01-01 · 127
+
+**Paul** next please continue
+
+**Assistant (public replies condensed)** I picked the Firehouse camera from the backlog. The higher angle keeps the lane visible. Chrome captured approach, pause and return, and spacing checks passed for both districts.
