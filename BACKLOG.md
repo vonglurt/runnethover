@@ -9,7 +9,8 @@
 
 - [x] Four Library residents visit lot 46 and rejoin moving pedestrians (124).
 
-- [ ] P1 Check automatic yielding at a temporarily blocked district lane. Current lanes separate traffic by construction.
+- [x] Checked automatic yielding at a temporarily blocked district lane in a headless trial. Turns of four kept walkers 0.79 apart in 180 schedules and cut the longest wait from 119.8 to 46.9 seconds. Not in the game yet (131).
+- [ ] P1 · Proposed: place the handcart on the Firehouse ring as a watchable trial. Evidence: a Chrome capture of the line and the pass, the spacing check passing on drawn positions including feet, and a reload during the stay restoring the same line (131).
 - [ ] P2 Explore shared toilets, household trash and building upkeep as sources of resident work.
 - [x] Screen 80 residential approaches for a stationary visitor clear of both walking lanes (123).
 - [x] Exchange district mail and open live household demand from the library reply (122).

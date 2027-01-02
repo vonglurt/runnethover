@@ -13,6 +13,7 @@ test:
 	node streets.test.mjs
 	node street-walk.test.mjs
 	node pedestrian-spacing.test.mjs
+	node lane-yield.test.mjs
 	node cleanup.test.mjs
 	node district-post.test.mjs
 	node doorstep.test.mjs

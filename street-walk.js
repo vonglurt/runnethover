@@ -7,7 +7,7 @@ const stepsPerLap=160,stride=2*PI/stepsPerLap
 export const sole=.092,coatWidth=.66
 // Lanes stay inside the 1.57-wide street. Leave more than one coat
 // between people even where the winding curb turns toward the other lane.
-const lane=.43
+export const lane=.43
 // Index the same surfaces the renderer uses. Each shoe has a circular
 // sole, so a toe over a raised slab needs support even before its center.
 const buckets=new Map()

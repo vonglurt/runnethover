@@ -8741,3 +8741,82 @@ Spacing improved by a factor of six for eight fish and fins stay in the water. N
 [2] [Crowding test](../koi-crowd.test.mjs), [batch test](../island-batch.test.mjs) and [pond fixture](../koi.browser.mjs)
 
 [3] [Experiment 86](#86--which-of-six-island-checks-reveal-a-problem)
+
+# 131 · Can walkers take turns past a handcart that closes one lane?
+
+Runneth Over · 2027-01-01 · baseline 788a7d4, branch `claude/backlog-loop`
+
+*AI record from a headless model. Paul asked for the backlog to be implemented. No game screen exists for this trial.*
+
+**Abstract—** District walkers keep apart because each direction has its own lane. A handcart closing one lane for 30 to 120 seconds removes that guarantee. With no rule, walkers met head-on in all 180 schedules. With permits for the open lane, granted to one direction at a time in groups of four, the nearest pair stayed 0.79 apart, the longest wait fell from 119.8 to 46.9 seconds against waiting for the cart to leave, and every walker was back on the timetable within 48.4 seconds. The trial is not wired into the game.
+
+**Index Terms—** Pedestrian yielding, shared lane, mutual exclusion, timetable recovery.
+
+## I. Objective
+
+The backlog asked for a check of automatic yielding at a temporarily blocked district lane. Success means that in every schedule no two walkers come within a coat width plus 0.05, all 32 walkers of the ring return to their closed-form timetable so saves and the existing walk still hold, and waiting is shorter than standing until the cart leaves.
+
+## II. Equipment and materials
+
+| Item and version | Role | Relevant configuration |
+|---|---|---|
+| Node 26.15.1 | Headless model | 60 steps a second |
+| [`lane-yield.js`](../lane-yield.js) | Trial | One ring, 16 walkers each way, one cart |
+| [`lane-yield.test.mjs`](../lane-yield.test.mjs) | Batch and limits | `FULL=1` for 180 schedules per rule, 40 by default |
+| [`street-walk.js`](../street-walk.js), [`districts.js`](../districts.js) | Timetable and ring geometry | Lanes 0.43 either side of center, coat 0.66 |
+
+## III. Procedure
+
+### A. Establish the baseline
+
+1. Each walker follows a fixed timetable around the ring. The trial keeps that timetable as the plan and lets a walker fall behind it, never ahead. A walker behind plan hurries at 1.5 times its pace and stays 0.15 radians behind the one in front.
+2. The cart takes 0.18 radians of one lane. It is set down only when nobody in that lane is on the approach. Walkers in the closed lane cross to the open lane over 0.17 radians, pass, and cross back. That shared stretch is 0.62 radians, about 4.5 units.
+3. With no rule (`barge`), closed-lane walkers enter the open lane whenever they arrive. Two walkers occupied the same point in all 180 schedules. Waiting for the cart to leave (`wait`) never clashes, but one walker stood for 119.8 seconds and the ring took 239.6 seconds to regain its timetable.
+
+By the timetable's group offsets a walker meets an oncoming one every 1 to 3.4 seconds, and borrowing the open lane takes about 6 at a normal pace. No gap in the oncoming lane is long enough, so the open lane has to be shared by turns rather than by gaps.
+
+### B. Change one condition
+
+4. A walker asks for a permit 0.04 radians before the shared stretch. It is refused while a walker from the other direction holds one. A direction keeps its turn until it has admitted its limit while the other side is waiting. Limits of 1, 4, 8 and none were compared.
+5. First failure: two walkers from opposite directions asked in the same step and both entered, because the permit counted walkers already inside. The permit is now held from the moment it is granted.
+6. Second failure: with one per turn, 21 of 180 schedules brought a returning walker within 0.61 to 0.68 of the first walker waiting on the other side. Walkers had been asking only as they crossed into the stretch, so they waited on its edge. They now ask and wait a short step back.
+
+### C. Verify
+
+7. `FULL=1 node lane-yield.test.mjs` runs five rings, either lane, six cart positions and stays of 30, 60 and 120 seconds under each rule. It requires every schedule to regain the timetable, no pair within a coat width for every rule but `barge`, and the nearest pair, less 0.038 for motion between steps, to exceed 0.71.
+8. `node street-walk.test.mjs` and `node pedestrian-spacing.test.mjs` passed with the lane width now exported.
+
+## IV. Results
+
+**TABLE I. 180 schedules per rule**
+
+| Rule | Head-on schedules | Nearest pair | Longest wait, s | Mean wait per walker, s | Longest line | Timetable regained within, s |
+|---|---|---|---|---|---|---|
+| No rule | 180 | 0.00 | 0.0 | 0.0 | 0 | 6.2 |
+| Wait for the cart to leave | 0 | 0.82 | 119.8 | 26.6 | 16 | 239.6 |
+| One per turn | 0 | 0.79 | 84.3 | 33.7 | 13 | 152.5 |
+| Four per turn | 0 | 0.79 | 46.9 | 9.0 | 12 | 48.4 |
+| Eight per turn | 0 | 0.79 | 49.2 | 9.3 | 13 | 57.6 |
+| No limit | 0 | 0.79 | 45.2 | 9.3 | 12 | 48.4 |
+
+![Top view of the Firehouse ring with a handcart in the outer lane, four walkers passing it in the inner lane and a line of oncoming walkers waiting](131-turns.png)
+
+*Fig. 1. A diagram drawn from the model at 36.5 seconds, not a game screen, because the trial has no view yet. Four closed-lane walkers borrow the open lane while six oncoming walkers wait for their turn.*
+
+## V. Discussion and limitations
+
+Strict alternation is worse than doing nothing: its mean wait of 33.7 seconds exceeds the 26.6 of simply waiting, because the shared stretch empties between every pair. Groups of four match how the residents already walk, four to a group, and cost little against no limit. Four per turn also bounds how long the other side can be kept, which no limit does not.
+
+Every schedule regained the timetable, so the existing closed-form walk and saved shift clock remain valid once the cart has gone. During the stay and the recovery, positions depend on history. A save in that interval would need the cart, each walker's lag and the permits, and none of that exists yet.
+
+The model is one-dimensional along the ring with a fixed lane-change shape. Feet, steps at raised slabs, house-call visitors, the steward, the courier and the coach are not in it. The cart sits where it is put, including beside doors and wells. The line count includes only closed-lane walkers. The trial uses one cart and measures no case with two.
+
+## VI. Conclusion and next experiment
+
+Turn-taking in groups of four is safe in this model and halves the worst wait. Next, place the cart on the Firehouse ring in the game as a watchable trial. Success is a Chrome capture of the line and the pass, the pedestrian spacing check passing on the drawn positions including feet, and a reload during the stay restoring the same line.
+
+## References
+
+[1] [Trial model](../lane-yield.js) and [batch](../lane-yield.test.mjs)
+
+[2] [Street timetable](../street-walk.js), [spacing check](../pedestrian-spacing.test.mjs) and [experiment 120](#120--who-eats-and-can-groups-pass-on-town-streets)
