@@ -8579,3 +8579,62 @@ The reservation stayed visible across reload without additional save fields. Nex
 [1] [Meal state](../village.js) and [basket rendering](../game.js)
 
 [2] [Simulation](../village.test.mjs) and [browser fixture](../demand.browser.mjs)
+
+# 129 · Can neighboring households show different reserved crops?
+
+Runneth Over · 2027-01-02 · baseline 788a7d4
+
+*AI record from source checks and Chrome captures. Paul requested crop-specific basket contents.*
+
+**Abstract—** Two adjacent homes displayed different foods after reload. Serving the first left the second reservation at its original door.
+
+**Index Terms—** Food reservations, household identity, visual feedback.
+
+## I. Objective
+
+Make the reserved food recognizable from the doorstep throughout preparation, reload and service.
+
+## II. Equipment and materials
+
+Node 26.15.1, Chrome at 1280 × 800, a saved squash and Mira arriving at the stall with beans.
+
+## III. Procedure
+
+### A. Baseline
+
+Every reservation used the same mixed produce model.
+
+### B. Change
+
+Identify the food from its saved source and draw a reusable model per basket [1]. Use a parcel for unspecified supplies. Keep the previous queue and save format.
+
+### C. Verification
+
+Run `node village.test.mjs` and `make pages`. Serve the repository on port 4173. Run `GAME_URL=http://127.0.0.1:4173/pages/ CROPS=docs/129 node basket-crops.browser.mjs`. Compare both homes after reload, serve the first meal and reload again [2].
+
+## IV. Results
+
+**TABLE I. Observed reservations**
+
+| Household | Before reload | After reload | After serving and reloading |
+|---|---|---|---|
+| Pottery | Squash | Squash | Served |
+| Bakehouse | Beans | Beans | Beans next |
+
+![Squash at the Pottery and beans at the Bakehouse after reload](129-reload.png)
+
+*Fig. 1.* The orange squash and upright green pods match the [initial view](129-first.png). The third basket is empty.
+
+## V. Discussion
+
+Tests covered 14 source labels through three preparation stages. Chrome covered two crops. Future changes to pantry labels need a matching update to food identification.
+
+## VI. Conclusion and next experiment
+
+Serving the squash preserved the Bakehouse reservation. Next show the same crops waiting at the growers’ driveways and verify that pickup clears the stand.
+
+## References
+
+[1] [Request mapping](../village.js) and [basket rendering](../game.js)
+
+[2] [Source tests](../village.test.mjs) and [two-household test](../basket-crops.browser.mjs)

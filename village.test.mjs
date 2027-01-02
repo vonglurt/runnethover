@@ -100,3 +100,25 @@ for(let served=0;served<homes.length;served++)for(let n=0;n<=12;n++){
  }
 }
 console.log('Door baskets match pantry reservations across all five homes')
+
+import {growers} from './gardens.js'
+import {routes} from './freight.js'
+const sources=[
+ ...growers.map(([name,crop])=>['East Crofts · '+name+' · '+crop,crop]),
+ ...routes().map(({crop,worker})=>[crop+' field · '+worker+' → Depot',crop]),
+ ['Orchard · Tree 6 · Pear #1','Pear'],['Caldera · 3 terrace · Rice','Rice'],
+ ['Fish farm · Fish','Fish'],['Cloudwater · Fresh fish','Fish'],
+ ['Pine ranch · Fern → River beach','Parcel'],['Legacy meal','Parcel']
+]
+for(const [source,food] of sources){
+ const queue=[{source},{source:'Fish farm · Fish'}]
+ for(const stage of [0,1,2]){
+  assert.equal(mealRequest(0,0,queue,stage).food,food)
+  assert.equal(mealRequest(1,0,queue,stage).food,'Fish')
+ }
+ queue.shift()
+ assert.equal(mealRequest(0,1,queue,0).food,undefined)
+ assert.equal(mealRequest(1,1,queue,0).food,'Fish')
+ assert.equal(mealRequest(2,1,queue,0).food,undefined)
+}
+console.log(sources.length,'pantry labels checked through plating and service')

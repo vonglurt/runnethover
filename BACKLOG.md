@@ -1,7 +1,8 @@
 # Resume here
 
-**Next — Household deliveries (P2, proposed).** Show the reserved crop in the doorstep basket and check two different sources across reload. Timer paused.
+**Next — East crofts (P2, proposed).** Show each harvested crop at its driveway stand until the carrier collects it. Check pickup and reload. Timer paused.
 
+- [x] Show reserved crops and check neighboring baskets through reload and service (129).
 - [x] Display household food demand at five doors and check reservation and service across reload (128).
 - [x] Review 24 views and refine civic landmarks and house fronts (126).
 - [x] Raise the Firehouse visit camera and inspect approach, pause and return (127).

@@ -895,3 +895,9 @@ I pushed the garden commit. Mira finished her trip, Lin went next after reload a
 **Paul** push it. and continue with the next backlog item. lets get the food baskets outside village homes working so we can see which families need food and which have deliveries reserved.
 
 **Assistant (public updates condensed)** I pushed the three local commits and connected baskets to Village totals. Mira’s delivery filled the Pottery basket while the neighbors’ baskets stayed empty. The reservation survived reload and the basket disappeared after serving.
+
+### 2027-01-02 · 129
+
+**Paul** ok. continue with the next backlog item. lets show the actual reserved crops inside each household basket.
+
+**Assistant (public replies condensed)** I used existing pantry labels to identify each crop. The Pottery showed squash and the Bakehouse showed beans. Both reservations survived reload and serving the squash left the beans at the Bakehouse.

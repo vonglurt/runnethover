@@ -293,14 +293,77 @@ function doorBasket(parent,face){
    slat(g,c,side*.39,.43,0,.1,.12,.56)
   }
  }
- ball(full,cream,0,.45,0,.76,.25,.59)
- ball(full,0xffb52e,-.14,.61,.1,.43,.46,.4)
- ball(full,0xe95332,.16,.56,.15,.29,.32,.28)
- for(const side of [-1,1])ball(full,0x80bc34,side*.17,.68,-.12,.28,.48,.26).rotation.z=-side*.43
- return state=>{
+ const contents=new Map()
+ let shown
+ return ({basket:state,food})=>{
   basket.visible=state!=='away'
   empty.visible=state==='empty'
   full.visible=state==='full'
+  if(!full.visible)return
+  if(shown)shown.visible=false
+  if(!contents.has(food)){
+   const load=group(full,0,.49,0)
+   fillBasket(load,food)
+   contents.set(food,load)
+  }
+  shown=contents.get(food)
+  shown.visible=true
+ }
+}
+function fillBasket(g,food){
+ const leaf=0x509442,gold=0xf8c04d
+ switch(food){
+ case 'Beans':
+  for(let j=-2;j<=2;j++)
+   ball(g,j%2?0x569842:0x95c949,j*.117,.13,.12+j*.02,.145,.65,.14).rotation.z=-j*.19
+  break
+ case 'Squash':
+  for(let j=-2;j<=2;j++)ball(g,j%2?0xed761b:0xffa326,j*.105,.13,.07,.26,.45-.036*Math.abs(j),.41-.05*Math.abs(j))
+  box(g,0x57702b,0,.39,.07,.09,.19,.09).rotation.z=-.26
+  break
+ case 'Peas':
+  for(let j=-1;j<=1;j++){
+   ball(g,leaf,j*.19,.1,.06,.24,.54,.22).rotation.z=-j*.25
+   for(let k=0;k<3;k++)ball(g,0xc5e765,j*(.16+k*.036),k*.14,.16,.15,.15,.15)
+  }
+  break
+ case 'Kale':
+  for(let j=-2;j<=2;j++)mesh(g,'gem',j%2?0x277349:0x76b94e,j*.115,.17,j%2?.15:-.05,.34,.67,.32).rotation.z=-j*.38
+  break
+ case 'Carrots':
+  for(let j=-1;j<=1;j++){
+   mesh(g,'cone',0xf37924,j*.19,.08,.12,.22,.53,.22).rotation.z=pi-j*.25
+   ball(g,leaf,j*.25,.39,.12,.15,.32,.12).rotation.z=-j*.25
+  }
+  break
+ case 'Wheat':
+  for(let j=-2;j<=2;j++){
+   box(g,0xcb8831,j*.085,.11,.12,.045,.47,.05).rotation.z=-j*.14
+   mesh(g,'gem',gold,j*.12,.34,.12,.15,.31,.15).rotation.z=-j*.14
+  }
+  box(g,timber,0,.09,.12,.46,.07,.1)
+  break
+ case 'Rice':
+  ball(g,0xd4a56c,0,.04,.02,.72,.39,.48)
+  ball(g,cream,0,.2,.02,.69,.27,.46)
+  for(let j=-2;j<=2;j++)ball(g,0xffffff,j*.12,.29,.1,.1,.1,.16)
+  break
+ case 'Pear':
+  for(const side of [-1,1]){
+   ball(g,0xb3ce46,side*.16,.08,.07,.36,.37,.37)
+   ball(g,0xb3ce46,side*.16,.23,.07,.23,.31,.24)
+   ball(g,leaf,side*.21,.38,.07,.12,.23,.09).rotation.z=-side*.85
+  }
+  break
+ case 'Fish':
+  ball(g,0x69bfc9,-.055,.14,.07,.57,.34,.29)
+  mesh(g,'cone',0x297398,.24,.14,.07,.32,.25,.17).rotation.z=pi/2
+  ball(g,0x183c46,-.2,.18,.19,.075,.075,.075)
+  break
+ default:
+  box(g,0xd8ae77,0,.11,0,.62,.32,.43)
+  box(g,cream,0,.11,0,.08,.34,.45)
+  box(g,cream,0,.11,0,.64,.34,.07)
  }
 }
 function house({x,z,w,d,h,yaw,roof,wall,pitch,r},i){
@@ -1961,7 +2024,7 @@ function refresh(){
  $('stock').innerHTML=[['Pears',basket],['Fish',count],['Meals',meals],['Thanks',thanks]].map(([n,v])=>'<span>'+n+' <b>'+v+'</b></span>').join('')
  fruit.forEach((f,i)=>f.visible=i<ripe);lamps.forEach((l,i)=>l.visible=i<thanks)
  const requests=homes.map((_,i)=>mealRequest(i,served,queue,stage))
- doorBaskets.forEach((draw,i)=>draw(requests[i].basket))
+ doorBaskets.forEach((draw,i)=>draw(requests[i]))
  const report=area===3?inspectVillage({clear:personClear,tick:personTick,ripe,basket,fish:count,meals,stage,thanks,lines}):null
  const stockPanel=$('inventory')
  stockPanel.hidden=!showingStock

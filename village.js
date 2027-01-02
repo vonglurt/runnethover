@@ -17,5 +17,15 @@ export function mealRequest(index,served,queue,stage){
  if(slot<0)return {status:'Served',basket:'away'}
  const meal=queue[slot]
  if(!meal)return {status:'Needs food',basket:'empty'}
- return {status:slot?'Reserved':['Reserved next','Preparing','Plated'][stage],basket:'full',source:meal.source}
+ return {status:slot?'Reserved':['Reserved next','Preparing','Plated'][stage],basket:'full',source:meal.source,food:basketFood(meal.source)}
+}
+
+// Read the existing pantry labels so older reservations keep their contents.
+export function basketFood(source){
+ const crop=source.match(/^(?:East Crofts · [^·]+ · (Beans|Squash|Peas|Kale|Carrots)$|(Wheat|Beans|Squash) field · )/)
+ if(crop)return crop[1]||crop[2]
+ if(source.startsWith('Orchard · '))return 'Pear'
+ if(source.startsWith('Caldera · ')&&source.endsWith(' · Rice'))return 'Rice'
+ if(source==='Fish farm · Fish'||source==='Cloudwater · Fresh fish')return 'Fish'
+ return 'Parcel'
 }
