@@ -270,3 +270,11 @@ The sequence is provisional. Village scale informs human proportions, rider join
 - [x] Verified grade, turning radius and wheel coverage on all 18 continuous mountain routes, including joins. Live jobs remain off.
 - [ ] P1 · Add editable route stops, queue priorities and household demand. Give residents independent work schedules.
 - [x] Rainfall and lake overflow feed the rice terraces through the lift.
+
+## Visualization proposals (Claude Code, 2027-01-01, from reading the source; proposed, not owner commitments)
+- [ ] P2 · Cast real shadows from the sun over the area in view. `game.js` has one directional light and no shadow map, and the painted ground discs sit at sea level, so houses, walkers and carts on slopes have nothing under them. Evidence: before and after captures of Village and East city, and p95 frame time on the F3 display under 16.7 ms at 1280 × 800.
+- [ ] P2 · Make "serve meals to light the houses" visible. The door lamps are plain amber spheres. Give them an emissive material and dim the sun during Tour homes. Evidence: a capture in which lit and unlit houses differ at the Village zoom.
+- [ ] P2 · Give the doorstep basket a second cue besides rim color. Empty is red and full is teal, which reads the same to many color-blind players. Evidence: the two states differ in a grayscale capture.
+- [ ] P2 · Shade the terrain columns. `atlas.js` gives every side face one 0.8 tint. Darken the foot of each face and tint tops by slope so steps read as hillside, not stripes. Evidence: before and after captures of Caldera and the Divide with no frame-time change.
+- [ ] P2 · Replace text-only readouts with small in-world gauges where a count is the point: pantry 0 to 12 at the bakehouse door, cistern level at the tank, feeding time left at the pond. Evidence: each value readable with the interface hidden (H).
+- [ ] P2 · Fade roofs and walls between the camera and a followed resident during house calls and Tour homes. Evidence: the visitor stays visible through approach, pause and return at the Library and Firehouse doors.

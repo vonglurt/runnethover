@@ -895,3 +895,15 @@ I pushed the garden commit. Mira finished her trip, Lin went next after reload a
 **Paul** push it. and continue with the next backlog item. lets get the food baskets outside village homes working so we can see which families need food and which have deliveries reserved.
 
 **Assistant (public updates condensed)** I pushed the three local commits and connected baskets to Village totals. Mira’s delivery filled the Pottery basket while the neighbors’ baskets stayed empty. The reservation survived reload and the basket disappeared after serving.
+
+### 2027-01-01 · 129 to 131 (Claude Code, in a separate checkout while 128 was in progress)
+
+**Paul** (corrected) Read the source. Think about visualization improvements and backlog implementations.
+
+**Paul** (corrected) Continue looping and implementing the backlog.
+
+**Assistant (Claude Code, condensed)** Another session was working in the main folder, so I worked on branch `claude/backlog-loop` in `../god-mode-claude`. The save made as a tab closes never landed when Web Locks existed. It now writes at once under the revision check. Koi take separate places around the food, drift apart when nearly touching and keep tail and nose off the bank. A handcart trial on the district rings showed that walkers must take turns in the open lane, and that groups of four keep them apart and halve the longest wait. Six visualization proposals are in the backlog. Nothing was committed or merged.
+
+**Paul** (corrected) Commit. Push.
+
+**Assistant (Claude Code, condensed)** Committed the three items and the proposals as four commits on `claude/backlog-loop` and pushed that branch. `main` is not merged, because the other session has uncommitted work there. The `pages` build is not refreshed on this branch.
